@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Cormorant_Garamond } from "next/font/google";
 import { ArrowRight, BookOpen, Calendar, Clock, Eye, Flower2, Sparkles, Sun, Users, Wind, type LucideIcon } from "lucide-react";
+import HeroBackground from "./HeroBackground";
 import MeditatingMan from "./MeditatingMan";
 import styles from "./Hero.module.css";
 
@@ -14,28 +15,6 @@ const display = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--font-hero",
 });
-
-const PETALS = [-72, -36, 0, 36, 72];
-const WAVES = [0, 18, 36];
-
-function HeroBackdrop() {
-  return (
-    <div className={styles.backdrop} aria-hidden="true">
-      <svg className={styles.lotus} viewBox="-200 -200 400 400">
-        {[110, 150, 190].map((r) => <circle key={r} r={r} />)}
-        {PETALS.map((angle) => (
-          <path key={angle} transform={`rotate(${angle} 0 60)`} d="M0 60C-45 15-35-55 0-100C35-55 45 15 0 60Z" />
-        ))}
-      </svg>
-
-      <svg className={styles.waves} viewBox="0 0 1440 160" preserveAspectRatio="none">
-        {WAVES.map((y) => (
-          <path key={y} transform={`translate(0 ${y})`} d="M0 70C240 0 480 130 720 70S1200 0 1440 70" />
-        ))}
-      </svg>
-    </div>
-  );
-}
 
 interface Step {
   Icon: LucideIcon;
@@ -144,7 +123,7 @@ const WORDS = ["calm", "focus", "clarity", "confidence"];
 export default function Hero() {
   return (
     <section className={`${styles.hero} ${display.variable}`} aria-labelledby="hero-title">
-      <HeroBackdrop />
+      <HeroBackground />
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.content}>

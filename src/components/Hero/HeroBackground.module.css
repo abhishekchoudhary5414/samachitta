@@ -1,0 +1,256 @@
+/* All colors come from the global.css variables. */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Sun ---------- */
+/* The track is as tall as the scene, so percentages move the sun up the hero. */
+.sunTrack {
+  position: absolute;
+  inset: 0;
+  animation: sunrise 7s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+.sun {
+  position: absolute;
+  top: 6%;
+  left: 84%;
+  width: clamp(8rem, 18vw, 15rem);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  overflow: visible;
+}
+
+.glowOuter,
+.glowInner {
+  fill: var(--accent-soft);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+.glowInner {
+  animation-delay: -3s;
+}
+
+.core {
+  fill: var(--accent);
+  opacity: 0.8;
+}
+
+/* ---------- Birds ---------- */
+.flock {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.birds {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flockNear {
+  top: 2%;
+  animation: fly 28s linear -9s infinite;
+}
+
+.flockNear .birds {
+  width: clamp(6rem, 11vw, 9rem);
+}
+
+.flockFar {
+  top: 0.5%;
+  opacity: 0.5;
+  animation: fly 44s linear -30s infinite;
+}
+
+.flockFar .birds {
+  width: clamp(4rem, 7vw, 6rem);
+}
+
+.wings {
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flap 0.9s ease-in-out infinite alternate;
+}
+
+/* Different timing so the birds do not flap together. */
+.birds g:nth-child(2) .wings {
+  vector-effect: non-scaling-stroke;
+  animation-delay: -0.3s;
+}
+
+.birds g:nth-child(3) .wings {
+  vector-effect: non-scaling-stroke;
+  animation-delay: -0.6s;
+}
+
+.birds g:nth-child(4) .wings {
+  vector-effect: non-scaling-stroke;
+  animation-delay: -0.15s;
+}
+
+@media (min-width: 1024px) {
+  .sun {
+    left: 56%;
+  }
+
+  .flockNear {
+    top: 9%;
+  }
+
+  .flockFar {
+    top: 3%;
+  }
+}
+
+/* ---------- Mountains ---------- */
+.mountains {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(11rem, 26vw, 21rem);
+}
+
+.rangeFar,
+.rangeMid,
+.rangeNear {
+  animation: mountainUp 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rangeFar {
+  fill: color-mix(in srgb, var(--primary) 18%, var(--background));
+}
+
+.rangeMid {
+  fill: color-mix(in srgb, var(--primary) 34%, var(--background));
+  animation-delay: 0.3s;
+}
+
+.rangeNear {
+  fill: color-mix(in srgb, var(--primary) 55%, var(--background));
+  animation-delay: 0.6s;
+}
+
+/* ---------- Trees ---------- */
+.trees {
+  position: absolute;
+  bottom: -0.25rem;
+  width: clamp(6rem, 15vw, 12rem);
+  aspect-ratio: 19 / 22;
+  overflow: visible;
+  animation: mountainUp 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+}
+
+.treesLeft {
+  left: 0;
+}
+
+.treesRight {
+  right: 0;
+}
+
+.tree {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+
+.trees > g:nth-child(2) .tree {
+  animation-duration: 3.2s;
+  animation-delay: -1.4s;
+}
+
+.trees > g:nth-child(3) .tree {
+  animation-duration: 2.7s;
+  animation-delay: -0.8s;
+}
+
+.trunk {
+  fill: var(--foreground);
+}
+
+.leavesBack {
+  fill: var(--secondary);
+}
+
+.leavesFront {
+  fill: var(--primary);
+}
+
+/* ---------- Animations ---------- */
+@keyframes sunrise {
+  from {
+    translate: 0 85%;
+  }
+}
+
+@keyframes glow {
+  to {
+    scale: 1.06;
+    opacity: 0.6;
+  }
+}
+
+@keyframes fly {
+  from {
+    translate: -10rem 1.5rem;
+  }
+
+  50% {
+    translate: 50% -1rem;
+  }
+
+  to {
+    translate: 100% 0.5rem;
+  }
+}
+
+@keyframes flap {
+  to {
+    scale: 1 -0.4;
+  }
+}
+
+@keyframes mountainUp {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: -2deg;
+  }
+
+  to {
+    rotate: 3deg;
+  }
+}
+
+/* Show the finished landscape, without movement. */
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none;
+  }
+
+  .flockNear {
+    translate: 46% 0;
+  }
+
+  .flockFar {
+    translate: 8% 0;
+  }
+}
