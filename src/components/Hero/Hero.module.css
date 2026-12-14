@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(8rem, 16vw, 13rem);
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(11rem, 22vw, 18rem);
   color: var(--foreground);
   background:
     radial-gradient(60rem 36rem at 0% 0%, var(--primary-soft), transparent 70%),
@@ -187,36 +187,6 @@
   outline-offset: 0.4rem;
   background: var(--light-bg);
   box-shadow: 0 30px 60px var(--primary-glow);
-}
-
-.arch img {
-  object-fit: cover;
-  object-position: 53% center;
-  transition: scale 1.2s ease;
-}
-
-.arch:hover img {
-  scale: 1.05;
-}
-
-.medallion {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: clamp(5.5rem, 26%, 7.5rem);
-  aspect-ratio: 1;
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-  background: var(--glass-bg);
-  box-shadow: 0 12px 30px var(--primary-glow);
-  animation: float 7s ease-in-out infinite alternate;
-}
-
-.man {
-  width: 80%;
-  height: auto;
 }
 
 .card {
@@ -410,12 +380,6 @@
   }
 }
 
-@keyframes float {
-  to {
-    translate: 0 0.6rem;
-  }
-}
-
 @keyframes appear {
   from {
     opacity: 0;
@@ -496,17 +460,8 @@
     transition: none;
   }
 
-  .halo,
-  .medallion {
+  .halo {
     animation: none;
-  }
-
-  .arch img {
-    transition: none;
-  }
-
-  .arch:hover img {
-    scale: 1;
   }
 
   .indicator,

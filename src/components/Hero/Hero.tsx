@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Cormorant_Garamond } from "next/font/google";
 import { ArrowRight, BookOpen, Calendar, Clock, Eye, Flower2, Sparkles, Sun, Users, Wind, type LucideIcon } from "lucide-react";
 import HeroBackground from "./HeroBackground";
-import MeditatingMan from "./MeditatingMan";
+import MeditationScene from "./MeditationScene";
 import styles from "./Hero.module.css";
 
 const display = Cormorant_Garamond({
@@ -57,8 +56,12 @@ const PRACTICES: readonly Practice[] = [
   { name: "Manifest", Icon: Sun, text: "Turn intentions into small daily actions." },
 ];
 
-function PracticePicker() {
-  const [active, setActive] = useState(0);
+interface PickerProps {
+  active: number;
+  onSelect: (index: number) => void;
+}
+
+function PracticePicker({ active, onSelect }: PickerProps) {
   const { name, text } = PRACTICES[active];
 
   return (
@@ -71,7 +74,7 @@ function PracticePicker() {
             type="button"
             className={styles.option}
             aria-pressed={active === i}
-            onClick={() => setActive(i)}
+            onClick={() => onSelect(i)}
           >
             <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
             {name}
@@ -87,6 +90,8 @@ function PracticePicker() {
 }
 
 function HeroVisual() {
+  const [active, setActive] = useState(0);
+
   return (
     <div className={styles.visual}>
       <div className={styles.stage}>
@@ -98,22 +103,11 @@ function HeroVisual() {
         </svg>
 
         <div className={styles.arch}>
-          <Image
-            src="/images/hero-buddha.jpg"
-            alt="Woman meditating on a mossy rock beside a misty mountain lake at sunrise"
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(max-width: 639px) 230vw, 1100px"
-          />
-        </div>
-
-        <div className={styles.medallion}>
-          <MeditatingMan className={styles.man} />
+          <MeditationScene practice={PRACTICES[active].name} />
         </div>
       </div>
 
-      <PracticePicker />
+      <PracticePicker active={active} onSelect={setActive} />
     </div>
   );
 }

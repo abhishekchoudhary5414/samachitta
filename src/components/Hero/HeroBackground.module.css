@@ -1,256 +1,275 @@
-/* All colors come from the global.css variables. */
+/* All colors come from the global.css variables, including --sun, --sun-glow and --trunk. */
 .scene {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  overflow: hidden;
-  pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
 }
 
 /* ---------- Sun ---------- */
 /* The track is as tall as the scene, so percentages move the sun up the hero. */
 .sunTrack {
-  position: absolute;
-  inset: 0;
-  animation: sunrise 7s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+    position: absolute;
+    inset: 0;
+    animation: sunrise 7s cubic-bezier(0.2, 0.6, 0.3, 1) both;
 }
 
 .sun {
-  position: absolute;
-  top: 6%;
-  left: 84%;
-  width: clamp(8rem, 18vw, 15rem);
-  aspect-ratio: 1;
-  translate: -50% 0;
-  overflow: visible;
+    position: absolute;
+    top: 6%;
+    left: 84%;
+    width: clamp(8rem, 18vw, 15rem);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    overflow: visible;
 }
 
 .glowOuter,
 .glowInner {
-  fill: var(--accent-soft);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: glow 6s ease-in-out infinite alternate;
+    fill: var(--sun-glow);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glow 6s ease-in-out infinite alternate;
 }
 
 .glowInner {
-  animation-delay: -3s;
+    animation-delay: -3s;
 }
 
 .core {
-  fill: var(--accent);
-  opacity: 0.8;
+    fill: var(--sun);
 }
 
 /* ---------- Birds ---------- */
 .flock {
-  position: absolute;
-  left: 0;
-  width: 100%;
+    position: absolute;
+    left: 0;
+    width: 100%;
 }
 
 .birds {
-  display: block;
-  overflow: visible;
-  fill: none;
-  stroke: var(--secondary);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .flockNear {
-  top: 2%;
-  animation: fly 28s linear -9s infinite;
+    top: 2%;
+    animation: fly 28s linear -9s infinite;
 }
 
 .flockNear .birds {
-  width: clamp(6rem, 11vw, 9rem);
+    width: clamp(6rem, 11vw, 9rem);
 }
 
 .flockFar {
-  top: 0.5%;
-  opacity: 0.5;
-  animation: fly 44s linear -30s infinite;
+    top: 0.5%;
+    opacity: 0.5;
+    animation: fly 44s linear -30s infinite;
 }
 
 .flockFar .birds {
-  width: clamp(4rem, 7vw, 6rem);
+    width: clamp(4rem, 7vw, 6rem);
 }
 
 .wings {
-  vector-effect: non-scaling-stroke;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: flap 0.9s ease-in-out infinite alternate;
+    vector-effect: non-scaling-stroke;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: flap 0.9s ease-in-out infinite alternate;
 }
 
 /* Different timing so the birds do not flap together. */
 .birds g:nth-child(2) .wings {
-  vector-effect: non-scaling-stroke;
-  animation-delay: -0.3s;
+    vector-effect: non-scaling-stroke;
+    animation-delay: -0.3s;
 }
 
 .birds g:nth-child(3) .wings {
-  vector-effect: non-scaling-stroke;
-  animation-delay: -0.6s;
+    vector-effect: non-scaling-stroke;
+    animation-delay: -0.6s;
 }
 
 .birds g:nth-child(4) .wings {
-  vector-effect: non-scaling-stroke;
-  animation-delay: -0.15s;
+    vector-effect: non-scaling-stroke;
+    animation-delay: -0.15s;
 }
 
 @media (min-width: 1024px) {
-  .sun {
-    left: 56%;
-  }
+    .sun {
+        left: 56%;
+    }
 
-  .flockNear {
-    top: 9%;
-  }
+    .flockNear {
+        top: 9%;
+    }
 
-  .flockFar {
-    top: 3%;
-  }
+    .flockFar {
+        top: 3%;
+    }
 }
 
 /* ---------- Mountains ---------- */
 .mountains {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: clamp(11rem, 26vw, 21rem);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(15rem, 38vw, 32rem);
 }
 
 .rangeFar,
 .rangeMid,
 .rangeNear {
-  animation: mountainUp 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: mountainUp 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .rangeFar {
-  fill: color-mix(in srgb, var(--primary) 18%, var(--background));
+    fill: color-mix(in srgb, var(--primary) 24%, var(--background));
 }
 
 .rangeMid {
-  fill: color-mix(in srgb, var(--primary) 34%, var(--background));
-  animation-delay: 0.3s;
+    fill: color-mix(in srgb, var(--primary) 42%, var(--background));
+    animation-delay: 0.3s;
 }
 
 .rangeNear {
-  fill: color-mix(in srgb, var(--primary) 55%, var(--background));
-  animation-delay: 0.6s;
+    fill: color-mix(in srgb, var(--primary) 62%, var(--background));
+    animation-delay: 0.6s;
+}
+
+.snow {
+    fill: var(--background);
 }
 
 /* ---------- Trees ---------- */
 .trees {
-  position: absolute;
-  bottom: -0.25rem;
-  width: clamp(6rem, 15vw, 12rem);
-  aspect-ratio: 19 / 22;
-  overflow: visible;
-  animation: mountainUp 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+    position: absolute;
+    bottom: -0.25rem;
+    width: clamp(8rem, 22vw, 18.5rem);
+    aspect-ratio: 13 / 17;
+    overflow: visible;
+    animation: mountainUp 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
 }
 
 .treesLeft {
-  left: 0;
+    left: clamp(1.5rem, 6vw, 9rem);
 }
 
 .treesRight {
-  right: 0;
+    right: clamp(1.5rem, 6vw, 9rem);
 }
 
 .tree {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: sway 4s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: sway 5s ease-in-out infinite alternate;
 }
 
-.trees > g:nth-child(2) .tree {
-  animation-duration: 3.2s;
-  animation-delay: -1.4s;
+.trees>g:nth-child(2) .tree {
+    animation-duration: 6s;
+    animation-delay: -2s;
 }
 
-.trees > g:nth-child(3) .tree {
-  animation-duration: 2.7s;
-  animation-delay: -0.8s;
+.trees>g:nth-child(3) .tree {
+    animation-duration: 4.2s;
+    animation-delay: -1s;
+}
+
+.foliage {
+    animation: rustle 2.6s ease-in-out infinite alternate;
 }
 
 .trunk {
-  fill: var(--foreground);
+    fill: var(--trunk);
 }
 
-.leavesBack {
-  fill: var(--secondary);
+.leafDark {
+    fill: var(--secondary);
 }
 
-.leavesFront {
-  fill: var(--primary);
+.leafMid {
+    fill: var(--primary);
+    animation-delay: -0.9s;
+}
+
+.leafLight {
+    fill: color-mix(in srgb, var(--primary) 70%, var(--sun));
+    animation-delay: -1.7s;
 }
 
 /* ---------- Animations ---------- */
 @keyframes sunrise {
-  from {
-    translate: 0 85%;
-  }
+    from {
+        translate: 0 85%;
+    }
 }
 
 @keyframes glow {
-  to {
-    scale: 1.06;
-    opacity: 0.6;
-  }
+    to {
+        scale: 1.06;
+        opacity: 0.6;
+    }
 }
 
 @keyframes fly {
-  from {
-    translate: -10rem 1.5rem;
-  }
+    from {
+        translate: -10rem 1.5rem;
+    }
 
-  50% {
-    translate: 50% -1rem;
-  }
+    50% {
+        translate: 50% -1rem;
+    }
 
-  to {
-    translate: 100% 0.5rem;
-  }
+    to {
+        translate: 100% 0.5rem;
+    }
 }
 
 @keyframes flap {
-  to {
-    scale: 1 -0.4;
-  }
+    to {
+        scale: 1 -0.4;
+    }
 }
 
 @keyframes mountainUp {
-  from {
-    translate: 0 100%;
-  }
+    from {
+        translate: 0 100%;
+    }
+}
+
+@keyframes rustle {
+    to {
+        translate: 3px -1px;
+    }
 }
 
 @keyframes sway {
-  from {
-    rotate: -2deg;
-  }
+    from {
+        rotate: -1deg;
+    }
 
-  to {
-    rotate: 3deg;
-  }
+    to {
+        rotate: 1.8deg;
+    }
 }
 
 /* Show the finished landscape, without movement. */
 @media (prefers-reduced-motion: reduce) {
-  .scene * {
-    animation: none;
-  }
+    .scene * {
+        animation: none;
+    }
 
-  .flockNear {
-    translate: 46% 0;
-  }
+    .flockNear {
+        translate: 46% 0;
+    }
 
-  .flockFar {
-    translate: 8% 0;
-  }
+    .flockFar {
+        translate: 8% 0;
+    }
 }
