@@ -104,7 +104,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
             <span className={styles.logoMark}>
               <Sparkles size={18} aria-hidden="true" />
             </span>
-            <span className={styles.logoText}>Samachitta</span>
+            <span className={styles.logoText}>SamaChitta</span>
           </Link>
 
           <nav className={styles.desktopNav} aria-label="Main navigation">
