@@ -1,0 +1,345 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "heading cta bell";
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem clamp(1rem, 3vw, 2.75rem);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(12px);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: var(--secondary);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.heading {
+  grid-area: heading;
+  min-width: 0;
+  animation: settle 0.4s ease;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(1.4rem, 1.15rem + 1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+
+.subtext {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.82rem, 0.79rem + 0.15vw, 0.92rem);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.greeting {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.cta {
+  grid-area: cta;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.arrow {
+  transition: transform var(--transition-fast);
+}
+
+.cta:hover .arrow,
+.cta:focus-visible .arrow {
+  transform: translateX(4px);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.bell {
+  grid-area: bell;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+/* The sidebar's mobile bar is sticky at this size, so the header scrolls away */
+@media (max-width: 960px) {
+  .header {
+    position: relative;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "heading bell"
+      "cta cta";
+  }
+
+  .bell {
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading {
+    animation: none;
+  }
+
+  .arrow {
+    transition: none;
+  }
+}
+
+/* Notifications */
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background-color: var(--background);
+  color: var(--primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+  background-color: var(--primary-soft);
+}
+
+.trigger:focus-visible,
+.markAll:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.icon,
+.ringing {
+  transform-origin: 50% 10%;
+}
+
+.ringing {
+  animation: ring 4s ease-in-out infinite;
+}
+
+.trigger:hover .icon {
+  animation: ring 1s ease-in-out;
+}
+
+.badge {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  box-sizing: border-box;
+  border: 2px solid var(--background);
+  border-radius: 999px;
+  background-color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--background);
+}
+
+/* Positioned against the header, so it stays on screen at every width */
+.panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: clamp(1rem, 3vw, 2.75rem);
+  width: 23rem;
+  max-width: calc(100% - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-sm) * 2);
+  background-color: var(--background);
+  box-shadow: 0 1.25rem 3rem color-mix(in srgb, var(--primary) 18%, transparent);
+  animation: drop 0.2s ease;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.05rem;
+  color: var(--primary);
+}
+
+.markAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--secondary);
+  cursor: pointer;
+}
+
+.markAll:hover {
+  background-color: var(--primary-soft);
+}
+
+.list {
+  max-height: min(22rem, 60dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), padding-left var(--transition-fast);
+}
+
+.item:hover {
+  padding-left: 1.2rem;
+  background-color: var(--light-bg);
+}
+
+.unread {
+  border-left-color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+.itemTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.time {
+  font-size: 0.72rem;
+}
+
+.empty {
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+}
+
+.emptyArt {
+  display: inline-flex;
+  padding: 0.9rem;
+  border: 1px dashed var(--accent);
+  border-radius: 50%;
+  color: var(--secondary);
+}
+
+.emptyTitle {
+  margin: 0.75rem 0 0.2rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+@keyframes ring {
+
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+
+  4%,
+  12% {
+    transform: rotate(12deg);
+  }
+
+  8%,
+  16% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ringing,
+  .trigger:hover .icon,
+  .panel {
+    animation: none;
+  }
+
+  .item {
+    transition: none;
+  }
+}

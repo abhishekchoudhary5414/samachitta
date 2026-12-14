@@ -1,0 +1,71 @@
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.rings {
+  stroke: var(--secondary);
+  stroke-width: 1;
+  opacity: 0.55;
+  transform-origin: 200px 100px;
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.sun {
+  fill: var(--accent);
+}
+
+.line {
+  stroke: var(--secondary);
+  stroke-width: 1.25;
+}
+
+.hill {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.trail {
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-dasharray: 2 8;
+}
+
+.node {
+  fill: var(--background);
+  stroke: var(--primary);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.3s ease, transform 0.3s ease;
+}
+
+/* The open pillar highlights its stop on the path, with no JavaScript. */
+[data-visual]:has([data-pillar="presence"][open]) .presence,
+[data-visual]:has([data-pillar="intention"][open]) .intention,
+[data-visual]:has([data-pillar="growth"][open]) .growth {
+  fill: var(--primary);
+  transform: scale(1.5);
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.07);
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rings {
+    animation: none;
+  }
+
+  .node {
+    transition: none;
+  }
+}

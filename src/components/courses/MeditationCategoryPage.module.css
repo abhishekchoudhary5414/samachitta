@@ -1,0 +1,299 @@
+.breadcrumbBar {
+  background-color: var(--light-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.breadcrumbInner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.breadcrumbInner a:hover {
+  color: var(--primary);
+}
+
+.breadcrumbInner span {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.hero {
+  background: linear-gradient(160deg, var(--background) 0%, var(--light-bg) 55%, var(--accent-soft) 100%);
+  padding: 4.5rem 0;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.heroTitle {
+  font-size: clamp(2.2rem, 4vw, 3.35rem);
+  margin-bottom: 1.1rem;
+}
+
+.heroDesc {
+  font-size: 1.06rem;
+  color: var(--text-muted);
+  line-height: 1.75;
+  margin-bottom: 1.75rem;
+}
+
+.statsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.statItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.heroImageWrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.heroImage {
+  object-fit: cover;
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.aboutCard {
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+}
+
+.aboutIcon {
+  color: var(--primary);
+  margin-bottom: 0.85rem;
+}
+
+.aboutCard h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.6rem;
+}
+
+.aboutCard p {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.topicsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.topicCard {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.topicImageWrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.topicImage {
+  object-fit: cover;
+}
+
+.topicBody {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.topicBody h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+
+.topicBody p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  flex: 1;
+}
+
+.topicLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2.25rem;
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill,
+.pillActive {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  font-size: 0.86rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  color: var(--text-light);
+  cursor: pointer;
+}
+
+.pillActive {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--background);
+  border-color: transparent;
+}
+
+.sortSelect {
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  font-size: 0.88rem;
+}
+
+.courseGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+
+.benefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.benefitCard {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+}
+
+.benefitIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.benefitCard h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.45rem;
+}
+
+.benefitCard p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.finalCta {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--background);
+  padding: 5rem 0;
+  text-align: center;
+}
+
+.finalCtaInner {
+  max-width: 700px;
+}
+
+.finalCtaInner h2 {
+  color: var(--background);
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  margin-bottom: 0.85rem;
+}
+
+.finalCtaInner p {
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 2rem;
+}
+
+.ctaLightBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.85rem;
+  border-radius: var(--radius-full);
+  background-color: var(--background);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .heroGrid,
+  .aboutGrid,
+  .courseGrid,
+  .benefitsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .topicsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .heroGrid,
+  .aboutGrid,
+  .topicsGrid,
+  .courseGrid,
+  .benefitsGrid {
+    grid-template-columns: 1fr;
+  }
+}

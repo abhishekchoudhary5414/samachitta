@@ -1,0 +1,320 @@
+/*
+  Tokens used from global.css:
+    --background --foreground --primary --secondary --accent
+    --light-bg --border --text-light --text-muted
+    --primary-soft --radius-sm --transition-fast --font-heading
+
+  --glass-bg and --glass-border are assumed names for the glass tokens;
+  each has a fallback built from the core colors. Rename to match global.css.
+*/
+
+/* Wrapper is layout-neutral: the bar, backdrop and sidebar stay direct
+   layout children of the parent, exactly as before. */
+.root {
+  --sidebar-w: 16.25rem;
+  --sidebar-w-collapsed: 4.875rem;
+  --bar-h: 3.75rem;
+  --glass: var(--glass-bg, color-mix(in srgb, var(--background) 82%, transparent));
+  --shadow: color-mix(in srgb, var(--primary) 18%, transparent);
+
+  display: contents;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+}
+
+.iconBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--primary);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.iconBtn:hover {
+  background-color: var(--primary-soft);
+  border-color: var(--accent);
+}
+
+.brand:focus-visible,
+.iconBtn:focus-visible,
+.navBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
+  height: 100vh;
+  height: 100dvh;
+  padding: 1.5rem 1rem 1rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--background);
+  border-right: 1px solid var(--border);
+  transition: width var(--transition-fast);
+}
+
+.art {
+  position: absolute;
+  z-index: -1;
+  right: -3.5rem;
+  bottom: 3.5rem;
+  width: 12rem;
+  color: var(--accent);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+  padding: 0 0.25rem;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.groupLabel {
+  padding: 0 0.85rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+/* ---------- Navigation buttons ---------- */
+
+.navBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.85rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-light);
+  text-align: left;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.navBtn svg {
+  flex: none;
+}
+
+/* Active marker */
+.navBtn::before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: 0;
+  width: 3px;
+  background: var(--primary);
+  border-radius: 0 3px 3px 0;
+  transform: scaleY(0);
+  transition: transform var(--transition-fast);
+}
+
+.navBtn:hover {
+  color: var(--primary);
+  background-color: var(--light-bg);
+}
+
+.navBtn.isActive {
+  font-weight: 600;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+.navBtn.isActive::before {
+  transform: scaleY(1);
+}
+
+.logoutBtn {
+  margin-top: 1rem;
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+/* ---------- Mobile bar / backdrop (hidden on desktop) ---------- */
+
+.mobileBar,
+.backdrop {
+  display: none;
+}
+
+/* ---------- Desktop: collapsed state ---------- */
+
+@media (min-width: 961px) {
+  .collapsed {
+    width: var(--sidebar-w-collapsed);
+  }
+
+  /* Labels stay available to screen readers when the sidebar is collapsed. */
+  .collapsed .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .collapsed .topRow {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .collapsed .navBtn {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .collapsed .group+.group {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .collapsed .art {
+    display: none;
+  }
+}
+
+@media (max-height: 40rem) {
+  .art {
+    display: none;
+  }
+}
+
+/* ---------- Tablet and mobile: slide-in menu ---------- */
+
+@media (max-width: 960px) {
+  .mobileBar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--bar-h);
+    padding: 0 1.25rem;
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: var(--bar-h) 0 0 0;
+    z-index: 30;
+    display: block;
+    padding: 0;
+    background: color-mix(in srgb, var(--foreground) 38%, transparent);
+    border: 0;
+    animation: fade-in var(--transition-fast) both;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: var(--bar-h);
+    bottom: 0;
+    left: 0;
+    z-index: 35;
+    width: min(86vw, 20rem);
+    height: auto;
+    padding-top: 1.25rem;
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.28s ease, visibility 0s linear 0.28s;
+  }
+
+  .mobileOpen {
+    transform: none;
+    visibility: visible;
+    box-shadow: 0 0 48px -12px var(--shadow);
+    transition: transform 0.28s ease, visibility 0s;
+  }
+
+  .topRow {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sidebar,
+  .mobileOpen {
+    transition: none;
+  }
+
+  .backdrop {
+    animation: none;
+  }
+
+  .navBtn,
+  .navBtn::before,
+  .iconBtn {
+    transition: none;
+  }
+}

@@ -1,0 +1,90 @@
+"use client";
+
+import { Bell, Mail } from "lucide-react";
+import type { AdminTab } from "./AdminSidebar";
+import styles from "./AdminHeader.module.css";
+
+const TAB_TITLES: Record<AdminTab, string> = {
+  overview: "Dashboard",
+  courses: "All courses",
+  bookings: "Bookings",
+  orders: "Orders & payments",
+  customers: "Customers",
+  leads: "Lead Magnet Data",
+  contacts: "Contact Data",
+  clicks: "WhatsApp & Email Logs",
+  notifications: "Notifications",
+  email: "Email & SMTP",
+  assessments: "Assessments & Scores",
+};
+
+const formatCount = (n: number) => n.toLocaleString("en-US");
+
+/** Faint decorative rings that sit behind the right-hand controls. */
+function HeaderArt() {
+  return (
+    <svg
+      className={styles.art}
+      viewBox="0 0 120 120"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="60" cy="60" r="58" strokeDasharray="2 5" />
+      <circle cx="60" cy="60" r="44" />
+      <circle cx="60" cy="60" r="30" />
+      <circle cx="60" cy="60" r="16" />
+    </svg>
+  );
+}
+
+export default function AdminHeader({
+  activeTab,
+  subscribersCount,
+  messagesCount,
+}: {
+  activeTab: AdminTab;
+  subscribersCount: number;
+  messagesCount: number;
+}) {
+  const subscribersLabel = subscribersCount === 1 ? "subscriber" : "subscribers";
+  const messagesLabel = `${formatCount(messagesCount)} contact ${messagesCount === 1 ? "message" : "messages"
+    }`;
+
+  return (
+    <header className={styles.header}>
+      <HeaderArt />
+
+      {/* key re-runs the short entrance when the section changes */}
+      <h1 key={activeTab} className={styles.title}>
+        {TAB_TITLES[activeTab]}
+      </h1>
+
+      <div className={styles.right}>
+        <span className={styles.badge}>
+          <Mail size={14} aria-hidden="true" />
+          <span>
+            {formatCount(subscribersCount)}
+            <span className={styles.badgeText}> {subscribersLabel}</span>
+          </span>
+        </span>
+
+        <button
+          type="button"
+          className={styles.notifBtn}
+          aria-label={messagesLabel}
+          title={messagesLabel}
+        >
+          <Bell size={18} aria-hidden="true" />
+          {messagesCount > 0 && (
+            <span className={styles.notifCount} aria-hidden="true">
+              {messagesCount > 99 ? "99+" : messagesCount}
+            </span>
+          )}
+        </button>
+      </div>
+    </header>
+  );
+}

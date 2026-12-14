@@ -1,0 +1,110 @@
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.statCard {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.statCard span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.statCard strong {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 2.2rem;
+  color: var(--primary);
+}
+
+.panel {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+}
+
+.panel h2 {
+  font-size: 1.45rem;
+  margin-bottom: 1.25rem;
+}
+
+.courseGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.courseCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.metaText {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.progressBar {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--light-bg);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+.empty a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.profileBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .statsGrid,
+  .courseGrid {
+    grid-template-columns: 1fr;
+  }
+}

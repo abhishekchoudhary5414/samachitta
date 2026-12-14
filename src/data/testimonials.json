@@ -1,0 +1,64 @@
+{
+  "section": {
+    "eyebrow": "REAL STORIES, REAL GROWTH",
+    "title": "Stories of Transformation & Inner Growth",
+    "description": "Discover how our meditation and manifestation programs are helping people build mindful habits, explore personal growth, and create more intentional everyday experiences.",
+    "autoplay": true,
+    "autoplayInterval": 5000,
+    "showRatingSummary": false
+  },
+  "testimonials": [
+    {
+      "id": "testimonial-001",
+      "name": "Sarah M.",
+      "location": "Austin, Texas",
+      "course": "Meditation for Beginners",
+      "rating": 5,
+      "title": "A Beautiful Way to Start My Mindfulness Journey",
+      "review": "[Sample Placeholder] Before joining this course, I struggled to make meditation part of my daily routine. The guided sessions made it easier to get started, and I now enjoy having a few quiet minutes for myself each morning.",
+      "isVerified": false,
+      "isPlaceholder": true,
+      "isPublished": true,
+      "displayOrder": 1
+    },
+    {
+      "id": "testimonial-002",
+      "name": "Emily R.",
+      "location": "Los Angeles, California",
+      "course": "Manifestation Mastery",
+      "rating": 5,
+      "title": "A More Intentional Approach to My Goals",
+      "review": "[Sample Placeholder] The visualization and journaling exercises helped me become more intentional about my goals and daily habits without feeling overwhelmed.",
+      "isVerified": false,
+      "isPlaceholder": true,
+      "isPublished": true,
+      "displayOrder": 2
+    },
+    {
+      "id": "testimonial-003",
+      "name": "Michael T.",
+      "location": "New York, New York",
+      "course": "Breathwork for Calm & Focus",
+      "rating": 5,
+      "title": "Practical and Easy to Follow",
+      "review": "[Sample Placeholder] I appreciated the simple lessons and guided breathing exercises. They gave me a practical way to incorporate mindful breaks into my workday.",
+      "isVerified": false,
+      "isPlaceholder": true,
+      "isPublished": true,
+      "displayOrder": 3
+    },
+    {
+      "id": "testimonial-004",
+      "name": "Claire H.",
+      "location": "Chicago, Illinois",
+      "course": "Self-Love & Personal Growth",
+      "rating": 5,
+      "title": "Supportive, Grounded Guidance",
+      "review": "[Sample Placeholder] The weekly reflections and loving-kindness practices helped me set healthier boundaries and approach myself with more patience.",
+      "isVerified": false,
+      "isPlaceholder": true,
+      "isPublished": true,
+      "displayOrder": 4
+    }
+  ]
+}

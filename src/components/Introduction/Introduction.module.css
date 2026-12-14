@@ -1,0 +1,112 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--light-bg);
+}
+
+/* Faint ripple pattern behind the content */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 0 100%,
+      transparent 0 3.4rem,
+      var(--accent-soft) 3.4rem calc(3.4rem + 1px));
+  mask-image: radial-gradient(circle at 0 100%, var(--foreground), transparent 60%);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.content .title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--primary);
+}
+
+.lead,
+.paragraph {
+  max-width: 60ch;
+  margin-bottom: 1.25rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.lead {
+  font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem);
+  color: var(--text-light);
+}
+
+.paragraph {
+  font-size: 1.02rem;
+  color: var(--text-muted);
+}
+
+.content .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  margin-top: 0.75rem;
+}
+
+.cta svg {
+  transition: transform 0.25s ease;
+}
+
+.cta:hover svg,
+.cta:focus-visible svg {
+  transform: translateX(4px);
+}
+
+.content .cta:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.visual {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: linear-gradient(170deg, var(--accent-soft), var(--background) 55%);
+  border: 1px solid var(--border);
+  border-radius: 14rem 14rem var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .visual {
+    width: 100%;
+    max-width: 34rem;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .visual {
+    border-radius: 8rem 8rem var(--radius-md) var(--radius-md);
+  }
+
+  .content .cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta svg {
+    transition: none;
+  }
+}

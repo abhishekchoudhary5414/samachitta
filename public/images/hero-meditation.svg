@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4eef6"/>
+      <stop offset="55%" stop-color="#e2b8e6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fcfafd"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#e2b8e6" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#7a3b69" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="620" cy="360" r="280" fill="url(#sun)"/>
+  <path d="M0 540 Q300 460 600 520 T1200 490 L1200 800 L0 800 Z" fill="#7a3b69" fill-opacity="0.16"/>
+  <path d="M0 610 Q360 540 720 600 T1200 570 L1200 800 L0 800 Z" fill="#3b0a45" fill-opacity="0.14"/>
+  <g transform="translate(620 510)" fill="#3b0a45" fill-opacity="0.45">
+    <circle cx="0" cy="-95" r="24"/>
+    <path d="M-42 -55 C-30 -72 30 -72 42 -55 L58 10 C40 28 -40 28 -58 10 Z"/>
+    <ellipse cx="0" cy="24" rx="76" ry="18"/>
+  </g>
+</svg>

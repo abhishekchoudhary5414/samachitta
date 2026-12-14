@@ -1,0 +1,1116 @@
+{
+  "categories": [
+    {
+      "id": "meditation-mindfulness",
+      "name": "Meditation & Mindfulness",
+      "slug": "meditation-mindfulness",
+      "tagline": "Find Your Calm.",
+      "description": "Cultivate daily stillness, regulate your nervous system, and build a sustainable meditation practice for modern life.",
+      "image": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80",
+      "icon": "Flower2",
+      "topics": [
+        "Meditation for Beginners",
+        "Mindfulness Mastery",
+        "Deep Relaxation & Sleep",
+        "Breathwork & Inner Balance"
+      ],
+      "seo": {
+        "metaTitle": "Meditation & Mindfulness Courses Online | Serena Path",
+        "metaDescription": "Explore online meditation, breathwork, mindfulness, and deep sleep courses for US learners."
+      }
+    },
+    {
+      "id": "manifestation-abundance",
+      "name": "Manifestation & Abundance",
+      "slug": "manifestation-abundance",
+      "tagline": "Create Your Vision.",
+      "description": "Align your mindset, daily habits, and intentional visualization practices to create meaningful forward momentum.",
+      "image": "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=900&q=80",
+      "icon": "Sparkles",
+      "topics": [
+        "Manifest Your Dreams",
+        "Gratitude & Positive Mindset",
+        "Law of Attraction",
+        "Visualization & Affirmations"
+      ],
+      "seo": {
+        "metaTitle": "Manifestation & Abundance Courses Online | Serena Path",
+        "metaDescription": "Learn grounded manifestation, Law of Attraction, gratitude, and visualization in our online courses."
+      }
+    },
+    {
+      "id": "personal-growth",
+      "name": "Personal Growth & Self-Love",
+      "slug": "personal-growth",
+      "tagline": "Become Your Best Self.",
+      "description": "Strengthen self-compassion, set healthy boundaries, and deepen emotional awareness for lasting personal transformation.",
+      "image": "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=900&q=80",
+      "icon": "Heart",
+      "topics": [
+        "Self-Love Journey",
+        "Self-Confidence & Self-Worth",
+        "Emotional Awareness",
+        "Ultimate Personal Transformation"
+      ],
+      "seo": {
+        "metaTitle": "Personal Growth & Self-Love Courses Online | Serena Path",
+        "metaDescription": "Discover online courses in self-love, confidence, emotional awareness, and personal transformation."
+      }
+    }
+  ],
+  "courses": [
+    {
+      "id": "course-001",
+      "title": "Meditation for Beginners",
+      "slug": "meditation-for-beginners",
+      "category": "meditation-mindfulness",
+      "subcategory": "Meditation for Beginners",
+      "thumbnail": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80",
+      "format": "Self-paced",
+      "shortDescription": "Start your mindfulness journey with simple, approachable daily meditation practices.",
+      "description": "A beginner-friendly meditation program designed to introduce mindfulness, breathing techniques, and a sustainable 10-minute daily meditation habit.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 29,
+        "currency": "USD",
+        "originalAmount": 49,
+        "discount": 41
+      },
+      "duration": "7 Days",
+      "totalLessons": 12,
+      "level": "Beginner",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "12 guided video & audio sessions",
+        "Foundational breathwork exercises",
+        "Daily 10-minute mindfulness practices",
+        "Downloadable reflection workbook"
+      ],
+      "learningOutcomes": [
+        "Understand meditation fundamentals without overwhelm",
+        "Develop a consistent 10-minute daily meditation routine",
+        "Practice 3 foundational breathing techniques for calm"
+      ],
+      "requirements": [
+        "No prior meditation experience needed",
+        "A quiet spot to sit for 10 minutes a day"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Foundations of Stillness",
+          "lessons": [
+            {
+              "title": "Understanding Meditation",
+              "type": "video",
+              "duration": "8 Minutes",
+              "isPreview": true
+            },
+            {
+              "title": "Preparing Your Meditation Space",
+              "type": "video",
+              "duration": "10 Minutes",
+              "isPreview": false
+            },
+            {
+              "title": "Working Gently with a Wandering Mind",
+              "type": "audio",
+              "duration": "12 Minutes",
+              "isPreview": false
+            }
+          ]
+        },
+        {
+          "title": "Module 2: Breath & Daily Rhythm",
+          "lessons": [
+            {
+              "title": "Box Breathing for Instant Grounding",
+              "type": "video",
+              "duration": "9 Minutes",
+              "isPreview": false
+            },
+            {
+              "title": "Building Your 7-Day Habit",
+              "type": "workbook",
+              "duration": "15 Minutes",
+              "isPreview": false
+            }
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What if I can't stop thinking during meditation?",
+          "answer": "Having thoughts is completely normal. You will learn how to observe thoughts gently and return to your breath without judgment."
+        },
+        {
+          "question": "How long do I have access to this course?",
+          "answer": "You receive lifetime access to all lessons and future updates."
+        }
+      ],
+      "isFeatured": true,
+      "isPopular": true,
+      "isPublished": true,
+      "createdAt": "2026-01-10",
+      "seo": {
+        "metaTitle": "Meditation for Beginners Online Course",
+        "metaDescription": "Learn meditation fundamentals with guided sessions and simple mindfulness exercises.",
+        "keywords": [
+          "Meditation for Beginners",
+          "Online Meditation Courses",
+          "Guided Meditation Classes"
+        ]
+      }
+    },
+    {
+      "id": "course-006",
+      "title": "Breathwork for Calm & Focus",
+      "slug": "breathwork-calm-focus",
+      "category": "meditation-mindfulness",
+      "subcategory": "Breathwork & Inner Balance",
+      "thumbnail": "https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80",
+      "format": "Self-paced",
+      "shortDescription": "Explore guided breathing practices designed to support relaxation, mindfulness, and focused attention.",
+      "description": "A structured, beginner-friendly breathwork course with 8 practical classes, guided audio sessions, and daily exercises to help you build a calm, consistent breathing routine.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation, breathwork, and mindset coaching."
+      },
+      "pricing": {
+        "type": "free",
+        "amount": 0,
+        "currency": "USD"
+      },
+      "duration": "21 Days",
+      "totalLessons": 8,
+      "level": "Beginner",
+      "language": "English",
+      "accessType": "Free Access",
+      "features": [
+        "8 step-by-step guided video & audio classes",
+        "Audio breathing exercises for daily resets",
+        "Practical posture and pacing demonstrations",
+        "Downloadable daily practice tracker",
+        "Desk-friendly 5-minute focus routines",
+        "Self-paced progress tracking in your dashboard"
+      ],
+      "learningOutcomes": [
+        "Understand the fundamentals of conscious breathing",
+        "Learn practical breathing techniques you can use anytime",
+        "Develop better awareness of your natural breathing patterns",
+        "Practice gentle breathing exercises that support relaxation",
+        "Build a consistent, sustainable daily breathwork routine",
+        "Use mindful breathing to return attention to the present task"
+      ],
+      "benefits": [
+        {
+          "title": "Calm & Relaxation",
+          "description": "Learn gentle breathing practices that support relaxation during busy days."
+        },
+        {
+          "title": "Focus & Awareness",
+          "description": "Practice returning your attention to the present moment with simple breath anchors."
+        },
+        {
+          "title": "Mindfulness",
+          "description": "Build a stronger connection with your breathing and present experience."
+        },
+        {
+          "title": "Daily Habits",
+          "description": "Establish a practical 5–10 minute routine that fits naturally into everyday life."
+        },
+        {
+          "title": "Self-Awareness",
+          "description": "Become more conscious of habitual breathing patterns throughout your workday."
+        }
+      ],
+      "audience": [
+        "Beginners exploring breathwork for the first time",
+        "Busy professionals seeking short, mindful breaks between meetings",
+        "Students and creatives looking to support focus and awareness",
+        "Anyone wanting a simple, daily relaxation routine",
+        "Meditation practitioners who want to deepen their breathing practice"
+      ],
+      "safetyNote": "Breathwork should always feel comfortable and unforced. If you are pregnant, have a respiratory or cardiovascular condition, or experience dizziness or discomfort, pause the exercise, return to normal breathing, and consult a qualified healthcare professional before continuing.",
+      "requirements": [
+        "No prior breathwork or meditation experience required",
+        "Comfortable clothing and a quiet place to sit",
+        "Internet connection for video and audio streaming",
+        "Headphones recommended for guided audio sessions"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Introduction to Breathwork",
+          "description": "Understand the connection between breathing, mindfulness, and everyday well-being. Learn how to approach breathwork safely and notice your natural breathing patterns.",
+          "duration": "18 Minutes",
+          "lessons": [
+            {
+              "title": "Class 1: Understanding the Power of Breath",
+              "type": "video",
+              "duration": "10 Minutes",
+              "isPreview": true,
+              "description": "An approachable introduction to conscious breathing, natural breath patterns, and how breathwork connects to mindfulness.",
+              "whatThisClassProvides": [
+                "Introduction to breathwork fundamentals",
+                "Understanding natural breathing patterns",
+                "The connection between breathing and mindfulness",
+                "Common everyday breathing habits"
+              ],
+              "howItHelps": "Develop awareness of your breathing patterns and understand how conscious breathing can become part of a mindful daily routine.",
+              "activity": "Observe your natural breathing for 5 quiet minutes without trying to change it."
+            },
+            {
+              "title": "Class 2: Preparing for Your Breathwork Practice",
+              "type": "video",
+              "duration": "8 Minutes",
+              "isPreview": false,
+              "description": "Set up a comfortable practice space, align your posture, and learn basic guidelines for safe, relaxed sessions.",
+              "whatThisClassProvides": [
+                "Choosing a comfortable practice environment",
+                "Posture and seated body positioning",
+                "Preparing for a guided breathing session",
+                "Basic comfort and pacing guidelines"
+              ],
+              "howItHelps": "Helps you create a comfortable, consistent environment for your daily breathwork practice.",
+              "activity": "Set up your seated posture and practice 3 slow, unforced breaths."
+            }
+          ]
+        },
+        {
+          "title": "Module 2: Foundational Breathing Techniques",
+          "description": "Explore beginner-friendly breathing practices and learn how to perform them with steady awareness.",
+          "duration": "22 Minutes",
+          "lessons": [
+            {
+              "title": "Class 3: Diaphragmatic Breathing",
+              "type": "video",
+              "duration": "12 Minutes",
+              "isPreview": false,
+              "description": "Learn belly-centered diaphragmatic breathing with a step-by-step guided demonstration.",
+              "whatThisClassProvides": [
+                "Introduction to diaphragmatic breathing",
+                "Step-by-step guided demonstration",
+                "Gentle 5-minute breathing practice",
+                "Common posture and tension mistakes to avoid"
+              ],
+              "howItHelps": "Introduces a more conscious, comfortable breathing pattern that supports relaxation.",
+              "activity": "Place one hand on your abdomen and practice 8 slow diaphragmatic breaths."
+            },
+            {
+              "title": "Class 4: Box Breathing",
+              "type": "exercise",
+              "duration": "10 Minutes",
+              "isPreview": false,
+              "description": "Practice the four-part equal-ratio breathing pattern for structured mindful pauses.",
+              "whatThisClassProvides": [
+                "Introduction to the four-part breathing pattern",
+                "Guided 4-4-4-4 pacing practice",
+                "Adjusting breath counts for comfort",
+                "Practical everyday applications"
+              ],
+              "howItHelps": "Provides a structured breathing exercise you can use as a mindful pause during your day.",
+              "activity": "Complete 4 rounds of comfortable Box Breathing before starting a focused task."
+            }
+          ]
+        },
+        {
+          "title": "Module 3: Breathing for Calm & Relaxation",
+          "description": "Use gentle, extended-exhale breathing and mindful awareness to unwind.",
+          "duration": "22 Minutes",
+          "lessons": [
+            {
+              "title": "Class 5: Gentle Breathing for Relaxation",
+              "type": "audio",
+              "duration": "10 Minutes",
+              "isPreview": false,
+              "description": "A calming guided audio session using slightly longer, unforced exhales.",
+              "whatThisClassProvides": [
+                "Guided extended-exhale audio practice",
+                "Pacing cues for effortless relaxation",
+                "Evening wind-down adaptation"
+              ],
+              "howItHelps": "Supports a calm transition between busy work hours and personal rest.",
+              "activity": "Listen to the 10-minute audio session in a quiet seated or reclined position."
+            },
+            {
+              "title": "Class 6: Mindful Breathing Meditation",
+              "type": "audio",
+              "duration": "12 Minutes",
+              "isPreview": false,
+              "description": "Combine natural breath awareness with present-moment meditation.",
+              "whatThisClassProvides": [
+                "Combining breath awareness with meditation",
+                "Techniques for gently returning from distraction",
+                "12-minute guided audio meditation"
+              ],
+              "howItHelps": "Builds steady present-moment attention without forcing your breath.",
+              "activity": "Practice 10 minutes of silent breath observation after the audio ends."
+            }
+          ]
+        },
+        {
+          "title": "Module 4: Breathing for Focus & Awareness",
+          "description": "Integrate mindful breathing into your workday and build a lasting daily routine.",
+          "duration": "20 Minutes",
+          "lessons": [
+            {
+              "title": "Class 7: Focused Breathing Practice",
+              "type": "video",
+              "duration": "10 Minutes",
+              "isPreview": false,
+              "description": "Use a 3-minute breath reset to return your attention to the task in front of you.",
+              "whatThisClassProvides": [
+                "Desk-friendly 3-minute focus reset",
+                "Using breath as an attention anchor",
+                "Transitioning between meetings mindfully"
+              ],
+              "howItHelps": "Gives you a practical tool to return your attention to the present task.",
+              "activity": "Try the 3-minute focus reset right before your next work block."
+            },
+            {
+              "title": "Class 8: Building Your Daily Breathwork Routine",
+              "type": "workbook",
+              "duration": "10 Minutes",
+              "isPreview": false,
+              "description": "Design a realistic, sustainable daily breathwork habit that fits your schedule.",
+              "whatThisClassProvides": [
+                "21-day habit-building framework",
+                "Morning, midday, and evening routine templates",
+                "Downloadable practice tracker"
+              ],
+              "howItHelps": "Helps you turn what you learned into a consistent, low-pressure daily habit.",
+              "activity": "Choose one 5-minute anchor time in your daily schedule for the next 7 days."
+            }
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What is the Breathwork for Calm & Focus course?",
+          "answer": "It is a structured, beginner-friendly course with 4 modules and 8 classes teaching foundational breathing techniques, guided audio practices, and daily focus resets."
+        },
+        {
+          "question": "Is this course suitable for beginners?",
+          "answer": "Yes. Every class is designed for beginners with clear step-by-step demonstrations and comfortable pacing."
+        },
+        {
+          "question": "How many classes are included?",
+          "answer": "The course includes 8 individual classes organized across 4 modules."
+        },
+        {
+          "question": "Do I need previous meditation or breathwork experience?",
+          "answer": "No prior experience is needed. You will start with basic breath awareness and posture."
+        },
+        {
+          "question": "Are guided audio sessions included?",
+          "answer": "Yes, guided audio sessions are included alongside video demonstrations and a practice workbook."
+        },
+        {
+          "question": "Can I access the course on my mobile phone?",
+          "answer": "Yes, you can stream all lessons and audio practices on mobile, tablet, or desktop."
+        },
+        {
+          "question": "What should I do if a breathing exercise feels uncomfortable?",
+          "answer": "Stop the exercise immediately, return to your natural breathing rhythm, and rest. Breathwork should always feel gentle and unforced."
+        }
+      ],
+      "isFeatured": false,
+      "isPopular": true,
+      "isPublished": true,
+      "createdAt": "2026-02-05",
+      "seo": {
+        "metaTitle": "Breathwork for Calm & Focus | Online Breathwork Course",
+        "metaDescription": "Explore guided breathwork classes and mindfulness practices designed to support relaxation and focused attention.",
+        "keywords": [
+          "Breathwork Course Online",
+          "Breathing Exercises",
+          "Breathwork for Beginners",
+          "Mindful Breathing"
+        ]
+      }
+    },
+    {
+      "id": "course-008",
+      "title": "Deep Sleep & Evening Unwind",
+      "slug": "deep-sleep-evening-unwind",
+      "category": "meditation-mindfulness",
+      "subcategory": "Deep Relaxation & Sleep",
+      "thumbnail": "https://images.unsplash.com/photo-1511295742362-92c96b1cf484?auto=format&fit=crop&w=800&q=80",
+      "format": "Self-paced",
+      "shortDescription": "Release the day's tension with guided body scans and calming evening audio.",
+      "description": "A gentle 14-day evening program designed to help you transition from busy workdays into restful, uninterrupted stillness.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 49,
+        "currency": "USD",
+        "originalAmount": 79,
+        "discount": 38
+      },
+      "duration": "14 Days",
+      "totalLessons": 14,
+      "level": "Beginner",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "14 evening audio body scans",
+        "Screen-free wind-down checklist"
+      ],
+      "learningOutcomes": [
+        "Release physical tension before bed",
+        "Establish a calming 15-minute evening routine"
+      ],
+      "requirements": [
+        "Headphones or bedside speaker"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Letting Go of the Day",
+          "lessons": [
+            {
+              "title": "Progressive Relaxation Body Scan",
+              "type": "audio",
+              "duration": "18 Minutes",
+              "isPreview": true
+            }
+          ]
+        }
+      ],
+      "faqs": [],
+      "isFeatured": false,
+      "isPopular": true,
+      "isPublished": true,
+      "createdAt": "2026-02-14",
+      "seo": {
+        "metaTitle": "Deep Sleep & Evening Unwind Meditation Course",
+        "metaDescription": "Calm your mind at night with guided body scans and evening relaxation audio.",
+        "keywords": [
+          "Sleep Meditation Course",
+          "Guided Meditation Classes"
+        ]
+      }
+    },
+    {
+      "id": "course-002",
+      "title": "Manifestation Mastery",
+      "slug": "manifestation-mastery",
+      "category": "manifestation-abundance",
+      "subcategory": "Manifest Your Dreams",
+      "thumbnail": "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=800&q=80",
+      "format": "Live",
+      "shortDescription": "A 6-week live online course with 24 interactive sessions to align your mindset, emotions, and daily habits with your highest intentions.",
+      "description": "A comprehensive 6-week live online program (24 interactive classes) designed to help you clarify your vision, release limiting beliefs, and cultivate a grounded, intentional manifestation practice with live instructor guidance.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 149,
+        "currency": "USD",
+        "originalAmount": 199,
+        "discount": 25
+      },
+      "duration": "6 Weeks",
+      "totalLessons": 24,
+      "level": "Intermediate",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "24 structured video & audio lessons",
+        "Guided visualization meditations",
+        "Limiting-belief reframing workbook",
+        "Weekly intention check-in prompts"
+      ],
+      "learningOutcomes": [
+        "Clarify your core values and personal intentions",
+        "Identify and reframe subconscious limiting beliefs",
+        "Establish a consistent daily visualization and journaling ritual"
+      ],
+      "requirements": [
+        "A journal or notebook for daily reflection",
+        "20 minutes per day for lessons and practice"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Clarity & Intention Setting (Classes 1–6)",
+          "description": "Establish your foundation with live intention mapping, values alignment, and daily journaling.",
+          "duration": "Week 1–2 • 6 Live Classes",
+          "lessons": [
+            {
+              "title": "Class 1: The Practice of Intentional Living",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": true,
+              "description": "Live orientation introducing grounded manifestation and how daily attention shapes your choices.",
+              "whatThisClassProvides": ["Live group welcome", "Intention-setting framework", "Clarity worksheet"],
+              "howItHelps": "Establishes a realistic, grounded starting point for your 6-week journey.",
+              "activity": "Write 3 core intentions for the next 90 days."
+            },
+            {
+              "title": "Class 2: Defining Your Core Values",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Separate authentic personal desires from external expectations.",
+              "whatThisClassProvides": ["Values audit exercise", "Live Q&A", "Reflection prompts"],
+              "howItHelps": "Ensures your goals align with what genuinely matters to you.",
+              "activity": "Rank your top 5 personal values."
+            },
+            {
+              "title": "Class 3: Vision Mapping & Life Design",
+              "type": "workbook",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Translate broad wishes into clear, actionable life pillars.",
+              "whatThisClassProvides": ["Vision map template", "Live guided walkthrough"],
+              "howItHelps": "Turns vague ideas into a clear, inspiring direction.",
+              "activity": "Complete your 1-page Vision Map."
+            },
+            {
+              "title": "Class 4: Morning Alignment Rituals",
+              "type": "audio",
+              "duration": "30 Minutes",
+              "isPreview": false,
+              "description": "Build a 10-minute morning routine combining breathwork and intention.",
+              "whatThisClassProvides": ["Guided morning audio", "Routine checklist"],
+              "howItHelps": "Sets a calm, intentional tone before your workday begins.",
+              "activity": "Practice the 10-minute morning ritual for 3 days."
+            },
+            {
+              "title": "Class 5: Emotional Awareness & Presence",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Notice how emotional states influence your daily decisions.",
+              "whatThisClassProvides": ["Emotional check-in tool", "Live coaching"],
+              "howItHelps": "Builds steadiness when navigating uncertainty.",
+              "activity": "Log 2 daily emotional check-ins."
+            },
+            {
+              "title": "Class 6: Module 1 Live Integration & Q&A",
+              "type": "video",
+              "duration": "60 Minutes",
+              "isPreview": false,
+              "description": "Review your Week 1–2 progress and refine your intentions with live feedback.",
+              "whatThisClassProvides": ["Live Q&A", "Peer reflection", "Next-step adjustments"],
+              "howItHelps": "Keeps you accountable and clear before moving into mindset work.",
+              "activity": "Share one key insight from your first two weeks."
+            }
+          ]
+        },
+        {
+          "title": "Module 2: Releasing Limiting Patterns (Classes 7–12)",
+          "description": "Identify subconscious resistance, reframe self-doubt, and cultivate nervous-system steadiness.",
+          "duration": "Week 3–4 • 6 Live Classes",
+          "lessons": [
+            {
+              "title": "Class 7: Spotting Subconscious Resistance",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Recognize habitual thought loops that hold you back from taking action.",
+              "whatThisClassProvides": ["Resistance pattern guide", "Live examples"],
+              "howItHelps": "Brings awareness to hidden blocks without self-judgment.",
+              "activity": "Identify one recurring limiting thought."
+            },
+            {
+              "title": "Class 8: Reframing Limiting Beliefs",
+              "type": "workbook",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Replace self-critical narratives with believable, empowering perspectives.",
+              "whatThisClassProvides": ["Belief-reframing worksheet", "Guided prompts"],
+              "howItHelps": "Builds realistic self-trust and mental flexibility.",
+              "activity": "Reframe 3 limiting beliefs into grounded statements."
+            },
+            {
+              "title": "Class 9: Nervous System Safety & Receiving",
+              "type": "audio",
+              "duration": "40 Minutes",
+              "isPreview": false,
+              "description": "Practice somatic grounding so growth feels calm rather than overwhelming.",
+              "whatThisClassProvides": ["Guided grounding audio", "Breathwork reset"],
+              "howItHelps": "Supports emotional steadiness as you step into new goals.",
+              "activity": "Complete the 15-minute grounding audio."
+            },
+            {
+              "title": "Class 10: Releasing Perfectionism & Delay",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Overcome all-or-nothing thinking with small, consistent steps.",
+              "whatThisClassProvides": ["Action-momentum framework", "Live Q&A"],
+              "howItHelps": "Helps you move forward even when conditions aren't perfect.",
+              "activity": "Take one imperfect 10-minute step toward a goal."
+            },
+            {
+              "title": "Class 11: Forgiveness & Letting Go",
+              "type": "audio",
+              "duration": "35 Minutes",
+              "isPreview": false,
+              "description": "A gentle guided meditation for releasing past regrets and comparison.",
+              "whatThisClassProvides": ["Guided letting-go meditation", "Journal prompt"],
+              "howItHelps": "Frees up mental energy for present-moment focus.",
+              "activity": "Write a brief letting-go reflection."
+            },
+            {
+              "title": "Class 12: Module 2 Live Integration & Q&A",
+              "type": "video",
+              "duration": "60 Minutes",
+              "isPreview": false,
+              "description": "Live coaching session to troubleshoot mindset blocks.",
+              "whatThisClassProvides": ["Live hot-seat coaching", "Group Q&A"],
+              "howItHelps": "Solidifies your mindset shifts.",
+              "activity": "Review your reframed beliefs."
+            }
+          ]
+        },
+        {
+          "title": "Module 3: Visualization & Aligned Action (Classes 13–18)",
+          "description": "Combine mental rehearsal, grounded affirmations, and daily habit architecture.",
+          "duration": "Week 5 • 6 Live Classes",
+          "lessons": [
+            {
+              "title": "Class 13: Grounded Visualization Practice",
+              "type": "audio",
+              "duration": "40 Minutes",
+              "isPreview": false,
+              "description": "Use sensory-rich mental rehearsal to clarify your next chapter.",
+              "whatThisClassProvides": ["Guided visualization audio", "Visualization script"],
+              "howItHelps": "Strengthens focus and emotional connection to your goals.",
+              "activity": "Practice 10 minutes of daily visualization."
+            },
+            {
+              "title": "Class 14: Crafting Believable Affirmations",
+              "type": "workbook",
+              "duration": "40 Minutes",
+              "isPreview": false,
+              "description": "Write affirmations your mind actually believes and responds to.",
+              "whatThisClassProvides": ["Affirmation builder", "Live feedback"],
+              "howItHelps": "Makes daily affirmations feel authentic and motivating.",
+              "activity": "Write 5 personalized affirmations."
+            },
+            {
+              "title": "Class 15: Gratitude as a Daily Anchor",
+              "type": "video",
+              "duration": "40 Minutes",
+              "isPreview": false,
+              "description": "Use specific gratitude practices to shift out of scarcity.",
+              "whatThisClassProvides": ["Gratitude journal template", "Guided reflection"],
+              "howItHelps": "Cultivates contentment while working toward growth.",
+              "activity": "Record 3 specific gratitudes each evening."
+            },
+            {
+              "title": "Class 16: Aligned Habit Architecture",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Design weekly routines that naturally support your intentions.",
+              "whatThisClassProvides": ["Weekly habit planner", "Live walkthrough"],
+              "howItHelps": "Bridges inner mindset with consistent real-world action.",
+              "activity": "Schedule 3 aligned habits on your calendar."
+            },
+            {
+              "title": "Class 17: Navigating Setbacks Mindfully",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Stay centered and adaptable when plans change.",
+              "whatThisClassProvides": ["Resilience toolkit", "Live Q&A"],
+              "howItHelps": "Prevents temporary setbacks from derailing your momentum.",
+              "activity": "Apply the 3-step reset to a recent challenge."
+            },
+            {
+              "title": "Class 18: Module 3 Live Integration & Q&A",
+              "type": "video",
+              "duration": "60 Minutes",
+              "isPreview": false,
+              "description": "Live review of your visualization and habit systems.",
+              "whatThisClassProvides": ["Live coaching", "Group Q&A"],
+              "howItHelps": "Refines your daily routine for long-term consistency.",
+              "activity": "Share your weekly habit plan."
+            }
+          ]
+        },
+        {
+          "title": "Module 4: Sustaining Your Manifestation Practice (Classes 19–24)",
+          "description": "Lock in your 90-day roadmap, abundance mindset, and ongoing self-leadership.",
+          "duration": "Week 6 • 6 Live Classes",
+          "lessons": [
+            {
+              "title": "Class 19: Cultivating an Abundance Mindset",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Move from urgency and comparison to steady, open-hearted confidence.",
+              "whatThisClassProvides": ["Abundance reflection guide", "Live discussion"],
+              "howItHelps": "Supports calmer decision-making in career and life.",
+              "activity": "Complete the abundance mindset check-in."
+            },
+            {
+              "title": "Class 20: Energetic Boundaries & Focus",
+              "type": "video",
+              "duration": "45 Minutes",
+              "isPreview": false,
+              "description": "Protect your attention from distractions and draining commitments.",
+              "whatThisClassProvides": ["Boundary-setting scripts", "Focus audit"],
+              "howItHelps": "Keeps your time and energy aligned with your priorities.",
+              "activity": "Identify one boundary to practice this week."
+            },
+            {
+              "title": "Class 21: Intuitive Decision-Making",
+              "type": "audio",
+              "duration": "35 Minutes",
+              "isPreview": false,
+              "description": "Use stillness and body awareness to make clearer choices.",
+              "whatThisClassProvides": ["Guided clarity meditation", "Decision prompt"],
+              "howItHelps": "Reduces overthinking on important decisions.",
+              "activity": "Use the 10-minute clarity meditation before a decision."
+            },
+            {
+              "title": "Class 22: Your 90-Day Alignment Roadmap",
+              "type": "workbook",
+              "duration": "50 Minutes",
+              "isPreview": false,
+              "description": "Map out your next 90 days of intentions, milestones, and rituals.",
+              "whatThisClassProvides": ["90-day roadmap template", "Live planning"],
+              "howItHelps": "Gives you a clear, self-directed plan after the course ends.",
+              "activity": "Finalize your 90-day roadmap."
+            },
+            {
+              "title": "Class 23: Evening Reflection & Wind-Down",
+              "type": "audio",
+              "duration": "30 Minutes",
+              "isPreview": false,
+              "description": "Close each day with gratitude, release, and restful calm.",
+              "whatThisClassProvides": ["Evening audio meditation", "Sleep-ready checklist"],
+              "howItHelps": "Reinforces calm closure at the end of each day.",
+              "activity": "Practice the evening wind-down for 3 nights."
+            },
+            {
+              "title": "Class 24: Closing Ceremony & Live Graduation Q&A",
+              "type": "video",
+              "duration": "60 Minutes",
+              "isPreview": false,
+              "description": "Celebrate your 6-week transformation and set your ongoing practice.",
+              "whatThisClassProvides": ["Live closing meditation", "Final Q&A", "Ongoing practice guide"],
+              "howItHelps": "Leaves you confident, grounded, and ready to sustain your practice.",
+              "activity": "Write a letter to your future self 6 months from now."
+            }
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is this course self-paced?",
+          "answer": "Yes, you can move through the 6-week curriculum at your own pace with lifetime access."
+        }
+      ],
+      "isFeatured": true,
+      "isPopular": true,
+      "isPublished": true,
+      "createdAt": "2026-01-15",
+      "seo": {
+        "metaTitle": "Manifestation Mastery | Manifestation Courses Online",
+        "metaDescription": "Align your mindset, habits, and intentions with our 6-week Manifestation Mastery online course.",
+        "keywords": [
+          "Manifestation Courses Online",
+          "Law of Attraction Course",
+          "Personal Growth Programs"
+        ]
+      }
+    },
+    {
+      "id": "course-003",
+      "title": "Abundance & Wealth Mindset",
+      "slug": "abundance-wealth-mindset",
+      "category": "manifestation-abundance",
+      "subcategory": "Gratitude & Positive Mindset",
+      "thumbnail": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80",
+      "format": "Self-paced",
+      "shortDescription": "Shift from scarcity thinking to grounded confidence and open-hearted abundance.",
+      "description": "Explore how your beliefs about worthiness and security shape your daily choices, and build a calm, empowered relationship with abundance.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 99,
+        "currency": "USD",
+        "originalAmount": 149,
+        "discount": 34
+      },
+      "duration": "4 Weeks",
+      "totalLessons": 16,
+      "level": "Intermediate",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "16 mindset & meditation lessons",
+        "Abundance journaling templates",
+        "Morning gratitude audio practice"
+      ],
+      "learningOutcomes": [
+        "Recognize and soften scarcity-driven habits",
+        "Cultivate daily gratitude and grounded confidence",
+        "Align intentional goals with practical action"
+      ],
+      "requirements": [
+        "Openness to self-reflection and journaling"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Understanding Scarcity vs. Abundance",
+          "lessons": [
+            {
+              "title": "Mapping Your Current Mindset",
+              "type": "video",
+              "duration": "12 Minutes",
+              "isPreview": true
+            },
+            {
+              "title": "Gratitude as a Grounding Practice",
+              "type": "audio",
+              "duration": "15 Minutes",
+              "isPreview": false
+            }
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Does this course guarantee financial outcomes?",
+          "answer": "No—this is an educational mindset and mindfulness program focused on clarity, self-awareness, and intentional habits."
+        }
+      ],
+      "isFeatured": true,
+      "isPopular": false,
+      "isPublished": true,
+      "createdAt": "2026-01-20",
+      "seo": {
+        "metaTitle": "Abundance Mindset Course Online",
+        "metaDescription": "Cultivate a grounded abundance mindset with guided meditations and practical journaling.",
+        "keywords": [
+          "Abundance Mindset Course",
+          "Manifestation Courses Online"
+        ]
+      }
+    },
+    {
+      "id": "course-005",
+      "title": "Visualization & Affirmations Lab",
+      "slug": "visualization-affirmations-lab",
+      "category": "manifestation-abundance",
+      "subcategory": "Visualization & Affirmations",
+      "thumbnail": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+      "format": "Self-paced",
+      "shortDescription": "Use mental rehearsal and grounded affirmations to focus your daily energy.",
+      "description": "Learn how to craft believable, emotionally resonant affirmations and pair them with 10-minute visualization practices.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 49,
+        "currency": "USD"
+      },
+      "duration": "2 Weeks",
+      "totalLessons": 10,
+      "level": "Beginner",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "10 guided visualization & affirmation sessions",
+        "Custom affirmation builder worksheet"
+      ],
+      "learningOutcomes": [
+        "Write affirmations that feel authentic and grounded",
+        "Practice 10-minute daily mental rehearsal"
+      ],
+      "requirements": [
+        "None"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Grounded Visualization",
+          "lessons": [
+            {
+              "title": "Why Generic Affirmations Fall Flat",
+              "type": "video",
+              "duration": "9 Minutes",
+              "isPreview": true
+            }
+          ]
+        }
+      ],
+      "faqs": [],
+      "isFeatured": false,
+      "isPopular": false,
+      "isPublished": true,
+      "createdAt": "2026-02-01",
+      "seo": {
+        "metaTitle": "Visualization & Affirmations Online Course",
+        "metaDescription": "Learn grounded visualization and affirmation techniques for daily focus and clarity.",
+        "keywords": [
+          "Visualization Course",
+          "Manifestation Courses Online"
+        ]
+      }
+    },
+    {
+      "id": "course-004",
+      "title": "Self-Love & Personal Growth",
+      "slug": "self-love-personal-growth",
+      "category": "personal-growth",
+      "subcategory": "Self-Love Journey",
+      "thumbnail": "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80",
+      "format": "Self-paced",
+      "shortDescription": "Deepen self-compassion, set healthy boundaries, and quiet inner self-criticism.",
+      "description": "A nurturing 5-week program focused on heart-centered mindfulness, releasing perfectionism, and building an authentic relationship with yourself.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 79,
+        "currency": "USD"
+      },
+      "duration": "5 Weeks",
+      "totalLessons": 15,
+      "level": "Beginner",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "15 heart-centered meditation & coaching lessons",
+        "Boundary-setting reflection guide",
+        "Loving-kindness audio meditations"
+      ],
+      "learningOutcomes": [
+        "Practice loving-kindness and self-compassion meditations",
+        "Set compassionate, clear personal boundaries",
+        "Replace self-criticism with supportive inner dialogue"
+      ],
+      "requirements": [
+        "No prior experience required"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Heart-Centered Awareness",
+          "lessons": [
+            {
+              "title": "Meeting Yourself with Kindness",
+              "type": "video",
+              "duration": "11 Minutes",
+              "isPreview": true
+            }
+          ]
+        }
+      ],
+      "faqs": [],
+      "isFeatured": false,
+      "isPopular": true,
+      "isPublished": true,
+      "createdAt": "2026-01-25",
+      "seo": {
+        "metaTitle": "Self-Love & Personal Growth Online Course",
+        "metaDescription": "Build self-compassion and healthy boundaries with our 5-week personal growth program.",
+        "keywords": [
+          "Personal Growth Programs",
+          "Self-Love Meditation",
+          "Mindfulness Courses"
+        ]
+      }
+    },
+    {
+      "id": "course-007",
+      "title": "Ultimate Personal Transformation",
+      "slug": "ultimate-personal-transformation",
+      "category": "personal-growth",
+      "subcategory": "Ultimate Personal Transformation",
+      "thumbnail": "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=800&q=80",
+      "format": "Live",
+      "shortDescription": "An advanced 6-week immersion combining emotional awareness, stillness, and life design.",
+      "description": "Our deepest personal growth program combining live group reflection, guided meditation, and intentional habit architecture.",
+      "instructor": {
+        "name": "Elena Vance",
+        "designation": "Meditation & Manifestation Teacher",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        "bio": "Elena Vance guides individuals across the United States toward calmer, more intentional daily living through practical meditation and mindset coaching."
+      },
+      "pricing": {
+        "type": "one-time",
+        "amount": 199,
+        "currency": "USD",
+        "originalAmount": 249,
+        "discount": 20
+      },
+      "duration": "6 Weeks",
+      "totalLessons": 18,
+      "level": "Advanced",
+      "language": "English",
+      "accessType": "Lifetime Access",
+      "features": [
+        "18 in-depth video & audio practices",
+        "Live weekly Q&A sessions (US Eastern Time)"
+      ],
+      "learningOutcomes": [
+        "Build emotional awareness under pressure",
+        "Create a personal morning stillness & reflection ritual"
+      ],
+      "requirements": [
+        "Prior experience with seated meditation is helpful"
+      ],
+      "modules": [
+        {
+          "title": "Module 1: Foundations of Transformation",
+          "lessons": [
+            {
+              "title": "Aligning Values with Daily Habits",
+              "type": "video",
+              "duration": "14 Minutes",
+              "isPreview": true
+            }
+          ]
+        }
+      ],
+      "faqs": [],
+      "isFeatured": false,
+      "isPopular": false,
+      "isPublished": true,
+      "createdAt": "2026-02-10",
+      "seo": {
+        "metaTitle": "Ultimate Personal Transformation Course",
+        "metaDescription": "Deepen your emotional awareness and personal growth with our 6-week immersion.",
+        "keywords": [
+          "Online Spiritual Wellness Courses",
+          "Personal Growth Programs"
+        ]
+      }
+    }
+  ]
+}

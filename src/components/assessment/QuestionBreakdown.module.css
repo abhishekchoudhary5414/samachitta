@@ -1,0 +1,91 @@
+.section {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.heading {
+  font-size: 1.4rem;
+  color: var(--foreground);
+  margin-bottom: 1.25rem;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  text-align: left;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 0.75rem 0.75rem;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.table td {
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.category {
+  display: block;
+  font-weight: 600;
+  color: var(--foreground);
+  font-size: 0.96rem;
+  margin-bottom: 0.2rem;
+}
+
+.questionText {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.answerBadge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.scoreCol {
+  text-align: right;
+  width: 72px;
+}
+
+.scoreValue {
+  font-weight: 700;
+  color: var(--secondary);
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 1.35rem 1rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.75rem 0.45rem;
+  }
+}

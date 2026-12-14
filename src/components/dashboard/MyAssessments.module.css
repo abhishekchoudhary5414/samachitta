@@ -1,0 +1,224 @@
+.section {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  margin-top: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.titleWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.headerIcon {
+  color: var(--primary);
+  font-size: 1.5rem;
+}
+
+.heading {
+  font-size: 1.3rem;
+  color: var(--foreground);
+}
+
+.retakeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--primary);
+  color: var(--background);
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+
+.retakeLink:hover {
+  background-color: var(--secondary);
+}
+
+.linkIcon {
+  font-size: 1rem;
+}
+
+.statusText {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.errorText {
+  color: var(--error);
+  font-size: 0.95rem;
+}
+
+.emptyBox {
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.startLink {
+  padding: 0.65rem 1.35rem;
+  background-color: var(--primary);
+  color: var(--background);
+  border-radius: var(--radius-full);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.comparisonBox {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  color: var(--foreground);
+  margin-bottom: 1rem;
+}
+
+.compareIcon {
+  color: var(--primary);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.2rem;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.cardTitle {
+  font-size: 1.02rem;
+  color: var(--foreground);
+  margin-bottom: 0.3rem;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.dot {
+  color: var(--border);
+}
+
+.categoryBadge {
+  background-color: var(--primary-soft);
+  color: var(--secondary);
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.cardRight {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.scoreBox {
+  font-family: var(--font-heading), Georgia, serif;
+}
+
+.scoreValue {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.scoreMax {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.viewBtn,
+.retakeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  background-color: var(--background);
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.viewBtn:hover,
+.retakeBtn:hover {
+  border-color: var(--primary);
+  background-color: var(--light-bg);
+}
+
+.btnIcon {
+  font-size: 1rem;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--accent-soft);
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  color: var(--foreground);
+}
+
+.noteIcon {
+  font-size: 1.1rem;
+  color: var(--secondary);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}

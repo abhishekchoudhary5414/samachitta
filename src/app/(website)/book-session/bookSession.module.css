@@ -1,0 +1,327 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(3.5rem, 7vw, 5.5rem) 0;
+  text-align: center;
+  background: linear-gradient(180deg, var(--background), var(--accent-soft));
+}
+
+.heroArt {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: max(100%, 50rem);
+  height: auto;
+  transform: translateX(-50%);
+  fill: none;
+  stroke: var(--accent);
+  opacity: 0.65;
+}
+
+.title {
+  max-width: 22ch;
+  margin: 0 auto 1rem;
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  color: var(--primary);
+}
+
+.subtitle {
+  max-width: 56ch;
+  margin: 0 auto;
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--text-light);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.heading {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+  color: var(--primary);
+}
+
+.typeList {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Session cards and time chips are styled radio buttons */
+.typeCard,
+.slot {
+  position: relative;
+  border: 1.5px solid var(--border);
+  background-color: var(--background);
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.typeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.35rem;
+  border-radius: var(--radius-md);
+}
+
+.radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.typeCard:has(.radio:checked) {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.typeCard:has(.radio:focus-visible),
+.slot:has(.radio:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.typeTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.typeName {
+  font-size: 1.08rem;
+  color: var(--foreground);
+}
+
+.price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.typeDesc {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.typeDur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+.formCol {
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: 6rem 6rem var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form>.heading {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.field label,
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.legend {
+  margin-bottom: 0.5rem;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--foreground);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  min-height: 2.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-light);
+  border-radius: var(--radius-full);
+}
+
+.slot:has(.radio:checked) {
+  color: var(--background);
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  color: var(--text-light);
+  border-block: 1px solid var(--border);
+}
+
+.summary strong {
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+}
+
+.submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+.errorMsg {
+  font-size: 0.93rem;
+  color: var(--secondary);
+}
+
+.successBox {
+  padding: 2rem 0.5rem;
+  text-align: center;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  animation: reveal 0.4s ease;
+}
+
+.successIcon {
+  margin: 0 auto 1rem;
+  color: var(--primary);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (hover: hover) {
+
+  .typeCard:hover,
+  .slot:hover {
+    border-color: var(--secondary);
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .formCol {
+    border-radius: 3.5rem 3.5rem var(--radius-md) var(--radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .typeCard,
+  .slot {
+    transition: none;
+  }
+
+  .typeCard:hover,
+  .slot:hover {
+    transform: none;
+  }
+
+  .spinner,
+  .successBox {
+    animation: none;
+  }
+}

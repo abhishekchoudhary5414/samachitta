@@ -1,0 +1,725 @@
+/* ---------- Reading progress + mobile enroll bar ---------- */
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  background-color: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.stickyBar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 900;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background-color: var(--background);
+  border-top: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  transform: translateY(110%);
+  transition: transform var(--transition-smooth);
+}
+
+.stickyBarShown {
+  transform: translateY(0);
+}
+
+.stickyInfo {
+  display: grid;
+  min-width: 0;
+  color: var(--primary);
+}
+
+.stickyTitle {
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stickyInfo strong {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.25rem;
+}
+
+.stickyButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(3rem, 7vw, 5.5rem) 0;
+  background: linear-gradient(150deg, var(--light-bg), var(--accent-soft));
+  border-bottom: 1px solid var(--border);
+}
+
+.heroArt {
+  position: absolute;
+  top: -8rem;
+  right: -8rem;
+  z-index: -1;
+  width: clamp(18rem, 45vw, 38rem);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.6;
+  animation: spin 120s linear infinite;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.heroText>* {
+  animation: rise 0.7s var(--ease-out, ease-out) both;
+}
+
+.heroText> :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.heroText> :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.heroText> :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.5rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  color: var(--primary);
+}
+
+.subtitle {
+  max-width: 60ch;
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--text-light);
+}
+
+/* Fact strip: one container, four cells */
+.facts,
+.objectives,
+.assurances {
+  padding: 0;
+  list-style: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  overflow: hidden;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  font-weight: 600;
+  color: var(--primary);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 0 -1px -1px 0;
+  transition: background-color var(--transition-fast);
+}
+
+.facts li:hover {
+  background-color: var(--accent-soft);
+}
+
+.facts svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.facts small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Enroll card with a slow "breathing" halo */
+.enrollCard {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(2.5rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.25rem) 1.75rem;
+  text-align: center;
+  scroll-margin-top: 6rem;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9rem 9rem var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  animation: rise 0.7s 0.2s var(--ease-out, ease-out) both;
+}
+
+.enrollCard::before,
+.enrollCard::after {
+  content: "";
+  position: absolute;
+  inset: -0.8rem;
+  z-index: -1;
+  border: 1px solid var(--accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.enrollCard::after {
+  animation-delay: 4s;
+}
+
+.priceLabel {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.price {
+  margin: 0.25rem 0 0.5rem;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(2.4rem, 2rem + 1.5vw, 3.2rem);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.enrollNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.saveBadge {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--primary);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+}
+
+.assurances {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.assurances li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.assurances svg {
+  color: var(--accent);
+}
+
+/* ---------- Buttons ---------- */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.1rem;
+}
+
+.button svg {
+  transition: transform var(--transition-fast);
+}
+
+.button:hover:not(:disabled) svg {
+  transform: translateX(0.25rem);
+}
+
+.button:focus-visible,
+.stickyButton:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+.button:hover:not(:disabled) .spinner {
+  transform: none;
+}
+
+.error {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--secondary);
+}
+
+/* ---------- Content ---------- */
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+  gap: clamp(2rem, 5vw, 3.5rem);
+}
+
+.anchor,
+.block {
+  scroll-margin-top: 6rem;
+}
+
+.sectionHeading {
+  margin-bottom: 1rem;
+  padding-left: 0.9rem;
+  font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.85rem);
+  color: var(--primary);
+  border-left: 4px solid var(--accent);
+}
+
+.description {
+  max-width: 70ch;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--text-light);
+}
+
+.block {
+  margin-top: 3.25rem;
+}
+
+.objectives {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+}
+
+.objectives li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  line-height: 1.6;
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.objectives li:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.checkIcon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--primary);
+}
+
+/* How this course helps */
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.benefit {
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  background: linear-gradient(180deg, var(--accent-soft), var(--background) 70%);
+  border: 1px solid var(--border);
+  border-radius: 5rem 5rem var(--radius-md) var(--radius-md);
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.benefit h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.12rem;
+  color: var(--primary);
+}
+
+.benefit p {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* Safety note */
+.safety {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--secondary);
+  border-radius: var(--radius-md);
+}
+
+.safety h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+}
+
+.safety p {
+  line-height: 1.7;
+  color: var(--text-light);
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 6rem;
+  display: grid;
+  gap: 1rem;
+  align-self: start;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+}
+
+.jumpNav {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem;
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.jumpTitle {
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.jumpNav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-light);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.jumpNav a:hover {
+  background-color: var(--accent-soft);
+  color: var(--primary);
+}
+
+.jumpNav a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.jumpNav a.jumpActive {
+  color: var(--primary);
+  background-color: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+.instructorCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.25rem 1.5rem 1.75rem;
+  text-align: center;
+  background: linear-gradient(180deg, var(--accent-soft), var(--light-bg) 45%);
+  border: 1px solid var(--border);
+  border-radius: 7rem 7rem var(--radius-md) var(--radius-md);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--background);
+  background-color: var(--primary);
+  border: 3px solid var(--accent);
+  border-radius: var(--radius-full);
+}
+
+.instructorCard h2 {
+  font-size: 1.3rem;
+}
+
+.instructorCard strong {
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+
+.instructorCard p {
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.aboutLink {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.related {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.75rem;
+}
+
+/* ---------- Used by CourseCurriculum ---------- */
+.curriculum {
+  display: grid;
+  gap: 1rem;
+}
+
+.moduleCard {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.moduleCard:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.moduleTitle {
+  padding: 1rem 1.25rem;
+  font-size: 1.12rem;
+  color: var(--primary);
+  background-color: var(--accent-soft);
+}
+
+.lessonList {
+  list-style: none;
+}
+
+.lessonItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.94rem;
+  transition: background-color var(--transition-fast);
+}
+
+.lessonItem:hover {
+  background-color: var(--light-bg);
+}
+
+.lessonName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.previewIcon {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.lockIcon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.lessonDur {
+  flex-shrink: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Used by CourseFAQ ---------- */
+.faqList {
+  display: grid;
+  gap: 1rem;
+}
+
+.faqItem {
+  padding: 1.5rem;
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.faqItem:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.faqItem h3 {
+  margin-bottom: 0.45rem;
+  font-size: 1.12rem;
+  color: var(--primary);
+}
+
+.faqItem p {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ---------- Motion ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes breathe {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@media (hover: hover) {
+  .benefit:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+
+  .heroGrid,
+  .contentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .jumpNav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .jumpTitle {
+    display: none;
+  }
+
+  .jumpNav a {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+  }
+
+  .jumpNav a.jumpActive {
+    border-color: var(--accent);
+  }
+
+  .stickyBar {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .enrollCard {
+    border-radius: 5rem 5rem var(--radius-md) var(--radius-md);
+  }
+
+  .benefit {
+    border-radius: 3rem 3rem var(--radius-md) var(--radius-md);
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .heroArt,
+  .spinner,
+  .heroText>*,
+  .enrollCard,
+  .enrollCard::before,
+  .enrollCard::after {
+    animation: none;
+  }
+
+  .stickyBar,
+  .benefit,
+  .button svg,
+  .objectives li,
+  .jumpNav a,
+  .moduleCard,
+  .faqItem {
+    transition: none;
+  }
+
+  .benefit:hover {
+    transform: none;
+  }
+}

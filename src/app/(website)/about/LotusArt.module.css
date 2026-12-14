@@ -1,0 +1,63 @@
+.art {
+  display: block;
+  justify-self: center;
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.halo {
+  stroke: var(--accent);
+}
+
+.orbit {
+  stroke: var(--secondary);
+  stroke-dasharray: 2 10;
+  transform-origin: 180px 150px;
+  animation: turn 90s linear infinite;
+}
+
+.sun {
+  fill: var(--accent);
+  opacity: 0.6;
+}
+
+.petal {
+  stroke: var(--primary);
+  stroke-width: 1.75;
+  stroke-dasharray: 1;
+  animation: draw 2.4s ease both;
+}
+
+.water {
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (max-width: 960px) {
+  .art {
+    max-width: 20rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .petal {
+    animation: none;
+  }
+}

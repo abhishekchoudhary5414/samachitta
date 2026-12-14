@@ -1,0 +1,383 @@
+/* ---------- Section background ---------- */
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Dotted pattern fading out from the bottom-left corner */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--accent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.22;
+  mask-image: radial-gradient(ellipse at 5% 100%, var(--foreground), transparent 60%);
+  pointer-events: none;
+}
+
+/* Cropped mandala line art */
+.art {
+  position: absolute;
+  bottom: -11rem;
+  left: -11rem;
+  z-index: -1;
+  width: clamp(18rem, 36vw, 30rem);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.7;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: spin 150s linear infinite;
+}
+
+/* ---------- Layout ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  align-items: start;
+}
+
+.intro {
+  position: sticky;
+  top: 6rem;
+}
+
+.desc {
+  max-width: 48ch;
+  margin-bottom: 1.75rem;
+  font-size: 1.04rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+.infoList {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 26rem;
+}
+
+.infoItem {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.97rem;
+  font-weight: 500;
+  color: var(--text-light);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+a.infoItem:hover {
+  color: var(--primary);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+a.infoItem:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.infoIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  border-radius: var(--radius-full);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+a.infoItem:hover .infoIcon {
+  color: var(--background);
+  background-color: var(--primary);
+}
+
+/* ---------- Form card ---------- */
+.formCard {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.formCard::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* ---------- Inputs ---------- */
+.control {
+  position: relative;
+  min-width: 0;
+}
+
+.control input,
+.control select,
+.control textarea {
+  width: 100%;
+  padding: 0.85rem 1rem 0.85rem 2.85rem;
+  font-size: 1rem; /* 16px keeps iOS from zooming on focus */
+  color: var(--foreground);
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.control textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.control select {
+  padding-right: 2.6rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+}
+
+.control .codeSelect {
+  padding-left: 1rem;
+}
+
+.control input::placeholder,
+.control textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.control input:hover,
+.control select:hover,
+.control textarea:hover {
+  border-color: var(--accent);
+}
+
+.control input:focus,
+.control select:focus,
+.control textarea:focus {
+  outline: none;
+  background-color: var(--background);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.fieldIcon,
+.chevron {
+  position: absolute;
+  top: 50%;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+.fieldIcon {
+  left: 1rem;
+}
+
+.chevron {
+  right: 0.9rem;
+}
+
+.controlTop .fieldIcon {
+  top: 1.05rem;
+  transform: none;
+}
+
+.control:focus-within .fieldIcon,
+.control:focus-within .chevron {
+  color: var(--primary);
+}
+
+.phoneRow {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+/* ---------- Submit + states ---------- */
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.2rem;
+  margin-top: 0.25rem;
+}
+
+.submit svg {
+  transition: transform var(--transition-fast);
+}
+
+.submit:hover:not(:disabled) svg {
+  transform: translate(0.2rem, -0.2rem);
+}
+
+.submit:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+.submit:hover:not(:disabled) .spinner {
+  transform: none;
+}
+
+.errorMsg {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.92rem;
+  color: var(--secondary);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--secondary);
+  border-radius: var(--radius-md);
+}
+
+.errorMsg svg {
+  flex-shrink: 0;
+}
+
+.successBox {
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.successIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  color: var(--primary);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  animation: pop 0.5s ease-out;
+}
+
+.successBox h3 {
+  margin: 1rem 0 0.45rem;
+  color: var(--primary);
+}
+
+.successBox p {
+  color: var(--text-muted);
+}
+
+/* ---------- Motion ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro {
+    position: static;
+  }
+
+  .art {
+    width: 16rem;
+    bottom: -6rem;
+    left: -6rem;
+  }
+}
+
+@media (max-width: 560px) {
+
+  .row2,
+  .phoneRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .art,
+  .spinner,
+  .successIcon {
+    animation: none;
+  }
+
+  .infoItem,
+  .infoIcon,
+  .control input,
+  .control select,
+  .control textarea,
+  .fieldIcon,
+  .chevron,
+  .submit svg {
+    transition: none;
+  }
+
+  .submit:hover:not(:disabled) svg {
+    transform: none;
+  }
+}

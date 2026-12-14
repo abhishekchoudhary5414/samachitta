@@ -1,0 +1,294 @@
+/* ---------- Section background ---------- */
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Soft dotted pattern fading out from the top-right corner */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--accent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.22;
+  mask-image: radial-gradient(ellipse at 85% 10%, var(--foreground), transparent 65%);
+  pointer-events: none;
+}
+
+/* Large line-art ring echoing the mandala */
+.section::after {
+  content: "";
+  position: absolute;
+  top: -12rem;
+  right: -12rem;
+  z-index: -1;
+  width: clamp(18rem, 40vw, 34rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 2.5rem var(--accent-soft);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.intro {
+  position: sticky;
+  top: 6rem;
+}
+
+.heading {
+  margin: 0.75rem 0 1rem;
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--primary);
+}
+
+.lead {
+  max-width: 52ch;
+  font-size: clamp(1rem, 0.96rem + 0.25vw, 1.12rem);
+  line-height: 1.75;
+  color: var(--text-light);
+}
+
+/* ---------- Interactive mandala ---------- */
+.art {
+  position: relative;
+  width: min(100%, 24rem);
+  aspect-ratio: 1;
+  margin: 2rem 0 0;
+}
+
+.mandala {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.8;
+  animation: spin 120s linear infinite;
+}
+
+.ring {
+  stroke-dasharray: 2 5;
+}
+
+.ringInner {
+  opacity: 0.6;
+}
+
+.petal {
+  transition: fill var(--transition-smooth), stroke var(--transition-smooth);
+}
+
+.petalActive {
+  fill: var(--accent-soft);
+  stroke: var(--primary);
+  stroke-width: 1.4;
+}
+
+.dot {
+  fill: var(--background);
+  transition: fill var(--transition-smooth), stroke var(--transition-smooth);
+}
+
+.dotActive {
+  fill: var(--primary);
+  stroke: var(--primary);
+}
+
+.core {
+  position: absolute;
+  inset: 33%;
+  display: grid;
+  place-items: center;
+  background-color: var(--background);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+}
+
+.coreIcon {
+  width: 46%;
+  height: 46%;
+  color: var(--primary);
+  animation: pop 0.4s ease-out;
+}
+
+/* ---------- Reasons list ---------- */
+.list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1.1rem;
+  align-items: start;
+  padding: 1.15rem 1.35rem 1.15rem 1.5rem;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-smooth), border-color var(--transition-smooth),
+    box-shadow var(--transition-smooth);
+}
+
+/* Accent bar that grows in on the active item */
+.item::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: 0;
+  width: 4px;
+  background-color: var(--accent);
+  border-radius: var(--radius-full);
+  transform: scaleY(0);
+  transition: transform var(--transition-smooth);
+}
+
+.item[data-active="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.item[data-active="true"]::before {
+  transform: scaleY(1);
+}
+
+.icon {
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-smooth), color var(--transition-smooth);
+}
+
+.item[data-active="true"] .icon {
+  color: var(--background);
+  background-color: var(--primary);
+}
+
+.title {
+  margin: 0.1rem 0 0.35rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--primary);
+}
+
+/* The button stretches over the whole row so the entire card is clickable */
+.trigger {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.trigger:focus-visible {
+  outline: none;
+}
+
+.trigger:focus-visible::after {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.desc {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ---------- Motion ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro {
+    position: static;
+  }
+
+  .art {
+    width: min(78%, 20rem);
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 960px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .item {
+    column-gap: 0.9rem;
+    padding: 1rem 1rem 1rem 1.25rem;
+  }
+
+  .icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mandala,
+  .coreIcon {
+    animation: none;
+  }
+
+  .item,
+  .item::before,
+  .icon,
+  .petal,
+  .dot {
+    transition: none;
+  }
+}

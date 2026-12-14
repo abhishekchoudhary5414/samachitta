@@ -1,0 +1,65 @@
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 58px;
+  padding: 1rem 1.25rem;
+  background-color: var(--background);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.option:hover {
+  border-color: var(--primary);
+  background-color: var(--light-bg);
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--primary-glow);
+  outline-offset: 2px;
+}
+
+.selected {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.selected:hover {
+  background-color: var(--primary-soft);
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.iconDefault {
+  font-size: 1.35rem;
+  color: var(--text-muted);
+}
+
+.iconSelected {
+  font-size: 1.35rem;
+  color: var(--primary);
+}
+
+.label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.selected .label {
+  font-weight: 600;
+  color: var(--secondary);
+}

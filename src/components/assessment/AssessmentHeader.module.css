@@ -1,0 +1,25 @@
+.header {
+  margin-bottom: 1rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 1.35rem;
+  color: var(--foreground);
+}
+
+.counter {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--secondary);
+  background-color: var(--primary-soft);
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+}

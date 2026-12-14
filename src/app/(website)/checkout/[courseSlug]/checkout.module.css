@@ -1,0 +1,136 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.billingCard,
+.summaryCard {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.billingCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.billingCard h1 {
+  font-size: 1.85rem;
+}
+
+.sub {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  margin-bottom: 0.5rem;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.field input {
+  padding: 0.78rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: 0.94rem;
+}
+
+.legal {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.legal a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--error);
+  font-size: 0.9rem;
+}
+
+.summaryCard h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.courseRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.thumb {
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.courseMeta {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.divider {
+  height: 1px;
+  background-color: var(--border);
+  margin: 1.25rem 0;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.94rem;
+  margin-bottom: 0.6rem;
+}
+
+.strike {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.15rem;
+  color: var(--primary);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.75rem;
+}
+
+.trust {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .grid,
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}

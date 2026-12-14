@@ -1,0 +1,76 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.prevButton,
+.nextButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--radius-full);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.prevButton {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1.5px solid var(--border);
+}
+
+.prevButton:hover:not(:disabled) {
+  border-color: var(--primary);
+  background-color: var(--light-bg);
+}
+
+.prevButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nextButton {
+  background-color: var(--primary);
+  color: var(--background);
+  border: none;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.nextButton:hover:not(:disabled) {
+  background-color: var(--secondary);
+  transform: translateY(-1px);
+}
+
+.nextButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.prevButton:focus-visible,
+.nextButton:focus-visible {
+  outline: 3px solid var(--primary-glow);
+  outline-offset: 2px;
+}
+
+.icon {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 480px) {
+  .prevButton,
+  .nextButton {
+    flex: 1;
+    padding: 0.85rem 1rem;
+  }
+}

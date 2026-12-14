@@ -1,0 +1,64 @@
+.section {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--background);
+  padding: 5.5rem 0;
+  text-align: center;
+}
+
+.inner {
+  max-width: 740px;
+}
+
+.title {
+  color: var(--background);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  margin-bottom: 1rem;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 2.25rem;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.primaryLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.95rem 2rem;
+  border-radius: var(--radius-full);
+  background-color: var(--background);
+  color: var(--primary);
+  font-weight: 600;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.primaryLight:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.secondaryOutline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.95rem 2rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--accent);
+  color: var(--background);
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+
+.secondaryOutline:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}

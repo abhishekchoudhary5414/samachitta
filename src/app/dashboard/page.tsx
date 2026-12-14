@@ -1,0 +1,92 @@
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import DashboardClient from "./DashboardClient";
+
+
+export default async function DashboardPage() {
+  const session = await getSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  const [user, enrollments, bookings, orders] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { id: true, name: true, email: true, timezone: true },
+    }),
+    prisma.enrollment.findMany({
+      where: { userId: session.userId },
+      include: {
+        course: {
+          include: {
+            modules: { include: { lessons: true } },
+          },
+        },
+      },
+      orderBy: { enrolledAt: "desc" },
+    }),
+    prisma.booking.findMany({
+      where: { userId: session.userId },
+      include: { sessionType: true },
+      orderBy: { scheduledDate: "desc" },
+    }),
+    prisma.order.findMany({
+      where: { userId: session.userId },
+      include: { course: true },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const completedLessons = await prisma.lessonProgress.findMany({
+    where: { userId: session.userId, completed: true },
+    select: { lessonId: true },
+  });
+  const completedSet = new Set(completedLessons.map((p) => p.lessonId));
+
+  const formattedEnrollments = enrollments.map((e) => {
+    const allLessons = e.course.modules.flatMap((m) => m.lessons);
+    const total = allLessons.length;
+    const done = allLessons.filter((l) => completedSet.has(l.id)).length;
+    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    return {
+      id: e.id,
+      courseTitle: e.course.title,
+      courseSlug: e.course.slug,
+      durationLabel: e.course.durationLabel,
+      progressPercent: percent,
+    };
+  });
+
+  const formattedBookings = bookings.map((b) => ({
+    id: b.id,
+    sessionName: b.sessionType.name,
+    scheduledDate: b.scheduledDate.toISOString().split("T")[0],
+    scheduledTime: b.scheduledTime,
+    timezone: b.timezone,
+    meetingUrl: b.meetingUrl || "",
+    status: b.status,
+  }));
+
+  const formattedOrders = orders.map((o) => ({
+    id: o.id,
+    courseTitle: o.course?.title || "Coaching / Order",
+    amountUsd: o.amountUsd,
+    status: o.status,
+    createdAt: o.createdAt.toISOString().split("T")[0],
+  }));
+
+  return (
+    <DashboardClient
+      user={user}
+      enrollments={formattedEnrollments}
+      bookings={formattedBookings}
+      orders={formattedOrders}
+    />
+  );
+}

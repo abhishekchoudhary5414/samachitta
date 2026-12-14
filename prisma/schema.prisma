@@ -1,0 +1,459 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id               String           @id @default(cuid())
+  name             String
+  email            String           @unique
+  passwordHash     String
+  role             UserRole         @default(CUSTOMER)
+  status           UserStatus       @default(ACTIVE)
+  bio              String?
+  timezone         String           @default("America/New_York")
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  enrollments      Enrollment[]
+  lessonProgress   LessonProgress[]
+  orders             Order[]
+  bookings           Booking[]
+  assessmentAttempts AssessmentAttempt[]
+
+  @@index([email])
+}
+
+model CourseCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses     Course[]
+}
+
+model Course {
+  id                 String         @id @default(cuid())
+  title              String
+  slug               String         @unique
+  subtitle           String?
+  description        String
+  learningObjectives String[]
+  priceUsd           Int            // stored in cents, e.g. 14900 = $149.00
+  level              CourseLevel    @default(BEGINNER)
+  durationLabel      String         // e.g. "6 Weeks"
+  imageUrl           String
+  isFeatured         Boolean        @default(false)
+  isPublished        Boolean        @default(true)
+  faqs               Json?          // Array of { question: string, answer: string }
+  categoryId         String
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  category           CourseCategory @relation(fields: [categoryId], references: [id])
+  modules            CourseModule[]
+  enrollments        Enrollment[]
+  orders             Order[]
+
+  @@index([slug])
+  @@index([categoryId])
+}
+
+model CourseModule {
+  id        String   @id @default(cuid())
+  title     String
+  sortOrder Int      @default(0)
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+
+  @@index([courseId])
+}
+
+model Lesson {
+  id              String           @id @default(cuid())
+  title           String
+  description     String?
+  videoUrl        String?
+  durationMinutes Int              @default(15)
+  isFreePreview   Boolean          @default(false)
+  sortOrder       Int              @default(0)
+  moduleId        String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  module          CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress        LessonProgress[]
+
+  @@index([moduleId])
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  userId     String
+  courseId   String
+  enrolledAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  lessonId    String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+model Order {
+  id                    String      @id @default(cuid())
+  userId                String
+  courseId              String?
+  amountUsd             Int         // in cents
+  status                OrderStatus @default(PENDING)
+  stripeSessionId       String?     @unique
+  stripePaymentIntentId String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course                Course?     @relation(fields: [courseId], references: [id])
+  payments              Payment[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Payment {
+  id                    String   @id @default(cuid())
+  orderId               String
+  amountUsd             Int
+  currency              String   @default("usd")
+  status                String
+  provider              String   @default("stripe")
+  providerTransactionId String?
+  createdAt             DateTime @default(now())
+
+  order                 Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model SessionType {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  description     String
+  durationMinutes Int       @default(60)
+  priceUsd        Int       // in cents
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  bookings        Booking[]
+}
+
+model Availability {
+  id        String   @id @default(cuid())
+  dayOfWeek Int      // 0 = Sunday, 1 = Monday, ... 6 = Saturday
+  startTime String   // "09:00"
+  endTime   String   // "17:00"
+  timezone  String   @default("America/New_York")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String?
+  sessionTypeId String
+  guestName     String
+  guestEmail    String
+  scheduledDate DateTime
+  scheduledTime String        // e.g. "10:00 AM"
+  timezone      String        @default("America/New_York")
+  notes         String?
+  meetingUrl    String?
+  status        BookingStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionType   SessionType   @relation(fields: [sessionTypeId], references: [id])
+
+  @@index([userId])
+  @@index([scheduledDate])
+}
+
+model Meditation {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  category        String   // e.g. "Mindfulness", "Manifestation", "Sleep & Calm", "Morning Intention"
+  description     String
+  durationMinutes Int      @default(10)
+  audioUrl        String
+  imageUrl        String
+  isFeatured      Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Testimonial {
+  id              String   @id @default(cuid())
+  name            String
+  role            String?
+  courseOrService String
+  content         String
+  rating          Int      @default(5)
+  imageUrl        String?
+  isPlaceholder   Boolean  @default(true)
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  phone     String?
+  country   String?
+  service   String?
+  status    String   @default("NEW") // NEW, CONTACTED, CONVERTED, ARCHIVED
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("NEW") // NEW, READ, REPLIED
+  createdAt DateTime @default(now())
+}
+
+model SiteContent {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  section   String
+  updatedAt DateTime @updatedAt
+}
+
+model Instructor {
+  id             String   @id @default(cuid())
+  name           String
+  designation    String
+  bio            String
+  imageUrl       String?
+  qualifications String?
+  isPublished    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model FAQ {
+  id           String   @id @default(cuid())
+  question     String
+  answer       String
+  category     String   @default("General")
+  courseSlug   String?
+  displayOrder Int      @default(0)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([courseSlug])
+}
+
+model EmailTemplate {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  subject      String
+  htmlContent  String
+  textContent  String?
+  placeholders String[]
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model EmailLog {
+  id                String   @id @default(cuid())
+  recipient         String
+  subject           String
+  templateSlug      String?
+  status            String   @default("SENT") // SENT, FAILED
+  errorMessage      String?
+  providerMessageId String?
+  sentAt            DateTime @default(now())
+
+  @@index([recipient])
+  @@index([status])
+}
+
+model AdminActivityLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([adminId])
+}
+
+model FloatingClickLog {
+  id        String   @id @default(cuid())
+  channel   String   // WHATSAPP or EMAIL
+  ipAddress String
+  browser   String
+  pageUrl   String?
+  clickedAt DateTime @default(now())
+
+  @@index([channel])
+  @@index([clickedAt])
+}
+
+model Assessment {
+  id                String               @id @default(cuid())
+  title             String
+  slug              String               @unique
+  description       String
+  totalQuestions    Int                  @default(10) @map("total_questions")
+  minimumScore      Int                  @default(10) @map("minimum_score")
+  maximumScore      Int                  @default(40) @map("maximum_score")
+  isActive          Boolean              @default(true) @map("is_active")
+  answerOptions     Json?                @map("answer_options")
+  resultCategories  Json?                @map("result_categories")
+  recommendations   Json?                @map("recommendations")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+
+  questions         AssessmentQuestion[]
+  attempts          AssessmentAttempt[]
+
+  @@index([slug])
+  @@index([isActive])
+  @@map("assessments")
+}
+
+model AssessmentQuestion {
+  id            String             @id @default(cuid())
+  assessmentId  String             @map("assessment_id")
+  questionText  String             @map("question_text")
+  questionOrder Int                @map("question_order")
+  category      String
+  isActive      Boolean            @default(true) @map("is_active")
+  createdAt     DateTime           @default(now()) @map("created_at")
+
+  assessment    Assessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  answers       AssessmentAnswer[]
+
+  @@unique([assessmentId, questionOrder])
+  @@index([assessmentId])
+  @@map("assessment_questions")
+}
+
+model AssessmentAttempt {
+  id               String             @id @default(cuid())
+  userId           String?            @map("user_id")
+  assessmentId     String             @map("assessment_id")
+  participantName  String?            @map("participant_name")
+  participantEmail String?            @map("participant_email")
+  participantPhone String?            @map("participant_phone")
+  totalScore       Int                @map("total_score")
+  resultCategory   String             @map("result_category")
+  completedAt      DateTime           @default(now()) @map("completed_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  user           User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assessment     Assessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  answers        AssessmentAnswer[]
+
+  @@index([userId])
+  @@index([assessmentId])
+  @@index([completedAt])
+  @@map("assessment_attempts")
+}
+
+model AssessmentAnswer {
+  id             String             @id @default(cuid())
+  attemptId      String             @map("attempt_id")
+  questionId     String             @map("question_id")
+  selectedAnswer String             @map("selected_answer")
+  score          Int
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  attempt        AssessmentAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+  @@map("assessment_answers")
+}

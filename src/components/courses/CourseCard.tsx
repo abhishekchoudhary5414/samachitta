@@ -1,0 +1,89 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Clock, BookOpen, BarChart, Video } from "lucide-react";
+import { formatCoursePrice, getCategoryById } from "@/lib/course-utils";
+import type { Course } from "@/types/course";
+import styles from "./CourseCard.module.css";
+
+export default function CourseCard({ course }: { course: Course }) {
+  const category = getCategoryById(course.category);
+  const priceLabel = formatCoursePrice(course.pricing.amount, course.pricing.type);
+
+  return (
+    <article className={styles.card}>
+      <div className={styles.cover}>
+        <Image
+          src={course.thumbnail}
+          alt={course.title}
+          fill
+          sizes="(max-width: 768px) 100vw, 33vw"
+          className={styles.thumb}
+        />
+        <div className={styles.coverOverlay} />
+        <div className={styles.coverTop}>
+          <span className={styles.categoryBadge}>
+            {category?.name || "Mindfulness"}
+          </span>
+          {course.pricing.discount ? (
+            <span className={styles.discountBadge}>
+              Save {course.pricing.discount}%
+            </span>
+          ) : null}
+        </div>
+        <span className={styles.formatTag}>
+          <Video size={13} aria-hidden="true" />
+          {course.format}
+        </span>
+      </div>
+
+      <div className={styles.body}>
+        <h3 className={styles.title}>{course.title}</h3>
+        <p className={styles.desc}>{course.shortDescription}</p>
+
+        <div className={styles.instructor}>
+          <Image
+            src={course.instructor.image}
+            alt={course.instructor.name}
+            width={28}
+            height={28}
+            className={styles.avatar}
+          />
+          <span>{course.instructor.name}</span>
+        </div>
+
+        <div className={styles.meta}>
+          <span>
+            <Clock size={14} aria-hidden="true" />
+            {course.duration}
+          </span>
+          <span>
+            <BookOpen size={14} aria-hidden="true" />
+            {course.totalLessons} Lessons
+          </span>
+          <span>
+            <BarChart size={14} aria-hidden="true" />
+            {course.level}
+          </span>
+        </div>
+
+        <div className={styles.priceRow}>
+          <strong className={styles.price}>{priceLabel}</strong>
+          {course.pricing.originalAmount ? (
+            <span className={styles.originalPrice}>
+              {formatCoursePrice(course.pricing.originalAmount)}
+            </span>
+          ) : null}
+        </div>
+
+        <div className={styles.actions}>
+          <Link href={`/courses/${course.slug}`} className="btnSecondary">
+            View Course
+          </Link>
+          <Link href={`/courses/${course.slug}#enroll`} className="btnPrimary">
+            Enroll Now
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

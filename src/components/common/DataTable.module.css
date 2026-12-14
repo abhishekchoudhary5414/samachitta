@@ -1,0 +1,308 @@
+/*
+  Tokens used from global.css:
+    --background --foreground --primary --accent --border
+    --light-bg --text-light --text-muted --primary-soft
+    --radius-sm --radius-full --transition-fast --font-heading
+*/
+
+.wrap {
+  width: 100%;
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.select,
+.exportBtn {
+  min-height: 2.25rem;
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-family: inherit;
+}
+
+.select {
+  padding: 0.4rem 0.85rem;
+  color: var(--foreground);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  accent-color: var(--primary);
+  transition: border-color var(--transition-fast);
+}
+
+.select:hover {
+  border-color: var(--accent);
+}
+
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4rem 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: var(--background);
+  border: 1px solid var(--primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.exportBtn:hover {
+  color: var(--background);
+  background-color: var(--primary);
+}
+
+.select:focus-visible,
+.exportBtn:focus-visible,
+.pageBtn:focus-visible,
+.tableWrap:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Table ---------- */
+
+.tableWrap {
+  overflow-x: auto;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+
+.table th,
+.table td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.table th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background-color: var(--light-bg);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.table tbody tr:hover {
+  background-color: var(--primary-soft);
+}
+
+.body {
+  animation: rows-in var(--transition-fast) both;
+}
+
+@keyframes rows-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Empty state ---------- */
+
+.table tbody tr.emptyRow:hover {
+  background-color: transparent;
+}
+
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.emptyArt {
+  display: block;
+  width: 4.5rem;
+  margin: 0 auto 0.75rem;
+  color: var(--accent);
+}
+
+/* ---------- Footer / pagination ---------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--primary);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.pageBtn:not(:disabled):hover {
+  background-color: var(--primary-soft);
+  border-color: var(--accent);
+}
+
+.pageBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Touch devices: larger targets ---------- */
+
+@media (pointer: coarse) {
+
+  .select,
+  .exportBtn {
+    min-height: 2.75rem;
+  }
+
+  .pageBtn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* ---------- Mobile: each row becomes a labeled card ---------- */
+
+@media (max-width: 640px) {
+  .tableWrap {
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .table {
+    min-width: 0;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  /* Header row is replaced by per-cell labels; kept for screen readers. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .table tbody tr:hover {
+    background-color: var(--background);
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 38%) 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.65rem 0.9rem;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .table td:not([data-label]) {
+    grid-template-columns: 1fr;
+  }
+
+  .table td:not([data-label])::before {
+    display: none;
+  }
+
+  .table tbody tr td:last-child {
+    border-bottom: 0;
+  }
+
+  .footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    animation: none;
+  }
+
+  .select,
+  .exportBtn,
+  .pageBtn,
+  .table tbody tr {
+    transition: none;
+  }
+}

@@ -1,0 +1,66 @@
+.box {
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 12rem 12rem var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(180deg, var(--accent-soft), var(--light-bg));
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  color: var(--primary);
+}
+
+.text {
+  max-width: 60ch;
+  margin: 0 auto 2rem;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--text-light);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+}
+
+.button svg {
+  transition: transform 0.25s ease;
+}
+
+.button:hover svg,
+.button:focus-visible svg {
+  transform: translateX(4px);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .box {
+    border-radius: 6rem 6rem var(--radius-md) var(--radius-md);
+  }
+
+  .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button svg {
+    transition: none;
+  }
+}
