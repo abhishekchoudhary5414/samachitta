@@ -42,8 +42,46 @@ export async function POST(request: Request) {
           durationLabel: jsonCourse.duration,
           imageUrl: jsonCourse.thumbnail,
           categoryId: cat.id,
+          modules: {
+            create: jsonCourse.modules.map((mod, mIdx) => ({
+              title: mod.title,
+              sortOrder: mIdx + 1,
+              lessons: {
+                create: mod.lessons.map((lesson, lIdx) => ({
+                  title: lesson.title,
+                  durationMinutes: parseInt(lesson.duration, 10) || 15,
+                  isFreePreview: Boolean(lesson.isPreview),
+                  sortOrder: lIdx + 1,
+                })),
+              },
+            })),
+          },
         },
       });
+    } else if (dbCourse && jsonCourse) {
+      const modCount = await prisma.courseModule.count({
+        where: { courseId: dbCourse.id },
+      });
+      if (modCount === 0 && jsonCourse.modules.length > 0) {
+        for (let mIdx = 0; mIdx < jsonCourse.modules.length; mIdx++) {
+          const mod = jsonCourse.modules[mIdx];
+          await prisma.courseModule.create({
+            data: {
+              courseId: dbCourse.id,
+              title: mod.title,
+              sortOrder: mIdx + 1,
+              lessons: {
+                create: mod.lessons.map((lesson, lIdx) => ({
+                  title: lesson.title,
+                  durationMinutes: parseInt(lesson.duration, 10) || 15,
+                  isFreePreview: Boolean(lesson.isPreview),
+                  sortOrder: lIdx + 1,
+                })),
+              },
+            },
+          });
+        }
+      }
     }
 
     if (!dbCourse) {
@@ -65,6 +103,23 @@ export async function POST(request: Request) {
               : "PAID",
       },
     });
+
+    if (dbCourse.priceUsd <= 0) {
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { status: "PAID" },
+      });
+      await prisma.enrollment.upsert({
+        where: {
+          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
+        },
+        update: {},
+        create: { userId: session.userId, courseId: dbCourse.id },
+      });
+      return NextResponse.json({
+        url: `${siteUrl}/dashboard/courses/${dbCourse.slug}`,
+      });
+    }
 
     if (provider === "razorpay") {
       if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {

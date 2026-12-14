@@ -54,6 +54,7 @@ model User {
   lessonProgress   LessonProgress[]
   orders             Order[]
   bookings           Booking[]
+  meetings           Meeting[]
   assessmentAttempts AssessmentAttempt[]
 
   @@index([email])
@@ -92,6 +93,7 @@ model Course {
   modules            CourseModule[]
   enrollments        Enrollment[]
   orders             Order[]
+  meetings           Meeting[]
 
   @@index([slug])
   @@index([categoryId])
@@ -206,6 +208,7 @@ model SessionType {
   updatedAt       DateTime  @updatedAt
 
   bookings        Booking[]
+  meetings        Meeting[]
 }
 
 model Availability {
@@ -230,12 +233,14 @@ model Booking {
   timezone      String        @default("America/New_York")
   notes         String?
   meetingUrl    String?
+  paymentStatus OrderStatus   @default(PENDING) @map("payment_status")
   status        BookingStatus @default(PENDING)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   sessionType   SessionType   @relation(fields: [sessionTypeId], references: [id])
+  meeting       Meeting?
 
   @@index([userId])
   @@index([scheduledDate])
@@ -456,4 +461,43 @@ model AssessmentAnswer {
   @@index([attemptId])
   @@index([questionId])
   @@map("assessment_answers")
+}
+
+enum MeetingStatus {
+  PENDING
+  SCHEDULED
+  LINK_GENERATION_FAILED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+model Meeting {
+  id               String        @id @default(cuid())
+  bookingId        String        @unique @map("booking_id")
+  customerId       String?       @map("customer_id")
+  courseId         String?       @map("course_id")
+  sessionId        String?       @map("session_id")
+  customerEmail    String        @map("customer_email")
+  googleEventId    String?       @unique @map("google_event_id")
+  googleMeetUrl    String?       @map("google_meet_url")
+  startTime        DateTime      @map("start_time")
+  endTime          DateTime      @map("end_time")
+  timezone         String        @default("America/New_York")
+  durationMinutes  Int           @default(45) @map("duration_minutes")
+  meetingStatus    MeetingStatus @default(PENDING) @map("meeting_status")
+  conferenceStatus String?       @map("conference_status")
+  lastError        String?       @map("last_error")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  booking          Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer         User?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  course           Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  sessionType      SessionType?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([meetingStatus])
+  @@index([startTime])
+  @@map("meetings")
 }

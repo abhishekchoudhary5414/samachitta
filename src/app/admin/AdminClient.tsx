@@ -31,6 +31,8 @@ import AdminEmail, {
   type EmailLogRow,
 } from "@/components/admin/sections/AdminEmail";
 import AssessmentManagement from "@/components/admin/AssessmentManagement";
+import SessionMeetingManagement from "@/components/admin/SessionMeetingManagement";
+import AdminEnrollments from "@/components/admin/AdminEnrollments";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -156,6 +158,10 @@ export default function AdminClient({
         )}
 
         {tab === "assessments" && <AssessmentManagement />}
+
+        {tab === "meetings" && <SessionMeetingManagement />}
+
+        {tab === "enrollments" && <AdminEnrollments />}
 
         {(tab === "overview" || tab === "courses") && (
           <AdminCourses

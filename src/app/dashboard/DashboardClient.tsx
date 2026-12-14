@@ -19,6 +19,7 @@ import CustomerOrders, {
 import CustomerNotifications from "@/components/customer/sections/CustomerNotifications";
 import CustomerProfile from "@/components/customer/sections/CustomerProfile";
 import MyAssessments from "@/components/dashboard/MyAssessments";
+import MySessionsMeetings from "@/components/dashboard/MySessionsMeetings";
 import styles from "./dashboard.module.css";
 
 interface DashboardProps {
@@ -67,9 +68,19 @@ export default function DashboardClient({
             <CustomerCourses enrollments={enrollments} />
           )}
 
-          {tab === "overview" && <MyAssessments />}
+          {tab === "overview" && (
+            <>
+              <MyAssessments />
+              <MySessionsMeetings />
+            </>
+          )}
 
-          {tab === "bookings" && <CustomerBookings bookings={bookings} />}
+          {tab === "bookings" && (
+            <>
+              <CustomerBookings bookings={bookings} />
+              <MySessionsMeetings />
+            </>
+          )}
 
           {tab === "orders" && <CustomerOrders orders={orders} />}
 

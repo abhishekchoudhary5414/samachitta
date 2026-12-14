@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { bookingSchema } from "@/lib/validation";
@@ -26,9 +25,6 @@ export async function POST(request: Request) {
       notes,
     } = parsed.data;
 
-    const roomCode = crypto.randomBytes(6).toString("hex");
-    const meetingUrl = `https://meet.jit.si/samachitta-${roomCode}`;
-
     const booking = await prisma.booking.create({
       data: {
         userId: session?.userId || null,
@@ -39,7 +35,7 @@ export async function POST(request: Request) {
         scheduledTime,
         timezone,
         notes: notes || null,
-        meetingUrl,
+        paymentStatus: "PENDING",
       },
     });
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/payment";
+import { ensureMeetingForBooking } from "@/lib/meetings/service";
 
 export async function POST(request: Request) {
   if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) {
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
 
     if (event.type === "checkout.session.completed") {
       const session = event.data.object;
-      const { orderId, userId, courseId } = session.metadata || {};
+      const { orderId, userId, courseId, bookingId } = session.metadata || {};
 
       if (orderId) {
         await prisma.order.update({
@@ -43,6 +44,14 @@ export async function POST(request: Request) {
           update: {},
           create: { userId, courseId },
         });
+      }
+
+      if (bookingId) {
+        await prisma.booking.update({
+          where: { id: bookingId },
+          data: { paymentStatus: "PAID" },
+        });
+        await ensureMeetingForBooking(bookingId);
       }
     }
 

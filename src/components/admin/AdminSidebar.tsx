@@ -16,6 +16,7 @@ import {
   LogOut,
   Sparkles,
   ClipboardCheck,
+  Video,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
@@ -34,7 +35,9 @@ export type AdminTab =
   | "clicks"
   | "notifications"
   | "email"
-  | "assessments";
+  | "assessments"
+  | "meetings"
+  | "enrollments";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -45,11 +48,15 @@ const NAV_GROUPS: Array<{
     items: [
       { id: "overview", label: "Dashboard", icon: LayoutDashboard },
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
+      { id: "meetings", label: "Session & Meeting Management", icon: Video },
     ],
   },
   {
     heading: "Course management",
-    items: [{ id: "courses", label: "All courses", icon: BookOpen }],
+    items: [
+      { id: "courses", label: "All courses", icon: BookOpen },
+      { id: "enrollments", label: "Enrolled Courses", icon: Users },
+    ],
   },
   {
     heading: "Customers & bookings",
