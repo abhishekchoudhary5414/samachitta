@@ -1,0 +1,98 @@
+/* All colors come from the global.css variables. */
+.track {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  animation: drift linear infinite;
+}
+
+.cloud {
+  display: block;
+  width: var(--size);
+  height: auto;
+}
+
+.shade {
+  fill: var(--cloud-shade);
+}
+
+.puff {
+  fill: var(--cloud);
+}
+
+/* Negative delays spread the clouds across the sky as soon as the page opens. */
+.cloud1 {
+  --size: clamp(7rem, 15vw, 15rem);
+  top: 3%;
+  animation-duration: 70s;
+  animation-delay: -8s;
+}
+
+.cloud2 {
+  --size: clamp(5rem, 9vw, 9rem);
+  top: 14%;
+  opacity: 0.75;
+  animation-duration: 95s;
+  animation-delay: -48s;
+}
+
+.cloud3 {
+  --size: clamp(6rem, 12vw, 12rem);
+  top: 7%;
+  opacity: 0.9;
+  animation-duration: 80s;
+  animation-delay: -52s;
+}
+
+.cloud4 {
+  --size: clamp(4rem, 7vw, 7rem);
+  top: 1%;
+  opacity: 0.65;
+  animation-duration: 110s;
+  animation-delay: -88s;
+}
+
+.cloud5 {
+  --size: clamp(5rem, 10vw, 10rem);
+  top: 28%;
+  opacity: 0.55;
+  animation-duration: 120s;
+  animation-delay: -30s;
+}
+
+@keyframes drift {
+  from {
+    translate: calc(-1 * var(--size)) 0;
+  }
+
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* Spread the clouds out and keep them still. */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+
+  .cloud1 {
+    translate: 8% 0;
+  }
+
+  .cloud2 {
+    translate: 46% 0;
+  }
+
+  .cloud3 {
+    translate: 68% 0;
+  }
+
+  .cloud4 {
+    translate: 82% 0;
+  }
+
+  .cloud5 {
+    translate: 30% 0;
+  }
+}

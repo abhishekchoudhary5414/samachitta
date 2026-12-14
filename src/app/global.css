@@ -21,15 +21,13 @@
   --glass-bg: rgba(255, 255, 255, 0.88);
   --glass-border: rgba(214, 225, 204, 0.65);
 
+
+  --cloud: #E3F1FB;
+  --cloud-shade: #C9E2F4;
   --sun: #FFD21F;
   --sun-glow: rgba(255, 210, 31, 0.28);
   --trunk: #6B4A2F;
   --skin: #E3B08A;
-
-  /* --sun: #FFD21F;
-  --sun-glow: rgba(255, 210, 31, 0.28);
-  --trunk: #6B4A2F;
-  --skin: #E3B08A; */
   --water: #4FB3D9;
   --water-deep: #2A8FBD;
   --foam: #EAF8FD;

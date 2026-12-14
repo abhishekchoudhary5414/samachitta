@@ -1,3 +1,4 @@
+import Clouds from "./Clouds";
 import styles from "./HeroBackground.module.css";
 import Waterfall from "./Waterfall";
 
@@ -109,6 +110,8 @@ export default function HeroBackground() {
                     <circle className={styles.core} r="44" />
                 </svg>
             </div>
+
+            <Clouds />
 
             {FLOCKS.map((flock) => (
                 <div key={flock} className={`${styles.flock} ${styles[flock]}`}>
