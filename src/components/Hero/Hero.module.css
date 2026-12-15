@@ -152,6 +152,7 @@
 .visual {
   width: min(100%, 28rem);
   margin-inline: auto;
+  order: -1;
 }
 
 .stage {
@@ -420,6 +421,10 @@
 @media (min-width: 1024px) {
   .grid {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+
+  .visual {
+    order: 0;
   }
 
   .content {
