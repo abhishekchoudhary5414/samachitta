@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
+import CourseLiveSessionPanel from "@/components/dashboard/CourseLiveSessionPanel";
 import {
   CheckCircle2,
   Circle,
@@ -111,18 +113,10 @@ export default function CoursePlayerClient({
         {activeLesson ? (
           <>
             <div className={styles.videoWrap}>
-              {activeLesson.videoUrl ? (
-                <iframe
-                  src={activeLesson.videoUrl}
-                  title={activeLesson.title}
-                  allowFullScreen
-                  className={styles.videoFrame}
-                />
-              ) : (
-                <div className={styles.videoPlaceholder}>
-                  <p>Video lesson content</p>
-                </div>
-              )}
+              <CourseLiveSessionPanel
+                courseSlug={String(useParams()?.slug || "")}
+                lessonTitle={activeLesson.title}
+              />
             </div>
 
             <div className={styles.lessonHeader}>
