@@ -43,13 +43,22 @@ export const metadata: Metadata = {
     siteName: "Samachitta",
     title: "Samachitta | Online Meditation & Manifestation Courses USA",
     description:
-      "Discover the power of meditation, mindfulness, and intentional living. Explore self-paced online courses and personalized coaching.",
+      "Explore self-paced meditation courses, guided practices, and 1-on-1 coaching for daily calm and clarity.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Samachitta — Online Meditation & Manifestation Courses",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Samachitta | Meditation & Manifestation",
     description:
       "Online meditation courses, guided audio practices, and manifestation coaching across the United States.",
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
