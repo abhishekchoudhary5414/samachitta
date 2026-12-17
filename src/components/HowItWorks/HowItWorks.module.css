@@ -1,42 +1,294 @@
 /* All colors come from the global.css variables. */
 
-/* ---------- Section background ---------- */
+/* ---------- Section ---------- */
 .section {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 92% 8%, var(--primary-soft), transparent 35%),
-    radial-gradient(circle at 5% 95%, var(--accent-soft), transparent 40%),
-    linear-gradient(180deg, var(--background), var(--light-bg));
+  background: linear-gradient(180deg, var(--background) 0%, var(--light-bg) 55%, var(--primary-soft) 100%);
 }
 
-/* Dotted pattern fading out from the bottom-left corner */
-.section::before {
-  content: "";
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Scenes ---------- */
+.sky {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(var(--accent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0.22;
-  mask-image: radial-gradient(ellipse at 10% 100%, var(--foreground), transparent 65%);
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-/* Cropped mandala line art */
-.mandala {
+.lake {
   position: absolute;
-  bottom: -10rem;
-  left: -10rem;
-  z-index: -1;
-  width: clamp(18rem, 36vw, 30rem);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: clamp(11rem, 26vw, 22rem);
+  pointer-events: none;
+}
+
+/* Sun */
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 6s ease-in-out infinite alternate;
+}
+
+.sunCore {
+  fill: var(--sun);
+  opacity: 0.75;
+}
+
+.rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 120s linear infinite;
+}
+
+.ray {
+  stroke: var(--sun);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+/* Clouds, birds, leaves */
+.cloud {
+  animation: drift 70s ease-in-out infinite alternate;
+}
+
+.clouds> :nth-child(2) .cloud {
+  animation-duration: 95s;
+}
+
+.clouds> :nth-child(3) .cloud {
+  animation-duration: 80s;
+  animation-direction: alternate-reverse;
+}
+
+.cloudBody {
+  fill: var(--cloud);
+  opacity: 0.9;
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+  opacity: 0.8;
+}
+
+.bird {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: fly 28s linear infinite;
+}
+
+.birds> :nth-child(2) .bird {
+  animation-delay: 1.6s;
+}
+
+.birds> :nth-child(3) .bird {
+  animation-delay: 3.4s;
+}
+
+.leaf {
+  fill: var(--primary);
+  opacity: 0;
+  animation: fall 16s ease-in-out infinite;
+}
+
+.leaves> :nth-child(2) .leaf {
+  animation-delay: -5s;
+  animation-duration: 19s;
+}
+
+.leaves> :nth-child(3) .leaf {
+  animation-delay: -9s;
+  animation-duration: 17s;
+}
+
+.leaves> :nth-child(4) .leaf {
+  animation-delay: -13s;
+  animation-duration: 21s;
+}
+
+/* Hills, trees, water */
+.hillFar {
+  fill: var(--primary);
+  opacity: 0.22;
+}
+
+.hillMid {
+  fill: var(--primary);
+  opacity: 0.4;
+}
+
+.pineFar {
+  fill: var(--primary);
+  opacity: 0.5;
+}
+
+.pineNear,
+.shore {
+  fill: var(--secondary);
+}
+
+.shore {
+  opacity: 0.9;
+}
+
+.trunk {
+  fill: var(--trunk);
+}
+
+.water {
+  fill: var(--water);
+  opacity: 0.5;
+}
+
+.waterDeep {
+  fill: var(--water-deep);
+  opacity: 0.35;
+}
+
+.shimmer path {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: shimmer 4s ease-in-out infinite alternate;
+}
+
+.shimmer path:nth-child(2) {
+  animation-delay: -1.3s;
+}
+
+.shimmer path:nth-child(3) {
+  animation-delay: -2.6s;
+}
+
+.ripples ellipse {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ripple 6s ease-out infinite;
+}
+
+.ripples ellipse:nth-child(2) {
+  animation-delay: 2s;
+}
+
+.ripples ellipse:nth-child(3) {
+  animation-delay: 4s;
+}
+
+/* Meditating figure */
+.aura {
+  fill: var(--accent-soft);
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 1.2s ease;
+  animation: pulse 5s ease-in-out infinite alternate;
+}
+
+.auraRing {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 0.7;
-  opacity: 0.6;
-  pointer-events: none;
-  animation: spin 150s linear infinite;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 8;
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 60s linear infinite;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.rockShade {
+  fill: var(--rock-dark);
+}
+
+.figure {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 5s ease-in-out infinite alternate;
+}
+
+.legs {
+  fill: var(--secondary);
+}
+
+.torso {
+  fill: var(--primary);
+}
+
+.arm {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+/* Lotuses open as the steps progress */
+.pad {
+  fill: var(--primary);
+  opacity: 0.85;
+}
+
+.petals {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  scale: 0.6 0.72;
+  transition: scale 1.2s ease;
+}
+
+.petal {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--background));
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.lotusCore {
+  fill: var(--sun);
+  opacity: 0;
+  transition: opacity 1s ease 0.5s;
+}
+
+.section[data-active="1"] .petals {
+  scale: 0.82 0.88;
+}
+
+.section[data-active="2"] .petals {
+  scale: 1;
+}
+
+.section[data-active="2"] .lotusCore {
+  opacity: 1;
+}
+
+.section[data-active="2"] .aura {
+  opacity: 1;
 }
 
 /* ---------- Timeline ---------- */
@@ -47,61 +299,35 @@
   position: relative;
 }
 
-/* Wavy path behind the three nodes (desktop) */
+/* Dashed rail through the three nodes (desktop) */
 .track {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--rail);
-  overflow: visible;
+  top: calc(var(--rail) / 2);
+  right: 16.6667%;
+  left: 16.6667%;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 16px);
+  transform: translateY(-50%);
   pointer-events: none;
 }
 
-.trackBase,
 .trackFill {
-  fill: none;
-  stroke-linecap: round;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1s ease-in-out;
 }
 
-.trackBase {
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-dasharray: 6 9;
-  opacity: 0.7;
+.section[data-active="1"] .trackFill {
+  transform: scaleX(0.5);
 }
 
-.trackFill {
-  stroke: var(--primary);
-  stroke-width: 3.5;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  transition: stroke-dashoffset 2.2s ease-in-out 0.2s;
-}
-
-.timeline[data-state="visible"] .trackFill {
-  stroke-dashoffset: 0;
-}
-
-/* Guide dot that follows the path (hidden where offset-path is unsupported) */
-.traveler {
-  display: none;
-  fill: var(--sun);
-  stroke: var(--background);
-  stroke-width: 2;
-  offset-rotate: 0deg;
-  opacity: 0;
-}
-
-@supports (offset-path: path("M0 0")) {
-  .traveler {
-    display: inline;
-  }
-}
-
-.timeline[data-state="visible"] .traveler {
-  opacity: 1;
-  animation: travel 8s ease-in-out 2.4s infinite;
+.section[data-active="2"] .trackFill {
+  transform: scaleX(1);
 }
 
 .steps {
@@ -114,7 +340,6 @@
 }
 
 .step {
-  --d: calc(var(--i) * 0.85s + 0.2s);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -132,18 +357,23 @@
   width: var(--node);
   aspect-ratio: 1;
   margin-block: calc((var(--rail) - var(--node)) / 2);
+  padding: 0;
   border: 2px solid var(--accent);
   border-radius: var(--radius-full);
   background: var(--background);
   box-shadow: 0 8px 20px var(--primary-glow);
-  color: var(--background);
-  font-family: var(--font-heading), Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 700;
-  transition: color 0.4s ease var(--d), box-shadow var(--transition-smooth), scale var(--transition-smooth);
+  color: var(--primary);
+  font: 700 1.35rem/1 var(--font-heading), Georgia, serif;
+  cursor: pointer;
+  transition: color 0.4s ease, scale var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
-/* Gradient fill fades in as the path reaches the node */
+.node:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+
+/* Gradient fill for reached steps */
 .node::before {
   content: "";
   position: absolute;
@@ -151,10 +381,11 @@
   z-index: -1;
   border-radius: inherit;
   background: linear-gradient(135deg, var(--primary), var(--secondary));
-  transition: opacity 0.4s ease var(--d);
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-/* Pulse ring after the node is filled */
+/* Pulse ring on the current step */
 .node::after {
   content: "";
   position: absolute;
@@ -165,17 +396,21 @@
   opacity: 0;
 }
 
-.timeline[data-state="armed"] .node {
-  color: var(--primary);
+.step:is([data-state="active"], [data-state="done"]) .node {
+  color: var(--background);
 }
 
-.timeline[data-state="armed"] .node::before {
-  opacity: 0;
+.step:is([data-state="active"], [data-state="done"]) .node::before {
+  opacity: 1;
 }
 
-.timeline[data-state="visible"] .node::after {
-  animation: ping 3s ease-out infinite;
-  animation-delay: calc(var(--d) + 1s);
+.step[data-state="active"] .node {
+  scale: 1.1;
+  box-shadow: 0 0 0 0.5rem var(--accent-soft), 0 12px 28px var(--primary-glow);
+}
+
+.step[data-state="active"] .node::after {
+  animation: ping 2.6s ease-out infinite;
 }
 
 /* ---------- Card ---------- */
@@ -195,7 +430,7 @@
     box-shadow var(--transition-smooth);
 }
 
-/* Accent bar that grows in on hover */
+/* Accent bar that grows in on the current step */
 .card::before {
   content: "";
   position: absolute;
@@ -209,21 +444,14 @@
   transition: transform var(--transition-smooth);
 }
 
-.timeline[data-state="armed"] .card {
-  opacity: 0;
+.step[data-state="active"] .card {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 22px 46px var(--primary-glow);
 }
 
-.timeline[data-state="visible"] .card {
-  animation: rise 0.7s ease backwards;
-  animation-delay: var(--d);
-}
-
-.cardTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
+.step[data-state="active"] .card::before {
+  transform: scaleX(1);
 }
 
 .icon {
@@ -232,10 +460,16 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
+  margin-bottom: 1rem;
   border-radius: var(--radius-full);
   background-color: var(--primary-soft);
   color: var(--primary);
   transition: color var(--transition-smooth), background-color var(--transition-smooth);
+}
+
+.step:is([data-state="active"], [data-state="done"]) .icon {
+  background-color: var(--primary);
+  color: var(--background);
 }
 
 .title {
@@ -272,111 +506,12 @@
 
 .points svg {
   flex: none;
+  color: var(--text-muted);
+  transition: color var(--transition-smooth);
+}
+
+.step:is([data-state="active"], [data-state="done"]) .points svg {
   color: var(--primary);
-}
-
-@media (hover: hover) {
-  .step:hover .card {
-    transform: translateY(-6px);
-    border-color: var(--accent);
-    box-shadow: 0 22px 46px var(--primary-glow);
-  }
-
-  .step:hover .card::before {
-    transform: scaleX(1);
-  }
-
-  .step:hover .icon {
-    background-color: var(--primary);
-    color: var(--background);
-  }
-
-  .step:hover .node {
-    scale: 1.08;
-    box-shadow: 0 0 0 0.5rem var(--accent-soft), 0 12px 28px var(--primary-glow);
-  }
-
-  .step:hover .plant {
-    animation-duration: 1.4s;
-  }
-
-  .step:hover .bloom {
-    scale: 1.08;
-  }
-}
-
-/* ---------- Growth illustrations ---------- */
-.art {
-  flex: none;
-  width: 4.75rem;
-  height: 4.75rem;
-}
-
-.artBg {
-  fill: var(--light-bg);
-  stroke: var(--border);
-}
-
-.soil {
-  fill: var(--trunk);
-}
-
-.glow {
-  fill: var(--accent-soft);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pulse 3.5s ease-in-out infinite alternate;
-}
-
-.seed {
-  fill: var(--accent);
-}
-
-.spark {
-  fill: var(--accent);
-  animation: float 3s ease-in-out infinite alternate;
-}
-
-.plant {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: sway 4s ease-in-out infinite alternate;
-}
-
-.stem {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.leafA {
-  fill: var(--primary);
-}
-
-.leafB {
-  fill: var(--secondary);
-}
-
-.pond {
-  fill: var(--water);
-}
-
-.pondDeep {
-  fill: var(--water-deep);
-}
-
-.bloom {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transition: scale var(--transition-smooth);
-  animation: breathe 4s ease-in-out infinite alternate;
-}
-
-.petal {
-  fill: color-mix(in srgb, var(--accent) 45%, var(--background));
-  stroke: var(--accent);
-  stroke-width: 1.4;
 }
 
 /* ---------- Call to action ---------- */
@@ -385,7 +520,9 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 1rem;
+  /* Leaves room for the lake scene underneath */
   margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  margin-bottom: clamp(7rem, 20vw, 17rem);
 }
 
 .cta a {
@@ -403,65 +540,110 @@
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-}
-
-@keyframes ping {
-  from {
-    scale: 1;
-    opacity: 0.8;
-  }
-
-  to {
-    scale: 1.7;
-    opacity: 0;
-  }
-}
-
-@keyframes travel {
-  from {
-    offset-distance: 0%;
-  }
-
-  to {
-    offset-distance: 100%;
-  }
-}
-
 @keyframes pulse {
   to {
-    scale: 1.15;
-    opacity: 0.7;
+    scale: 1.12;
   }
 }
 
-@keyframes sway {
+@keyframes drift {
   from {
-    rotate: -4deg;
+    translate: -140px 0;
   }
 
   to {
-    rotate: 4deg;
+    translate: 420px 0;
+  }
+}
+
+@keyframes fly {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  10%,
+  85% {
+    opacity: 0.5;
+  }
+
+  50% {
+    translate: 420px -50px;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 900px 10px;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  10%,
+  80% {
+    opacity: 0.45;
+  }
+
+  50% {
+    translate: 60px 260px;
+    rotate: 140deg;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -30px 520px;
+    rotate: 300deg;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    opacity: 0.15;
+    translate: -10px 0;
+  }
+
+  to {
+    opacity: 0.8;
+    translate: 10px 0;
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    scale: 0.7;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.2;
   }
 }
 
 @keyframes breathe {
   to {
-    scale: 1.05;
+    scale: 1.03;
   }
 }
 
-@keyframes float {
+@keyframes ping {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+
   to {
-    translate: 0 -4px;
+    opacity: 0;
+    scale: 1.7;
   }
 }
 
-/* ---------- Responsive: vertical timeline ---------- */
+/* ---------- Responsive: vertical timeline (tablet and mobile) ---------- */
 @media (max-width: 820px) {
   .track {
     display: none;
@@ -490,7 +672,7 @@
     padding: 1.35rem 1.25rem 1.5rem;
   }
 
-  /* Dashed track plus a gradient fill between this node and the next */
+  /* Dashed line plus a gradient fill toward the next node */
   .step::before,
   .step::after {
     content: "";
@@ -512,22 +694,16 @@
     background: linear-gradient(180deg, var(--primary), var(--secondary));
     transform: scaleY(0);
     transform-origin: top;
-    transition: transform 0.6s ease-in-out var(--d);
+    transition: transform 0.6s ease-in-out;
   }
 
-  .timeline[data-state="visible"] .step::after {
+  .step[data-state="done"]::after {
     transform: scaleY(1);
   }
 
   .step:last-child::before,
   .step:last-child::after {
     display: none;
-  }
-
-  .mandala {
-    bottom: -6rem;
-    left: -6rem;
-    width: 16rem;
   }
 }
 
@@ -540,17 +716,13 @@
     font-size: 1.1rem;
   }
 
-  .art {
-    width: 4rem;
-    height: 4rem;
-  }
-
   .cta a {
     width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .section *,
   .section *::before,
   .section *::after {
@@ -558,31 +730,8 @@
     transition: none !important;
   }
 
-  .mandala {
-    animation: none;
-  }
-
-  .timeline[data-state="armed"] .card {
-    opacity: 1;
-  }
-
-  .trackFill {
-    stroke-dashoffset: 0;
-  }
-
-  .timeline[data-state="armed"] .node {
-    color: var(--background);
-  }
-
-  .timeline[data-state="armed"] .node::before {
-    opacity: 1;
-  }
-
-  .step::after {
-    transform: none;
-  }
-
-  .traveler {
-    display: none;
+  .bird,
+  .leaf {
+    opacity: 0.4;
   }
 }

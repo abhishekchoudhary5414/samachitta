@@ -27,10 +27,23 @@ export async function GET(
     const url = new URL(req.url);
     const dateParam =
       url.searchParams.get("date") || new Date().toISOString().slice(0, 10);
+    const coachIdParam = url.searchParams.get("coachId") || "";
 
     const targetDate = new Date(dateParam);
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
+
+    const coaches = await prisma.lifeCoach.findMany({
+      where: { status: "ACTIVE" },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        designation: true,
+        user: { select: { name: true } },
+      },
+    });
+
+    const activeCoachId = coachIdParam || coaches[0]?.id || "";
 
     const [userBooking, bookedOnDate] = await Promise.all([
       prisma.booking.findFirst({
@@ -45,6 +58,9 @@ export async function GET(
         where: {
           scheduledDate: { gte: targetDate, lt: nextDate },
           status: { not: "CANCELLED" },
+          ...(activeCoachId
+            ? { notes: { contains: `coach:${activeCoachId}` } }
+            : {}),
         },
         select: { scheduledTime: true },
       }),
@@ -54,6 +70,8 @@ export async function GET(
     const emptySlots = ALL_SLOTS.filter((s) => !taken.has(s));
 
     return NextResponse.json({
+      coaches,
+      selectedCoachId: activeCoachId,
       booking: userBooking
         ? {
             bookingId: userBooking.id,
@@ -92,7 +110,8 @@ export async function POST(
     }
 
     const { slug } = await context.params;
-    const { date, time, timezone = "America/New_York" } = await req.json();
+    const { date, time, coachId, timezone = "America/New_York" } =
+      await req.json();
 
     if (!date || !time) {
       return NextResponse.json(
@@ -105,12 +124,13 @@ export async function POST(
     const nextDate = new Date(targetDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
-    // Check if slot is empty
+    // Check if slot is empty for this coach
     const conflict = await prisma.booking.findFirst({
       where: {
         scheduledDate: { gte: targetDate, lt: nextDate },
         scheduledTime: time,
         status: { not: "CANCELLED" },
+        ...(coachId ? { notes: { contains: `coach:${coachId}` } } : {}),
         NOT: {
           userId: session.userId,
           notes: { contains: `course:${slug}` },
@@ -192,7 +212,7 @@ export async function POST(
         scheduledDate: targetDate,
         scheduledTime: time,
         timezone,
-        notes: `course:${slug}`,
+        notes: coachId ? `course:${slug}|coach:${coachId}` : `course:${slug}`,
         paymentStatus: "PAID",
       },
     });

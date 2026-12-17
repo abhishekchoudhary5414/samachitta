@@ -107,3 +107,43 @@
   font-size: 0.78rem;
   font-weight: 600;
 }
+
+.timeCell,
+.editRow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.smallInput {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.changeBtn,
+.saveBtn,
+.cancelBtn {
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.changeBtn,
+.cancelBtn {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.saveBtn {
+  background-color: var(--primary);
+  border: none;
+  color: var(--background);
+}

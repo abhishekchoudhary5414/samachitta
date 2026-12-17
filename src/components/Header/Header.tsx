@@ -8,7 +8,7 @@ import styles from "./Header.module.css";
 
 interface HeaderProps {
   isAuthenticated?: boolean;
-  userRole?: "CUSTOMER" | "ADMIN" | null;
+  userRole?: "CUSTOMER" | "ADMIN" | "LIFE_COACH" | null;
 }
 
 const navLinks = [

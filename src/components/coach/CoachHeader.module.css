@@ -1,0 +1,22 @@
+.header {
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 2.75rem;
+}
+
+.title {
+  font-size: 1.6rem;
+  color: var(--foreground);
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 960px) {
+  .header {
+    padding: 1.25rem 1.5rem;
+  }
+}

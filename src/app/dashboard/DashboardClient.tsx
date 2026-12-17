@@ -20,6 +20,8 @@ import CustomerNotifications from "@/components/customer/sections/CustomerNotifi
 import CustomerProfile from "@/components/customer/sections/CustomerProfile";
 import MyAssessments from "@/components/dashboard/MyAssessments";
 import MySessionsMeetings from "@/components/dashboard/MySessionsMeetings";
+import MyLifeCoaches from "@/components/dashboard/MyLifeCoaches";
+import FindAndRequestCoach from "@/components/dashboard/FindAndRequestCoach";
 import styles from "./dashboard.module.css";
 
 interface DashboardProps {
@@ -72,6 +74,8 @@ export default function DashboardClient({
             <>
               <MyAssessments />
               <MySessionsMeetings />
+              <MyLifeCoaches />
+              <FindAndRequestCoach />
             </>
           )}
 

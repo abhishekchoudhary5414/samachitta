@@ -9,6 +9,7 @@ datasource db {
 enum UserRole {
   CUSTOMER
   ADMIN
+  LIFE_COACH
 }
 
 enum UserStatus {
@@ -56,6 +57,10 @@ model User {
   bookings           Booking[]
   meetings           Meeting[]
   assessmentAttempts AssessmentAttempt[]
+  lifeCoachProfile   LifeCoach?
+  coachAssignments   CoachStudentAssignment[] @relation("StudentAssignments")
+  coachSessionNotes  CoachSessionNote[]       @relation("StudentSessionNotes")
+  coachRequests      CoachAssignmentRequest[] @relation("StudentRequests")
 
   @@index([email])
 }
@@ -94,6 +99,10 @@ model Course {
   enrollments        Enrollment[]
   orders             Order[]
   meetings           Meeting[]
+  coaches            CoachCourse[]
+  coachAssignments   CoachStudentAssignment[]
+  coachSessionNotes  CoachSessionNote[]
+  coachRequests      CoachAssignmentRequest[]
 
   @@index([slug])
   @@index([categoryId])
@@ -500,4 +509,189 @@ model Meeting {
   @@index([meetingStatus])
   @@index([startTime])
   @@map("meetings")
+}
+
+enum CoachStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+  CANCELLED
+}
+
+model ExpertiseCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("expertise_categories")
+}
+
+model LifeCoach {
+  id              String                   @id @default(cuid())
+  userId          String                   @unique @map("user_id")
+  designation     String
+  shortBio        String                   @map("short_bio")
+  biography       String
+  philosophy      String?
+  profileImage    String?                  @map("profile_image")
+  coverImage      String?                  @map("cover_image")
+  phone           String?
+  qualifications  String?
+  certifications  String?
+  experienceYears Int                      @default(1) @map("experience_years")
+  specializations String[]
+  languages       String[]
+  socialLinks     Json?                    @map("social_links")
+  status          CoachStatus              @default(ACTIVE)
+  createdAt       DateTime                 @default(now()) @map("created_at")
+  updatedAt       DateTime                 @updatedAt @map("updated_at")
+
+  user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses         CoachCourse[]
+  assignments     CoachStudentAssignment[]
+  sessionNotes    CoachSessionNote[]
+  availability    CoachAvailability?
+  requestedBy     CoachAssignmentRequest[] @relation("RequestedCoach")
+  offeredBy       CoachAssignmentRequest[] @relation("OfferedCoach")
+
+  @@index([status])
+  @@map("life_coaches")
+}
+
+model CoachCourse {
+  id        String    @id @default(cuid())
+  coachId   String    @map("coach_id")
+  courseId  String    @map("course_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  coach     LifeCoach @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([coachId, courseId])
+  @@index([coachId])
+  @@index([courseId])
+  @@map("coach_courses")
+}
+
+model CoachStudentAssignment {
+  id               String           @id @default(cuid())
+  coachId          String           @map("coach_id")
+  studentId        String           @map("student_id")
+  courseId         String?          @map("course_id")
+  requestId        String?          @map("request_id")
+  assignedBy       String           @map("assigned_by")
+  assignmentStatus AssignmentStatus @default(ACTIVE) @map("assignment_status")
+  startDate        DateTime         @default(now()) @map("start_date")
+  endDate          DateTime?        @map("end_date")
+  notes            String?
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  coach            LifeCoach        @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  student          User             @relation("StudentAssignments", fields: [studentId], references: [id], onDelete: Cascade)
+  course           Course?          @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  history          CoachAssignmentHistory[]
+
+  @@index([coachId])
+  @@index([studentId])
+  @@index([courseId])
+  @@index([assignmentStatus])
+  @@map("coach_student_assignments")
+}
+
+model CoachSessionNote {
+  id             String    @id @default(cuid())
+  coachId        String    @map("coach_id")
+  studentId      String    @map("student_id")
+  courseId       String?   @map("course_id")
+  sessionId      String?   @map("session_id")
+  privateNotes   String    @map("private_notes")
+  sessionSummary String?   @map("session_summary")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  coach          LifeCoach @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  student        User      @relation("StudentSessionNotes", fields: [studentId], references: [id], onDelete: Cascade)
+  course         Course?   @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([coachId, studentId])
+  @@map("coach_session_notes")
+}
+
+enum CoachRequestType {
+  PREFERRED_COACH
+  RECOMMENDED_COACH
+}
+
+enum CoachRequestStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  ALTERNATIVE_OFFERED
+  REJECTED
+  CANCELLED
+  DECLINED_BY_STUDENT
+}
+
+model CoachAvailability {
+  id                 String    @id @default(cuid())
+  coachId            String    @unique @map("coach_id")
+  maxStudents        Int       @default(15) @map("max_students")
+  acceptingStudents  Boolean   @default(true) @map("accepting_students")
+  availabilityStatus String    @default("AVAILABLE") @map("availability_status")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  coach              LifeCoach @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@map("coach_availabilities")
+}
+
+model CoachAssignmentRequest {
+  id                     String             @id @default(cuid())
+  studentId              String             @map("student_id")
+  requestedCoachId       String?            @map("requested_coach_id")
+  courseId               String?            @map("course_id")
+  requestType            CoachRequestType   @map("request_type")
+  wellnessGoals          String             @map("wellness_goals")
+  guidancePreferences    String             @map("guidance_preferences")
+  preferredLanguage      String             @default("English") @map("preferred_language")
+  preferredSessionTiming String?            @map("preferred_session_timing")
+  additionalMessage      String?            @map("additional_message")
+  status                 CoachRequestStatus @default(PENDING)
+  offeredCoachId         String?            @map("offered_coach_id")
+  adminResponse          String?            @map("admin_response")
+  reviewedBy             String?            @map("reviewed_by")
+  reviewedAt             DateTime?          @map("reviewed_at")
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @updatedAt @map("updated_at")
+
+  student                User               @relation("StudentRequests", fields: [studentId], references: [id], onDelete: Cascade)
+  requestedCoach         LifeCoach?         @relation("RequestedCoach", fields: [requestedCoachId], references: [id], onDelete: SetNull)
+  offeredCoach           LifeCoach?         @relation("OfferedCoach", fields: [offeredCoachId], references: [id], onDelete: SetNull)
+  course                 Course?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([status])
+  @@map("coach_assignment_requests")
+}
+
+model CoachAssignmentHistory {
+  id              String                 @id @default(cuid())
+  assignmentId    String                 @map("assignment_id")
+  previousCoachId String?                @map("previous_coach_id")
+  newCoachId      String                 @map("new_coach_id")
+  changedBy       String                 @map("changed_by")
+  changeReason    String?                @map("change_reason")
+  createdAt       DateTime               @default(now()) @map("created_at")
+
+  assignment      CoachStudentAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([assignmentId])
+  @@map("coach_assignment_history")
 }

@@ -6,15 +6,23 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-const connectionString =
+const rawConnectionString =
   process.env.DATABASE_URL ||
   "postgresql://user:password@localhost:5432/neondb";
+
+const connectionString = rawConnectionString.replace(
+  /sslmode=require\b/i,
+  "sslmode=verify-full"
+);
 
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 
 const cachedPrisma =
-  globalForPrisma.prisma && "assessment" in globalForPrisma.prisma
+  globalForPrisma.prisma &&
+  "assessment" in globalForPrisma.prisma &&
+  "lifeCoach" in globalForPrisma.prisma &&
+  "coachAssignmentRequest" in globalForPrisma.prisma
     ? globalForPrisma.prisma
     : undefined;
 

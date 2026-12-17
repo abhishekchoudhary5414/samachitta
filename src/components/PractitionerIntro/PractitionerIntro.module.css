@@ -1,25 +1,142 @@
-/* ---------- Section background ---------- */
+/* All colors come from the global.css variables. */
+
+/* ---------- Section ---------- */
 .section {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 95% 0%, var(--accent-soft), transparent 40%),
+    linear-gradient(180deg, var(--background), var(--light-bg));
 }
 
-/* Dotted pattern fading out from the top-right corner */
-.section::before {
-  content: "";
+/* ---------- Background: sky ---------- */
+.sky {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: -1;
-  background-image: radial-gradient(var(--accent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0.22;
-  mask-image: radial-gradient(ellipse at 95% 0%, var(--foreground), transparent 60%);
+  width: 100%;
+  height: clamp(14rem, 30vw, 26rem);
   pointer-events: none;
+}
+
+.cloud {
+  fill: var(--cloud);
+}
+
+.skyCloud {
+  opacity: 0.7;
+  animation: drift 70s ease-in-out infinite alternate;
+}
+
+.clouds> :nth-child(2) .skyCloud {
+  animation-duration: 95s;
+  animation-direction: alternate-reverse;
+}
+
+.clouds> :nth-child(3) .skyCloud {
+  animation-duration: 80s;
+}
+
+.bird {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: fly 28s linear infinite;
+}
+
+.birds> :nth-child(2) .bird {
+  animation-delay: 1.8s;
+}
+
+.leaf {
+  fill: var(--primary);
+  opacity: 0;
+  animation: fall 16s ease-in-out infinite;
+}
+
+.leaves> :nth-child(2) .leaf {
+  animation-delay: -6s;
+  animation-duration: 19s;
+}
+
+.leaves> :nth-child(3) .leaf {
+  animation-delay: -11s;
+  animation-duration: 21s;
+}
+
+/* ---------- Bottom: forest ---------- */
+.spacer {
+  height: clamp(4rem, 12vw, 9rem);
+}
+
+.forest {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: clamp(7rem, 16vw, 13rem);
+  pointer-events: none;
+}
+
+.ridge {
+  fill: var(--primary);
+  opacity: 0.14;
+}
+
+.pineFar {
+  fill: var(--primary);
+  opacity: 0.3;
+}
+
+.pineNear {
+  fill: var(--secondary);
+  opacity: 0.6;
+}
+
+.ground {
+  fill: var(--secondary);
+  opacity: 0.7;
+}
+
+.mist {
+  fill: var(--cloud);
+  opacity: 0.55;
+  animation: drift 50s ease-in-out infinite alternate;
+}
+
+.mist:nth-of-type(2) {
+  animation-direction: alternate-reverse;
+}
+
+.firefly {
+  animation: wander 9s ease-in-out infinite alternate;
+}
+
+.fireflyGlow {
+  fill: var(--sun-glow);
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+.fireflyCore {
+  fill: var(--sun);
+}
+
+.fireflies> :nth-child(2n) .firefly {
+  animation-duration: 12s;
+  animation-delay: -4s;
 }
 
 /* ---------- Layout ---------- */
 .grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: clamp(2.5rem, 6vw, 5rem);
@@ -28,87 +145,58 @@
 
 /* ---------- Portrait ---------- */
 .portraitWrap {
-  position: relative;
   display: flex;
   justify-content: center;
-}
-
-/* Offset arch outline that adds depth behind the card */
-.portraitWrap::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(100%, 23.75rem);
-  aspect-ratio: 4 / 5;
-  border: 1px solid var(--accent);
-  border-radius: 50% 50% var(--radius-lg) var(--radius-lg) / 38% 38% var(--radius-lg) var(--radius-lg);
-  transform: translate(calc(-50% + 1.1rem), 1.1rem);
-  transition: transform var(--transition-smooth);
-  pointer-events: none;
+  padding: 0 1.6rem 0 0;
 }
 
 .portrait {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
   width: 100%;
   max-width: 23.75rem;
-  aspect-ratio: 4 / 5;
   margin: 0;
-  padding: 2rem;
-  overflow: hidden;
-  background: linear-gradient(155deg, var(--accent-soft), var(--light-bg));
-  border: 1px solid var(--border);
-  border-radius: 50% 50% var(--radius-lg) var(--radius-lg) / 38% 38% var(--radius-lg) var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
-/* Mandala line art behind the medallion */
-.mandalaBox {
+.arch {
+  --arch-radius: 50% 50% var(--radius-lg) var(--radius-lg) / 38% 38% var(--radius-lg) var(--radius-lg);
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+/* Offset outline that adds depth behind the scene */
+.arch::before {
+  content: "";
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: var(--arch-radius);
+  translate: 1.1rem 1.1rem;
+  transition: translate var(--transition-smooth);
   pointer-events: none;
 }
 
-.mandala {
-  width: 125%;
-  aspect-ratio: 1;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 0.7;
-  animation: spin 120s linear infinite;
+.archClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--arch-radius);
+  background: linear-gradient(180deg, var(--accent-soft), var(--light-bg) 70%);
+  box-shadow: var(--shadow-md);
+  transition: translate var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
-.medallion {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 5rem;
-  height: 5rem;
-  background-color: var(--background);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-sm);
-}
-
-.medallionIcon {
-  color: var(--primary);
-  transition: transform var(--transition-smooth);
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .caption {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
   text-align: center;
 }
 
@@ -124,6 +212,187 @@
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--secondary);
+}
+
+/* ---------- Scene elements ---------- */
+.sun {
+  transition: translate 1s ease;
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 6s ease-in-out infinite alternate;
+}
+
+.sunCore {
+  fill: var(--sun);
+  opacity: 0.8;
+}
+
+.rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.45;
+  transition: opacity 1s ease;
+  animation: spin 90s linear infinite;
+}
+
+.ray {
+  stroke: var(--sun);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.cloudSlow {
+  animation: drift 40s ease-in-out infinite alternate;
+}
+
+.scene .cloud {
+  opacity: 0.85;
+}
+
+.hillFar {
+  fill: var(--primary);
+  opacity: 0.18;
+}
+
+.hillNear {
+  fill: var(--primary);
+  opacity: 0.3;
+}
+
+.water {
+  fill: var(--water);
+  opacity: 0.4;
+}
+
+.ripples {
+  opacity: 0.45;
+  transition: opacity 1s ease;
+}
+
+.ripples ellipse {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 6s ease-out infinite;
+}
+
+.ripples ellipse:nth-child(2) {
+  animation-delay: 2s;
+}
+
+.ripples ellipse:nth-child(3) {
+  animation-delay: 4s;
+}
+
+.aura {
+  fill: var(--accent-soft);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 5s ease-in-out infinite alternate;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.rockShade {
+  fill: var(--rock-dark);
+}
+
+.figure {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 5s ease-in-out infinite alternate;
+}
+
+.legs {
+  fill: var(--secondary);
+}
+
+.torso {
+  fill: var(--primary);
+}
+
+.arm {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+.sparks {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.spark {
+  fill: var(--accent);
+  animation: rise 6s ease-out infinite;
+}
+
+.sparks> :nth-child(2) .spark {
+  animation-delay: 1.5s;
+}
+
+.sparks> :nth-child(3) .spark {
+  animation-delay: 3s;
+}
+
+.sparks> :nth-child(4) .spark {
+  animation-delay: 4.5s;
+}
+
+.pad {
+  fill: var(--primary);
+  opacity: 0.85;
+}
+
+.petals {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  scale: 0.75 0.82;
+  transition: scale 1.2s ease;
+}
+
+.petal {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--background));
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.lotusCore {
+  fill: var(--sun);
+}
+
+/* Each focus changes the scene */
+.portrait[data-focus="stillness"] .ripples {
+  opacity: 1;
+}
+
+.portrait[data-focus="clarity"] .sun {
+  translate: 0 -22px;
+}
+
+.portrait[data-focus="clarity"] .rays {
+  opacity: 1;
+}
+
+.portrait[data-focus="intention"] .sparks {
+  opacity: 1;
+}
+
+.portrait[data-focus="intention"] .petals {
+  scale: 1;
 }
 
 /* ---------- Content ---------- */
@@ -152,23 +421,37 @@
   list-style: none;
 }
 
-.focus li {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--primary);
-  background-color: var(--accent-soft);
+  padding: 0.5rem 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  background-color: var(--accent-soft);
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
-.focus li:hover {
-  background-color: var(--background);
+.chip:hover {
   border-color: var(--accent);
+  background-color: var(--background);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--background);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .cta {
@@ -178,32 +461,146 @@
 }
 
 .cta svg {
-  transition: transform var(--transition-fast);
+  transition: translate var(--transition-fast);
 }
 
 .cta:hover svg {
-  transform: translateX(0.25rem);
+  translate: 0.25rem 0;
 }
 
 /* ---------- Motion ---------- */
 @keyframes spin {
   to {
-    transform: rotate(1turn);
+    rotate: 1turn;
+  }
+}
+
+@keyframes pulse {
+  to {
+    scale: 1.12;
+  }
+}
+
+@keyframes breathe {
+  to {
+    scale: 1.03;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: -120px 0;
+  }
+
+  to {
+    translate: 320px 0;
+  }
+}
+
+@keyframes fly {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  10%,
+  85% {
+    opacity: 0.5;
+  }
+
+  50% {
+    translate: 420px -50px;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 900px 10px;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  10%,
+  80% {
+    opacity: 0.45;
+  }
+
+  50% {
+    translate: 60px 200px;
+    rotate: 140deg;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -30px 400px;
+    rotate: 300deg;
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    scale: 0.7;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2;
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.6;
+  }
+
+  20% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 -60px;
+    scale: 1.2;
+  }
+}
+
+@keyframes wander {
+  from {
+    translate: -24px 8px;
+  }
+
+  to {
+    translate: 30px -22px;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+    scale: 0.7;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.3;
   }
 }
 
 @media (hover: hover) {
-  .portraitWrap:hover .portrait {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-md);
+  .portraitWrap:hover .archClip {
+    translate: 0 -6px;
   }
 
-  .portraitWrap:hover::before {
-    transform: translate(calc(-50% + 1.6rem), 1.6rem);
-  }
-
-  .portraitWrap:hover .medallionIcon {
-    transform: rotate(25deg) scale(1.1);
+  .portraitWrap:hover .arch::before {
+    translate: 1.6rem 1.6rem;
   }
 }
 
@@ -213,46 +610,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .portrait,
-  .portraitWrap::before {
-    max-width: min(100%, 20rem);
-  }
-
-  .portraitWrap::before {
-    width: min(100%, 20rem);
-  }
-
-  .portraitWrap {
-    padding-right: 1.1rem;
+  .portrait {
+    max-width: 20rem;
   }
 }
 
 @media (max-width: 480px) {
-  .portrait {
-    gap: 1.1rem;
-    padding: 1.5rem;
-  }
-
-  .medallion {
-    width: 4.25rem;
-    height: 4.25rem;
+  .cta {
+    width: 100%;
+    justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mandala {
-    animation: none;
+
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
-  .portrait,
-  .portraitWrap::before,
-  .medallionIcon,
-  .cta svg {
-    transition: none;
-  }
-
-  .portraitWrap:hover .portrait,
-  .portraitWrap:hover .medallionIcon {
-    transform: none;
+  .bird,
+  .leaf {
+    opacity: 0.4;
   }
 }

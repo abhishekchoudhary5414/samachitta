@@ -134,6 +134,8 @@ export default function LoginPage() {
 
       if (data.user?.role === "ADMIN") {
         router.push("/admin/dashboard");
+      } else if (data.user?.role === "LIFE_COACH") {
+        router.push("/coach");
       } else {
         const redirect = new URLSearchParams(window.location.search).get("redirect");
         const safeRedirect =

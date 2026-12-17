@@ -17,6 +17,7 @@ import Testimonials, {
 import Newsletter from "@/components/Newsletter/Newsletter";
 import ContactSection from "@/components/ContactSection/ContactSection";
 import FinalCta from "@/components/FinalCta/FinalCta";
+import MeetLifeCoaches from "@/components/LifeCoaches/MeetLifeCoaches";
 
 
 export default async function HomePage() {
@@ -70,6 +71,7 @@ export default async function HomePage() {
       <Hero />
       <Introduction />
       <FeaturedCourses courses={courses} />
+      <MeetLifeCoaches />
       <WhyChooseUs />
       <HowItWorks />
       <GuidedMeditationsSection meditations={meditations} />

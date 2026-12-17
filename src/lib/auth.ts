@@ -12,7 +12,7 @@ export interface JWTPayload {
   userId: string;
   email: string;
   name: string;
-  role: "CUSTOMER" | "ADMIN";
+  role: "CUSTOMER" | "ADMIN" | "LIFE_COACH";
 }
 
 export async function hashPassword(password: string): Promise<string> {

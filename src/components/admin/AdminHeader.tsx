@@ -18,6 +18,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   assessments: "Assessments & Scores",
   meetings: "Session & Meeting Management",
   enrollments: "Enrolled Courses",
+  coaches: "Life Coach Management",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");
