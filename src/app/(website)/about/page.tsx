@@ -5,6 +5,7 @@ import {
   Heart, Leaf, Palette, Sparkles, Sprout, Sun, Target, Wind, type LucideIcon,
 } from "lucide-react";
 import styles from "./About.module.css";
+import BreathOrb from "./BreathOrb";
 
 // TODO: replace with your real domain.
 const SITE_URL = "https://www.samachitta.com";
@@ -21,11 +22,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-interface Item {
-  Icon: LucideIcon;
-  title: string;
-  text: string;
-}
+interface Item { Icon: LucideIcon; title: string; text: string }
 
 const PERKS = ["Beginner-friendly", "Guided audio", "1-on-1 support"] as const;
 
@@ -120,105 +117,85 @@ const JSON_LD = {
   ],
 };
 
-const turns = (count: number) => Array.from({ length: count }, (_, i) => (360 / count) * i);
+/* ---------- SVG scene data ---------- */
+const PETAL = "M0 0C-9 -10 -9 -26 0 -38C9 -26 9 -10 0 0Z";
+const PETAL_ANGLES = [-62, -32, 0, 32, 62] as const;
 
-function Mandala({ className }: { className: string }) {
+/** Seamless wave that can slide by exactly two periods (1440 units). */
+const wave = (base: number, amp: number, bottom: number) =>
+  `M0 ${base}Q180 ${base - amp} 360 ${base}` +
+  Array.from({ length: 7 }, (_, i) => `T${720 + i * 360} ${base}`).join("") +
+  `V${bottom}H0Z`;
+
+const BIRDS = [[300, 90], [370, 65], [440, 105]] as const;
+const CLOUDS = [[220, 70], [760, 50], [1230, 85]] as const;
+const PINES = [[110, 0.8], [170, 0.55], [1230, 0.6], [1300, 0.85]] as const;
+const LOTUSES = [[330, 200, 0.8], [700, 206, 0.65], [1050, 200, 0.75]] as const;
+const FIREFLIES = [[260, 90], [640, 120], [980, 80], [1240, 110]] as const;
+
+/** Hero background scene: sunrise over layered mountains. Scales with width, never cropped. */
+function Sunrise() {
   return (
-    <svg className={`${styles.mandala} ${className}`} viewBox="-200 -200 400 400" aria-hidden="true">
-      {[52, 108, 150, 190].map((r) => <circle key={r} r={r} />)}
-      {turns(12).map((a) => (
-        <path key={`p${a}`} className={styles.petal} transform={`rotate(${a})`} d="M0-52C26-78 20-104 0-128C-20-104-26-78 0-52Z" />
+    <svg className={styles.sunrise} viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <g transform="translate(720 190)">
+        <circle className={styles.sunRing} r="150" />
+        <circle className={styles.sunGlow} r="100" />
+        <circle className={styles.sun} r="52" />
+      </g>
+      {CLOUDS.map(([x, y], i) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <g className={i % 2 ? styles.driftB : styles.driftA}>
+            <ellipse className={styles.cloudShade} cy="8" rx="54" ry="12" />
+            <ellipse className={styles.cloud} cx="-22" cy="-8" rx="26" ry="16" />
+            <ellipse className={styles.cloud} cx="16" cy="-12" rx="30" ry="19" />
+            <ellipse className={styles.cloud} cy="2" rx="54" ry="14" />
+          </g>
+        </g>
       ))}
-      {turns(24).map((a) => (
-        <path key={`o${a}`} transform={`rotate(${a})`} d="M-20-148Q0-206 20-148" />
+      {BIRDS.map(([x, y], i) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <path className={styles.bird} data-i={i} d="M0 0Q8 -9 16 0Q24 -9 32 0" />
+        </g>
       ))}
-      {turns(36).map((a) => (
-        <circle key={`d${a}`} className={styles.bead} transform={`rotate(${a})`} cy="-170" r="3" />
-      ))}
+      <path className={styles.mountFar} d="M0 200L200 120L340 180L520 90L720 190L900 110L1100 190L1280 100L1440 170V300H0Z" />
+      <path className={styles.mountMid} d="M0 250L240 170L420 230L660 160L880 240L1100 180L1300 240L1440 200V300H0Z" />
+      <ellipse className={styles.mist} cx="500" cy="235" rx="520" ry="14" />
+      <path className={styles.hill} d="M0 280Q360 225 720 268T1440 258V300H0Z" />
+      <path className={styles.edge} d={wave(288, 10, 300)} />
     </svg>
   );
 }
 
-// Simple sun: one soft halo and a solid disc.
-function SunMark({ r = 34 }: { r?: number }) {
+/** Closing background scene: pines, a lotus pond and fireflies. Scales with width, never cropped. */
+function Pond() {
   return (
-    <>
-      <circle className={styles.sunGlow} r={r * 1.6} />
-      <circle className={styles.sun} r={r} />
-    </>
-  );
-}
-
-function Cloud({ x, y, className }: { x: number; y: number; className: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g className={`${styles.cloud} ${className}`}>
-        <ellipse className={styles.cloudShade} cy="8" rx="48" ry="12" />
-        <ellipse cx="-20" cy="-8" rx="24" ry="15" />
-        <ellipse cx="14" cy="-12" rx="28" ry="18" />
-        <ellipse cy="2" rx="48" ry="14" />
-      </g>
-    </g>
-  );
-}
-
-function Scene() {
-  return (
-    <div className={styles.sceneWrap}>
-      <span className={styles.ring} aria-hidden="true" />
-      <div className={styles.scene}>
-        <svg viewBox="0 0 520 460" role="img" aria-label="A person meditating on a rock beside a calm lake at sunrise">
-          <rect className={styles.sky} width="520" height="460" />
-          <g transform="translate(400 100)"><SunMark /></g>
-          <Cloud x={110} y={92} className={styles.driftA} />
-          <Cloud x={300} y={58} className={styles.driftB} />
-
-          <path className={styles.hillFar} d="M0 282Q90 205 190 250T380 238T520 268V460H0Z" />
-          <path className={styles.hillNear} d="M0 332Q120 262 250 322T520 312V460H0Z" />
-
-          <ellipse className={styles.lake} cx="262" cy="396" rx="200" ry="36" />
-          <ellipse className={styles.lakeDeep} cx="262" cy="404" rx="150" ry="22" />
-          {[0, 1, 2].map((i) => (
-            <ellipse key={i} className={styles.ripple} style={{ animationDelay: `${i * -1.4}s` }} cx="262" cy="400" rx="60" ry="10" />
-          ))}
-          <path className={styles.ground} d="M0 412Q130 384 260 414T520 398V460H0Z" />
-
-          <g className={styles.tree}>
-            <rect className={styles.trunk} x="434" y="252" width="14" height="90" rx="5" />
-            <circle className={styles.leafDark} cx="441" cy="232" r="40" />
-            <circle className={styles.leafLight} cx="412" cy="254" r="27" />
-            <circle className={styles.leafLight} cx="470" cy="254" r="27" />
+    <svg className={styles.pond} viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <path className={styles.mountFar} d="M0 120Q200 50 420 100T820 70T1180 100T1440 60V260H0Z" />
+      <path className={styles.mountMid} d="M0 165Q260 100 520 150T1000 120T1440 145V260H0Z" />
+      {PINES.map(([x, s]) => (
+        <path key={x} className={styles.pine} transform={`translate(${x} 150) scale(${s})`} d="M0 -88L22 -48H11L30 -14H-30L-11 -48H-22Z" />
+      ))}
+      {FIREFLIES.map(([x, y], i) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <g className={styles.firefly} data-i={i}>
+            <circle className={styles.fireflyGlow} r="11" />
+            <circle className={styles.sun} r="2.4" />
           </g>
-
-          <path className={styles.rock} d="M140 336Q150 298 205 296Q262 298 272 336Z" />
-          <path className={styles.rockDark} d="M205 296Q262 298 272 336L236 336Q240 312 205 296Z" />
-
-          <g className={styles.figure}>
-            <circle className={styles.aura} cx="205" cy="256" r="66" />
-            <circle className={styles.auraGlow} cx="205" cy="256" r="52" />
-            <path className={styles.body} d="M205 250C180 250 172 286 168 300H242C238 286 230 250 205 250Z" />
-            <ellipse className={styles.legs} cx="205" cy="300" rx="46" ry="9" />
-            <ellipse className={styles.hands} cx="205" cy="288" rx="12" ry="5" />
-            <circle className={styles.head} cx="205" cy="232" r="16" />
+        </g>
+      ))}
+      <path className={styles.waveBack} d={wave(176, 22, 260)} />
+      {LOTUSES.map(([x, y, s], i) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
+          <g className={styles.lotus} data-i={i}>
+            <ellipse className={styles.pad} cy="3" rx="32" ry="7" />
+            {PETAL_ANGLES.map((a) => (
+              <path key={a} className={styles.petal} transform={`rotate(${a})`} d={PETAL} />
+            ))}
+            <circle className={styles.sun} cy="-8" r="4" />
           </g>
-
-          {[[60, 200], [96, 150], [330, 190], [290, 120]].map(([x, y], i) => (
-            <circle key={x} className={styles.spark} style={{ animationDelay: `${i * -1.1}s` }} cx={x} cy={y} r="3" />
-          ))}
-        </svg>
-      </div>
-      <span className={`${styles.chip} ${styles.chipA}`}><Wind size={16} aria-hidden="true" />Breathe</span>
-      <span className={`${styles.chip} ${styles.chipB}`}><Sparkles size={16} aria-hidden="true" />Intend</span>
-    </div>
-  );
-}
-
-function Waves() {
-  return (
-    <svg className={styles.waves} viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
-      <path className={styles.waveBack} d="M0 70Q150 30 300 70T600 70T900 70T1200 70V160H0Z" />
-      <path className={styles.waveMid} d="M0 100Q150 66 300 100T600 100T900 100T1200 100V160H0Z" />
-      <path className={styles.waveFront} d="M0 128Q150 100 300 128T600 128T900 128T1200 128V160H0Z" />
+        </g>
+      ))}
+      <path className={styles.waveFront} d={wave(214, 18, 260)} />
     </svg>
   );
 }
@@ -232,39 +209,36 @@ export default function AboutPage() {
       />
 
       <section className={styles.hero} aria-labelledby="about-title">
-        <Mandala className={styles.heroMandala} />
+        <Sunrise />
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.copy}>
-            <span className="sectionEyebrow">About Samachitta</span>
-            <h1 id="about-title" className={styles.title}>A Balanced Mind, A Life With Intention</h1>
-            <p className={styles.subtitle}>
+            <h1 id="about-title" className={styles.title}>A balanced mind, a life with intention</h1>
+            <p className={styles.lead}>
               Samachitta is a meditation and manifestation company. We help people across the United
               States find inner calm, emotional clarity and a clear sense of purpose.
             </p>
             <ul className={styles.perks}>
-              {PERKS.map((perk) => (
-                <li key={perk}><CircleCheck size={18} aria-hidden="true" />{perk}</li>
-              ))}
+              {PERKS.map((perk) => <li key={perk}><CircleCheck size={20} aria-hidden="true" />{perk}</li>)}
             </ul>
             <Link href="/courses" className={`btnPrimary ${styles.button}`}>
-              Explore Online Courses <ArrowRight size={18} aria-hidden="true" />
+              Explore online courses <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
-          <Scene />
+          <BreathOrb />
         </div>
       </section>
 
-      <section className={styles.glance} aria-labelledby="glance-title">
+      <section className={`${styles.block} ${styles.plain}`} aria-labelledby="glance-title">
         <div className={`container ${styles.narrow} ${styles.glanceGrid}`}>
           <div>
-            <h2 id="glance-title" className={`${styles.heading} ${styles.headingLeft}`}>What Is Samachitta?</h2>
-            <p className={styles.answer}>
+            <h2 id="glance-title" className={`${styles.heading} ${styles.left}`}>What is Samachitta?</h2>
+            <p className={styles.text}>
               Samachitta is a meditation and manifestation company that teaches beginner-friendly online
               courses and 1-on-1 sessions to people across the United States. The name joins{" "}
               <em>sama</em> (even) and <em>chitta</em> (mind) and points to a steady, balanced mind. Lessons
               combine guided audio, simple breathwork, reflective journaling and supportive accountability.
             </p>
-            <p className={styles.answer}>
+            <p className={styles.text}>
               Whether you want to <Link href="/courses">learn meditation online</Link> through our courses or{" "}
               <Link href="/book-session">book a 1-on-1 session</Link> for personal guidance, every step
               starts from where you are right now.
@@ -272,47 +246,35 @@ export default function AboutPage() {
           </div>
           <dl className={styles.facts}>
             {FACTS.map(([term, detail]) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{detail}</dd>
-              </div>
+              <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>
             ))}
           </dl>
         </div>
       </section>
 
-      <section className={styles.offers} aria-labelledby="offer-title">
-        <Mandala className={styles.cornerLeft} />
-        <Mandala className={styles.cornerRight} />
+      <section className={`${styles.block} ${styles.tint}`} aria-labelledby="offer-title">
         <div className={`container ${styles.narrow}`}>
-          <h2 id="offer-title" className={styles.heading}>What We Offer</h2>
+          <h2 id="offer-title" className={styles.heading}>What we offer</h2>
           <div className={styles.offerGrid}>
             {OFFERS.map(({ Icon, title, text, points }) => (
               <article key={title} className={styles.offer}>
-                <Icon className={styles.watermark} strokeWidth={0.6} aria-hidden="true" />
-                <span className={styles.badge}><Icon size={30} strokeWidth={1.5} aria-hidden="true" /></span>
+                <span className={styles.badge}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <ul>
-                  {points.map((point) => (
-                    <li key={point}><CircleCheck size={18} aria-hidden="true" />{point}</li>
-                  ))}
-                </ul>
+                <ul>{points.map((p) => <li key={p}><CircleCheck size={20} aria-hidden="true" />{p}</li>)}</ul>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className={styles.values} aria-labelledby="values-title">
-        <Mandala className={styles.cornerRight} />
+      <section className={`${styles.block} ${styles.plain}`} aria-labelledby="values-title">
         <div className={`container ${styles.narrow}`}>
-          <h2 id="values-title" className={styles.heading}>Who We Are</h2>
+          <h2 id="values-title" className={styles.heading}>Who we are</h2>
           <div className={styles.valueGrid}>
-            {VALUES.map(({ Icon, title, text }, i) => (
+            {VALUES.map(({ Icon, title, text }) => (
               <article key={title} className={styles.value}>
-                <span className={styles.num} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <span className={styles.badge}><Icon size={26} strokeWidth={1.5} aria-hidden="true" /></span>
+                <Icon size={32} strokeWidth={1.5} aria-hidden="true" />
                 <h3>{title}</h3>
                 <p>{text}</p>
               </article>
@@ -321,9 +283,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={styles.journey} aria-labelledby="journey-title">
+      <section className={`${styles.block} ${styles.tint}`} aria-labelledby="journey-title">
         <div className={`container ${styles.narrow}`}>
-          <h2 id="journey-title" className={styles.heading}>Your Practice, Step by Step</h2>
+          <h2 id="journey-title" className={styles.heading}>Your practice, step by step</h2>
           <ol className={styles.steps}>
             {STEPS.map(({ Icon, title, text }, i) => (
               <li key={title} className={styles.step}>
@@ -339,24 +301,26 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={styles.audience} aria-labelledby="audience-title">
+      <section className={`${styles.block} ${styles.plain}`} aria-labelledby="audience-title">
         <div className={`container ${styles.narrow}`}>
-          <h2 id="audience-title" className={styles.heading}>Who Samachitta Is For</h2>
-          <div className={styles.audGrid}>
+          <h2 id="audience-title" className={styles.heading}>Who Samachitta is for</h2>
+          <div className={styles.audList}>
             {AUDIENCE.map(({ Icon, title, text }) => (
               <article key={title} className={styles.aud}>
-                <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <span className={styles.badge}><Icon size={24} strokeWidth={1.5} aria-hidden="true" /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className={styles.faq} aria-labelledby="faq-title">
-        <div className="container">
-          <h2 id="faq-title" className={styles.heading}>Frequently Asked Questions</h2>
+      <section className={`${styles.block} ${styles.tint}`} aria-labelledby="faq-title">
+        <div className={`container ${styles.narrow} ${styles.faqGrid}`}>
+          <h2 id="faq-title" className={`${styles.heading} ${styles.left}`}>Frequently asked questions</h2>
           <div className={styles.faqList}>
             {FAQS.map(({ q, a }) => (
               <details key={q} className={styles.faqItem}>
@@ -371,27 +335,24 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={styles.mission} aria-labelledby="mission-title">
-        <svg className={styles.missionSun} viewBox="-100 -100 200 200" aria-hidden="true">
-          <SunMark r={30} />
-        </svg>
+      <section className={`${styles.block} ${styles.mission}`} aria-labelledby="mission-title">
+        <Pond />
         <div className={`container ${styles.intro}`}>
-          <h2 id="mission-title" className={styles.heading}>Mission &amp; Vision</h2>
-          <p className={styles.subtitle}>
+          <h2 id="mission-title" className={styles.heading}>Mission &amp; vision</h2>
+          <p className={styles.lead}>
             Our mission is to make grounded meditation and personal growth accessible to busy
             professionals, creatives and seekers across the United States, so you can lead a
             calmer, more aligned life.
           </p>
           <div className={styles.actions}>
             <Link href="/courses" className={`${styles.button} ${styles.solid}`}>
-              Explore Online Courses <ArrowRight size={18} aria-hidden="true" />
+              Explore online courses <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link href="/book-session" className={`${styles.button} ${styles.outline}`}>
-              Book a 1-on-1 Session
+              Book a 1-on-1 session
             </Link>
           </div>
         </div>
-        <Waves />
       </section>
     </div>
   );

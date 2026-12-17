@@ -1,113 +1,306 @@
-/* ---------- Section background ---------- */
+/* ==========================================================
+   Section + sky
+   ========================================================== */
 .section {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 0%, var(--accent-soft), transparent 45%),
-    radial-gradient(circle at 90% 100%, var(--primary-soft), transparent 50%),
-    linear-gradient(180deg, var(--background), var(--light-bg));
+  background: linear-gradient(180deg, var(--cloud) 0%, var(--background) 42%, var(--light-bg) 100%);
 }
 
-/* Faint dot grid that fades toward the edges */
-.dots {
+.scene {
   position: absolute;
   inset: 0;
-  z-index: -3;
+  z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(var(--accent) 1px, transparent 1.5px);
-  background-size: 28px 28px;
-  opacity: 0.35;
-  mask-image: radial-gradient(ellipse at 50% 40%, var(--foreground), transparent 70%);
 }
 
+/* ---------- Sun ---------- */
+.sun {
+  position: absolute;
+  top: 1.5rem;
+  right: clamp(0.5rem, 7vw, 8rem);
+  width: clamp(5rem, 12vw, 9rem);
+  aspect-ratio: 1;
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+.sunCore {
+  fill: var(--sun);
+}
+
+.sunRays {
+  stroke: var(--sun);
+  stroke-width: 5;
+  stroke-linecap: round;
+  animation: turn 60s linear infinite;
+}
+
+/* ---------- Clouds ---------- */
+.cloud {
+  position: absolute;
+  fill: var(--cloud);
+  filter: drop-shadow(0 6px 0 var(--cloud-shade));
+  animation: drift-x 40s ease-in-out infinite alternate;
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.cloudA {
+  top: 3rem;
+  left: 4%;
+  width: clamp(6rem, 16vw, 13rem);
+}
+
+.cloudB {
+  top: 9rem;
+  left: 40%;
+  width: clamp(5rem, 11vw, 9rem);
+  animation-duration: 55s;
+  animation-direction: alternate-reverse;
+}
+
+.cloudC {
+  top: 1.5rem;
+  left: 62%;
+  width: clamp(5rem, 12vw, 10rem);
+  animation-duration: 48s;
+}
+
+/* ---------- Mandala ---------- */
 .mandala {
   position: absolute;
-  z-index: -2;
+  top: 22%;
+  left: -9rem;
+  width: clamp(16rem, 30vw, 28rem);
+  aspect-ratio: 1;
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.2;
-  pointer-events: none;
+  opacity: 0.6;
   animation: turn 120s linear infinite;
 }
 
-.petal {
+.mandala path {
   fill: var(--accent-soft);
 }
 
-.mandalaTop {
-  top: -10rem;
-  left: -10rem;
-  width: clamp(18rem, 34vw, 32rem);
-  aspect-ratio: 1;
-  opacity: 0.7;
-}
-
-.mandalaBottom {
-  right: -11rem;
-  bottom: 2rem;
-  width: clamp(18rem, 34vw, 32rem);
-  aspect-ratio: 1;
-  opacity: 0.55;
-}
-
-.sparks {
+/* ---------- Drifting leaves and blossoms ---------- */
+.drift {
   position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  top: -2rem;
+  color: var(--primary);
+  opacity: 0;
+  animation: fall 16s linear infinite;
 }
 
-.spark {
-  fill: var(--accent);
-  animation: float 4s ease-in-out infinite alternate;
+.drift:nth-of-type(odd) {
+  color: var(--accent);
 }
 
-.waves {
+.drift:nth-of-type(1) { left: 8%;  animation-delay: 0s; }
+.drift:nth-of-type(2) { left: 24%; animation-delay: -5s; animation-duration: 19s; }
+.drift:nth-of-type(3) { left: 46%; animation-delay: -9s; }
+.drift:nth-of-type(4) { left: 63%; animation-delay: -3s; animation-duration: 21s; }
+.drift:nth-of-type(5) { left: 81%; animation-delay: -12s; }
+.drift:nth-of-type(6) { left: 92%; animation-delay: -7s; animation-duration: 18s; }
+
+/* ---------- Fireflies ---------- */
+.firefly {
+  position: absolute;
+  width: 0.4rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: 0 0 0.8rem 0.2rem var(--accent-soft);
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+
+.firefly:nth-of-type(1) { left: 10%; bottom: 20%; animation-delay: 0s; }
+.firefly:nth-of-type(2) { left: 22%; bottom: 14%; animation-delay: -1.2s; }
+.firefly:nth-of-type(3) { left: 36%; bottom: 26%; animation-delay: -2.4s; }
+.firefly:nth-of-type(4) { left: 58%; bottom: 22%; animation-delay: -0.6s; }
+.firefly:nth-of-type(5) { left: 70%; bottom: 12%; animation-delay: -3.1s; }
+.firefly:nth-of-type(6) { left: 84%; bottom: 24%; animation-delay: -1.8s; }
+.firefly:nth-of-type(7) { left: 93%; bottom: 16%; animation-delay: -4s; }
+
+/* ==========================================================
+   Meadow (bottom scene)
+   ========================================================== */
+.meadow {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: -1;
-  width: 110%;
-  height: clamp(5rem, 11vw, 8.5rem);
-  margin-left: -5%;
-  pointer-events: none;
-  animation: tide 9s ease-in-out infinite alternate;
+  width: 100%;
+  height: clamp(11rem, 26vw, 19rem);
+}
+
+.hillFar {
+  fill: var(--primary);
+  opacity: 0.28;
+}
+
+.hillNear {
+  fill: var(--primary);
+  opacity: 0.5;
+}
+
+.trunk {
+  fill: var(--trunk);
+}
+
+.foliageDark {
+  fill: var(--secondary);
+}
+
+.foliageLight {
+  fill: var(--primary);
+}
+
+.canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+
+.pond {
+  fill: var(--water);
+  opacity: 0.55;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 6s ease-out infinite;
+}
+
+.rippleLate {
+  animation-delay: -3s;
+}
+
+.rockDark {
+  fill: var(--rock-dark);
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.aura circle {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.aura circle:nth-child(2) {
+  animation-delay: -0.8s;
+  opacity: 0.7;
+}
+
+.aura circle:nth-child(3) {
+  animation-delay: -1.6s;
+  opacity: 0.45;
+}
+
+.monk {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rise 8s ease-in-out infinite;
+}
+
+.legs {
+  fill: var(--secondary);
+}
+
+.robe {
+  fill: var(--accent);
+}
+
+.arms {
+  fill: none;
+  stroke: var(--skin);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.head {
+  fill: var(--skin);
 }
 
 .waveBack {
-  fill: var(--accent-soft);
+  fill: var(--water);
+  animation: tide 9s ease-in-out infinite alternate;
 }
 
 .waveFront {
-  fill: var(--primary-soft);
+  fill: var(--water-deep);
+  animation: tide 6s ease-in-out infinite alternate-reverse;
 }
 
-/* ---------- Cards ---------- */
+.lotus path {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.lotusHeart {
+  fill: var(--accent);
+}
+
+.lotus {
+  animation: bob 4s ease-in-out infinite alternate;
+}
+
+/* ==========================================================
+   Cards
+   ========================================================== */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .card {
-  background-color: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  position: relative;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   box-shadow: 0 10px 30px var(--primary-soft);
-  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-smooth);
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth),
+    border-color var(--transition-smooth), opacity var(--transition-smooth);
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
+.card:hover,
+.card:focus-within {
+  transform: translateY(-6px);
   border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Focus the hovered card: gently fade its siblings */
+@media (hover: hover) {
+  .grid:has(.card:hover) .card:not(:hover) {
+    opacity: 0.72;
+  }
 }
 
 .cover {
@@ -118,11 +311,12 @@
 
 .coverImage {
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.6s ease;
 }
 
-.card:hover .coverImage {
-  transform: scale(1.06);
+.card:hover .coverImage,
+.card:focus-within .coverImage {
+  transform: scale(1.07);
 }
 
 .coverOverlay {
@@ -131,72 +325,101 @@
   background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--foreground) 72%, transparent) 100%);
 }
 
+.chip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  color: var(--primary);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  transition: transform var(--transition-smooth), color var(--transition-smooth), background-color var(--transition-smooth);
+}
+
+.card:hover .chip,
+.card:focus-within .chip {
+  transform: rotate(15deg) scale(1.1);
+  color: var(--foreground);
+  background-color: var(--accent);
+}
+
 .tagline {
   position: absolute;
   left: 1.25rem;
+  right: 1.25rem;
   bottom: 1rem;
   color: var(--background);
   font-family: var(--font-heading), Georgia, serif;
-  font-size: 1.35rem;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
   font-weight: 600;
 }
 
 .body {
-  padding: 1.75rem;
   display: flex;
-  flex-direction: column;
   flex: 1;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 
 .countBadge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
   align-self: flex-start;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--primary);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--primary);
   background-color: var(--accent-soft);
-  padding: 0.25rem 0.75rem;
   border-radius: var(--radius-full);
-  margin-bottom: 0.75rem;
 }
 
 .title {
-  font-size: 1.45rem;
   margin-bottom: 0.55rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.45rem);
 }
 
 .desc {
-  font-size: 0.94rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-.topics {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.5rem;
   flex: 1;
+  margin-bottom: 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.94rem;
 }
 
-.topics li {
-  font-size: 0.78rem;
-  color: var(--text-light);
-  background-color: var(--light-bg);
-  border: 1px solid var(--border);
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-full);
+/* Stretch the link so the whole card is clickable */
+.link {
+  align-self: flex-start;
 }
 
-/* Extra space so the waves sit below the button */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.arrow {
+  transition: translate var(--transition-smooth);
+}
+
+.card:hover .arrow,
+.card:focus-within .arrow {
+  translate: 4px 0;
+}
+
+/* Leave room so the meadow sits below the button */
 .footerCta {
+  margin: 3rem 0 clamp(7rem, 16vw, 12rem);
   text-align: center;
-  margin: 3rem 0 clamp(3rem, 8vw, 6rem);
 }
 
+/* ==========================================================
+   Responsive
+   ========================================================== */
 @media (max-width: 1024px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
@@ -207,29 +430,78 @@
   .grid {
     grid-template-columns: 1fr;
   }
+
+  .cloudC,
+  .mandala {
+    display: none;
+  }
 }
 
-/* ---------- Animations ---------- */
+/* ==========================================================
+   Animations
+   ========================================================== */
 @keyframes turn {
-  to {
-    rotate: 1turn;
-  }
+  to { rotate: 1turn; }
 }
 
-@keyframes float {
-  to {
-    translate: 0 -12px;
-  }
+@keyframes glow {
+  to { scale: 1.12; opacity: 0.7; }
+}
+
+@keyframes drift-x {
+  to { translate: 6rem 0; }
+}
+
+@keyframes fall {
+  0%   { opacity: 0; translate: 0 0; rotate: 0deg; }
+  10%  { opacity: 0.8; }
+  50%  { translate: 2.5rem 45vh; rotate: 180deg; }
+  90%  { opacity: 0.6; }
+  100% { opacity: 0; translate: -1rem 90vh; rotate: 360deg; }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.15; translate: 0 0; }
+  to   { opacity: 1; translate: 0.6rem -1rem; }
+}
+
+@keyframes sway {
+  to { rotate: 2.5deg; }
+}
+
+@keyframes ripple {
+  from { scale: 0.5; opacity: 0.9; }
+  to   { scale: 2.4; opacity: 0; }
+}
+
+@keyframes breathe {
+  0%, 100% { scale: 0.92; opacity: 0.25; }
+  50%      { scale: 1.08; }
+}
+
+@keyframes rise {
+  50% { translate: 0 -3px; scale: 1.015; }
 }
 
 @keyframes tide {
-  to {
-    translate: -4.5% 0;
-  }
+  from { translate: 0 0; }
+  to   { translate: -120px 0; }
+}
+
+@keyframes bob {
+  to { translate: 0 -4px; rotate: 3deg; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section * {
+  .section *,
+  .section *::before,
+  .section *::after {
     animation: none !important;
+    transition: none !important;
+  }
+
+  .drift,
+  .firefly {
+    display: none;
   }
 }

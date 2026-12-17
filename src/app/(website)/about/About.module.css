@@ -1,49 +1,77 @@
-/* All colors come from the global.css variables. */
+/* All colors come from global.css variables. Text always sits on a solid background. */
 .page {
   overflow: hidden;
+  color: var(--foreground);
 }
 
-.page section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+.block {
+  padding-block: clamp(3.5rem, 8vw, 6rem);
 }
 
-.intro {
-  max-width: 48rem;
-  text-align: center;
+.plain {
+  background: var(--background);
+}
+
+.tint {
+  background: var(--light-bg);
 }
 
 .narrow {
-  max-width: 62rem;
+  max-width: 64rem;
+}
+
+.intro {
+  max-width: 46rem;
+  text-align: center;
 }
 
 .title {
-  margin: 0.75rem 0 1.25rem;
-  font-size: clamp(2.3rem, 1.4rem + 3.8vw, 4.25rem);
-  line-height: 1.1;
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4rem);
+  line-height: 1.12;
   text-wrap: balance;
   color: var(--secondary);
 }
 
-.subtitle {
-  max-width: 56ch;
+.lead {
+  max-width: 52ch;
   margin: 0 auto 2rem;
-  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
-  line-height: 1.75;
-  color: var(--text-light);
+  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem);
+  line-height: 1.7;
+  color: var(--foreground);
 }
 
 .heading {
   margin: 0 0 2.5rem;
-  font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem);
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem);
+  line-height: 1.2;
   text-align: center;
+  text-wrap: balance;
   color: var(--secondary);
 }
 
-.headingLeft {
+.left {
   margin-bottom: 1.25rem;
   text-align: left;
+}
+
+.text {
+  max-width: 62ch;
+  margin: 0 0 1.1rem;
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: var(--foreground);
+}
+
+.text a {
+  font-weight: 600;
+  color: var(--secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text a:hover {
+  color: var(--primary);
 }
 
 .button {
@@ -51,70 +79,31 @@
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
+  width: 100%;
   min-height: 3rem;
 }
 
-.button:focus-visible {
+.button:focus-visible,
+.orbBtn:focus-visible,
+.faqItem summary:focus-visible {
   outline: 3px solid var(--foreground);
   outline-offset: 3px;
 }
 
-/* ---------- Mandalas ---------- */
-.mandala {
-  position: absolute;
-  z-index: -2;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.2;
-  pointer-events: none;
-  animation: turn 120s linear infinite;
-}
-
-.petal {
-  fill: var(--accent-soft);
-}
-
-.bead {
-  fill: var(--primary);
-  stroke: none;
-}
-
-.heroMandala {
-  bottom: -12rem;
-  left: -12rem;
-  width: 36rem;
-  height: 36rem;
-  opacity: 0.45;
-}
-
-.cornerLeft,
-.cornerRight {
-  width: clamp(16rem, 32vw, 30rem);
-  aspect-ratio: 1;
-  opacity: 0.7;
-}
-
-.cornerLeft {
-  top: -8rem;
-  left: -9rem;
-}
-
-.cornerRight {
-  right: -9rem;
-  bottom: -8rem;
-}
-
-/* ---------- Hero ---------- */
+/* ---------- Hero (plain background, no art behind the text) ---------- */
 .hero {
-  padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 6.5rem);
-  background:
-    radial-gradient(circle at 75% 35%, var(--accent-soft), transparent 55%),
-    linear-gradient(180deg, var(--light-bg), var(--background));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+  padding-bottom: calc(20.8vw + 2rem);
+  /* clears the full 1440 x 300 artwork */
+  background: var(--light-bg);
 }
 
 .heroGrid {
   display: grid;
-  gap: 3.5rem;
+  gap: 3rem;
   align-items: center;
 }
 
@@ -122,112 +111,129 @@
   text-align: center;
 }
 
-.copy .subtitle {
-  margin-inline: auto;
-}
-
 .perks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem 1.25rem;
+  gap: 0.6rem 1.5rem;
   margin: 0 0 2rem;
   padding: 0;
   list-style: none;
+  font-size: 1.05rem;
+  font-weight: 600;
   color: var(--foreground);
-  font-weight: 500;
 }
 
 .perks li {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .perks svg {
   color: var(--primary);
 }
 
-/* ---------- Hero scene ---------- */
-.sceneWrap {
+/* ---------- Breathing orb ---------- */
+.orbWrap {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-block: 1.5rem;
+}
+
+.orb {
   position: relative;
-  width: min(100%, 31rem);
-  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  width: clamp(11rem, 50vw, 16rem);
+  aspect-ratio: 1;
+  transition: scale 4s ease-in-out;
 }
 
-.scene {
-  overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: 16rem 16rem var(--radius-lg) var(--radius-lg);
-  background: var(--foam);
-  box-shadow: 0 30px 60px var(--primary-glow);
-  transition: translate 0.4s, box-shadow 0.4s;
-}
-
-.sceneWrap:hover .scene {
-  translate: 0 -6px;
-  box-shadow: 0 40px 70px var(--primary-glow);
-}
-
-.scene svg {
-  display: block;
+.orbCore {
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: auto;
+  height: 100%;
+  color: var(--secondary);
+  background: radial-gradient(circle at 35% 30%, var(--foam), var(--water) 75%, var(--water-deep));
+  border-radius: 50%;
+  box-shadow: 0 0 0 1rem var(--accent-soft), 0 24px 50px var(--primary-glow);
 }
 
-.ring {
+.orbRing {
   position: absolute;
-  inset: -0.9rem;
-  z-index: -1;
-  border: 1px dashed var(--accent);
-  border-radius: 17rem 17rem calc(var(--radius-lg) + 0.9rem) calc(var(--radius-lg) + 0.9rem);
-  animation: pulse 6s ease-in-out infinite alternate;
+  inset: -1.6rem;
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+  animation: turn 40s linear infinite;
 }
 
-.chip {
-  position: absolute;
+.orbWrap[data-phase="idle"] .orb {
+  animation: breatheIdle 5s ease-in-out infinite alternate;
+}
+
+.orbWrap[data-phase="0"] .orb,
+.orbWrap[data-phase="1"] .orb {
+  scale: 1.2;
+}
+
+.orbWrap[data-phase="2"] .orb,
+.orbWrap[data-phase="3"] .orb {
+  scale: 0.85;
+}
+
+.phase {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.orbBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 100vmax;
-  background: var(--glass-bg);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 10px 26px var(--primary-glow);
-  color: var(--secondary);
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.6rem;
+  font: inherit;
   font-weight: 600;
-  font-size: 0.9rem;
-  animation: float 4s ease-in-out infinite alternate;
+  color: var(--background);
+  cursor: pointer;
+  background: var(--secondary);
+  border: 2px solid var(--secondary);
+  border-radius: 100vmax;
+  transition: translate 0.25s, background 0.25s;
 }
 
-.chip svg {
-  color: var(--primary);
+.orbBtn:hover {
+  translate: 0 -3px;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
-.chipA {
-  top: 14%;
-  left: 0.5rem;
-}
-
-.chipB {
-  right: 0.5rem;
-  bottom: 22%;
-  animation-delay: -2s;
-}
-
-/* Scene parts */
-.sky {
-  fill: var(--foam);
+/* ---------- Background scenes (animated SVG, behind the content) ---------- */
+.sunRing {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 12;
+  animation: turn 80s linear infinite;
 }
 
 .sunGlow {
   fill: var(--sun-glow);
-  animation: pulse 4s ease-in-out infinite alternate;
+  animation: pulse 5s ease-in-out infinite alternate;
 }
 
 .sun {
   fill: var(--sun);
+}
+
+.edge {
+  fill: var(--background);
+  animation: flow 24s linear infinite;
 }
 
 .cloud {
@@ -239,252 +245,168 @@
 }
 
 .driftA {
-  animation: drift 9s ease-in-out infinite alternate;
+  animation: drift 14s ease-in-out infinite alternate;
 }
 
 .driftB {
-  animation: drift 12s ease-in-out infinite alternate-reverse;
+  animation: drift 18s ease-in-out infinite alternate-reverse;
 }
 
-.hillFar {
-  fill: color-mix(in srgb, var(--primary) 35%, var(--background));
+.mountFar {
+  fill: color-mix(in srgb, var(--primary) 30%, var(--cloud));
 }
 
-.hillNear {
+.mountMid {
+  fill: color-mix(in srgb, var(--primary) 60%, var(--cloud));
+}
+
+.hill {
   fill: var(--primary);
 }
 
-.ground {
-  fill: var(--secondary);
+.mist {
+  fill: var(--cloud);
+  opacity: 0.6;
+  animation: glide 40s ease-in-out infinite alternate;
 }
 
-.lake {
-  fill: var(--water);
-}
-
-.lakeDeep {
-  fill: var(--water-deep);
-}
-
-.ripple {
+.bird {
   fill: none;
-  stroke: var(--foam);
+  stroke: var(--foreground);
   stroke-width: 2;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ripple 4.2s ease-out infinite;
+  stroke-linecap: round;
+  animation: fly 16s linear infinite;
 }
 
-.trunk {
-  fill: var(--trunk);
+.bird[data-i="1"] {
+  animation-delay: -4s;
 }
 
-.leafDark {
+.bird[data-i="2"] {
+  animation-delay: -9s;
+}
+
+.pine {
   fill: var(--secondary);
 }
 
-.leafLight {
-  fill: var(--primary);
+.waveBack {
+  fill: var(--water);
+  opacity: 0.35;
+  animation: flow 30s linear infinite;
 }
 
-.tree {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: sway 5s ease-in-out infinite alternate;
+/* Same color as the mission background, so the scene ends seamlessly */
+.waveFront {
+  fill: var(--background);
+  animation: flow 18s linear infinite reverse;
 }
 
-.rock {
-  fill: var(--rock);
+.lotus {
+  animation: bob 5s ease-in-out infinite alternate;
 }
 
-.rockDark {
-  fill: var(--rock-dark);
+.lotus[data-i="1"] {
+  animation-duration: 6.5s;
+  animation-delay: -2s;
 }
 
-.figure {
-  animation: float 5s ease-in-out infinite alternate;
+.pad {
+  fill: var(--secondary);
 }
 
-.aura {
-  fill: none;
+.petal {
+  fill: var(--background);
   stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 8;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: turn 30s linear infinite;
+  stroke-width: 1.6;
 }
 
-.auraGlow {
-  fill: var(--accent-soft);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: breathe 5s ease-in-out infinite alternate;
+.firefly {
+  animation: wander 9s ease-in-out infinite alternate;
 }
 
-.body {
-  fill: var(--secondary);
+.firefly[data-i="1"],
+.firefly[data-i="3"] {
+  animation-duration: 12s;
+  animation-delay: -4s;
 }
 
-.legs {
-  fill: var(--primary);
-}
-
-.hands,
-.head {
-  fill: var(--skin);
-}
-
-.spark {
-  fill: var(--accent);
-  animation: float 3.5s ease-in-out infinite alternate;
-}
-
-/* ---------- Section spacing ---------- */
-.glance,
-.offers,
-.values,
-.journey,
-.audience,
-.faq,
-.mission {
-  padding-top: clamp(4rem, 8vw, 6rem);
-}
-
-.glance,
-.offers,
-.values,
-.journey,
-.audience,
-.faq {
-  padding-bottom: clamp(4rem, 8vw, 6rem);
+.fireflyGlow {
+  fill: var(--sun-glow);
+  animation: twinkle 3s ease-in-out infinite alternate;
 }
 
 /* ---------- What is Samachitta ---------- */
-.glance {
-  background: var(--background);
-}
-
 .glanceGrid {
   display: grid;
   gap: 2.5rem;
   align-items: start;
 }
 
-.answer {
-  margin: 0 0 1rem;
-  font-size: 1.1rem;
-  line-height: 1.8;
-  color: var(--text-light);
-}
-
-.answer a {
-  color: var(--secondary);
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
-.answer a:hover {
-  color: var(--primary);
-}
-
 .facts {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   margin: 0;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--light-bg);
-  box-shadow: 0 16px 40px var(--primary-soft);
-}
-
-.facts div {
-  display: grid;
-  gap: 0.2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px dashed var(--accent);
-}
-
-.facts div:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 4px solid var(--accent);
 }
 
 .facts dt {
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--secondary);
 }
 
 .facts dd {
-  margin: 0;
-  font-weight: 500;
+  margin: 0.2rem 0 0;
+  font-size: 1.1rem;
   line-height: 1.5;
   color: var(--foreground);
 }
 
 /* ---------- Offers ---------- */
-.offers {
-  background: linear-gradient(135deg, var(--accent-soft), var(--light-bg));
-}
-
-.offerGrid,
-.valueGrid {
+.offerGrid {
   display: grid;
-  gap: 1.5rem;
-}
-
-.offer,
-.value {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 16px 40px var(--primary-glow);
-  transition: translate 0.3s, border-color 0.3s, box-shadow 0.3s;
+  gap: 1.75rem;
 }
 
 .offer {
-  border-radius: 12rem 12rem var(--radius-lg) var(--radius-lg);
-  text-align: center;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  background: var(--background);
+  border: 2px solid var(--border);
+  border-radius: 0 3.5rem 0 3.5rem;
+  transition: translate 0.3s, border-color 0.3s;
 }
 
-.offer:hover,
-.value:hover {
-  translate: 0 -6px;
+.offer:nth-child(2) {
+  border-radius: 3.5rem 0 3.5rem 0;
+}
+
+.offer:hover {
+  translate: 0 -5px;
   border-color: var(--accent);
-  box-shadow: 0 24px 50px var(--primary-glow);
 }
 
-.offer h3,
-.value h3,
-.step h3 {
-  margin: 1rem 0 0.5rem;
-  font-size: 1.4rem;
+.offer h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.6rem;
   color: var(--secondary);
 }
 
-.offer p,
-.value p,
-.step p {
+.offer p {
   margin: 0;
+  font-size: 1.1rem;
   line-height: 1.7;
-  color: var(--text-light);
+  color: var(--foreground);
 }
 
 .offer ul {
-  display: inline-grid;
-  gap: 0.6rem;
+  display: grid;
+  gap: 0.7rem;
   margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
-  text-align: left;
-  color: var(--foreground);
+  font-size: 1.05rem;
 }
 
 .offer li {
@@ -498,60 +420,61 @@
   color: var(--primary);
 }
 
-.watermark {
-  position: absolute;
-  right: -3rem;
-  bottom: -3rem;
-  width: 14rem;
-  height: 14rem;
-  color: var(--primary);
-  opacity: 0.16;
-  animation: turn 60s linear infinite;
-}
-
 .badge {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 4rem;
+  width: 3.5rem;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--secondary);
   color: var(--background);
-  box-shadow: 0 0 0 0.5rem var(--accent-soft);
+  background: var(--secondary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.4rem var(--accent-soft);
   transition: scale 0.3s, background 0.3s;
 }
 
 .offer:hover .badge,
-.value:hover .badge {
-  scale: 1.08;
+.aud:hover .badge {
+  scale: 1.1;
   background: var(--primary);
 }
 
 /* ---------- Values ---------- */
-.values {
-  background: var(--light-bg);
+.valueGrid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 }
 
 .value {
-  border-radius: 3rem var(--radius-md);
+  padding-top: 1.25rem;
+  border-top: 4px solid var(--accent);
 }
 
-.num {
-  position: absolute;
-  top: 1rem;
-  right: 1.5rem;
-  font-size: 3rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--accent);
-  opacity: 0.55;
+.value svg {
+  color: var(--primary);
+  transition: rotate 0.4s, scale 0.4s;
+}
+
+.value:hover svg {
+  rotate: 12deg;
+  scale: 1.15;
+}
+
+.value h3 {
+  margin: 0.85rem 0 0.5rem;
+  font-size: 1.3rem;
+  color: var(--secondary);
+}
+
+.value p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--foreground);
 }
 
 /* ---------- Journey ---------- */
-.journey {
-  background: linear-gradient(180deg, var(--light-bg), var(--background));
-}
-
 .steps {
   position: relative;
   display: grid;
@@ -562,8 +485,20 @@
 }
 
 .step {
-  position: relative;
   text-align: center;
+}
+
+.step h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.3rem;
+  color: var(--secondary);
+}
+
+.step p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--foreground);
 }
 
 .stepBadge {
@@ -572,18 +507,18 @@
   place-items: center;
   width: 4.5rem;
   aspect-ratio: 1;
+  color: var(--secondary);
+  background: var(--background);
   border: 2px solid var(--accent);
   border-radius: 50%;
-  background: var(--background);
-  color: var(--secondary);
-  box-shadow: 0 0 0 0.5rem var(--primary-soft), 0 10px 26px var(--primary-glow);
+  box-shadow: 0 0 0 0.5rem var(--primary-soft);
   transition: background 0.3s, color 0.3s, scale 0.3s;
 }
 
 .step:hover .stepBadge {
   scale: 1.1;
-  background: var(--secondary);
   color: var(--background);
+  background: var(--secondary);
 }
 
 .stepNum {
@@ -592,89 +527,64 @@
   right: -0.35rem;
   display: grid;
   place-items: center;
-  width: 1.5rem;
+  width: 1.6rem;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--foreground);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
-}
-
-.step h3 {
-  margin-top: 1.25rem;
-  font-size: 1.25rem;
+  color: var(--foreground);
+  background: var(--accent);
+  border-radius: 50%;
 }
 
 /* ---------- Audience ---------- */
-.audience {
-  background: var(--background);
-}
-
-.audGrid {
+.audList {
   display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0 3rem;
 }
 
 .aud {
-  padding: 1.75rem 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--light-bg);
-  text-align: center;
-  transition: translate 0.3s, border-color 0.3s, box-shadow 0.3s;
-}
-
-.aud:hover {
-  translate: 0 -5px;
-  border-color: var(--accent);
-  box-shadow: 0 18px 40px var(--primary-glow);
-}
-
-.aud svg {
-  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px dashed var(--accent);
 }
 
 .aud h3 {
-  margin: 0.85rem 0 0.4rem;
-  font-size: 1.2rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
   color: var(--secondary);
 }
 
 .aud p {
   margin: 0;
+  font-size: 1.05rem;
   line-height: 1.65;
-  color: var(--text-light);
+  color: var(--foreground);
 }
 
 /* ---------- FAQ ---------- */
-.faq {
-  background: var(--light-bg);
+.faqGrid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
 }
 
 .faqList {
   display: grid;
-  gap: 1rem;
-  max-width: 48rem;
-  margin-inline: auto;
+  gap: 0.9rem;
 }
 
 .faqItem {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  box-shadow: 0 10px 28px var(--primary-soft);
-  transition: border-color 0.3s, box-shadow 0.3s;
+  background: var(--background);
+  border: 2px solid var(--border);
+  border-radius: 1.25rem;
+  transition: border-color 0.3s;
 }
 
 .faqItem:hover,
 .faqItem[open] {
   border-color: var(--accent);
-}
-
-.faqItem[open] {
-  box-shadow: 0 16px 36px var(--primary-glow);
 }
 
 .faqItem summary {
@@ -683,24 +593,18 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.1rem 1.4rem;
-  cursor: pointer;
   list-style: none;
   color: var(--secondary);
+  cursor: pointer;
 }
 
 .faqItem summary::-webkit-details-marker {
   display: none;
 }
 
-.faqItem summary:focus-visible {
-  outline: 3px solid var(--foreground);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
-}
-
 .faqItem h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -718,24 +622,39 @@
 .faqItem p {
   margin: 0;
   padding: 0 1.4rem 1.25rem;
+  font-size: 1.05rem;
   line-height: 1.75;
-  color: var(--text-light);
+  color: var(--foreground);
 }
 
-/* ---------- Mission ---------- */
+/* ---------- Mission + background pond ---------- */
 .mission {
-  padding-bottom: 0;
-  background: linear-gradient(180deg, var(--background), var(--accent-soft));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: calc(18.1vw + 3rem);
+  /* clears the full 1440 x 260 artwork */
+  background: var(--background);
 }
 
-.missionSun {
+/* Full width, height follows the artwork ratio, so nothing is ever cropped */
+.pond,
+.sunrise {
   position: absolute;
-  top: -3rem;
-  right: -3rem;
+  right: 0;
+  bottom: -1px;
+  left: 0;
   z-index: -1;
-  width: clamp(12rem, 26vw, 20rem);
-  aspect-ratio: 1;
+  width: 100%;
   pointer-events: none;
+}
+
+.pond {
+  aspect-ratio: 1440 / 260;
+}
+
+.sunrise {
+  aspect-ratio: 1440 / 300;
 }
 
 .actions {
@@ -747,11 +666,11 @@
 
 .solid,
 .outline {
-  padding: 0.75rem 1.5rem;
-  border: 1px solid var(--secondary);
-  border-radius: 100vmax;
+  padding: 0.75rem 1.6rem;
   font-weight: 600;
   text-decoration: none;
+  border: 2px solid var(--secondary);
+  border-radius: 100vmax;
   transition: translate 0.25s, box-shadow 0.25s;
 }
 
@@ -762,69 +681,55 @@
 }
 
 .solid {
-  background: var(--secondary);
   color: var(--background);
+  background: var(--secondary);
 }
 
 .outline {
-  background: var(--background);
   color: var(--secondary);
+  background: var(--background);
 }
 
-.waves {
-  display: block;
-  width: 110%;
-  height: clamp(7rem, 14vw, 10rem);
-  margin: 3rem 0 0 -5%;
-  animation: tide 8s ease-in-out infinite alternate;
-}
-
-.waveBack {
-  fill: var(--cloud);
-}
-
-.waveMid {
-  fill: var(--cloud-shade);
-}
-
-.waveFront {
-  fill: var(--water);
-}
-
-/* ---------- Breakpoints ---------- */
+/* ---------- Breakpoints: tablet, laptop, desktop ---------- */
 @media (min-width: 560px) {
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .button {
+    width: auto;
+  }
 }
 
 @media (min-width: 800px) {
-
-  .offerGrid,
-  .valueGrid {
+  .offerGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
   }
 
-  .valueGrid {
-    gap: 3rem 5rem;
+  .offer {
+    border-radius: 0 6rem 0 6rem;
+  }
+
+  .offer:nth-child(2) {
+    border-radius: 6rem 0 6rem 0;
+  }
+
+  .audList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 900px) {
   .heroGrid {
-    grid-template-columns: 1.05fr 0.95fr;
-  }
-
-  .glanceGrid {
     grid-template-columns: 1.15fr 0.85fr;
-    gap: 3.5rem;
   }
 
   .copy {
     text-align: left;
   }
 
-  .copy .subtitle {
+  .copy .lead {
     margin-inline: 0;
   }
 
@@ -832,11 +737,21 @@
     justify-content: flex-start;
   }
 
+  .glanceGrid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 4rem;
+  }
+
+  .faqGrid {
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 4rem;
+  }
+
   .steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  /* Dashed line joining the four steps. */
+  /* Dashed path joining the four steps */
   .steps::before {
     content: "";
     position: absolute;
@@ -848,12 +763,6 @@
   }
 }
 
-@media (max-width: 899px) {
-  .button {
-    width: 100%;
-  }
-}
-
 /* ---------- Animations ---------- */
 @keyframes turn {
   to {
@@ -861,56 +770,89 @@
   }
 }
 
-@keyframes float {
-  to {
-    translate: 0 -12px;
-  }
-}
-
-@keyframes sway {
-  from {
-    rotate: -1.5deg;
-  }
-
-  to {
-    rotate: 1.5deg;
-  }
-}
-
 @keyframes drift {
   to {
-    translate: 26px 0;
+    translate: 40px 0;
+  }
+}
+
+@keyframes glide {
+  from {
+    translate: -120px 0;
+  }
+
+  to {
+    translate: 320px 0;
   }
 }
 
 @keyframes pulse {
   to {
-    scale: 1.06;
+    scale: 1.1;
     opacity: 0.7;
   }
 }
 
-@keyframes breathe {
+@keyframes breatheIdle {
   to {
-    scale: 1.14;
+    scale: 1.08;
   }
 }
 
-@keyframes ripple {
+@keyframes flow {
+  to {
+    translate: -1440px 0;
+  }
+}
+
+@keyframes bob {
   from {
-    scale: 0.4;
-    opacity: 0.9;
+    translate: 0 -3px;
   }
 
   to {
-    scale: 2.2;
+    translate: 0 5px;
+  }
+}
+
+@keyframes wander {
+  from {
+    translate: -24px 8px;
+  }
+
+  to {
+    translate: 30px -22px;
+  }
+}
+
+@keyframes fly {
+  from {
+    translate: -200px 0;
+    opacity: 0;
+  }
+
+  10%,
+  90% {
+    opacity: 0.6;
+  }
+
+  to {
+    translate: 1200px -40px;
     opacity: 0;
   }
 }
 
-@keyframes tide {
-  to {
-    translate: -4.5% 0;
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0.1;
+    scale: 0.6;
+  }
+
+  50% {
+    opacity: 0.9;
+    scale: 1.3;
   }
 }
 
@@ -918,5 +860,9 @@
   .page * {
     animation: none !important;
     transition: none !important;
+  }
+
+  .bird {
+    opacity: 0.5;
   }
 }
