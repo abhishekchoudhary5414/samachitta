@@ -1,16 +1,30 @@
+/* ---------- Layout ---------- */
 .footer {
+  position: relative;
   background-color: var(--light-bg);
-  border-top: 1px solid var(--border);
-  padding-top: 4.5rem;
+  overflow: hidden;
+}
+
+.skyScene {
+  height: clamp(150px, 22vw, 260px);
+  background: linear-gradient(to bottom, var(--cloud), var(--light-bg));
+}
+
+.sceneSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .grid {
+  position: relative;
   display: grid;
   grid-template-columns: 1.5fr 1fr 1.15fr 1.2fr;
   gap: 3rem;
-  padding-bottom: 3.5rem;
+  padding-block: 1rem 3.5rem;
 }
 
+/* ---------- Brand ---------- */
 .logo {
   display: inline-flex;
   align-items: center;
@@ -19,14 +33,20 @@
 }
 
 .logoMark {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, var(--primary), var(--secondary));
   color: var(--background);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 0 6px var(--primary-soft);
+  transition: transform 0.6s ease;
+}
+
+.logo:hover .logoMark {
+  transform: rotate(25deg) scale(1.08);
 }
 
 .logoText {
@@ -50,8 +70,8 @@
 }
 
 .socialLink {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
   background-color: var(--background);
@@ -59,53 +79,100 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-.socialLink:hover {
+.socialLink:hover,
+.socialLink:focus-visible {
   background-color: var(--primary);
   color: var(--background);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px var(--primary-glow);
 }
 
+/* ---------- Columns ---------- */
 .colTitle {
+  position: relative;
   font-size: 1.15rem;
   color: var(--foreground);
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 0.7rem;
 }
 
-.linkList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  font-size: 0.93rem;
-  color: var(--text-muted);
+.colTitle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 28px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
 }
 
-.linkList a:hover {
-  color: var(--primary);
-}
-
+.linkList,
 .contactList {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   font-size: 0.93rem;
   color: var(--text-muted);
+}
+
+.linkList {
+  gap: 0.65rem;
+}
+
+.linkList a {
+  display: inline-block;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.linkList a:hover,
+.linkList a:focus-visible {
+  color: var(--primary);
+  transform: translateX(5px);
+}
+
+.contactList {
+  gap: 0.75rem;
   margin-bottom: 1.25rem;
 }
 
 .contactList li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+}
+
+.contactList a {
+  transition: color var(--transition-fast);
+}
+
+.contactList a:hover {
+  color: var(--primary);
+}
+
+.contactIcon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .legalLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  gap: 0.5rem 0.85rem;
   font-size: 0.85rem;
   color: var(--secondary);
   font-weight: 500;
@@ -115,7 +182,9 @@
   text-decoration: underline;
 }
 
+/* ---------- Disclaimer & bottom bar ---------- */
 .disclaimerWrap {
+  position: relative;
   border-top: 1px solid var(--border);
   padding: 1.25rem 0;
   background-color: var(--background);
@@ -129,10 +198,12 @@
 }
 
 .bottomBar {
+  position: relative;
   border-top: 1px solid var(--border);
-  padding: 1.25rem 0;
+  background-color: var(--cloud);
+  padding: 1rem 0;
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: var(--text-light);
 }
 
 .bottomInner {
@@ -143,15 +214,370 @@
   gap: 0.75rem;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pill,
+.topBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+  color: var(--secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.pill {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+}
+
+.topBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+}
+
+.pill:hover,
+.topBtn:hover,
+.pill[aria-pressed="true"] {
+  background-color: var(--primary);
+  color: var(--background);
+}
+
+.topBtn:hover {
+  transform: translateY(-3px);
+}
+
+.pill:focus-visible,
+.topBtn:focus-visible,
+.socialLink:focus-visible,
+.linkList a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Scene: shared fills ---------- */
+.waterScene {
+  height: clamp(130px, 17vw, 240px);
+  background: linear-gradient(to bottom, var(--cloud), var(--background));
+}
+
+.sun {
+  fill: var(--sun);
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+}
+
+.cloud {
+  fill: var(--background);
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.trunk {
+  fill: var(--trunk);
+}
+
+.pineDark {
+  fill: var(--secondary);
+}
+
+.pineLight {
+  fill: var(--primary);
+}
+
+.mountainFar {
+  fill: var(--cloud-shade);
+}
+
+.hillMid {
+  fill: var(--primary);
+  opacity: 0.35;
+}
+
+.hillFront {
+  fill: var(--light-bg);
+}
+
+.birds path {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.water {
+  fill: var(--water);
+}
+
+.waveBack {
+  fill: var(--water-deep);
+  opacity: 0.55;
+}
+
+.waveFront {
+  fill: var(--foam);
+  opacity: 0.45;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.rockDark {
+  fill: var(--rock-dark);
+}
+
+.robe {
+  fill: var(--secondary);
+}
+
+.robeDark {
+  fill: var(--primary);
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+.aura {
+  fill: var(--accent-soft);
+}
+
+.auraRing {
+  fill: none;
+  stroke: var(--primary-glow);
+  stroke-width: 2;
+}
+
+.pad {
+  fill: var(--primary);
+}
+
+.petal {
+  fill: var(--foam);
+  stroke: var(--water-deep);
+  stroke-width: 1;
+}
+
+.lotusCore {
+  fill: var(--accent);
+}
+
+.firefly {
+  fill: var(--accent);
+}
+
+/* ---------- Scene: animation ---------- */
+.sunGlow,
+.aura,
+.auraRing,
+.sway,
+.bob,
+.firefly {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sunGlow {
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.cloudSlow {
+  animation: drift 28s ease-in-out infinite alternate;
+}
+
+.cloudFast {
+  animation: drift 20s ease-in-out infinite alternate-reverse;
+}
+
+.birds {
+  animation: fly 14s ease-in-out infinite alternate;
+}
+
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.delay1 {
+  animation-delay: -1.2s;
+}
+
+.delay2 {
+  animation-delay: -2.4s;
+}
+
+.delay3 {
+  animation-delay: -3.6s;
+}
+
+.waveSlow {
+  animation: flow 14s linear infinite;
+}
+
+.waveFast {
+  animation: flow 8s linear infinite reverse;
+}
+
+.aura {
+  animation: pulse 7s ease-in-out infinite;
+}
+
+.auraRing {
+  animation: pulse 7s ease-in-out infinite 0.6s;
+}
+
+.breathing .aura {
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.breathing .auraRing {
+  animation: breathe 8s ease-in-out infinite 0.4s;
+}
+
+.bob {
+  animation: bob 4s ease-in-out infinite alternate;
+}
+
+.firefly {
+  animation: twinkle 3.5s ease-in-out infinite;
+}
+
+.f2 {
+  animation-delay: -1s;
+}
+
+.f3 {
+  animation-delay: -2s;
+}
+
+.f4 {
+  animation-delay: -2.8s;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(120px);
+  }
+}
+
+@keyframes fly {
+  to {
+    transform: translate(-60px, 14px);
+  }
+}
+
+@keyframes sway {
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes flow {
+  to {
+    transform: translateX(-240px);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .grid {
     grid-template-columns: 1fr 1fr;
     gap: 2.25rem;
+  }
+
+  .brandCol {
+    grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 600px) {
   .grid {
     grid-template-columns: 1fr;
+    padding-bottom: 2.5rem;
+  }
+
+  .bottomInner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .socials {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .footer *,
+  .footer *::before,
+  .footer *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
