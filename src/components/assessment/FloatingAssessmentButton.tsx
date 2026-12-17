@@ -20,7 +20,7 @@ export default function FloatingAssessmentButton() {
       aria-label="Take Mental Wellness Assessment"
     >
       <PsychologyOutlinedIcon className={styles.icon} />
-      <span className={styles.label}>Wellness Test</span>
+      <span className={styles.label}>Wellness Checkup</span>
     </Link>
   );
 }

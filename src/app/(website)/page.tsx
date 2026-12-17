@@ -69,8 +69,8 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <Introduction />
       <FeaturedCourses courses={courses} />
+      <Introduction />
       <MeetLifeCoaches />
       <WhyChooseUs />
       <HowItWorks />

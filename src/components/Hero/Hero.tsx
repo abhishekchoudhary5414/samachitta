@@ -145,10 +145,10 @@ export default function Hero() {
 
           <div className={styles.actions}>
             <Link href="/courses" className="btnPrimary">
-              Start your practice <ArrowRight size={18} aria-hidden="true" />
+              Book 1 to 1 session <Calendar size={18} aria-hidden="true" />
             </Link>
-            <Link href="/book-session" className="btnSecondary">
-              <Calendar size={18} aria-hidden="true" /> Book a 1-on-1 session
+            <Link href="/assessment/mental-wellness" className="btnSecondary">
+              <Calendar size={18} aria-hidden="true" /> Wellness Checkup
             </Link>
           </div>
 
