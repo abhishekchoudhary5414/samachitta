@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
+  ArrowDown,
+  ArrowRight,
   BarChart,
   BookOpen,
   CheckCircle2,
   Clock,
   Globe,
+  Leaf,
   Lock,
   ShieldAlert,
   ShieldCheck,
+  Sprout,
+  Tag,
   Unlock,
   Users,
   type LucideIcon,
@@ -27,7 +33,8 @@ import CourseCurriculum from "@/components/courses/CourseCurriculum";
 import CourseFAQ from "@/components/courses/CourseFAQ";
 import CourseCard from "@/components/courses/CourseCard";
 import Breadcrumb from "@/components/common/Breadcrumb";
-import EnrollButton, { CourseNav, CourseFloating } from "./EnrollButton";
+import EnrollButton, { BreathingGuide, CourseNav, CourseFloating } from "./EnrollButton";
+import { Forest, HeroLandscape, HeroSky, LotusEmblem } from "./CourseScenes";
 import styles from "./courseDetail.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -82,7 +89,7 @@ function CheckList({
       <ul className={styles.objectives}>
         {items.map((item) => (
           <li key={item}>
-            <Icon size={19} className={styles.checkIcon} aria-hidden="true" />
+            <Icon size={18} className={styles.checkIcon} aria-hidden="true" />
             <span>{item}</span>
           </li>
         ))}
@@ -99,9 +106,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
     return (
       <MeditationCategoryPage
         category={matchedCategory}
-        courses={getPublishedCourses().filter(
-          (c) => c.category === matchedCategory.id
-        )}
+        courses={getPublishedCourses().filter((c) => c.category === matchedCategory.id)}
       />
     );
   }
@@ -171,33 +176,27 @@ export default async function CourseDetailPage({ params }: PageProps) {
         items={[
           { label: "Home", href: "/" },
           { label: "Courses", href: "/courses" },
-          ...(category
-            ? [{ label: category.name, href: `/courses/${category.slug}` }]
-            : []),
+          ...(category ? [{ label: category.name, href: `/courses/${category.slug}` }] : []),
           { label: course.title },
         ]}
       />
 
       <section className={styles.hero}>
-        <svg className={styles.heroArt} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          {[0, 30, 60, 90, 120, 150].map((angle) => (
-            <ellipse key={angle} cx="100" cy="100" rx="34" ry="90" transform={`rotate(${angle} 100 100)`} />
-          ))}
-          <circle cx="100" cy="100" r="96" />
-          <circle cx="100" cy="100" r="60" />
-        </svg>
+        <HeroSky />
 
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroText}>
-            <span className="sectionEyebrow">
+            <span className={styles.eyebrow}>
+              <Leaf size={15} aria-hidden="true" />
               {category?.name || "Online Course"}
             </span>
             <h1 className={styles.title}>{course.title}</h1>
             <p className={styles.subtitle}>{course.shortDescription}</p>
+
             <ul className={styles.facts}>
               {facts.map(({ icon: Icon, caption, label }) => (
                 <li key={caption}>
-                  <Icon size={20} aria-hidden="true" />
+                  <Icon size={18} aria-hidden="true" />
                   <span>
                     <small>{caption}</small>
                     {label}
@@ -205,36 +204,80 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 </li>
               ))}
             </ul>
+
+            <div className={styles.heroActions}>
+              <div className={styles.teacher}>
+                <span className={styles.teacherAvatar} aria-hidden="true">
+                  {initials}
+                </span>
+                <span>
+                  <small>Taught by</small>
+                  {course.instructor.name}
+                </span>
+              </div>
+              <a href="#curriculum" className={styles.ghost}>
+                View curriculum
+                <ArrowDown size={16} aria-hidden="true" />
+              </a>
+              <BreathingGuide />
+            </div>
           </div>
 
           <div id="enroll" className={styles.enrollCard}>
-            <span className={styles.priceLabel}>Course Tuition (USD)</span>
-            <div className={styles.price}>{priceLabel}</div>
-            {originalAmount ? (
-              <p className={styles.enrollNote}>
-                <s aria-label={`Original price ${formatCoursePrice(originalAmount)}`}>
-                  {formatCoursePrice(originalAmount)}
-                </s>
-                {discount ? <strong className={styles.saveBadge}>Save {discount}%</strong> : null}
-              </p>
-            ) : null}
-            <EnrollButton
-              courseId={course.id}
-              isEnrolled={false}
-              courseSlug={course.slug}
-            />
-            <ul className={styles.assurances}>
-              <li>
-                <Unlock size={16} aria-hidden="true" />
-                {course.accessType}
-              </li>
-              <li>
-                <Lock size={16} aria-hidden="true" />
-                Secure checkout
-              </li>
-            </ul>
+            <div className={styles.cover}>
+              {course.thumbnail ? (
+                <Image
+                  src={course.thumbnail}
+                  alt={course.title}
+                  fill
+                  priority
+                  sizes="(max-width: 900px) 90vw, 28rem"
+                  className={styles.coverImg}
+                />
+              ) : (
+                <LotusEmblem />
+              )}
+              <div className={styles.coverMeta}>
+                <span className={styles.coverBadge}>
+                  <BookOpen size={14} aria-hidden="true" />
+                  {course.totalLessons} lessons
+                </span>
+                {discount ? (
+                  <span className={styles.saveRibbon}>
+                    <Tag size={14} aria-hidden="true" />
+                    Save {discount}%
+                  </span>
+                ) : null}
+              </div>
+            </div>
+
+            <div className={styles.enrollBody}>
+              <span className={styles.priceLabel}>Course Tuition (USD)</span>
+              <div className={styles.priceRow}>
+                <span className={styles.price}>{priceLabel}</span>
+                {originalAmount ? (
+                  <s className={styles.oldPrice} aria-label={`Original price ${formatCoursePrice(originalAmount)}`}>
+                    {formatCoursePrice(originalAmount)}
+                  </s>
+                ) : null}
+              </div>
+              <EnrollButton courseId={course.id} isEnrolled={false} courseSlug={course.slug} />
+
+              <ul className={styles.assurances}>
+                <li>
+                  <Unlock size={16} aria-hidden="true" />
+                  {course.accessType}
+                </li>
+                <li>
+                  <Lock size={16} aria-hidden="true" />
+                  Secure checkout
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
+
+        <HeroLandscape />
       </section>
 
       <section className="section">
@@ -271,7 +314,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
             {course.safetyNote && (
               <div className={`${styles.block} ${styles.safety}`} role="note">
-                <ShieldAlert size={24} className={styles.checkIcon} aria-hidden="true" />
+                <ShieldAlert size={22} className={styles.checkIcon} aria-hidden="true" />
                 <div>
                   <h2>Who Should Approach This Course With Extra Care?</h2>
                   <p>{course.safetyNote}</p>
@@ -325,6 +368,23 @@ export default async function CourseDetailPage({ params }: PageProps) {
           </div>
         </section>
       )}
+
+      <section className={styles.closing} aria-labelledby="closing-heading">
+        <div className={styles.closingInner}>
+          <h2 id="closing-heading" className={styles.closingTitle}>
+            Your calm begins with one breath
+          </h2>
+          <p className={styles.closingText}>
+            Join {course.title} and build a steady daily practice, at your own pace.
+          </p>
+          <a href="#enroll" className="btnPrimary">
+            <Sprout size={18} aria-hidden="true" />
+            Enroll for {priceLabel}
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+        <Forest />
+      </section>
     </>
   );
 }

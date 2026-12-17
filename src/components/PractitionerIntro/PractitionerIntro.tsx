@@ -2,19 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, Leaf, Sun, type LucideIcon } from "lucide-react";
+import { ArrowRight, Compass, Leaf, Sun, Wind, type LucideIcon } from "lucide-react";
 import styles from "./PractitionerIntro.module.css";
 
 type FocusKey = "stillness" | "clarity" | "intention";
 
-const focusAreas: readonly { key: FocusKey; icon: LucideIcon; label: string }[] = [
-  { key: "stillness", icon: Leaf, label: "Inner stillness" },
-  { key: "clarity", icon: Sun, label: "Clarity" },
-  { key: "intention", icon: Compass, label: "Intentional living" },
+const focusAreas: readonly { key: FocusKey; icon: LucideIcon; label: string; blurb: string }[] = [
+  {
+    key: "stillness",
+    icon: Leaf,
+    label: "Inner stillness",
+    blurb: "Breath-led practices that slow your pace and help the mind settle, even on busy days.",
+  },
+  {
+    key: "clarity",
+    icon: Sun,
+    label: "Clarity",
+    blurb: "Simple reflection exercises that clear mental noise so your next step feels obvious.",
+  },
+  {
+    key: "intention",
+    icon: Compass,
+    label: "Intentional living",
+    blurb: "Gentle manifestation habits that turn what you value into small, steady daily actions.",
+  },
 ];
 
 /* ---------- Scene data ---------- */
 const RAYS = Array.from({ length: 12 }, (_, i) => i * 30);
+const RIPPLES = [0, 1, 2] as const;
 const PETALS = [-62, -32, 0, 32, 62] as const;
 const CLOUD = "M0 44Q-2 22 22 22Q28 0 54 6Q74 -8 92 12Q122 8 124 44Z";
 const STAR = "M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z";
@@ -81,9 +97,9 @@ function PortraitScene() {
       <path className={styles.water} d="M0 275Q150 268 300 275V360H0Z" />
 
       <g className={styles.ripples}>
-        <ellipse cx="150" cy="292" rx="60" ry="7" />
-        <ellipse cx="150" cy="292" rx="60" ry="7" />
-        <ellipse cx="150" cy="292" rx="60" ry="7" />
+        {RIPPLES.map((i) => (
+          <ellipse key={i} cx="150" cy="292" rx="60" ry="7" />
+        ))}
       </g>
 
       <g transform="translate(150 262) scale(0.55)">
@@ -183,6 +199,7 @@ function Forest() {
 
 export default function PractitionerIntro() {
   const [focus, setFocus] = useState<FocusKey>("stillness");
+  const active = focusAreas.find((f) => f.key === focus) ?? focusAreas[0];
 
   return (
     <section className={`section ${styles.section}`} aria-labelledby="practitioner-intro-heading">
@@ -195,7 +212,18 @@ export default function PractitionerIntro() {
               <div className={styles.archClip}>
                 <PortraitScene />
               </div>
+
+              <div className={styles.breath} aria-hidden="true">
+                <span className={styles.breathRing}>
+                  <Wind size={16} />
+                </span>
+                <span className={styles.breathText}>
+                  <span className={styles.inhale}>Breathe in</span>
+                  <span className={styles.exhale}>Breathe out</span>
+                </span>
+              </div>
             </div>
+
             <figcaption className={styles.caption}>
               <span className={styles.name}>Elena Vance</span>
               <span className={styles.role}>Meditation &amp; Manifestation Teacher</span>
@@ -230,6 +258,10 @@ export default function PractitionerIntro() {
               </li>
             ))}
           </ul>
+
+          <p key={active.key} className={styles.blurb} aria-live="polite">
+            {active.blurb}
+          </p>
 
           <p className={styles.text}>
             My teaching philosophy blends approachable mindfulness practices with practical

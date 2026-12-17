@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Wind } from "lucide-react";
 import styles from "./courseDetail.module.css";
 
 export default function EnrollButton({
@@ -87,7 +87,7 @@ export function CourseNav({ links }: { links: NavLink[] }) {
       .map(({ id }) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
-    // A section counts as "current" while it crosses the band near the top of the viewport.
+    // A section is "current" while it crosses the band near the top of the viewport.
     const observer = new IntersectionObserver(
       (entries) => {
         const inBand = entries
@@ -119,47 +119,25 @@ export function CourseNav({ links }: { links: NavLink[] }) {
   );
 }
 
-export function CourseFloating({
-  title,
-  priceLabel,
-}: {
-  title: string;
-  priceLabel: string;
-}) {
-  const progressRef = useRef<HTMLDivElement>(null);
+export function CourseFloating({ title, priceLabel }: { title: string; priceLabel: string }) {
   const [showBar, setShowBar] = useState(false);
 
+  // Show the enroll bar once the enroll card has scrolled out of view above.
   useEffect(() => {
-    let frame = 0;
+    const card = document.getElementById("enroll");
+    if (!card) return;
 
-    const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      progressRef.current?.style.setProperty("--progress", String(progress));
-
-      // Show the enroll bar once the enroll card has scrolled out of view above.
-      const card = document.getElementById("enroll");
-      setShowBar(card ? card.getBoundingClientRect().bottom < 0 : false);
-    };
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowBar(!entry.isIntersecting && entry.boundingClientRect.bottom < 0);
+    });
+    observer.observe(card);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <>
-      <div ref={progressRef} className={styles.progress} aria-hidden="true" />
+      {/* Reading progress is drawn by CSS (scroll-driven animation). */}
+      <div className={styles.progress} aria-hidden="true" />
       <div
         className={`${styles.stickyBar} ${showBar ? styles.stickyBarShown : ""}`}
         aria-hidden={!showBar}
@@ -178,5 +156,34 @@ export function CourseFloating({
         </a>
       </div>
     </>
+  );
+}
+
+const BREATH_PHASES = ["Inhale", "Hold", "Exhale"] as const;
+
+/** Tiny guided-breathing toggle: 4s inhale, 4s hold, 4s exhale. */
+export function BreathingGuide() {
+  const [active, setActive] = useState(false);
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => setStep((s) => (s + 1) % BREATH_PHASES.length), 4000);
+    return () => clearInterval(timer);
+  }, [active]);
+
+  const toggle = () => {
+    setStep(0);
+    setActive((on) => !on);
+  };
+
+  const orbClass = active && step < 2 ? styles.breathOrbFull : styles.breathOrb;
+
+  return (
+    <button type="button" className={styles.breath} onClick={toggle} aria-pressed={active}>
+      <span className={orbClass} aria-hidden="true" />
+      <span aria-live="polite">{active ? BREATH_PHASES[step] : "Breathe with us"}</span>
+      <Wind size={16} aria-hidden="true" />
+    </button>
   );
 }
