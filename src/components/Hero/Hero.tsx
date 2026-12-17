@@ -126,7 +126,7 @@ export default function Hero() {
               <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
               Guided meditation &amp; manifestation courses
             </span>{" "}
-            Calm your mind. <em>Transform your life.</em>
+            Balance Your Thought. <em>Transform your life.</em>
           </h1>
 
           <p className={styles.lead}>

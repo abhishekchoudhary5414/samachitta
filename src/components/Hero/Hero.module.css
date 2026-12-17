@@ -27,7 +27,7 @@
 .title {
   margin-bottom: 1.25rem;
   font-family: var(--font-hero), var(--font-heading), serif;
-  font-size: clamp(2.75rem, 1.7rem + 4.4vw, 4.75rem);
+  font-size: clamp(2.75rem, 1.7rem + 4.4vw, 4.0rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
