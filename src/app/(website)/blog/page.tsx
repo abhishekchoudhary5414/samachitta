@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, CalendarDays, ChevronDown, Leaf, Search, SearchX, X } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { NatureScene, LotusHorizon } from "./BlogScenery";
 import styles from "./blog.module.css";
 
 export const dynamic = "force-dynamic";
@@ -12,116 +14,215 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
+const PAGE_SIZE = 8;
+const MAX_LIMIT = 200;
+
+type SearchParams = Promise<{ q?: string; category?: string; limit?: string }>;
+
+const buildHref = (q: string, category: string, limit = PAGE_SIZE) => {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (category) params.set("category", category);
+  if (limit > PAGE_SIZE) params.set("limit", String(limit));
+  const qs = params.toString();
+  return qs ? `/blog?${qs}` : "/blog";
+};
+
 export default async function BlogListingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: SearchParams;
 }) {
-  const { q = "", category = "" } = await searchParams;
+  const { q = "", category = "", limit: limitParam } = await searchParams;
+  const parsed = Number.parseInt(limitParam ?? "", 10);
+  const limit = Math.min(
+    Number.isFinite(parsed) && parsed > PAGE_SIZE ? parsed : PAGE_SIZE,
+    MAX_LIMIT,
+  );
+  const now = new Date();
 
-  // Auto-publish scheduled blogs whose scheduledAt <= now
+  // Publish scheduled posts that are due
   await prisma.blog.updateMany({
-    where: {
-      status: "SCHEDULED",
-      scheduledAt: { lte: new Date() },
-    },
-    data: {
-      status: "PUBLISHED",
-      publishedAt: new Date(),
-    },
+    where: { status: "SCHEDULED", scheduledAt: { lte: now } },
+    data: { status: "PUBLISHED", publishedAt: now },
   });
 
-  const [blogs, categories] = await Promise.all([
+  const [rows, categories] = await Promise.all([
     prisma.blog.findMany({
       where: {
         status: "PUBLISHED",
-        ...(q ? { title: { contains: q, mode: "insensitive" } } : {}),
-        ...(category ? { category: { slug: category } } : {}),
+        ...(q && { title: { contains: q, mode: "insensitive" } }),
+        ...(category && { category: { slug: category } }),
       },
       orderBy: { publishedAt: "desc" },
-      include: {
-        category: { select: { name: true, slug: true } },
-        author: { select: { name: true } },
+      take: limit + 1, // one extra row tells us if more exist
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        excerpt: true,
+        featuredImage: true,
+        publishedAt: true,
+        category: { select: { name: true } },
       },
     }),
-    prisma.blogCategory.findMany({ orderBy: { name: "asc" } }),
+    prisma.blogCategory.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, slug: true },
+    }),
   ]);
+
+  const hasMore = rows.length > limit;
+  const blogs = hasMore ? rows.slice(0, limit) : rows;
+  const hasFilter = Boolean(q || category);
 
   return (
     <main className={styles.page}>
+      <NatureScene />
+
       <div className={styles.container}>
         <header className={styles.hero}>
-          <span className={styles.eyebrow}>Samachitta Journal</span>
+          <span className={styles.eyebrow}>
+            <Leaf size={14} aria-hidden="true" />
+            Samachitta Journal
+          </span>
           <h1 className={styles.title}>Mindfulness &amp; Wellness Blog</h1>
           <p className={styles.subtitle}>
             Thoughtful reflections, breathwork practices, and practical guides
             for a calmer, more intentional life.
           </p>
 
-          <form method="GET" className={styles.searchRow}>
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder="Search articles..."
-              className={styles.searchInput}
-            />
-            <select
-              name="category"
-              defaultValue={category}
-              className={styles.select}
-            >
-              <option value="">All Categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          <form method="GET" className={styles.searchRow} role="search">
+            <label className={styles.searchField}>
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                placeholder="Search articles..."
+                aria-label="Search articles"
+                className={styles.searchInput}
+              />
+            </label>
+            {category && <input type="hidden" name="category" value={category} />}
             <button type="submit" className={styles.searchBtn}>
-              Filter
+              Search
             </button>
           </form>
+
+          <nav className={styles.chips} aria-label="Filter by category">
+            <Link
+              href={buildHref(q, "")}
+              className={`${styles.chip} ${!category ? styles.chipActive : ""}`}
+              aria-current={!category ? "page" : undefined}
+            >
+              All
+            </Link>
+            {categories.map((c) => (
+              <Link
+                key={c.id}
+                href={buildHref(q, c.slug)}
+                className={`${styles.chip} ${category === c.slug ? styles.chipActive : ""
+                  }`}
+                aria-current={category === c.slug ? "page" : undefined}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
         </header>
 
         {blogs.length === 0 ? (
           <div className={styles.emptyBox}>
+            <SearchX size={36} aria-hidden="true" />
             <p>No published articles match your filter yet.</p>
+            {hasFilter && (
+              <Link href="/blog" className={styles.clearBtn}>
+                <X size={16} aria-hidden="true" />
+                Clear filters
+              </Link>
+            )}
           </div>
         ) : (
           <div className={styles.grid}>
             {blogs.map((b) => (
               <article key={b.id} className={styles.card}>
-                {b.featuredImage && (
-                  <img
-                    src={b.featuredImage}
-                    alt={b.title}
-                    className={styles.cardImg}
-                  />
-                )}
+                <Link
+                  href={`/blog/${b.slug}`}
+                  className={styles.cardMedia}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  {b.featuredImage ? (
+                    <img
+                      src={b.featuredImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className={styles.cardImg}
+                    />
+                  ) : (
+                    <span className={styles.cardFallback}>
+                      <Leaf size={40} />
+                    </span>
+                  )}
+                </Link>
+
                 <div className={styles.cardBody}>
                   <div className={styles.meta}>
-                    <span>{b.category?.name || "Mindfulness"}</span>
-                    <span>•</span>
-                    <span>
-                      {b.publishedAt
-                        ? new Date(b.publishedAt).toLocaleDateString()
-                        : ""}
+                    <span className={styles.tag}>
+                      {b.category?.name || "Mindfulness"}
                     </span>
+                    {b.publishedAt && (
+                      <time
+                        dateTime={b.publishedAt.toISOString()}
+                        className={styles.date}
+                      >
+                        <CalendarDays size={14} aria-hidden="true" />
+                        {b.publishedAt.toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </time>
+                    )}
                   </div>
+
                   <h2 className={styles.cardTitle}>
                     <Link href={`/blog/${b.slug}`}>{b.title}</Link>
                   </h2>
                   <p className={styles.excerpt}>{b.excerpt}</p>
+
                   <Link href={`/blog/${b.slug}`} className={styles.readMore}>
-                    Read More →
+                    Read more
+                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
             ))}
           </div>
         )}
+
+        {blogs.length > 0 && (
+          <div className={styles.moreWrap}>
+            <p className={styles.count} aria-live="polite">
+              Showing {blogs.length} article{blogs.length === 1 ? "" : "s"}
+            </p>
+            {hasMore && (
+              <Link
+                href={buildHref(q, category, limit + PAGE_SIZE)}
+                scroll={false}
+                className={styles.moreBtn}
+              >
+                Show {PAGE_SIZE} more articles
+                <ChevronDown size={18} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        )}
       </div>
+
+      <LotusHorizon />
     </main>
   );
 }
