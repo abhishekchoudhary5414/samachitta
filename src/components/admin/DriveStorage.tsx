@@ -17,14 +17,17 @@ interface DriveQuota {
 
 interface DriveImageItem {
   id: string;
+  source?: "blog" | "category";
   driveFileId: string;
   imageUrl: string;
   altText: string | null;
   createdAt: string;
+  uploadedAt?: string | null;
   fileName?: string | null;
   sizeBytes?: number;
   mimeType?: string | null;
   blog: { title: string; slug: string } | null;
+  categoryName?: string | null;
 }
 
 function formatBytes(bytes: number): string {
@@ -59,6 +62,7 @@ export default function DriveStorage() {
         body: JSON.stringify({
           id: confirmTarget.id,
           driveFileId: confirmTarget.driveFileId,
+          source: confirmTarget.source,
         }),
       });
       if (res.ok) {
@@ -180,12 +184,12 @@ export default function DriveStorage() {
             </h3>
             {images.length === 0 ? (
               <p className={styles.muted}>
-                No blog images uploaded to Google Drive yet.
+                No images uploaded to Google Drive yet.
               </p>
             ) : (
               <div className={styles.imageGrid}>
                 {images.map((img) => (
-                  <div key={img.id} className={styles.imageCard}>
+                  <div key={`${img.source || "blog"}-${img.id}`} className={styles.imageCard}>
                     <img
                       src={img.imageUrl}
                       alt={img.altText || "Drive image"}
@@ -193,7 +197,9 @@ export default function DriveStorage() {
                     />
                     <div className={styles.imageMeta}>
                       <span className={styles.imageTitle}>
-                        {img.blog?.title || img.fileName || img.altText || "Blog Image"}
+                        {img.categoryName
+                          ? `Category: ${img.categoryName}`
+                          : img.blog?.title || img.fileName || img.altText || "Drive Image"}
                       </span>
                       {img.fileName && (
                         <span className={styles.subText}>{img.fileName}</span>
@@ -201,6 +207,9 @@ export default function DriveStorage() {
                       <span className={styles.subText}>
                         Size: {formatBytes(img.sizeBytes || 0)}
                         {img.mimeType ? ` • ${img.mimeType}` : ""}
+                      </span>
+                      <span className={styles.subText}>
+                        Uploaded: {new Date(img.uploadedAt || img.createdAt).toLocaleString()}
                       </span>
                       <span className={styles.subText}>
                         ID: {img.driveFileId.slice(0, 12)}...

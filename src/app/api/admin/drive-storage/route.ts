@@ -4,6 +4,19 @@ import { getSession } from "@/lib/auth";
 import { getGoogleAccessToken } from "@/lib/google/calendar";
 import { deleteBlogImageFromDrive } from "@/lib/google/drive";
 
+function extractDriveFileId(url: string | null): string | null {
+  if (!url) return null;
+  const blogImgMatch = url.match(/\/api\/blogs\/image\/([^/?#]+)/);
+  if (blogImgMatch) return blogImgMatch[1];
+  const proxyMatch = url.match(/\/api\/media\/drive\/([^/?#]+)/);
+  if (proxyMatch) return proxyMatch[1];
+  const idMatch = url.match(/[?&]id=([^&]+)/);
+  if (idMatch) return idMatch[1];
+  const dMatch = url.match(/\/d\/([^/]+)/);
+  if (dMatch) return dMatch[1];
+  return null;
+}
+
 export async function GET() {
   try {
     const session = await getSession();
@@ -38,21 +51,68 @@ export async function GET() {
       };
     };
 
-    const images = await prisma.blogImage.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 24,
-      include: {
-        blog: { select: { title: true, slug: true } },
-      },
-    });
+    const [blogImages, categoryImages] = await Promise.all([
+      prisma.blogImage.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 24,
+        include: {
+          blog: { select: { title: true, slug: true } },
+        },
+      }),
+      prisma.courseCategory.findMany({
+        where: { imageUrl: { not: null } },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          imageUrl: true,
+          imageAlt: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    const combinedImages = [
+      ...blogImages.map((img) => ({
+        id: img.id,
+        source: "blog" as const,
+        driveFileId: img.driveFileId,
+        imageUrl: img.imageUrl,
+        altText: img.altText,
+        createdAt: img.createdAt,
+        blog: img.blog,
+        categoryName: null as string | null,
+      })),
+      ...categoryImages
+        .map((cat) => {
+          const driveId = extractDriveFileId(cat.imageUrl);
+          if (!driveId || !cat.imageUrl) return null;
+          return {
+            id: cat.id,
+            source: "category" as const,
+            driveFileId: driveId,
+            imageUrl: cat.imageUrl,
+            altText: cat.imageAlt || cat.name,
+            createdAt: cat.createdAt,
+            blog: null,
+            categoryName: cat.name,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null),
+    ].sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
 
     const enrichedImages = await Promise.all(
-      images.map(async (img) => {
+      combinedImages.map(async (img) => {
         try {
           const metaRes = await fetch(
             `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(
               img.driveFileId
-            )}?fields=name,size,mimeType`,
+            )}?fields=name,size,mimeType,createdTime`,
             { headers: { Authorization: `Bearer ${accessToken}` } }
           );
           if (metaRes.ok) {
@@ -60,18 +120,26 @@ export async function GET() {
               name?: string;
               size?: string;
               mimeType?: string;
+              createdTime?: string;
             };
             return {
               ...img,
               fileName: meta.name || null,
               sizeBytes: Number(meta.size || 0),
               mimeType: meta.mimeType || null,
+              uploadedAt: meta.createdTime || img.createdAt.toISOString(),
             };
           }
         } catch {
           // ignore per-file metadata fetch errors
         }
-        return { ...img, fileName: null, sizeBytes: 0, mimeType: null };
+        return {
+          ...img,
+          fileName: null,
+          sizeBytes: 0,
+          mimeType: null,
+          uploadedAt: img.createdAt.toISOString(),
+        };
       })
     );
 
@@ -108,7 +176,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { id, driveFileId } = await req.json();
+    const { id, driveFileId, source } = await req.json();
     if (!id || !driveFileId) {
       return NextResponse.json(
         { error: "Image ID and Drive File ID are required." },
@@ -117,7 +185,14 @@ export async function DELETE(req: Request) {
     }
 
     await deleteBlogImageFromDrive(driveFileId);
-    await prisma.blogImage.delete({ where: { id } });
+    if (source === "category") {
+      await prisma.courseCategory.update({
+        where: { id },
+        data: { imageUrl: null },
+      });
+    } else {
+      await prisma.blogImage.delete({ where: { id } });
+    }
 
     return NextResponse.json({ deleted: true });
   } catch (error) {
