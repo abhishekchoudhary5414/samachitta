@@ -1,11 +1,24 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { ArrowDown, RotateCcw, Search } from "lucide-react";
+import {
+  ArrowDown,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  Layers,
+  Pause,
+  Play,
+  RotateCcw,
+  Search,
+  Sprout,
+  X,
+} from "lucide-react";
 import CategoryCard from "@/components/courses/CategoryCard";
 import CourseCard from "@/components/courses/CourseCard";
 import CourseCategories from "@/components/courses/CourseCategories";
 import type { Course, CourseCategory } from "@/types/course";
+import { HeroScene, LakeScene } from "./CoursesScenes";
 import styles from "./courses.module.css";
 
 const PAGE_SIZE = 6;
@@ -18,7 +31,10 @@ const DEFAULT_FILTERS = {
   sort: "popular",
 };
 
-const SELECTS = [
+type FilterKey = keyof typeof DEFAULT_FILTERS;
+type Option = readonly [value: string, label: string];
+
+const SELECTS: { key: "level" | "price" | "sort"; label: string; options: readonly Option[] }[] = [
   {
     key: "level",
     label: "Filter by difficulty level",
@@ -49,7 +65,7 @@ const SELECTS = [
       ["price-desc", "Price: High to Low"],
     ],
   },
-] as const;
+];
 
 function matchesPrice(amount: number, filter: string) {
   if (filter === "FREE") return amount === 0;
@@ -66,19 +82,25 @@ export default function CoursesClient({
 }: {
   categories: CourseCategory[];
   courses: Course[];
-  featuredCourses?: Course[];
   initialCategory?: string;
   showCategoryCards?: boolean;
 }) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [paused, setPaused] = useState(false);
   const listingRef = useRef<HTMLElement | null>(null);
 
   const activeCategory = categories.find((c) => c.id === selectedCategory);
 
+  const courseCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    courses.forEach((c) => counts.set(c.category, (counts.get(c.category) ?? 0) + 1));
+    return counts;
+  }, [courses]);
+
   // Every filter change restarts pagination
-  const updateFilter = (key: keyof typeof DEFAULT_FILTERS, value: string) => {
+  const updateFilter = (key: FilterKey, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
     setVisibleCount(PAGE_SIZE);
   };
@@ -120,14 +142,53 @@ export default function CoursesClient({
       });
   }, [courses, selectedCategory, filters]);
 
+  // Removable chips for every active filter
+  const chips: { id: string; label: string; clear: () => void }[] = [];
+  if (selectedCategory !== initialCategory) {
+    chips.push({
+      id: "category",
+      label: activeCategory?.name ?? "All Courses",
+      clear: () => {
+        setSelectedCategory(initialCategory);
+        updateFilter("topic", "ALL");
+      },
+    });
+  }
+  if (filters.topic !== "ALL") {
+    chips.push({ id: "topic", label: filters.topic, clear: () => updateFilter("topic", "ALL") });
+  }
+  if (filters.search.trim()) {
+    chips.push({
+      id: "search",
+      label: `“${filters.search.trim()}”`,
+      clear: () => updateFilter("search", ""),
+    });
+  }
+  SELECTS.forEach(({ key, options }) => {
+    if (key === "sort" || filters[key] === "ALL") return;
+    chips.push({
+      id: key,
+      label: options.find(([value]) => value === filters[key])?.[1] ?? filters[key],
+      clear: () => updateFilter(key, "ALL"),
+    });
+  });
+
   const visibleCourses = filtered.slice(0, visibleCount);
 
   return (
-    <>
+    <div className={styles.page} data-motion={paused ? "paused" : "play"}>
       <section className={styles.hero}>
-        <svg className={styles.heroArt} viewBox="0 0 800 300" aria-hidden="true" focusable="false">
-          <path d="M280 300a120 120 0 0 1 240 0M220 300a180 180 0 0 1 360 0M150 300a250 250 0 0 1 500 0M70 300a330 330 0 0 1 660 0" />
-        </svg>
+        <HeroScene />
+
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          className={styles.motionToggle}
+          aria-label={paused ? "Play background animation" : "Pause background animation"}
+        >
+          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+        </button>
+
         <div className="container">
           <span className="sectionEyebrow">Online Academy</span>
           <h1 className={styles.heroTitle}>
@@ -137,10 +198,25 @@ export default function CoursesClient({
             {activeCategory?.description ??
               "Explore guided learning paths for calm, clarity, and intentional growth, from anywhere in the United States."}
           </p>
-          <a href="#course-list" className={`btnPrimary ${styles.button}`}>
+          <a href="#course-list" className={`btnPrimary ${styles.button} ${styles.cta}`}>
             Find Your Course
             <ArrowDown size={18} aria-hidden="true" />
           </a>
+
+          <ul className={styles.facts}>
+            <li className={styles.fact}>
+              <BookOpen size={16} aria-hidden="true" />
+              {courses.length} courses
+            </li>
+            <li className={styles.fact}>
+              <Layers size={16} aria-hidden="true" />
+              {categories.length} learning paths
+            </li>
+            <li className={styles.fact}>
+              <Clock size={16} aria-hidden="true" />
+              Learn at your own pace
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -156,7 +232,7 @@ export default function CoursesClient({
                 <CategoryCard
                   key={cat.id}
                   category={cat}
-                  courseCount={courses.filter((c) => c.category === cat.id).length}
+                  courseCount={courseCounts.get(cat.id) ?? 0}
                   isActive={selectedCategory === cat.id}
                   onSelect={handleSelectCategory}
                 />
@@ -201,37 +277,60 @@ export default function CoursesClient({
 
           <div className={styles.filtersBar} role="search">
             <div className={styles.searchWrap}>
-              <Search size={18} className={styles.searchIcon} aria-hidden="true" />
+              <Search size={18} className={styles.fieldIcon} aria-hidden="true" />
               <input
                 type="search"
                 value={filters.search}
                 onChange={(e) => updateFilter("search", e.target.value)}
                 placeholder="Search courses..."
                 aria-label="Search courses"
-                className={styles.control}
+                className={`${styles.control} ${styles.searchControl}`}
               />
             </div>
 
             {SELECTS.map(({ key, label, options }) => (
-              <select
-                key={key}
-                value={filters[key]}
-                onChange={(e) => updateFilter(key, e.target.value)}
-                aria-label={label}
-                className={styles.control}
-              >
-                {options.map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </select>
+              <div key={key} className={styles.selectWrap}>
+                <select
+                  value={filters[key]}
+                  onChange={(e) => updateFilter(key, e.target.value)}
+                  aria-label={label}
+                  className={`${styles.control} ${styles.selectControl}`}
+                >
+                  {options.map(([value, text]) => (
+                    <option key={value} value={value}>
+                      {text}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={18} className={`${styles.fieldIcon} ${styles.selectIcon}`} aria-hidden="true" />
+              </div>
             ))}
           </div>
 
+          {chips.length > 0 && (
+            <div className={styles.chips} aria-label="Active filters">
+              {chips.map(({ id, label, clear }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={clear}
+                  className={styles.chip}
+                  aria-label={`Remove filter: ${label}`}
+                >
+                  {label}
+                  <X size={14} aria-hidden="true" />
+                </button>
+              ))}
+              <button type="button" onClick={resetFilters} className={styles.clearAll}>
+                Clear all
+              </button>
+            </div>
+          )}
+
           {visibleCourses.length === 0 ? (
             <div className={styles.empty}>
-              <p>No courses match your current filters.</p>
+              <Sprout size={36} aria-hidden="true" />
+              <p>No courses match your current filters. Try a broader search or clear them to see everything.</p>
               <button type="button" onClick={resetFilters} className={`btnSecondary ${styles.button}`}>
                 <RotateCcw size={17} aria-hidden="true" />
                 Clear Filters
@@ -247,17 +346,25 @@ export default function CoursesClient({
 
           {visibleCount < filtered.length && (
             <div className={styles.loadMoreWrap}>
+              <p className={styles.progress}>
+                Showing {visibleCourses.length} of {filtered.length}
+              </p>
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                 className={`btnSecondary ${styles.button}`}
               >
                 Load More Courses
+                <ChevronDown size={18} aria-hidden="true" />
               </button>
             </div>
           )}
         </div>
       </section>
-    </>
+
+      <div className={styles.lake}>
+        <LakeScene />
+      </div>
+    </div>
   );
 }

@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  getAllCategories,
-  getFeaturedCourses,
-  getPublishedCourses,
-} from "@/lib/course-utils";
+import { getAllCategories, getPublishedCourses } from "@/lib/course-utils";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import CoursesClient from "./CoursesClient";
 
@@ -24,23 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default function CoursesPage() {
-  const categories = getAllCategories();
-  const courses = getPublishedCourses();
-  const featuredCourses = getFeaturedCourses();
-
   return (
     <>
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Courses" },
-        ]}
-      />
-      <CoursesClient
-        categories={categories}
-        courses={courses}
-        featuredCourses={featuredCourses}
-      />
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Courses" }]} />
+      <CoursesClient categories={getAllCategories()} courses={getPublishedCourses()} />
     </>
   );
 }
