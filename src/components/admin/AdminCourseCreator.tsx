@@ -486,7 +486,10 @@ export default function AdminCourseCreator({
           imageUrl: c.imageUrl || "",
           isPublished: Boolean(c.isPublished),
           benefits: Array.isArray(c.benefits) ? c.benefits.join("\n") : "",
-          whoShouldEnroll: Array.isArray(c.whoShouldEnroll)
+          outcomes: Array.isArray(c.learningObjectives)
+            ? c.learningObjectives.join("\n")
+            : "",
+          audience: Array.isArray(c.whoShouldEnroll)
             ? c.whoShouldEnroll.join("\n")
             : "",
           requirements: Array.isArray(c.requirements) ? c.requirements.join("\n") : "",

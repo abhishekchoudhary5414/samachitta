@@ -220,28 +220,6 @@ export default function CoursesClient({
         </div>
       </section>
 
-      {showCategoryCards && (
-        <section className="section sectionLight">
-          <div className="container">
-            <div className="sectionHeader">
-              <span className="sectionEyebrow">Learning Paths</span>
-              <h2 className="sectionTitle">Choose Your Path</h2>
-            </div>
-            <div className={styles.categoryGrid}>
-              {categories.map((cat) => (
-                <CategoryCard
-                  key={cat.id}
-                  category={cat}
-                  courseCount={courseCounts.get(cat.id) ?? 0}
-                  isActive={selectedCategory === cat.id}
-                  onSelect={handleSelectCategory}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       <section id="course-list" ref={listingRef} className={`section ${styles.catalog}`}>
         <div className="container">
           <div className="sectionHeader">

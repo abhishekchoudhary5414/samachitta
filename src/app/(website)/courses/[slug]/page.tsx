@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import type { Course, CourseCategory } from "@/types/course";
 import {
   ArrowDown,
   ArrowRight,
@@ -20,14 +22,9 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import {
-  formatCoursePrice,
-  getAllCategories,
-  getCategoryById,
-  getCourseBySlug,
-  getPublishedCourses,
-  getRelatedCourses,
-} from "@/lib/course-utils";
+import { formatCoursePrice } from "@/lib/course-utils";
+
+export const dynamic = "force-dynamic";
 import MeditationCategoryPage from "@/components/courses/MeditationCategoryPage";
 import CourseCurriculum from "@/components/courses/CourseCurriculum";
 import CourseFAQ from "@/components/courses/CourseFAQ";
@@ -39,8 +36,125 @@ import styles from "./courseDetail.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-const findCategory = (slug: string) =>
-  getAllCategories().find((c) => c.slug === slug);
+function mapDbCategory(c: {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  isFeatured: boolean;
+}): CourseCategory {
+  return {
+    id: c.slug,
+    name: c.name,
+    slug: c.slug,
+    tagline: c.isFeatured ? "Featured Path" : "Learning Path",
+    description: c.shortDescription || c.description || "",
+    image: c.imageUrl || "/images/course-placeholder.jpg",
+    icon: "Sparkles",
+    topics: [],
+    seo: { metaTitle: c.name, metaDescription: c.shortDescription || "" },
+  };
+}
+
+function mapDbCourse(c: {
+  id: string;
+  slug: string;
+  title: string;
+  categoryId: string;
+  subtitle: string | null;
+  description: string | null;
+  priceUsd: number;
+  discountPriceUsd: number | null;
+  sessionCount: number;
+  durationLabel: string;
+  level: string;
+  imageUrl: string | null;
+  isPublished: boolean;
+  learningObjectives: string[];
+  benefits: string[];
+  whoShouldEnroll: string[];
+  requirements: string[];
+  faqs: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  category?: { slug: string } | null;
+  modules?: Array<{
+    id: string;
+    title: string;
+    lessons: Array<{
+      id: string;
+      title: string;
+      description: string | null;
+      durationMinutes: number;
+    }>;
+  }>;
+}): Course {
+  const effectiveCents =
+    c.discountPriceUsd && c.discountPriceUsd < c.priceUsd
+      ? c.discountPriceUsd
+      : c.priceUsd;
+  const levelMap: Record<string, Course["level"]> = {
+    BEGINNER: "Beginner",
+    INTERMEDIATE: "Intermediate",
+    ADVANCED: "Advanced",
+  };
+  return {
+    id: c.id,
+    slug: c.slug,
+    title: c.title,
+    category: c.category?.slug || c.categoryId,
+    subcategory: "",
+    level: levelMap[c.level] || "Beginner",
+    duration: c.durationLabel || "Self-paced",
+    shortDescription: c.subtitle || "",
+    description: c.description || "",
+    thumbnail: c.imageUrl || "/images/course-placeholder.jpg",
+    format: "Self-paced",
+    instructor: {
+      name: "SamaChitta",
+      designation: "Mindfulness Guide",
+      bio: "",
+      image: "/logo/logo.svg",
+    },
+    language: "English",
+    totalLessons: c.sessionCount,
+    accessType: "lifetime",
+    features: [],
+    pricing: {
+      type: effectiveCents === 0 ? "free" : "one-time",
+      amount: effectiveCents / 100,
+      currency: "USD",
+    },
+    isFeatured: false,
+    isPopular: false,
+    isPublished: c.isPublished,
+    modules: (c.modules || []).map((m, idx) => ({
+      id: m.id,
+      moduleNumber: idx + 1,
+      title: m.title,
+      description: "",
+      lessons: m.lessons.map((l, lIdx) => ({
+        id: l.id,
+        lessonNumber: lIdx + 1,
+        title: l.title,
+        type: "video" as const,
+        duration: `${l.durationMinutes} min`,
+        description: l.description || "",
+        isPreview: lIdx === 0 && idx === 0,
+      })),
+    })),
+    learningOutcomes: c.learningObjectives,
+    benefits: c.benefits.map((b) => ({ title: b, description: "" })),
+    requirements: c.requirements,
+    faqs: Array.isArray(c.faqs)
+      ? (c.faqs as Array<{ question: string; answer: string }>)
+      : [],
+    seo: { metaTitle: c.title, metaDescription: c.subtitle || "", keywords: [] },
+    createdAt: c.createdAt.toISOString(),
+  };
+}
 
 function buildMetadata(title: string, description: string, url: string): Metadata {
   return {
@@ -53,21 +167,23 @@ function buildMetadata(title: string, description: string, url: string): Metadat
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = findCategory(slug);
-  if (category) {
-    const { metaTitle, metaDescription } = category.seo;
-    return buildMetadata(metaTitle, metaDescription, `/courses/${category.slug}`);
+  const dbCat = await prisma.courseCategory.findUnique({ where: { slug } });
+  if (dbCat) {
+    return buildMetadata(
+      dbCat.name,
+      dbCat.shortDescription || dbCat.description || "",
+      `/courses/${dbCat.slug}`
+    );
   }
-
-  const course = getCourseBySlug(slug);
-  if (!course) {
+  const dbCourse = await prisma.course.findUnique({ where: { slug } });
+  if (!dbCourse) {
     return { title: "Course Not Found" };
   }
-  const { metaTitle, metaDescription, keywords } = course.seo;
-  return {
-    ...buildMetadata(metaTitle, metaDescription, `/courses/${course.slug}`),
-    keywords,
-  };
+  return buildMetadata(
+    dbCourse.title,
+    dbCourse.subtitle || dbCourse.description || "",
+    `/courses/${dbCourse.slug}`
+  );
 }
 
 function CheckList({
@@ -100,25 +216,51 @@ function CheckList({
 
 export default async function CourseDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const matchedCategory = findCategory(slug);
+  const dbCat = await prisma.courseCategory.findUnique({ where: { slug } });
 
-  if (matchedCategory) {
+  if (dbCat) {
+    const catCourses = await prisma.course.findMany({
+      where: { categoryId: dbCat.id, isPublished: true },
+      include: { category: true },
+      orderBy: { createdAt: "desc" },
+    });
     return (
       <MeditationCategoryPage
-        category={matchedCategory}
-        courses={getPublishedCourses().filter((c) => c.category === matchedCategory.id)}
+        category={mapDbCategory(dbCat)}
+        courses={catCourses.map(mapDbCourse)}
       />
     );
   }
 
-  const course = getCourseBySlug(slug);
+  const dbCourse = await prisma.course.findUnique({
+    where: { slug },
+    include: {
+      category: true,
+      modules: {
+        orderBy: { sortOrder: "asc" },
+        include: { lessons: { orderBy: { sortOrder: "asc" } } },
+      },
+    },
+  });
 
-  if (!course) {
+  if (!dbCourse || !dbCourse.isPublished) {
     notFound();
   }
 
-  const category = getCategoryById(course.category);
-  const relatedCourses = getRelatedCourses(course, 3);
+  const course = mapDbCourse(dbCourse);
+  const category = dbCourse.category ? mapDbCategory(dbCourse.category) : undefined;
+  const dbRelated = await prisma.course.findMany({
+    where: {
+      isPublished: true,
+      id: { not: dbCourse.id },
+      categoryId: dbCourse.categoryId,
+    },
+    include: { category: true },
+    take: 3,
+    orderBy: { createdAt: "desc" },
+  });
+  const relatedCourses = dbRelated.map(mapDbCourse);
+
   const { amount, type, originalAmount, discount } = course.pricing;
   const priceLabel = formatCoursePrice(amount, type);
 
