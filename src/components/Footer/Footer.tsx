@@ -279,7 +279,7 @@ export default function Footer() {
         <div className={`container ${styles.bottomInner}`}>
           <p>&copy; {new Date().getFullYear()} Samachitta. All rights reserved.</p>
           <p>
-            <a href="mailto:contact@samachitta.com">contact@samachitta.com</a> • Serving Clients Nationwide (USA)
+            <a href="mailto:contact@samachitta.com">contact@samachitta.com</a>
           </p>
      
           <p>Prices in USD ($) &bull; United States</p>
