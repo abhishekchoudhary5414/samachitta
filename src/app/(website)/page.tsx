@@ -1,10 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { getCategoryById, getFeaturedCourses } from "@/lib/course-utils";
 import Hero from "@/components/Hero/Hero";
 import Introduction from "@/components/Introduction/Introduction";
-import FeaturedCourses, {
-  CourseCardItem,
-} from "@/components/FeaturedCourses/FeaturedCourses";
+import FeaturedCourses from "@/components/FeaturedCourses/FeaturedCourses";
 import WhyChooseUs from "@/components/WhyChooseUs/WhyChooseUs";
 import HowItWorks from "@/components/HowItWorks/HowItWorks";
 import GuidedMeditationsSection, {
@@ -21,19 +18,6 @@ import MeetLifeCoaches from "@/components/LifeCoaches/MeetLifeCoaches";
 
 
 export default async function HomePage() {
-  const jsonFeatured = getFeaturedCourses();
-  const courses: CourseCardItem[] = jsonFeatured.map((c) => ({
-    id: c.id,
-    title: c.title,
-    slug: c.slug,
-    subtitle: c.shortDescription,
-    priceUsd: Math.round(c.pricing.amount * 100),
-    level: c.level,
-    durationLabel: c.duration,
-    categoryName: getCategoryById(c.category)?.name || "Mindfulness",
-    lessonCount: c.totalLessons,
-  }));
-
   let meditations: MeditationItem[] = [];
   let testimonials: TestimonialItem[] = [];
 
@@ -69,7 +53,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <FeaturedCourses courses={courses} />
+      <FeaturedCourses />
       <Introduction />
       <MeetLifeCoaches />
       <WhyChooseUs />

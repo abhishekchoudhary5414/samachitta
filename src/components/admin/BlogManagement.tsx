@@ -470,19 +470,96 @@ export default function BlogManagement() {
         <div className={styles.twoCol}>
           <input
             type="text"
-            placeholder="SEO Meta Title (optional)"
+            placeholder="SEO Meta Title (recommended 30–60 chars)"
             value={metaTitle}
             onChange={(e) => setMetaTitle(e.target.value)}
             className={styles.input}
           />
           <input
             type="text"
-            placeholder="SEO Meta Description (optional)"
+            placeholder="SEO Meta Description (recommended 70–155 chars)"
             value={metaDescription}
             onChange={(e) => setMetaDescription(e.target.value)}
             className={styles.input}
           />
         </div>
+
+        {/* Live OpenGraph Preview & SEO Improvement Checker */}
+        {(() => {
+          const effTitle = (metaTitle || title || "Your Blog Title").trim();
+          const effDesc = (
+            metaDescription ||
+            excerpt ||
+            "Your blog meta description will appear here."
+          ).trim();
+          const wordCount = (editorRef.current?.innerText || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean).length;
+          const checks = [
+            {
+              ok: effTitle.length >= 30 && effTitle.length <= 60,
+              label: `Meta Title (${effTitle.length}/60 chars — aim for 30–60)`,
+            },
+            {
+              ok: effDesc.length >= 70 && effDesc.length <= 155,
+              label: `Meta Description (${effDesc.length}/155 chars — aim for 70–155)`,
+            },
+            {
+              ok: Boolean(featuredImage),
+              label: featuredImage
+                ? "OpenGraph / Featured Image set"
+                : "Add a Featured Image for OpenGraph social previews",
+            },
+            {
+              ok: wordCount >= 300,
+              label: `Content length (${wordCount} words — aim for 300+ for SEO)`,
+            },
+            {
+              ok: tagsText.trim().length > 0,
+              label: tagsText.trim()
+                ? "Keywords / Tags configured"
+                : "Add comma-separated Tags / Keywords",
+            },
+          ];
+          const passedCount = checks.filter((c) => c.ok).length;
+          return (
+            <div className={styles.seoPanel}>
+              <div className={styles.seoHeader}>
+                <strong>SEO &amp; OpenGraph Preview</strong>
+                <span className={styles.seoScore}>
+                  SEO Score: {passedCount}/{checks.length}
+                </span>
+              </div>
+              <div className={styles.ogCard}>
+                {featuredImage && (
+                  <img
+                    src={featuredImage}
+                    alt={effTitle}
+                    className={styles.ogImg}
+                  />
+                )}
+                <div className={styles.ogBody}>
+                  <span className={styles.ogUrl}>
+                    samachitta.com/blog/{slug || "your-slug"}
+                  </span>
+                  <strong className={styles.ogTitle}>{effTitle}</strong>
+                  <p className={styles.ogDesc}>{effDesc}</p>
+                </div>
+              </div>
+              <ul className={styles.seoList}>
+                {checks.map((c) => (
+                  <li
+                    key={c.label}
+                    className={c.ok ? styles.seoOk : styles.seoWarn}
+                  >
+                    {c.ok ? "✓" : "!"} {c.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
 
         <div className={styles.twoCol}>
           <select

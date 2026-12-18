@@ -250,6 +250,90 @@
   font-size: 0.9rem;
 }
 
+.seoPanel {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.seoHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.92rem;
+  color: var(--foreground);
+}
+
+.seoScore {
+  padding: 0.2rem 0.65rem;
+  background-color: var(--primary-soft);
+  color: var(--secondary);
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ogCard {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ogImg {
+  width: 140px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.ogBody {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ogUrl {
+  font-size: 0.75rem;
+  color: var(--primary);
+}
+
+.ogTitle {
+  font-size: 0.95rem;
+  color: var(--foreground);
+}
+
+.ogDesc {
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+.seoList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem 1rem;
+  font-size: 0.8rem;
+}
+
+.seoOk {
+  color: var(--secondary);
+}
+
+.seoWarn {
+  color: var(--warning);
+}
+
 @media (max-width: 768px) {
   .twoCol,
   .filterRow {

@@ -99,7 +99,7 @@ export async function uploadBlogImageToDrive(params: {
 
   return {
     driveFileId: uploaded.id,
-    imageUrl: `https://lh3.googleusercontent.com/d/${uploaded.id}`,
+    imageUrl: `/api/blogs/image/${uploaded.id}`,
   };
 }
 
