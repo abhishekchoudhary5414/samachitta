@@ -53,31 +53,71 @@ const BIRDS = [
   { x: 60, y: 210 },
 ] as const;
 const LEAF_X = [300, 520, 900, 1160] as const;
-const FAR_PINES = [
-  { x: 290, y: 150, s: 0.6 },
-  { x: 345, y: 156, s: 0.48 },
-  { x: 1150, y: 150, s: 0.6 },
-  { x: 1215, y: 144, s: 0.48 },
-] as const;
-const SHORE_PINES = [
-  { x: 55, y: 272, s: 1.35 },
-  { x: 140, y: 266, s: 1 },
-  { x: 1385, y: 270, s: 1.35 },
-  { x: 1300, y: 264, s: 1 },
-] as const;
-const LOTUSES = [
-  { x: 520, y: 304, s: 1.15 },
-  { x: 925, y: 312, s: 1 },
-  { x: 350, y: 334, s: 0.7 },
-  { x: 1090, y: 338, s: 0.7 },
-] as const;
-const PETALS = [-62, -32, 0, 32, 62] as const;
 
-function Pine({ x, y, s, className }: { x: number; y: number; s: number; className: string }) {
+const BAMBOO = [
+  { x: 60, h: 300, w: 12 },
+  { x: 98, h: 350, w: 14 },
+  { x: 140, h: 255, w: 10 },
+  { x: 250, h: 190, w: 9 },
+  { x: 1190, h: 200, w: 9 },
+  { x: 1300, h: 265, w: 10 },
+  { x: 1342, h: 345, w: 14 },
+  { x: 1384, h: 295, w: 12 },
+] as const;
+
+const FIREFLIES = [
+  { x: 380, y: 300 },
+  { x: 520, y: 336 },
+  { x: 640, y: 270 },
+  { x: 860, y: 300 },
+  { x: 1020, y: 282 },
+] as const;
+
+const LOTUSES = [
+  { x: 720, y: 382, s: 1.6 },
+  { x: 520, y: 374, s: 1.1 },
+  { x: 930, y: 378, s: 1.2 },
+  { x: 340, y: 398, s: 0.8 },
+  { x: 1100, y: 400, s: 0.8 },
+  { x: 620, y: 406, s: 0.6 },
+] as const;
+
+const PETALS = [-62, -32, 0, 32, 62] as const;
+const PETALS_BACK = [-48, -16, 16, 48] as const;
+
+const BASE = 430;
+
+/** One bamboo stalk: segmented culm with node rings and a few leaf blades at the top. */
+function Bamboo({ x, h, w }: { x: number; h: number; w: number }) {
+  const top = BASE - h;
+  const nodes = Array.from({ length: Math.floor(h / 48) }, (_, i) => BASE - 40 - i * 48);
+  return (
+    <g className={styles.sway}>
+      <rect className={styles.culm} x={x - w / 2} y={top} width={w} height={h} rx={w / 2} />
+      {nodes.map((y) => (
+        <rect key={y} className={styles.node_ring} x={x - w / 2 - 2} y={y} width={w + 4} height="4" rx="2" />
+      ))}
+      <ellipse className={styles.blade} cx={x - 20} cy={top + 24} rx="24" ry="5" transform={`rotate(-28 ${x - 20} ${top + 24})`} />
+      <ellipse className={styles.blade} cx={x + 20} cy={top + 40} rx="24" ry="5" transform={`rotate(24 ${x + 20} ${top + 40})`} />
+      <ellipse className={styles.bladeDark} cx={x - 16} cy={top + 72} rx="20" ry="4.5" transform={`rotate(-18 ${x - 16} ${top + 72})`} />
+      <ellipse className={styles.bladeDark} cx={x + 16} cy={top + 6} rx="20" ry="4.5" transform={`rotate(-34 ${x + 16} ${top + 6})`} />
+    </g>
+  );
+}
+
+function Lotus({ x, y, s }: { x: number; y: number; s: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <rect className={styles.trunk} x="-3" y="-16" width="6" height="30" />
-      <path className={className} d="M0 -88L22 -48H11L30 -14H-30L-11 -48H-22Z" />
+      <ellipse className={styles.pad} cx="0" cy="3" rx="32" ry="7" />
+      <g className={styles.petals}>
+        {PETALS_BACK.map((a) => (
+          <path key={a} className={styles.petalBack} transform={`rotate(${a})`} d="M0 0C-8 -9 -8 -24 0 -34C8 -24 8 -9 0 0Z" />
+        ))}
+        {PETALS.map((a) => (
+          <path key={a} className={styles.petal} transform={`rotate(${a})`} d="M0 0C-9 -10 -9 -26 0 -38C9 -26 9 -10 0 0Z" />
+        ))}
+      </g>
+      <circle className={styles.lotusCore} cx="0" cy="-8" r="4" />
     </g>
   );
 }
@@ -86,7 +126,7 @@ function Pine({ x, y, s, className }: { x: number; y: number; s: number; classNa
 function SkyScene() {
   return (
     <svg className={styles.sky} viewBox="0 0 1440 640" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
-      <circle className={styles.sunGlow} cx="720" cy="150" r="80" /> 
+      <circle className={styles.sunGlow} cx="720" cy="150" r="80" />
       <g className={styles.rays}>
         {RAYS.map((a) => (
           <line key={a} className={styles.ray} x1="720" y1="22" x2="720" y2="-8" transform={`rotate(${a} 720 150)`} />
@@ -124,60 +164,44 @@ function SkyScene() {
   );
 }
 
-/** Bottom: hills, pines, a still lake and a meditating figure. The lotuses bloom with each step. */
-function LakeScene() {
+/** Background (cropped, bottom): misty mountains, bamboo grove and a lotus pond. */
+function ValleyScene() {
   return (
-    <svg className={styles.lake} viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <path className={styles.hillFar} d="M0 170Q180 90 380 150T760 130T1120 140T1440 110V360H0Z" />
-      {FAR_PINES.map((p) => (
-        <Pine key={p.x} {...p} className={styles.pineFar} />
-      ))}
-      <path className={styles.hillMid} d="M0 220Q240 150 520 205T1000 190T1440 175V360H0Z" />
+    <svg className={styles.valley} viewBox="0 0 1440 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <path className={styles.ridgeFar} d="M0 250L140 190L260 235L420 150L600 240L780 170L960 245L1140 160L1300 230L1440 190V430H0Z" />
+      <ellipse className={styles.mist} cx="500" cy="262" rx="440" ry="18" />
+      <path className={styles.ridgeMid} d="M0 296Q160 226 330 276T700 256T1060 272T1440 242V430H0Z" />
+      <ellipse className={`${styles.mist} ${styles.mistAlt}`} cx="1000" cy="300" rx="400" ry="16" />
+      <path className={styles.ridgeNear} d="M0 336Q240 286 520 326T1000 311T1440 306V430H0Z" />
 
-      <path className={styles.water} d="M0 236Q360 226 720 236T1440 234V360H0Z" />
-      <path className={styles.waterDeep} d="M0 292Q360 282 720 292T1440 290V360H0Z" />
+      <g className={styles.fireflies}>
+        {FIREFLIES.map(({ x, y }) => (
+          <circle key={x} className={styles.firefly} cx={x} cy={y} r="2.6" />
+        ))}
+      </g>
+
+      <path className={styles.water} d="M0 354Q360 344 720 354T1440 352V430H0Z" />
+      <path className={styles.waterDeep} d="M0 396Q360 388 720 396T1440 394V430H0Z" />
       <g className={styles.shimmer}>
-        <path d="M560 254H640" />
-        <path d="M790 268H890" />
-        <path d="M600 282H700" />
+        <path d="M420 368H500" />
+        <path d="M800 372H900" />
+        <path d="M600 414H700" />
       </g>
       <g className={styles.ripples}>
-        <ellipse cx="720" cy="338" rx="100" ry="12" />
-        <ellipse cx="720" cy="338" rx="100" ry="12" />
-        <ellipse cx="720" cy="338" rx="100" ry="12" />
+        <ellipse cx="720" cy="408" rx="100" ry="11" />
+        <ellipse cx="720" cy="408" rx="100" ry="11" />
+        <ellipse cx="720" cy="408" rx="100" ry="11" />
       </g>
 
-      <circle className={styles.aura} cx="720" cy="248" r="74" />
-      <circle className={styles.auraRing} cx="720" cy="248" r="96" />
-      <path className={styles.rock} d="M640 332Q650 292 700 286H744Q792 292 806 332Q760 344 720 344T640 332Z" />
-      <path className={styles.rockShade} d="M650 328Q720 340 796 328Q790 340 720 344T650 328Z" />
-      <g className={styles.figure}>
-        <path className={styles.legs} d="M668 290Q690 270 720 270Q750 270 772 290Q748 300 720 300Q692 300 668 290Z" />
-        <path className={styles.torso} d="M698 278Q698 240 720 234Q742 240 742 278Q720 286 698 278Z" />
-        <path className={styles.arm} d="M702 248Q688 266 692 282" />
-        <path className={styles.arm} d="M738 248Q752 266 748 282" />
-        <circle className={styles.skin} cx="692" cy="283" r="4" />
-        <circle className={styles.skin} cx="748" cy="283" r="4" />
-        <circle className={styles.skin} cx="720" cy="220" r="14" />
+      {LOTUSES.map((l) => (
+        <Lotus key={l.x} {...l} />
+      ))}
+
+      <g className={styles.grove}>
+        {BAMBOO.map((b) => (
+          <Bamboo key={b.x} {...b} />
+        ))}
       </g>
-
-      {LOTUSES.map(({ x, y, s }) => (
-        <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
-          <ellipse className={styles.pad} cx="0" cy="3" rx="32" ry="7" />
-          <g className={styles.petals}>
-            {PETALS.map((a) => (
-              <path key={a} className={styles.petal} transform={`rotate(${a})`} d="M0 0C-9 -10 -9 -26 0 -38C9 -26 9 -10 0 0Z" />
-            ))}
-          </g>
-          <circle className={styles.lotusCore} cx="0" cy="-8" r="4" />
-        </g>
-      ))}
-
-      <path className={styles.shore} d="M0 246Q130 236 210 268T340 360H0Z" />
-      <path className={styles.shore} d="M1440 246Q1310 236 1230 268T1100 360H1440Z" />
-      {SHORE_PINES.map((p) => (
-        <Pine key={p.x} {...p} className={styles.pineNear} />
-      ))}
     </svg>
   );
 }
@@ -296,7 +320,7 @@ export default function HowItWorks() {
         </div>
       </div>
 
-      <LakeScene />
+      <ValleyScene />
     </section>
   );
 }

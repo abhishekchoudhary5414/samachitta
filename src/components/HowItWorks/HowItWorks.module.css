@@ -23,14 +23,15 @@
   pointer-events: none;
 }
 
-.lake {
+/* Cropped bottom background: always fills the width, crops the sides on narrow screens */
+.valley {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 0;
+  z-index: -1;
   width: 100%;
-  height: clamp(11rem, 26vw, 22rem);
+  height: clamp(15rem, 40vw, 30rem);
   pointer-events: none;
 }
 
@@ -123,35 +124,56 @@
   animation-duration: 21s;
 }
 
-/* Hills, trees, water */
-.hillFar {
+/* Misty mountains */
+.ridgeFar {
+  fill: var(--cloud-shade);
+  opacity: 0.75;
+}
+
+.ridgeMid {
   fill: var(--primary);
   opacity: 0.22;
 }
 
-.hillMid {
+.ridgeNear {
   fill: var(--primary);
-  opacity: 0.4;
+  opacity: 0.38;
 }
 
-.pineFar {
-  fill: var(--primary);
-  opacity: 0.5;
+.mist {
+  fill: var(--foam);
+  opacity: 0.7;
+  animation: mist 26s ease-in-out infinite alternate;
 }
 
-.pineNear,
-.shore {
-  fill: var(--secondary);
+.mistAlt {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
 }
 
-.shore {
-  opacity: 0.9;
+.firefly {
+  fill: var(--accent);
+  opacity: 0;
+  animation: twinkle 4s ease-in-out infinite;
 }
 
-.trunk {
-  fill: var(--trunk);
+.fireflies> :nth-child(2) {
+  animation-delay: -1s;
 }
 
+.fireflies> :nth-child(3) {
+  animation-delay: -2s;
+}
+
+.fireflies> :nth-child(4) {
+  animation-delay: -3s;
+}
+
+.fireflies> :nth-child(5) {
+  animation-delay: -1.5s;
+}
+
+/* Pond */
 .water {
   fill: var(--water);
   opacity: 0.5;
@@ -196,58 +218,40 @@
   animation-delay: 4s;
 }
 
-/* Meditating figure */
-.aura {
-  fill: var(--accent-soft);
-  opacity: 0.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity 1.2s ease;
-  animation: pulse 5s ease-in-out infinite alternate;
-}
-
-.auraRing {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 8;
-  opacity: 0.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 60s linear infinite;
-}
-
-.rock {
-  fill: var(--rock);
-}
-
-.rockShade {
-  fill: var(--rock-dark);
-}
-
-.figure {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: breathe 5s ease-in-out infinite alternate;
-}
-
-.legs {
-  fill: var(--secondary);
-}
-
-.torso {
+/* Bamboo grove */
+.culm {
   fill: var(--primary);
 }
 
-.arm {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 7;
-  stroke-linecap: round;
+.node_ring {
+  fill: var(--secondary);
 }
 
-.skin {
-  fill: var(--skin);
+.blade {
+  fill: var(--primary);
+}
+
+.bladeDark {
+  fill: var(--secondary);
+}
+
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+
+.grove> :nth-child(2n) {
+  animation-delay: -2s;
+}
+
+.grove> :nth-child(3n) {
+  animation-delay: -4s;
+  animation-duration: 7.5s;
+}
+
+.grove> :nth-child(5n) {
+  animation-delay: -1s;
 }
 
 /* Lotuses open as the steps progress */
@@ -269,6 +273,13 @@
   stroke-width: 1.4;
 }
 
+.petalBack {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.9;
+}
+
 .lotusCore {
   fill: var(--sun);
   opacity: 0;
@@ -284,10 +295,6 @@
 }
 
 .section[data-active="2"] .lotusCore {
-  opacity: 1;
-}
-
-.section[data-active="2"] .aura {
   opacity: 1;
 }
 
@@ -520,9 +527,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 1rem;
-  /* Leaves room for the lake scene underneath */
   margin-top: clamp(2.5rem, 5vw, 3.5rem);
-  margin-bottom: clamp(7rem, 20vw, 17rem);
 }
 
 .cta a {
@@ -543,6 +548,40 @@
 @keyframes pulse {
   to {
     scale: 1.12;
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: -1.2deg;
+  }
+
+  to {
+    rotate: 1.4deg;
+  }
+}
+
+@keyframes mist {
+  from {
+    translate: -80px 0;
+  }
+
+  to {
+    translate: 80px 0;
+  }
+}
+
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  50% {
+    opacity: 0.9;
+    translate: 0 -10px;
   }
 }
 
@@ -622,12 +661,6 @@
   to {
     opacity: 0;
     scale: 2.2;
-  }
-}
-
-@keyframes breathe {
-  to {
-    scale: 1.03;
   }
 }
 
