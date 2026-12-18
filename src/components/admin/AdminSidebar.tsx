@@ -82,30 +82,45 @@ const NAV_GROUPS: Array<{
   },
 ];
 
-/** Faint decorative line art that sits behind the bottom of the sidebar. */
-function SidebarArt() {
+/** Small animated landscape pinned to the bottom of the sidebar. */
+function SidebarScene() {
   return (
-    <svg
-      className={styles.art}
-      viewBox="0 0 200 200"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle cx="100" cy="100" r="96" />
-      <circle cx="100" cy="100" r="76" strokeDasharray="2 5" />
-      <circle cx="100" cy="100" r="22" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <ellipse
-          key={i}
-          cx="100"
-          cy="60"
-          rx="10"
-          ry="26"
-          transform={`rotate(${i * 30} 100 100)`}
-        />
+    <svg className={styles.scene} viewBox="0 0 240 110" aria-hidden="true" focusable="false">
+      <circle className={styles.sunHalo} cx="190" cy="30" r="20" />
+      <circle className={styles.sun} cx="190" cy="30" r="11" />
+      <path className={styles.bird} d="M110 26q4-5 8 0q4-5 8 0" />
+
+      <path className={styles.hillBack} d="M0 80Q60 52 120 70T240 62V110H0Z" />
+      <path className={styles.hillFront} d="M0 94Q70 74 140 90T240 84V110H0Z" />
+
+      <g transform="translate(52 90)">
+        <g className={styles.tree}>
+          <rect className={styles.trunk} x="-3" y="-22" width="6" height="22" rx="2" />
+          <circle className={styles.crownDark} cy="-34" r="16" />
+          <circle className={styles.crownLight} cx="-9" cy="-26" r="10" />
+          <circle className={styles.crownLight} cx="9" cy="-26" r="10" />
+        </g>
+      </g>
+
+      <ellipse className={styles.pond} cx="168" cy="99" rx="46" ry="7" />
+      <g transform="translate(168 99)">
+        <g className={styles.lotus}>
+          <path d="M0 0C-5-3-5-9 0-13C5-9 5-3 0 0Z" transform="rotate(-40)" />
+          <path d="M0 0C-5-3-5-9 0-13C5-9 5-3 0 0Z" transform="rotate(40)" />
+          <path d="M0 0C-5-3-5-9 0-13C5-9 5-3 0 0Z" />
+        </g>
+      </g>
+
+      {[96, 118].map((x) => (
+        <g key={x} transform={`translate(${x} 106)`}>
+          <g className={styles.blades}>
+            <path d="M0 0Q-2-8-6-12M0 0Q1-10 4-14M0 0Q4-6 8-9" />
+          </g>
+        </g>
+      ))}
+
+      {[[30, 50], [86, 62], [140, 52]].map(([x, y], i) => (
+        <circle key={x} className={`${styles.spark} ${styles[`d${i}`]}`} cx={x} cy={y} r="1.8" />
       ))}
     </svg>
   );
@@ -140,14 +155,16 @@ export default function AdminSidebar({
   return (
     <div className={styles.root}>
       <div className={styles.mobileBar}>
-        <Link href="/" className={styles.brand}>
-          <Sparkles size={18} aria-hidden="true" />
+        <Link href="/" className={styles.mobileBrand}>
+          <span className={styles.logo}>
+            <Sparkles size={18} aria-hidden="true" />
+          </span>
           <span>Samachitta Admin</span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen((o) => !o)}
-          className={styles.iconBtn}
+          className={styles.barBtn}
           aria-label={mobileOpen ? "Close admin menu" : "Open admin menu"}
           aria-expanded={mobileOpen}
           aria-controls="admin-sidebar"
@@ -176,12 +193,15 @@ export default function AdminSidebar({
           mobileOpen ? styles.mobileOpen : ""
         }`}
       >
-        <SidebarArt />
-
         <div className={styles.topRow}>
           <Link href="/" className={styles.brand}>
-            <Sparkles size={18} aria-hidden="true" />
-            <span className={styles.label}>Samachitta Admin</span>
+            <span className={styles.logo}>
+              <Sparkles size={18} aria-hidden="true" />
+            </span>
+            <span className={`${styles.brandText} ${styles.label}`}>
+              <strong>Samachitta</strong>
+              <small>Admin</small>
+            </span>
           </Link>
           <button
             type="button"
@@ -198,41 +218,53 @@ export default function AdminSidebar({
         </div>
 
         <nav className={styles.nav} aria-label="Admin navigation">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.heading} className={styles.group}>
-              <span className={`${styles.groupLabel} ${styles.label}`}>
-                {group.heading}
-              </span>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelect(item.id)}
-                    className={`${styles.navBtn} ${isActive ? styles.isActive : ""}`}
-                    aria-current={isActive ? "page" : undefined}
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon size={18} aria-hidden="true" />
-                    <span className={styles.label}>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          {NAV_GROUPS.map((group) => {
+            const groupActive = group.items.some((item) => item.id === activeTab);
+            return (
+              <div key={group.heading} className={styles.group}>
+                <span
+                  className={`${styles.groupLabel} ${styles.label} ${
+                    groupActive ? styles.groupActive : ""
+                  }`}
+                >
+                  {group.heading}
+                </span>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelect(item.id)}
+                      className={`${styles.navBtn} ${isActive ? styles.isActive : ""}`}
+                      aria-current={isActive ? "page" : undefined}
+                      title={collapsed ? item.label : undefined}
+                    >
+                      <span className={styles.navIcon}>
+                        <Icon size={17} aria-hidden="true" />
+                      </span>
+                      <span className={styles.label}>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
         </nav>
 
-        <button
-          type="button"
-          onClick={onLogout}
-          className={`${styles.navBtn} ${styles.logoutBtn}`}
-          title={collapsed ? "Sign out" : undefined}
-        >
-          <LogOut size={18} aria-hidden="true" />
-          <span className={styles.label}>Sign out</span>
-        </button>
+        <div className={styles.foot}>
+          <SidebarScene />
+          <button
+            type="button"
+            onClick={onLogout}
+            className={styles.logoutBtn}
+            title={collapsed ? "Sign out" : undefined}
+          >
+            <LogOut size={18} aria-hidden="true" />
+            <span className={styles.label}>Sign out</span>
+          </button>
+        </div>
       </aside>
     </div>
   );
