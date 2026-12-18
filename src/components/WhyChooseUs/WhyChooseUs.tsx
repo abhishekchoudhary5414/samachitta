@@ -7,6 +7,7 @@ import {
   HeartHandshake,
   Infinity as InfinityIcon,
   Laptop,
+  Leaf,
   MapPin,
   Smile,
   UserRound,
@@ -68,114 +69,188 @@ const assurances: readonly Item[] = [
 ];
 
 /* ---------- Scene data ---------- */
-const RAYS = Array.from({ length: 12 }, (_, i) => i * 30);
-const LEAVES = [
-  { x: 30, y: 470, flip: 1 },
-  { x: 40, y: 415, flip: -1 },
-  { x: 56, y: 355, flip: 1 },
-  { x: 68, y: 295, flip: -1 },
-  { x: 78, y: 235, flip: 1 },
-  { x: 80, y: 175, flip: -1 },
-  { x: 77, y: 115, flip: 1 },
-  { x: 72, y: 55, flip: -1 },
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/* Terrain is tiled far beyond the 1440-wide viewBox so it always spans 100% of the width. */
+const TILES = range(10).map((i) => (i - 4) * 720);
+const SHIMMER_TILES = range(16).map((i) => (i - 6) * 480);
+
+const FOREST_BACK = [
+  [24, 0.7], [70, 0.9], [118, 0.62], [166, 0.85], [214, 0.75], [262, 0.95], [310, 0.66], [358, 0.88],
+  [406, 0.72], [454, 0.92], [502, 0.64], [550, 0.86], [598, 0.74], [646, 0.9], [694, 0.68],
 ] as const;
-const LOTUSES = [
-  { x: 520, y: 250, s: 1.1 },
-  { x: 935, y: 258, s: 1 },
-  { x: 385, y: 278, s: 0.7 },
-  { x: 1075, y: 280, s: 0.7 },
+const FOREST_FRONT = [
+  [80, 1.2], [140, 1.55], [200, 1.05], [268, 1.45], [334, 1.15], [404, 1.6], [470, 1.1], [540, 1.5], [604, 1.2], [650, 1.4],
 ] as const;
-const PETALS = [-62, -32, 0, 32, 62] as const;
-const SPARKS = [
-  [672, 150],
-  [700, 118],
-  [742, 128],
-  [770, 158],
+const MIST = [
+  { cx: -400, cy: 178, rx: 300 },
+  { cx: 200, cy: 172, rx: 280 },
+  { cx: 760, cy: 196, rx: 330 },
+  { cx: 1300, cy: 170, rx: 290 },
+  { cx: 1900, cy: 190, rx: 300 },
+] as const;
+const DIYAS = [
+  { x: 380, y: 272 },
+  { x: 560, y: 286 },
+  { x: 860, y: 274 },
+  { x: 1060, y: 288 },
+  { x: 1250, y: 270 },
+] as const;
+const PADS = [
+  [300, 284],
+  [470, 276],
+  [700, 290],
+  [980, 282],
+  [1160, 278],
+] as const;
+const WISHES = [
+  [0, -70],
+  [-14, -64],
+  [14, -64],
 ] as const;
 const STAR = "M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z";
+const CLOUD = "M-46 8Q-54 -4 -38 -6Q-36 -22 -16 -20Q-2 -34 18 -22Q40 -24 42 -6Q58 -4 50 8Z";
 
-/** Manifestation: a sun rising behind the section. */
-function Sunrise() {
+/** A rising wish lantern. */
+function Lantern() {
   return (
-    <svg className={styles.sunrise} viewBox="0 0 300 300" aria-hidden="true" focusable="false">
-      <circle className={styles.sunGlow} cx="150" cy="150" r="120" />
-      <g className={styles.rays}>
-        {RAYS.map((a) => (
-          <line key={a} className={styles.ray} x1="150" y1="88" x2="150" y2="62" transform={`rotate(${a} 150 150)`} />
-        ))}
-      </g>
-      <circle className={styles.sunCore} cx="150" cy="150" r="34" />
+    <svg className={styles.lantern} viewBox="0 0 40 64" focusable="false">
+      <circle className={styles.lanternGlow} cx="20" cy="32" r="19" />
+      <path className={styles.lanternString} d="M20 50V62" />
+      <path className={styles.lanternBody} d="M9 16Q20 6 31 16L27 48Q20 52 13 48Z" />
+      <path className={styles.lanternRib} d="M12 14H28M20 9V50M14 13Q12 30 14 49M26 13Q28 30 26 49" />
+      <ellipse className={styles.lanternFlame} cx="20" cy="37" rx="4" ry="7" />
     </svg>
   );
 }
 
-/** Growth: a leafy branch line-art that sways gently. */
-function Branch() {
+/** A soft drifting cloud. */
+function Cloud() {
   return (
-    <svg className={styles.branch} viewBox="0 0 120 520" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">
-      <g className={styles.branchSway}>
-        <path className={styles.stem} d="M20 520C50 380 90 240 70 10" />
-        {LEAVES.map(({ x, y, flip }) => (
-          <path
-            key={y}
-            className={styles.leaf}
-            transform={`translate(${x} ${y}) scale(${flip} 1) rotate(-30)`}
-            d="M0 0C16 -12 36 -6 44 12C24 20 6 14 0 0Z"
-          />
-        ))}
+    <svg className={styles.cloud} viewBox="0 0 120 50" focusable="false">
+      <g transform="translate(60 30)">
+        <path className={styles.cloudShade} d={CLOUD} transform="translate(0 4)" />
+        <path className={styles.cloudBody} d={CLOUD} />
       </g>
     </svg>
   );
 }
 
-/** Bottom: hills, a still lake, blooming lotuses and a meditator whose intentions rise as sparks. */
-function Landscape() {
+/** A bird crossing the sky. */
+function Bird() {
   return (
-    <svg className={styles.landscape} viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <path className={styles.hillFar} d="M0 140Q200 70 420 120T820 100T1200 110T1440 80V300H0Z" />
-      <path className={styles.hillNear} d="M0 185Q260 130 560 170T1100 160T1440 150V300H0Z" />
-      <path className={styles.water} d="M0 214Q360 204 720 214T1440 212V300H0Z" />
-      <path className={styles.waterDeep} d="M0 258Q360 248 720 258T1440 256V300H0Z" />
+    <svg className={styles.bird} viewBox="0 0 30 14" focusable="false">
+      <path className={styles.wing} d="M2 8Q8 0 15 8Q22 0 28 8" />
+    </svg>
+  );
+}
 
-      <g className={styles.ripples}>
-        <ellipse cx="720" cy="218" rx="110" ry="10" />
-        <ellipse cx="720" cy="218" rx="110" ry="10" />
-        <ellipse cx="720" cy="218" rx="110" ry="10" />
+/** Full-width sky: wish lanterns rise from the valley, clouds and birds cross the whole section. */
+function Sky() {
+  return (
+    <div className={styles.sky} aria-hidden="true">
+      <div className={styles.lanterns}>
+        {range(9).map((i) => (
+          <Lantern key={i} />
+        ))}
+      </div>
+      <div className={styles.clouds}>
+        {range(3).map((i) => (
+          <Cloud key={i} />
+        ))}
+      </div>
+      <div className={styles.birds}>
+        {range(3).map((i) => (
+          <Bird key={i} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Bottom: a misty valley that always spans 100% of the width. The centre 1440x300 view is
+ * never cropped; mountains, forest, hills and river keep going past it to fill wider screens.
+ */
+function Valley() {
+  return (
+    <svg className={styles.landscape} viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="why-pine" d="M0 -78L14 -52H7L20 -30H8L24 -8H7V0H-7V-8H-24L-8 -30H-20L-7 -52H-14Z" />
+        <g id="why-forest-back">
+          {FOREST_BACK.map(([x, s]) => (
+            <use key={x} href="#why-pine" transform={`translate(${x} 0) scale(${s})`} />
+          ))}
+        </g>
+        <g id="why-forest-front">
+          {FOREST_FRONT.map(([x, s]) => (
+            <use key={x} href="#why-pine" transform={`translate(${x} 0) scale(${s})`} />
+          ))}
+        </g>
+      </defs>
+
+      {TILES.map((t) => (
+        <path key={`far-${t}`} className={styles.mountainFar} transform={`translate(${t} 0)`} d="M0 300V130L110 70L200 112L300 52L420 118L520 82L620 112L720 130V300Z" />
+      ))}
+      {TILES.map((t) => (
+        <path key={`mid-${t}`} className={styles.mountainMid} transform={`translate(${t + 360} 0)`} d="M0 300V160L90 118L190 150L290 100L400 152L520 126L640 156L720 160V300Z" />
+      ))}
+
+      <g className={styles.mist}>
+        {MIST.map(({ cx, cy, rx }) => (
+          <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry="12" />
+        ))}
       </g>
 
-      <g transform="translate(720 168) scale(0.85)">
-        <circle className={styles.aura} cx="0" cy="-36" r="74" />
-        <circle className={styles.auraRing} cx="0" cy="-36" r="96" />
-        <path className={styles.rock} d="M-80 46Q-70 6 -20 0H24Q72 6 86 46Q40 58 0 58T-80 46Z" />
-        <path className={styles.rockShade} d="M-70 42Q0 54 76 42Q70 54 0 58T-70 42Z" />
-        <g className={styles.figure}>
-          <path className={styles.legs} d="M-52 4Q-30 -16 0 -16Q30 -16 52 4Q28 14 0 14Q-28 14 -52 4Z" />
-          <path className={styles.torso} d="M-22 -8Q-22 -46 0 -52Q22 -46 22 -8Q0 0 -22 -8Z" />
-          <path className={styles.arm} d="M-18 -38Q-32 -20 -28 -4" />
-          <path className={styles.arm} d="M18 -38Q32 -20 28 -4" />
-          <circle className={styles.skin} cx="-28" cy="-3" r="4" />
-          <circle className={styles.skin} cx="28" cy="-3" r="4" />
-          <circle className={styles.skin} cx="0" cy="-66" r="14" />
+      {TILES.map((t) => (
+        <use key={`fb-${t}`} href="#why-forest-back" className={styles.forestBack} transform={`translate(${t} 200)`} />
+      ))}
+      {TILES.map((t) => (
+        <path key={`hill-${t}`} className={styles.hill} transform={`translate(${t} 0)`} d="M0 215Q180 190 360 215T720 215V300H0Z" />
+      ))}
+      {TILES.map((t) => (
+        <use key={`ff-${t}`} href="#why-forest-front" className={styles.forestFront} transform={`translate(${t} 238)`} />
+      ))}
+
+      {/* Meditator with a halo, wishes rising */}
+      <g transform="translate(720 213)">
+        <circle className={styles.halo} cx="0" cy="-26" r="44" />
+        <circle className={styles.haloRing} cx="0" cy="-26" r="58" />
+        <g className={styles.sitter}>
+          <circle className={styles.head} cx="0" cy="-48" r="9" />
+          <path className={styles.body} d="M-9 -38Q0 -42 9 -38Q18 -22 34 -9Q16 2 0 2Q-16 2 -34 -9Q-18 -22 -9 -38Z" />
+        </g>
+        <g className={styles.wishes}>
+          {WISHES.map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path className={styles.wish} d={STAR} />
+            </g>
+          ))}
         </g>
       </g>
 
-      <g className={styles.sparks}>
-        {SPARKS.map(([x, y]) => (
-          <g key={x} transform={`translate(${x} ${y})`}>
-            <path className={styles.spark} d={STAR} />
-          </g>
+      {/* River */}
+      <rect className={styles.riverBase} x="-2880" y="250" width="7200" height="50" />
+      <rect className={styles.river} x="-2880" y="250" width="7200" height="50" />
+      <rect className={styles.riverDeep} x="-2880" y="276" width="7200" height="24" />
+      <g className={styles.shimmers}>
+        {SHIMMER_TILES.map((t) => (
+          <path key={t} transform={`translate(${t} 0)`} d="M40 262h60M200 272h70M300 258h40M420 280h50" />
         ))}
       </g>
+      {PADS.map(([x, y]) => (
+        <ellipse key={x} className={styles.pad} cx={x} cy={y} rx="14" ry="3.5" />
+      ))}
 
-      {LOTUSES.map(({ x, y, s }) => (
-        <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
-          <ellipse className={styles.pad} cx="0" cy="3" rx="32" ry="7" />
-          <g className={styles.petals}>
-            {PETALS.map((a) => (
-              <path key={a} className={styles.petal} transform={`rotate(${a})`} d="M0 0C-9 -10 -9 -26 0 -38C9 -26 9 -10 0 0Z" />
-            ))}
+      {/* Floating diyas (hover to brighten) */}
+      {DIYAS.map(({ x, y }) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <ellipse className={styles.reflection} cx="0" cy="6" rx="20" ry="3.5" />
+          <g className={styles.diya}>
+            <circle className={styles.flameGlow} cx="0" cy="-14" r="16" />
+            <path className={styles.boat} d="M-14 0Q0 10 14 0Q8 -6 -8 -6Z" />
+            <path className={styles.flame} d="M0 -8Q-5 -16 0 -26Q5 -16 0 -8Z" />
           </g>
-          <circle className={styles.lotusCore} cx="0" cy="-8" r="4" />
         </g>
       ))}
     </svg>
@@ -185,13 +260,15 @@ function Landscape() {
 export default function WhyChooseUs() {
   return (
     <section className={`section ${styles.section}`} aria-labelledby="why-choose-us-heading">
-      <Sunrise />
-      <Branch />
+      <Sky />
 
       <div className={`container ${styles.content}`}>
-        <div className={styles.layout}>
+        <div className={styles.bento}>
           <div className={styles.intro}>
-            <span className="sectionEyebrow">Why Samachitta</span>
+            <span className={styles.eyebrow}>
+              <Leaf size={16} aria-hidden="true" />
+              Why Samachitta
+            </span>
             <h2 id="why-choose-us-heading" className={styles.heading}>
               Meditation and Manifestation Courses Built Around Your Real Life
             </h2>
@@ -200,27 +277,25 @@ export default function WhyChooseUs() {
               ease everyday stress, and grow into a routine you will actually keep.
             </p>
             <div className={styles.actions}>
-              <Link href="/courses" className={`btnPrimary ${styles.button}`}>
+              <Link href="/courses" className={styles.ctaMain}>
                 Explore Courses
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="/book-session" className={`btnSecondary ${styles.button}`}>
+              <Link href="/book-session" className={styles.ctaGhost}>
                 Book a Session
               </Link>
             </div>
           </div>
 
-          <ul className={styles.grid}>
-            {reasons.map(({ icon: Icon, title, description }) => (
-              <li key={title} className={styles.card}>
-                <span className={styles.badge}>
-                  <Icon size={24} aria-hidden="true" />
-                </span>
-                <h3 className={styles.title}>{title}</h3>
-                <p className={styles.desc}>{description}</p>
-              </li>
-            ))}
-          </ul>
+          {reasons.map(({ icon: Icon, title, description }, i) => (
+            <article key={title} className={`${styles.card} ${i >= 4 ? styles.cardWide : ""}`}>
+              <span className={styles.badge}>
+                <Icon size={24} aria-hidden="true" />
+              </span>
+              <h3 className={styles.title}>{title}</h3>
+              <p className={styles.desc}>{description}</p>
+            </article>
+          ))}
         </div>
 
         <ul className={styles.assurances}>
@@ -238,7 +313,7 @@ export default function WhyChooseUs() {
         </ul>
       </div>
 
-      <Landscape />
+      <Valley />
     </section>
   );
 }

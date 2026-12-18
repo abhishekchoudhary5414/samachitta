@@ -86,13 +86,13 @@ function Pine({ x, y, s, className }: { x: number; y: number; s: number; classNa
 function SkyScene() {
   return (
     <svg className={styles.sky} viewBox="0 0 1440 640" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
-      <circle className={styles.sunGlow} cx="720" cy="150" r="170" />
+      <circle className={styles.sunGlow} cx="720" cy="150" r="80" /> 
       <g className={styles.rays}>
         {RAYS.map((a) => (
           <line key={a} className={styles.ray} x1="720" y1="22" x2="720" y2="-8" transform={`rotate(${a} 720 150)`} />
         ))}
       </g>
-      <circle className={styles.sunCore} cx="720" cy="150" r="54" />
+      <circle className={styles.sunCore} cx="720" cy="150" r="30" />
 
       <g className={styles.clouds}>
         {CLOUDS.map(({ x, y, s }) => (

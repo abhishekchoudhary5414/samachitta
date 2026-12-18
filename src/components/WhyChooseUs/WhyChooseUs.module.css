@@ -2,12 +2,12 @@
 
 /* ---------- Section ---------- */
 .section {
+  --scene-h: clamp(8rem, 21vw, 21rem);
+
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 0% 0%, var(--primary-soft), transparent 40%),
-    linear-gradient(180deg, var(--light-bg), var(--background));
+  background: linear-gradient(180deg, var(--background) 0%, var(--light-bg) 60%, var(--accent-soft) 100%);
 }
 
 .content {
@@ -15,321 +15,567 @@
   z-index: 1;
 }
 
-/* ---------- Scenes ---------- */
-.sunrise {
+/* ---------- Sky (100% width) ---------- */
+.sky,
+.lanterns,
+.clouds,
+.birds {
   position: absolute;
-  top: -3rem;
-  right: -3rem;
-  z-index: -1;
-  width: clamp(12rem, 24vw, 22rem);
-  aspect-ratio: 1;
-  opacity: 0.8;
+  inset: 0;
   pointer-events: none;
 }
 
-.sunGlow {
+.sky {
+  z-index: -1;
+}
+
+/* Rising wish lanterns */
+.lantern {
+  position: absolute;
+  bottom: calc(var(--scene-h) * 0.5);
+  left: var(--x);
+  width: var(--w);
+  aspect-ratio: 40 / 64;
+  opacity: 0;
+  animation: lanternRise var(--t) linear var(--d) infinite;
+}
+
+.lanterns> :nth-child(1) {
+  --x: 3%;
+  --w: 1.8rem;
+  --t: 36s;
+  --d: -6s;
+}
+
+.lanterns> :nth-child(2) {
+  --x: 12%;
+  --w: 2.4rem;
+  --t: 30s;
+  --d: -18s;
+}
+
+.lanterns> :nth-child(3) {
+  --x: 24%;
+  --w: 1.6rem;
+  --t: 40s;
+  --d: -28s;
+}
+
+.lanterns> :nth-child(4) {
+  --x: 35%;
+  --w: 2.2rem;
+  --t: 33s;
+  --d: -11s;
+}
+
+.lanterns> :nth-child(5) {
+  --x: 48%;
+  --w: 1.9rem;
+  --t: 38s;
+  --d: -22s;
+}
+
+.lanterns> :nth-child(6) {
+  --x: 61%;
+  --w: 2.6rem;
+  --t: 31s;
+  --d: -3s;
+}
+
+.lanterns> :nth-child(7) {
+  --x: 72%;
+  --w: 1.7rem;
+  --t: 41s;
+  --d: -30s;
+}
+
+.lanterns> :nth-child(8) {
+  --x: 84%;
+  --w: 2.3rem;
+  --t: 34s;
+  --d: -15s;
+}
+
+.lanterns> :nth-child(9) {
+  --x: 94%;
+  --w: 1.8rem;
+  --t: 37s;
+  --d: -25s;
+}
+
+.lanternGlow {
   fill: var(--sun-glow);
   transform-box: fill-box;
   transform-origin: center;
-  animation: pulse 6s ease-in-out infinite alternate;
+  animation: pulse 3s ease-in-out infinite alternate;
 }
 
-.sunCore {
-  fill: var(--sun);
-  opacity: 0.55;
+.lanternBody {
+  fill: var(--accent);
+  stroke: var(--secondary);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
 }
 
-.rays {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 120s linear infinite;
+.lanternRib {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.45;
 }
 
-.ray {
-  stroke: var(--sun);
-  stroke-width: 3;
+.lanternString {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.2;
   stroke-linecap: round;
   opacity: 0.5;
 }
 
-.branch {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: clamp(4.5rem, 10vw, 9rem);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.branchSway {
+.lanternFlame {
+  fill: var(--sun);
   transform-box: fill-box;
-  transform-origin: 0% 100%;
-  animation: sway 8s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite alternate;
 }
 
-.stem {
+/* Clouds drift across the full width */
+.cloud {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: var(--w);
+  opacity: 0.9;
+  animation: crossSky var(--t) linear var(--d) infinite;
+}
+
+.clouds> :nth-child(1) {
+  --y: 6%;
+  --w: 11rem;
+  --t: 90s;
+  --d: -20s;
+}
+
+.clouds> :nth-child(2) {
+  --y: 22%;
+  --w: 8rem;
+  --t: 120s;
+  --d: -75s;
+}
+
+.clouds> :nth-child(3) {
+  --y: 38%;
+  --w: 13rem;
+  --t: 100s;
+  --d: -45s;
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.cloudBody {
+  fill: var(--cloud);
+}
+
+/* Birds */
+.bird {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: 1.6rem;
+  animation: crossSky var(--t) linear var(--d) infinite;
+}
+
+.birds> :nth-child(1) {
+  --y: 12%;
+  --t: 46s;
+  --d: -10s;
+}
+
+.birds> :nth-child(2) {
+  --y: 16%;
+  --t: 52s;
+  --d: -14s;
+}
+
+.birds> :nth-child(3) {
+  --y: 30%;
+  --t: 60s;
+  --d: -40s;
+}
+
+.wing {
   fill: none;
-  stroke: var(--primary);
+  stroke: var(--secondary);
   stroke-width: 2;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.7s ease-in-out infinite alternate;
 }
 
-.leaf {
-  fill: var(--primary-soft);
-  stroke: var(--primary);
-  stroke-width: 1.5;
-}
-
+/* ---------- Bottom: valley (spans the full width) ---------- */
 .landscape {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 0;
+  display: block;
   width: 100%;
-  height: clamp(9rem, 22vw, 19rem);
+  height: var(--scene-h);
+  overflow: visible;
   pointer-events: none;
 }
 
-.hillFar {
+.mountainFar {
   fill: var(--primary);
-  opacity: 0.14;
+  opacity: 0.12;
 }
 
-.hillNear {
+.mountainMid {
   fill: var(--primary);
-  opacity: 0.24;
+  opacity: 0.2;
 }
 
-.water {
-  fill: var(--water);
-  opacity: 0.35;
+.mist ellipse {
+  fill: var(--cloud);
+  opacity: 0.85;
+  animation: drift 24s ease-in-out infinite alternate;
 }
 
-.waterDeep {
-  fill: var(--water-deep);
-  opacity: 0.25;
+.mist ellipse:nth-child(even) {
+  animation-direction: alternate-reverse;
+  animation-delay: -9s;
 }
 
-.ripples ellipse {
-  fill: none;
-  stroke: var(--foam);
-  stroke-width: 2;
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  animation: ripple 6s ease-out infinite;
+.forestBack {
+  fill: var(--primary);
+  opacity: 0.4;
 }
 
-.ripples ellipse:nth-child(2) {
-  animation-delay: 2s;
+.hill {
+  fill: var(--primary);
+  opacity: 0.3;
 }
 
-.ripples ellipse:nth-child(3) {
-  animation-delay: 4s;
+.forestFront {
+  fill: var(--secondary);
+  opacity: 0.75;
 }
 
 /* Meditator */
-.aura {
-  fill: var(--accent-soft);
+.halo {
+  fill: var(--light-bg);
+  opacity: 0.85;
   transform-box: fill-box;
   transform-origin: center;
   animation: pulse 5s ease-in-out infinite alternate;
 }
 
-.auraRing {
+.haloRing {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.5;
-  stroke-dasharray: 4 8;
-  opacity: 0.5;
+  stroke-dasharray: 3 8;
+  opacity: 0.7;
   transform-box: fill-box;
   transform-origin: center;
-  animation: spin 60s linear infinite;
+  animation: spin 50s linear infinite;
 }
 
-.rock {
-  fill: var(--rock);
-}
-
-.rockShade {
-  fill: var(--rock-dark);
-}
-
-.figure {
+.sitter {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: breathe 5s ease-in-out infinite alternate;
 }
 
-.legs {
+.head,
+.body {
   fill: var(--secondary);
 }
 
-.torso {
-  fill: var(--primary);
-}
-
-.arm {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
-.skin {
-  fill: var(--skin);
-}
-
-/* Intentions rising */
-.spark {
+.wish {
   fill: var(--accent);
   opacity: 0;
-  animation: rise 7s ease-out infinite;
+  animation: rise 6s ease-out infinite;
 }
 
-.sparks > :nth-child(2) .spark {
-  animation-delay: 1.8s;
+.wishes> :nth-child(2) .wish {
+  animation-delay: 2s;
 }
 
-.sparks > :nth-child(3) .spark {
-  animation-delay: 3.6s;
+.wishes> :nth-child(3) .wish {
+  animation-delay: 4s;
 }
 
-.sparks > :nth-child(4) .spark {
-  animation-delay: 5.2s;
+/* River */
+.riverBase {
+  fill: var(--light-bg);
 }
 
-/* Lotuses */
+.river {
+  fill: var(--water);
+  opacity: 0.4;
+}
+
+.riverDeep {
+  fill: var(--water-deep);
+  opacity: 0.25;
+}
+
+.shimmers path {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: shimmer 4s ease-in-out infinite alternate;
+}
+
+.shimmers path:nth-child(3n) {
+  animation-delay: -1.3s;
+}
+
+.shimmers path:nth-child(3n + 1) {
+  animation-delay: -2.6s;
+}
+
 .pad {
   fill: var(--primary);
   opacity: 0.85;
 }
 
-.petals {
+/* Diyas */
+.reflection {
+  fill: var(--sun-glow);
+}
+
+.diya {
+  cursor: pointer;
+  pointer-events: auto;
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: bloom 7s ease-in-out infinite alternate;
+  transition: scale var(--transition-smooth);
+  animation: bob 4s ease-in-out infinite alternate;
 }
 
-.petal {
-  fill: color-mix(in srgb, var(--accent) 45%, var(--background));
-  stroke: var(--accent);
-  stroke-width: 1.4;
+.diya:hover {
+  scale: 1.3;
 }
 
-.lotusCore {
+.flameGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.5s ease-in-out infinite alternate;
+}
+
+.boat {
+  fill: var(--trunk);
+}
+
+.flame {
   fill: var(--sun);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite alternate;
 }
 
-/* ---------- Layout ---------- */
-.layout {
+/* ---------- Bento layout ---------- */
+.bento {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
 }
 
 .intro {
-  position: sticky;
-  top: 6rem;
+  position: relative;
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 100% 0%, var(--primary-glow), transparent 55%),
+    var(--secondary);
+  color: var(--background);
+  box-shadow: 0 24px 50px var(--primary-glow);
+}
+
+/* Ripple rings, like a drop on still water */
+.intro::before {
+  content: "";
+  position: absolute;
+  right: -5rem;
+  bottom: -5rem;
+  width: 16rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 2rem var(--accent-soft),
+    0 0 0 4rem var(--primary-soft);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: pulse 6s ease-in-out infinite alternate;
+}
+
+.intro>* {
+  position: relative;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .heading {
-  margin: 0.75rem 0 1rem;
+  margin: 0;
   font-size: clamp(1.9rem, 1.3rem + 2vw, 2.75rem);
   line-height: 1.15;
   text-wrap: balance;
-  color: var(--secondary);
+  color: var(--background);
 }
 
 .lead {
-  margin: 0 0 1.75rem;
-  max-width: 52ch;
+  margin: 0;
+  max-width: 50ch;
   font-size: clamp(1rem, 0.96rem + 0.25vw, 1.1rem);
   line-height: 1.75;
-  color: var(--text-light);
+  color: var(--border);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
+  margin-top: 0.5rem;
 }
 
-.button {
+.ctaMain,
+.ctaGhost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
   min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  text-decoration: none;
+  transition: translate var(--transition-smooth), background-color var(--transition-smooth),
+    box-shadow var(--transition-smooth);
 }
 
-/* ---------- Feature cards ---------- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.ctaMain {
+  background: var(--accent);
+  color: var(--foreground);
 }
 
+.ctaMain:hover {
+  translate: 0 -2px;
+  box-shadow: 0 10px 24px var(--accent-soft);
+}
+
+.ctaGhost {
+  border: 1px solid var(--accent);
+  color: var(--background);
+}
+
+.ctaGhost:hover {
+  background: var(--accent-soft);
+}
+
+.ctaMain:focus-visible,
+.ctaGhost:focus-visible {
+  outline: 2px solid var(--background);
+  outline-offset: 3px;
+}
+
+/* ---------- Cards ---------- */
 .card {
   position: relative;
   padding: 1.75rem;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--background);
   box-shadow: 0 8px 22px var(--primary-soft);
   transition: translate var(--transition-smooth), border-color var(--transition-smooth),
     box-shadow var(--transition-smooth);
 }
 
-/* Accent line that draws in on hover */
 .card::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--transition-smooth);
+  inset: 0;
+  background: radial-gradient(circle at 100% 0%, var(--accent-soft), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--transition-smooth);
+  pointer-events: none;
 }
 
 .card:hover {
-  translate: 0 -4px;
+  translate: 0 -5px;
   border-color: var(--accent);
   box-shadow: 0 18px 40px var(--primary-glow);
 }
 
 .card:hover::before {
-  transform: scaleX(1);
+  opacity: 1;
+}
+
+.cardWide {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1.25rem;
+  align-items: start;
 }
 
 .badge {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 3rem;
   height: 3rem;
   margin-bottom: 1.1rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--primary-soft);
   color: var(--primary);
-  transition: background-color var(--transition-smooth), color var(--transition-smooth);
+  transition: background-color var(--transition-smooth), color var(--transition-smooth),
+    rotate var(--transition-smooth);
+}
+
+.cardWide .badge {
+  grid-row: span 2;
+  margin-bottom: 0;
 }
 
 .card:hover .badge {
+  rotate: 12deg;
   background: var(--primary);
   color: var(--background);
 }
 
 .title {
+  position: relative;
   margin: 0 0 0.5rem;
   font-size: 1.15rem;
   line-height: 1.3;
@@ -337,6 +583,7 @@
 }
 
 .desc {
+  position: relative;
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.7;
@@ -348,8 +595,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem 1.5rem;
-  margin: clamp(2.5rem, 5vw, 4rem) 0 clamp(6rem, 17vw, 15rem);
-  padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+  margin: 1.25rem 0 calc(var(--scene-h) * 0.55);
+  padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-bg);
@@ -373,6 +620,11 @@
   border-radius: var(--radius-full);
   background: var(--accent-soft);
   color: var(--secondary);
+  transition: scale var(--transition-smooth);
+}
+
+.assurance:hover .assuranceIcon {
+  scale: 1.12;
 }
 
 .assuranceText {
@@ -396,35 +648,47 @@
 
 @keyframes pulse {
   to {
-    scale: 1.12;
-  }
-}
-
-@keyframes sway {
-  from {
-    rotate: -1.5deg;
-  }
-
-  to {
-    rotate: 2deg;
-  }
-}
-
-@keyframes ripple {
-  from {
-    opacity: 0.8;
-    scale: 0.7;
-  }
-
-  to {
-    opacity: 0;
-    scale: 2.2;
+    scale: 1.1;
   }
 }
 
 @keyframes breathe {
   to {
     scale: 1.03;
+  }
+}
+
+@keyframes flicker {
+  to {
+    scale: 1.15 0.88;
+  }
+}
+
+@keyframes bob {
+  to {
+    translate: 0 3px;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: 80px 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    opacity: 0.1;
+  }
+
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes flap {
+  to {
+    scale: 1 0.35;
   }
 }
 
@@ -441,40 +705,77 @@
 
   100% {
     opacity: 0;
-    translate: 0 -90px;
+    translate: 0 -60px;
     scale: 1.2;
   }
 }
 
-@keyframes bloom {
+@keyframes lanternRise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  30% {
+    translate: 16px -45vh;
+  }
+
+  60% {
+    translate: -12px -90vh;
+  }
+
+  85% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 14px -150vh;
+  }
+}
+
+@keyframes crossSky {
   from {
-    scale: 0.78 0.85;
+    translate: -30vw 0;
   }
 
   to {
-    scale: 1;
+    translate: 130vw 0;
   }
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .intro {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .cardWide {
+    display: block;
+    grid-column: auto;
+  }
+
+  .cardWide .badge {
+    margin-bottom: 1.1rem;
+  }
+
   .assurances {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .intro {
-    position: static;
-  }
-}
-
 @media (max-width: 620px) {
-  .grid,
+
+  .bento,
   .assurances {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -485,14 +786,16 @@
 
   .actions {
     flex-direction: column;
+    align-self: stretch;
   }
 
-  .branch {
-    opacity: 0.3;
+  .lanterns> :nth-child(n + 6) {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .section *,
   .section *::before,
   .section *::after {
@@ -500,7 +803,17 @@
     transition: none !important;
   }
 
-  .spark {
+  .lantern {
+    opacity: 0.8;
+    translate: 0 -30vh;
+  }
+
+  .cloud,
+  .bird {
+    translate: 40vw 0;
+  }
+
+  .wish {
     opacity: 0.7;
   }
 }
