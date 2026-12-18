@@ -1,12 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import {
-  ArrowUp,
   Camera,
   Leaf,
-  Mail,
-  MapPin,
   ThumbsUp,
   Video,
   type LucideIcon,
@@ -43,14 +38,20 @@ const LEGAL = [
   { label: "Disclaimer", href: "/disclaimer" },
 ];
 
+const LINK_COLUMNS = [
+  { title: "Explore", label: "Explore", links: EXPLORE },
+  { title: "Course Categories", label: "Course categories", links: CATEGORIES },
+  { title: "Policies & Legal", label: "Policies and legal", links: LEGAL },
+];
+
 /* Repeating wave path. Shifting it by one `len` loops seamlessly. */
 const wave = (y: number, amp: number, len = 240, count = 24) =>
   `M0 ${y} q${len / 4} ${-amp} ${len / 2} 0` +
   ` t${len / 2} 0`.repeat(count - 1) +
   ` V240 H0 Z`;
 
-const WAVE_BACK = wave(150, 10);
-const WAVE_FRONT = wave(176, 8);
+const WAVE_BACK = wave(152, 10);
+const WAVE_FRONT = wave(178, 8);
 
 const FIREFLIES = [
   { id: "f1", cx: 560, cy: 100, r: 2.5 },
@@ -60,24 +61,21 @@ const FIREFLIES = [
 ];
 
 const LOTUSES = [
-  { id: "l1", x: 470, y: 176, scale: 1.1 },
-  { id: "l2", x: 990, y: 184, scale: 0.9 },
-  { id: "l3", x: 1150, y: 170, scale: 0.7 },
-  { id: "l4", x: 100, y: 200, scale: 1.2 },
-  { id: "l5", x: 750, y: 150, scale: 0.9 },
+  { id: "l1", x: 470, y: 178, scale: 1.1 },
+  { id: "l2", x: 960, y: 190, scale: 0.9 },
+  { id: "l3", x: 1060, y: 214, scale: 0.7 },
+  { id: "l4", x: 600, y: 214, scale: 1.2 },
+  { id: "l5", x: 750, y: 166, scale: 0.9 },
 ];
 
-function Pine({
-  x,
-  y,
-  scale = 1,
-  delay = 0,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-  delay?: number;
-}) {
+const PINES = [
+  { id: "p1", x: 70, y: 196, scale: 1.1, delay: 0 },
+  { id: "p2", x: 150, y: 206, scale: 0.8, delay: 1 },
+  { id: "p3", x: 1320, y: 192, scale: 1, delay: 2 },
+  { id: "p4", x: 1390, y: 202, scale: 0.75, delay: 3 },
+];
+
+function Pine({ x, y, scale, delay }: { x: number; y: number; scale: number; delay: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <g className={`${styles.sway} ${styles[`delay${delay}`] ?? ""}`}>
@@ -104,16 +102,17 @@ function Lotus({ x, y, scale }: { x: number; y: number; scale: number }) {
   );
 }
 
-/* Background layers: the whole scene always fits (meet), so nothing is cropped. */
-function SkyScene() {
+/* One background scene pinned to the bottom of the footer. */
+function BottomScene() {
   return (
-    <div className={styles.skyBg} aria-hidden="true">
+    <div className={styles.scene} aria-hidden="true">
       <svg
         className={styles.sceneSvg}
         viewBox="0 0 1440 240"
-        preserveAspectRatio="xMidYMax meet"
+        preserveAspectRatio="xMidYMax slice"
         focusable="false"
       >
+        {/* Sky */}
         <circle className={styles.sunGlow} cx="1130" cy="104" r="92" />
         <circle className={styles.sun} cx="1130" cy="104" r="46" />
 
@@ -139,65 +138,46 @@ function SkyScene() {
           <path d="M468 88 q6 -7 12 0 q6 -7 12 0" />
         </g>
 
+        {/* Mountains */}
         <path
           className={styles.mountainFar}
-          d="M0 240 V150 L160 80 L300 140 L450 60 L640 150 L800 90 L980 160 L1180 100 L1320 150 L1440 110 V240 Z"
-        />
-        <path
-          className={styles.hillMid}
-          d="M0 240 V170 Q180 110 360 160 T720 150 T1080 165 T1440 140 V240 Z"
-        />
-        <path
-          className={styles.hillFront}
-          d="M0 240 V200 Q240 160 480 195 T960 190 T1440 185 V240 Z"
+          d="M0 150 L160 80 L300 140 L450 60 L640 150 L800 90 L980 160 L1180 100 L1320 150 L1440 110 V240 H0 Z"
         />
 
-        <Pine x={90} y={206} scale={1.1} />
-        <Pine x={160} y={214} scale={0.8} delay={1} />
-        <Pine x={1290} y={200} scale={1} delay={2} />
-        <Pine x={1360} y={210} scale={0.75} delay={3} />
+        {/* Water */}
+        <rect className={styles.water} x="0" y="148" width="1440" height="92" />
+        <path className={`${styles.waveBack} ${styles.waveSlow}`} d={WAVE_BACK} />
+        <path className={`${styles.waveFront} ${styles.waveFast}`} d={WAVE_FRONT} />
+
+        {LOTUSES.map(({ id, x, y, scale }) => (
+          <Lotus key={id} x={x} y={y} scale={scale} />
+        ))}
+
+        {FIREFLIES.map(({ id, cx, cy, r }) => (
+          <circle
+            key={id}
+            className={`${styles.firefly} ${styles[id] ?? ""}`}
+            cx={cx}
+            cy={cy}
+            r={r}
+          />
+        ))}
+
+        {/* Shores + pines */}
+        <path className={styles.land} d="M0 240 V170 Q120 150 230 180 Q290 198 330 240 Z" />
+        <path className={styles.land} d="M1440 240 V166 Q1330 146 1230 178 Q1170 196 1130 240 Z" />
+        {PINES.map(({ id, ...pine }) => (
+          <Pine key={id} {...pine} />
+        ))}
       </svg>
     </div>
   );
 }
 
-// function WaterScene() {
-//   return (
-//     <div className={styles.waterBg} aria-hidden="true">
-//       <svg
-//         className={styles.sceneSvg}
-//         viewBox="0 0 1440 240"
-//         preserveAspectRatio="xMidYMax meet"
-//         focusable="false"
-//       >
-//         <path
-//           className={styles.mountainFar}
-//           d="M0 150 L200 96 L360 140 L560 80 L760 144 L960 92 L1160 142 L1320 104 L1440 140 V160 H0 Z"
-//         />
-
-//         <rect className={styles.water} x="0" y="146" width="1440" height="94" />
-//         <path className={`${styles.waveBack} ${styles.waveSlow}`} d={WAVE_BACK} />
-//         <path className={`${styles.waveFront} ${styles.waveFast}`} d={WAVE_FRONT} />
-
-//         {LOTUSES.map(({ id, x, y, scale }) => (
-//           <Lotus key={id} x={x} y={y} scale={scale} />
-//         ))}
-
-//         {FIREFLIES.map(({ id, cx, cy, r }) => (
-//           <circle key={id} className={`${styles.firefly} ${styles[id] ?? ""}`} cx={cx} cy={cy} r={r} />
-//         ))}
-//       </svg>
-//     </div>
-//   );
-// }
-
 export default function Footer() {
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-
   return (
     <footer className={styles.footer}>
-      <SkyScene />
-      {/* <WaterScene /> */}
+      <BottomScene />
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.brandCol}>
@@ -228,38 +208,18 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Explore">
-          <h3 className={styles.colTitle}>Explore</h3>
-          <ul className={styles.linkList}>
-            {EXPLORE.map(({ label, href }) => (
-              <li key={href}>
-                <Link href={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Course categories">
-          <h3 className={styles.colTitle}>Course Categories</h3>
-          <ul className={styles.linkList}>
-            {CATEGORIES.map(({ label, href }) => (
-              <li key={href}>
-                <Link href={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Policies and legal">
-          <h3 className={styles.colTitle}>Policies &amp; Legal</h3>
-          <ul className={styles.linkList}>
-            {LEGAL.map(({ label, href }) => (
-              <li key={href}>
-                <Link href={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {LINK_COLUMNS.map(({ title, label, links }) => (
+          <nav key={title} aria-label={label}>
+            <h3 className={styles.colTitle}>{title}</h3>
+            <ul className={styles.linkList}>
+              {links.map(({ label: text, href }) => (
+                <li key={href}>
+                  <Link href={href}>{text}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
 
       <div className={styles.disclaimerWrap}>
@@ -281,7 +241,6 @@ export default function Footer() {
           <p>
             <a href="mailto:contact@samachitta.com">contact@samachitta.com</a>
           </p>
-     
           <p>Prices in USD ($) &bull; United States</p>
         </div>
       </div>

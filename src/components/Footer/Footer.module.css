@@ -1,33 +1,21 @@
 /* ---------- Layout ---------- */
 .footer {
-  /* --scene-h: max(7rem, 16.667vw); */
+  /* Scene is 1440x240 (6:1): full width on desktop, centre-cropped on mobile */
+  --scene-h: max(10rem, 16.667vw);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background-color: var(--light-bg);
-  /* reserve the full scene height so the bottom SVG is never covered or cropped */
-  padding-bottom: var(--scene-h);
 }
 
-/* Background scenes: the whole scene always fits (meet), never cropped */
-.skyBg,
-.waterBg {
+/* Pure background layer: pinned to the bottom, takes no layout space */
+.scene {
   position: absolute;
-  left: 0;
-  width: 100%;
+  inset: auto 0 0 0;
   height: var(--scene-h);
+  background: linear-gradient(to bottom, var(--light-bg), var(--cloud));
   pointer-events: none;
   z-index: -1;
-}
-
-.skyBg {
-  top: 0;
-  background: linear-gradient(to bottom, var(--cloud), var(--light-bg));
-}
-
-.waterBg {
-  bottom: 0;
-  background: linear-gradient(to bottom, var(--light-bg), var(--cloud));
 }
 
 .sceneSvg {
@@ -41,7 +29,7 @@
   display: grid;
   grid-template-columns: 1.5fr 1fr 1.15fr 1.2fr;
   gap: 3rem;
-  padding-block: clamp(6rem, 14vw, 12rem) 3rem;
+  padding-block: clamp(3rem, 6vw, 4.5rem) 3rem;
 }
 
 /* ---------- Brand ---------- */
@@ -134,17 +122,13 @@
   background-color: var(--accent);
 }
 
-.linkList,
-.contactList {
+.linkList {
   list-style: none;
   display: flex;
   flex-direction: column;
+  gap: 0.65rem;
   font-size: 0.93rem;
   color: var(--text-muted);
-}
-
-.linkList {
-  gap: 0.65rem;
 }
 
 .linkList a {
@@ -158,57 +142,29 @@
   transform: translateX(5px);
 }
 
-.contactList {
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.contactList li {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.contactList a {
-  transition: color var(--transition-fast);
-}
-
-.contactList a:hover {
+.bottomInner a:hover {
   color: var(--primary);
 }
 
-.contactIcon {
-  flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-full);
-  background-color: var(--primary-soft);
-  color: var(--primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.legalLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.85rem;
-  font-size: 0.85rem;
-  color: var(--secondary);
-  font-weight: 500;
-}
-
-.legalLinks a:hover {
-  text-decoration: underline;
+.socialLink:focus-visible,
+.linkList a:focus-visible,
+.bottomInner a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 /* ---------- Disclaimer & bottom bar ---------- */
-.disclaimerWrap {
+.disclaimerWrap,
+.bottomBar {
   position: relative;
   border-top: 1px solid var(--border);
+  /* frosted strip: scene stays visible behind, text stays readable */
+  background-color: color-mix(in srgb, var(--glass-bg) 60%, transparent);
+  /* backdrop-filter: blur(6px); */
+}
+
+.disclaimerWrap {
   padding: 1.25rem 0;
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(8px);
 }
 
 .disclaimer {
@@ -219,10 +175,6 @@
 }
 
 .bottomBar {
-  position: relative;
-  border-top: 1px solid var(--border);
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(8px);
   padding: 1rem 0;
   font-size: 0.85rem;
   color: var(--text-light);
@@ -236,37 +188,7 @@
   gap: 0.75rem;
 }
 
-.topBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-full);
-  background-color: var(--glass-bg);
-  color: var(--secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.topBtn:hover {
-  background-color: var(--primary);
-  color: var(--background);
-  transform: translateY(-3px);
-}
-
-.topBtn:focus-visible,
-.socialLink:focus-visible,
-.linkList a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* ---------- Scene: shared fills ---------- */
+/* ---------- Scene: fills ---------- */
 .sun {
   fill: var(--sun);
 }
@@ -299,20 +221,9 @@
   fill: var(--cloud-shade);
 }
 
-.hillMid {
+.land {
   fill: var(--primary);
-  opacity: 0.35;
-}
-
-.hillFront {
-  fill: var(--light-bg);
-}
-
-.birds path {
-  fill: none;
-  stroke: var(--foreground);
-  stroke-width: 2;
-  stroke-linecap: round;
+  opacity: 0.45;
 }
 
 .water {
@@ -345,6 +256,13 @@
 
 .firefly {
   fill: var(--accent);
+}
+
+.birds path {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 /* ---------- Scene: animation ---------- */
@@ -496,10 +414,6 @@
   .bottomInner {
     flex-direction: column;
     text-align: center;
-  }
-
-  .socials {
-    justify-content: flex-start;
   }
 }
 
