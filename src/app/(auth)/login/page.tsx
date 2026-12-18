@@ -155,7 +155,7 @@ export default function LoginPage() {
         <Mandala className={styles.art} />
 
         <Link href="/" className={styles.brand}>
-          <Sparkles size={20} aria-hidden="true" />
+          <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
           Samachitta
         </Link>
 

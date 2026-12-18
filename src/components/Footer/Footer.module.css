@@ -159,7 +159,7 @@
   position: relative;
   border-top: 1px solid var(--border);
   /* frosted strip: scene stays visible behind, text stays readable */
-  background-color: color-mix(in srgb, var(--glass-bg) 60%, transparent);
+  /* background-color: color-mix(in srgb, var(--glass-bg) 60%, transparent); */
   /* backdrop-filter: blur(6px); */
 }
 

@@ -20,16 +20,50 @@ export interface PdfExportData {
   }>;
 }
 
-export function downloadAssessmentResultPdf(data: PdfExportData): void {
+async function loadLogoWatermarkDataUrl(): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Logo load failed"));
+      img.src = "/logo/logo.svg";
+    });
+    const size = 260;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.globalAlpha = 0.08;
+    ctx.drawImage(img, 0, 0, size, size);
+    return canvas.toDataURL("image/png");
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadAssessmentResultPdf(data: PdfExportData): Promise<void> {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 44;
   const contentWidth = pageWidth - margin * 2;
   let y = 50;
 
+  const watermark = await loadLogoWatermarkDataUrl();
+  const drawWatermark = () => {
+    if (!watermark) return;
+    const w = 240;
+    doc.addImage(watermark, "PNG", (pageWidth - w) / 2, (pageHeight - w) / 2, w, w);
+  };
+  drawWatermark();
+
   const ensureSpace = (needed: number) => {
-    if (y + needed > doc.internal.pageSize.getHeight() - 50) {
+    if (y + needed > pageHeight - 50) {
       doc.addPage();
+      drawWatermark();
       y = 50;
     }
   };

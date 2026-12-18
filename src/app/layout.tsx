@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./global.css";
 
+
+
+
 const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "600", "700"],

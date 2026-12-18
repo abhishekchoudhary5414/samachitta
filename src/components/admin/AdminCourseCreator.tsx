@@ -19,6 +19,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
+import Breadcrumb from "@/components/common/Breadcrumb";
 import styles from "./AdminCourseCreator.module.css";
 
 type Level = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -364,6 +365,13 @@ export default function AdminCourseCreator({
 
   return (
     <section className={styles.section} aria-labelledby="create-course-heading">
+      <Breadcrumb
+        items={[
+          { label: "Admin", href: "/admin" },
+          { label: "Course Management", href: "/admin?tab=courses" },
+          { label: "Add Course" },
+        ]}
+      />
       <div className={styles.intro}>
         <h2 id="create-course-heading" className={styles.heading}>
           Create a new course

@@ -64,8 +64,7 @@ const NAV_GROUPS: Array<{
   {
     heading: "Course management",
     items: [
-      { id: "courses", label: "All courses", icon: BookOpen },
-      { id: "create_course", label: "Add Course", icon: Sparkles },
+      { id: "courses", label: "Course Management", icon: BookOpen },
       { id: "categories", label: "Course Categories", icon: BookOpen },
       { id: "enrollments", label: "Enrolled Courses", icon: Users },
     ],
@@ -165,7 +164,7 @@ export default function AdminSidebar({
       <div className={styles.mobileBar}>
         <Link href="/" className={styles.mobileBrand}>
           <span className={styles.logo}>
-            <Sparkles size={18} aria-hidden="true" />
+            <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </span>
           <span>Samachitta Admin</span>
         </Link>
@@ -204,7 +203,7 @@ export default function AdminSidebar({
         <div className={styles.topRow}>
           <Link href="/" className={styles.brand}>
             <span className={styles.logo}>
-              <Sparkles size={18} aria-hidden="true" />
+              <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             <span className={`${styles.brandText} ${styles.label}`}>
               <strong>Samachitta</strong>
@@ -227,7 +226,8 @@ export default function AdminSidebar({
 
         <nav className={styles.nav} aria-label="Admin navigation">
           {NAV_GROUPS.map((group) => {
-            const groupActive = group.items.some((item) => item.id === activeTab);
+            const effectiveTab = activeTab === "create_course" ? "courses" : activeTab;
+            const groupActive = group.items.some((item) => item.id === effectiveTab);
             return (
               <div key={group.heading} className={styles.group}>
                 <span
@@ -239,7 +239,7 @@ export default function AdminSidebar({
                 </span>
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive = activeTab === item.id;
+                  const isActive = effectiveTab === item.id;
                   return (
                     <button
                       key={item.id}

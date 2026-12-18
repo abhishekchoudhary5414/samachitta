@@ -20,9 +20,11 @@ export interface AdminCourseRow {
 export default function AdminCourses({
   courses,
   onTogglePublish,
+  onAddCourse,
 }: {
   courses: AdminCourseRow[];
   onTogglePublish: (courseId: string, current: boolean) => void;
+  onAddCourse?: () => void;
 }) {
   const router = useRouter();
   const [deleteTarget, setDeleteTarget] = useState<AdminCourseRow | null>(null);
@@ -44,6 +46,13 @@ export default function AdminCourses({
 
   return (
     <section className={styles.panel}>
+      {onAddCourse && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
+          <button type="button" onClick={onAddCourse} className="btnPrimary">
+            + Add Course
+          </button>
+        </div>
+      )}
       <DataTable
         title="Course Management"
         filename="serena-courses"

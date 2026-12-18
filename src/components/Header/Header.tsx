@@ -102,7 +102,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
         <div className={`container ${styles.inner}`}>
           <Link href="/" className={styles.logo}>
             <span className={styles.logoMark}>
-              <Sparkles size={18} aria-hidden="true" />
+              <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             <span className={styles.logoText}>SamaChitta</span>
           </Link>
@@ -201,7 +201,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
         <div className={styles.drawerTop}>
           <Link href="/" className={styles.logo} onClick={closeMenu}>
             <span className={styles.logoMark}>
-              <Sparkles size={18} aria-hidden="true" />
+              <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             <span className={styles.logoText}>Samachitta</span>
           </Link>

@@ -183,7 +183,7 @@ export default function Footer() {
         <div className={styles.brandCol}>
           <Link href="/" className={styles.logo}>
             <span className={styles.logoMark}>
-              <Leaf size={18} aria-hidden="true" />
+              <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             <span className={styles.logoText}>Samachitta</span>
           </Link>

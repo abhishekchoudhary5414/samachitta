@@ -46,7 +46,7 @@ export default function ResetPasswordPage() {
     <div className={styles.wrapper}>
       <div className={styles.card}>
         <Link href="/" className={styles.brand}>
-          <Sparkles size={20} aria-hidden="true" />
+          <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
           Samachitta
         </Link>
         <h1 className={styles.title}>Verify OTP &amp; Reset</h1>

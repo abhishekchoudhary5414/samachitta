@@ -22,9 +22,9 @@ interface Step {
 }
 
 const STEPS: readonly Step[] = [
-  { Icon: BookOpen, title: "Choose your course", text: "Self-paced lessons" },
-  { Icon: Clock, title: "Practice daily", text: "10–20 minutes" },
-  { Icon: Users, title: "Get support", text: "Live 1-on-1 coaching" },
+  { Icon: BookOpen, title: "Choose Your Course", text: "Self-paced Lessons" },
+  { Icon: Clock, title: "Practice Daily", text: "10–20 Minutes" },
+  { Icon: Users, title: "Measure Your Growth", text: "Personal Coaching Sessions" },
 ];
 
 function HeroSteps() {
@@ -84,7 +84,7 @@ function PracticePicker({ active, onSelect }: PickerProps) {
       <div className={styles.detail} aria-live="polite">
         <p key={name}>{text}</p>
       </div>
-      <p className={styles.meta}>10–20 minutes a day, friendly to ET, CT and PT schedules</p>
+      {/* <p className={styles.meta}>10–20 minutes a day, friendly to ET, CT and PT schedules</p> */}
     </div>
   );
 }
@@ -145,7 +145,7 @@ export default function Hero() {
 
           <div className={styles.actions}>
             <Link href="/courses" className="btnPrimary">
-              Book 1 to 1 session <Calendar size={18} aria-hidden="true" />
+              Book a 1 : 1 Session <Calendar size={18} aria-hidden="true" />
             </Link>
             <Link href="/assessment/mental-wellness" className="btnSecondary">
               <Calendar size={18} aria-hidden="true" /> Wellness Checkup

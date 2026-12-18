@@ -178,7 +178,12 @@ export default function AdminClient({
         {tab === "analytics" && <AdminAnalytics />}
 
         {tab === "create_course" && (
-          <AdminCourseCreator onCreated={() => router.refresh()} />
+          <AdminCourseCreator
+            onCreated={() => {
+              router.refresh();
+              setTab("courses");
+            }}
+          />
         )}
 
         {tab === "categories" && <AdminCategoryManager />}
@@ -187,6 +192,7 @@ export default function AdminClient({
           <AdminCourses
             courses={courses}
             onTogglePublish={toggleCoursePublish}
+            onAddCourse={() => setTab("create_course")}
           />
         )}
 

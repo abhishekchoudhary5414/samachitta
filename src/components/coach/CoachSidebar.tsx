@@ -77,7 +77,7 @@ export default function CoachSidebar({
       <div className={styles.mobileBar}>
         <Link href="/" className={styles.brand} aria-label="Samachitta home">
           <span className={styles.mark}>
-            <Sparkles size={18} aria-hidden="true" />
+            <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </span>
           <span className={styles.brandText}>
             <span className={styles.name}>Samachitta</span>
@@ -103,7 +103,7 @@ export default function CoachSidebar({
         <div className={styles.topRow}>
           <Link href="/" className={styles.brand} aria-label="Samachitta home">
             <span className={styles.mark}>
-              <Sparkles size={18} aria-hidden="true" />
+              <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             {!collapsed && (
               <span className={styles.brandText}>
