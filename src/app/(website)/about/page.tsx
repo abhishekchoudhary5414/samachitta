@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight, BookOpen, Briefcase, ChevronDown, CircleCheck, Compass, Eye, Flower2,
-  Heart, Leaf, Palette, Sparkles, Sprout, Sun, Target, Wind, type LucideIcon,
+  ArrowRight, BookOpen, Briefcase, ChevronDown, CircleCheck, Compass, Eye, Flower2, Heart,
+  Laptop, Leaf, MapPin, Palette, Sparkles, Sprout, Sun, Target, Users, Wind, type LucideIcon,
 } from "lucide-react";
 import styles from "./About.module.css";
 import BreathOrb from "./BreathOrb";
@@ -26,13 +26,13 @@ interface Item { Icon: LucideIcon; title: string; text: string }
 
 const PERKS = ["Beginner-friendly", "Guided audio", "1-on-1 support"] as const;
 
-const FACTS = [
-  ["What we teach", "Meditation, breathwork and manifestation"],
-  ["Formats", "Online courses and 1-on-1 sessions"],
-  ["Who it’s for", "Beginners, busy professionals, creatives and seekers"],
-  ["Where", "Online, for people across the United States"],
-  ["Our approach", "Guided audio, reflection and supportive accountability"],
-] as const;
+const FACTS: readonly (readonly [LucideIcon, string, string])[] = [
+  [Flower2, "What we teach", "Meditation, breathwork and manifestation"],
+  [Laptop, "Formats", "Online courses and 1-on-1 sessions"],
+  [Users, "Who it’s for", "Beginners, busy professionals, creatives and seekers"],
+  [MapPin, "Where", "Online, for people across the United States"],
+  [Compass, "Our approach", "Guided audio, reflection and supportive accountability"],
+];
 
 const VALUES: readonly Item[] = [
   { Icon: Sparkles, title: "Our Name", text: "Sama means even and chitta means mind. Samachitta stands for a steady, balanced mind, and that is what we help you practice." },
@@ -118,8 +118,16 @@ const JSON_LD = {
 };
 
 /* ---------- SVG scene data ---------- */
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
 const PETAL = "M0 0C-9 -10 -9 -26 0 -38C9 -26 9 -10 0 0Z";
 const PETAL_ANGLES = [-62, -32, 0, 32, 62] as const;
+const WINGS = [
+  "M20 14C16 2 4 0 2 8C0 15 10 19 20 16Z",
+  "M20 14C24 2 36 0 38 8C40 15 30 19 20 16Z",
+  "M20 16C12 18 6 24 10 29C14 32 19 25 20 18Z",
+  "M20 16C28 18 34 24 30 29C26 32 21 25 20 18Z",
+] as const;
 
 /** Seamless wave that can slide by exactly two periods (1440 units). */
 const wave = (base: number, amp: number, bottom: number) =>
@@ -127,13 +135,168 @@ const wave = (base: number, amp: number, bottom: number) =>
   Array.from({ length: 7 }, (_, i) => `T${720 + i * 360} ${base}`).join("") +
   `V${bottom}H0Z`;
 
+const STAR = "M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z";
+const ARCS = [200, 184, 168, 152, 136, 120] as const;
+const SPARKLES = [[240, 22, 1.1], [130, 40, 0.8], [350, 40, 0.9], [26, 150, 0.9], [454, 150, 0.8]] as const;
 const BIRDS = [[300, 90], [370, 65], [440, 105]] as const;
 const CLOUDS = [[220, 70], [760, 50], [1230, 85]] as const;
-const PINES = [[110, 0.8], [170, 0.55], [1230, 0.6], [1300, 0.85]] as const;
 const LOTUSES = [[330, 200, 0.8], [700, 206, 0.65], [1050, 200, 0.75]] as const;
 const FIREFLIES = [[260, 90], [640, 120], [980, 80], [1240, 110]] as const;
 
-/** Hero background scene: sunrise over layered mountains. Scales with width, never cropped. */
+/* Foliage blobs as [x, y, rx, ry?]; a missing ry makes a circle. */
+type Blob = readonly [number, number, number, number?];
+type Leaves = Record<"dark" | "mid" | "light", readonly Blob[]>;
+const OAK_LEAVES: Leaves = {
+  dark: [[0, -160, 54], [-52, -140, 40], [52, -142, 42], [-34, -190, 38], [36, -194, 40], [0, -212, 34]],
+  mid: [[-6, -166, 44], [-46, -146, 30], [48, -150, 32], [-30, -196, 28], [34, -198, 30], [2, -218, 24]],
+  light: [[-24, -186, 22], [14, -212, 16], [-52, -152, 14], [30, -176, 14]],
+};
+const BIRCH_LEAVES: Leaves = {
+  dark: [[0, -158, 34, 44], [-22, -136, 22, 28], [24, -138, 22, 28], [0, -190, 22, 24]],
+  mid: [[-4, -164, 26, 36], [-18, -140, 15, 20], [20, -142, 15, 20], [0, -192, 14, 16]],
+  light: [[-12, -178, 10, 16], [10, -150, 8, 12]],
+};
+
+/* A few trees frame each scene and leave the centre open: kind, x, base y, scale. */
+const HERO_TREES = [
+  { kind: "oak", x: 120, y: 272, s: 0.55 },
+  { kind: "birch", x: 215, y: 270, s: 0.5 },
+  { kind: "birch", x: 1225, y: 270, s: 0.5 },
+  { kind: "oak", x: 1320, y: 272, s: 0.55 },
+] as const;
+const POND_TREES = [
+  { kind: "oak", x: 120, y: 184, s: 0.6 },
+  { kind: "birch", x: 225, y: 182, s: 0.55 },
+  { kind: "birch", x: 1215, y: 182, s: 0.55 },
+  { kind: "oak", x: 1320, y: 184, s: 0.6 },
+] as const;
+
+/* ---------- Scene parts ---------- */
+function Blobs({ items, className }: { items: readonly Blob[]; className: string }) {
+  return (
+    <g className={className}>
+      {items.map(([x, y, rx, ry]) => (
+        <ellipse key={`${x},${y}`} cx={x} cy={y} rx={rx} ry={ry ?? rx} />
+      ))}
+    </g>
+  );
+}
+
+function Foliage({ leaves }: { leaves: Leaves }) {
+  return (
+    <g className={styles.canopy}>
+      <Blobs items={leaves.dark} className={styles.leavesDark} />
+      <g className={styles.rustle}>
+        <Blobs items={leaves.mid} className={styles.leavesMid} />
+      </g>
+      <Blobs items={leaves.light} className={styles.leavesLight} />
+    </g>
+  );
+}
+
+/** A broad oak with a forked trunk. */
+function Oak() {
+  return (
+    <>
+      <ellipse className={styles.treeShadow} cx="0" cy="2" rx="46" ry="6" />
+      <path
+        className={styles.trunk}
+        d="M-17 2C-12 -22 -10 -52 -9 -82L-10 -100L-34 -128L-29 -132L-8 -112L-5 -160H5L6 -110L28 -138L33 -134L10 -98L10 -80C11 -52 13 -22 19 2Z"
+      />
+      <Foliage leaves={OAK_LEAVES} />
+    </>
+  );
+}
+
+/** A slender birch with pale bark. */
+function Birch() {
+  return (
+    <>
+      <ellipse className={styles.treeShadow} cx="0" cy="2" rx="22" ry="4" />
+      <path className={styles.birchTrunk} d="M-5 2L-3 -90L-16 -128L-13 -130L-2 -110L-1 -150L3 -150L4 -108L16 -134L19 -131L5 -92L6 2Z" />
+      <path className={styles.birchMark} d="M-4 -20H2M-3 -48H3M-4 -70H2" />
+      <Foliage leaves={BIRCH_LEAVES} />
+    </>
+  );
+}
+
+const TREE_BY_KIND = { oak: Oak, birch: Birch } as const;
+
+function Trees({ trees }: { trees: readonly { kind: keyof typeof TREE_BY_KIND; x: number; y: number; s: number }[] }) {
+  return (
+    <g className={styles.trees}>
+      {trees.map(({ kind, x, y, s }) => {
+        const Tree = TREE_BY_KIND[kind];
+        return (
+          <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
+            <Tree />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** A butterfly whose wings beat while it travels along one of the flight paths. */
+function Butterfly({ x, y, path, tone }: { x: number; y: number; path: "hopRight" | "hopLeft" | "loopA" | "loopB"; tone: "wingGold" | "wingBlue" }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles[path]}>
+        <g transform="translate(-14 -11) scale(0.7)">
+          <g className={styles.wings}>
+            {WINGS.map((d) => (
+              <path key={d} className={`${styles.wing} ${styles[tone]}`} d={d} />
+            ))}
+          </g>
+          <ellipse className={styles.butterflyBody} cx="20" cy="18" rx="1.6" ry="7" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** A soft cloud made of overlapping ellipses. */
+function CloudShape() {
+  return (
+    <>
+      <ellipse className={styles.cloudShade} cy="8" rx="54" ry="12" />
+      <ellipse className={styles.cloud} cx="-22" cy="-8" rx="26" ry="16" />
+      <ellipse className={styles.cloud} cx="16" cy="-12" rx="30" ry="19" />
+      <ellipse className={styles.cloud} cy="2" rx="54" ry="14" />
+    </>
+  );
+}
+
+/** Hero visual: a nature-toned rainbow that draws itself, resting on clouds, with sparkles and butterflies. */
+function Rainbow() {
+  return (
+    <svg className={styles.rainbow} viewBox="0 0 480 270" aria-hidden="true" focusable="false">
+      <g className={styles.arcs}>
+        {ARCS.map((r) => (
+          <path key={r} className={styles.arc} pathLength="1" d={`M${240 - r} 252A${r} ${r} 0 0 1 ${240 + r} 252`} />
+        ))}
+      </g>
+      <g>
+        {SPARKLES.map(([x, y, k]) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
+            <path className={styles.sparkle} d={STAR} />
+          </g>
+        ))}
+      </g>
+      {[80, 400].map((x, i) => (
+        <g key={x} transform={`translate(${x} 252) scale(1.3)`}>
+          <g className={i ? styles.nudgeB : styles.nudgeA}>
+            <CloudShape />
+          </g>
+        </g>
+      ))}
+      <Butterfly x={120} y={150} path="loopA" tone="wingGold" />
+      <Butterfly x={380} y={130} path="loopB" tone="wingBlue" />
+    </svg>
+  );
+}
+
+/** Hero background: a soft sunrise over layered mountains, with a few trees. Scales with width, never cropped. */
 function Sunrise() {
   return (
     <svg className={styles.sunrise} viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
@@ -145,48 +308,48 @@ function Sunrise() {
       {CLOUDS.map(([x, y], i) => (
         <g key={x} transform={`translate(${x} ${y})`}>
           <g className={i % 2 ? styles.driftB : styles.driftA}>
-            <ellipse className={styles.cloudShade} cy="8" rx="54" ry="12" />
-            <ellipse className={styles.cloud} cx="-22" cy="-8" rx="26" ry="16" />
-            <ellipse className={styles.cloud} cx="16" cy="-12" rx="30" ry="19" />
-            <ellipse className={styles.cloud} cy="2" rx="54" ry="14" />
+            <CloudShape />
           </g>
         </g>
       ))}
-      {BIRDS.map(([x, y], i) => (
-        <g key={x} transform={`translate(${x} ${y})`}>
-          <path className={styles.bird} data-i={i} d="M0 0Q8 -9 16 0Q24 -9 32 0" />
-        </g>
-      ))}
+      <g className={styles.birds}>
+        {BIRDS.map(([x, y]) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <path className={styles.bird} d="M0 0Q8 -9 16 0Q24 -9 32 0" />
+          </g>
+        ))}
+      </g>
       <path className={styles.mountFar} d="M0 200L200 120L340 180L520 90L720 190L900 110L1100 190L1280 100L1440 170V300H0Z" />
       <path className={styles.mountMid} d="M0 250L240 170L420 230L660 160L880 240L1100 180L1300 240L1440 200V300H0Z" />
       <ellipse className={styles.mist} cx="500" cy="235" rx="520" ry="14" />
       <path className={styles.hill} d="M0 280Q360 225 720 268T1440 258V300H0Z" />
+      <Trees trees={HERO_TREES} />
       <path className={styles.edge} d={wave(288, 10, 300)} />
     </svg>
   );
 }
 
-/** Closing background scene: pines, a lotus pond and fireflies. Scales with width, never cropped. */
+/** Closing background: a calm lake with lotus flowers, a few trees, fireflies and butterflies. */
 function Pond() {
   return (
     <svg className={styles.pond} viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
       <path className={styles.mountFar} d="M0 120Q200 50 420 100T820 70T1180 100T1440 60V260H0Z" />
       <path className={styles.mountMid} d="M0 165Q260 100 520 150T1000 120T1440 145V260H0Z" />
-      {PINES.map(([x, s]) => (
-        <path key={x} className={styles.pine} transform={`translate(${x} 150) scale(${s})`} d="M0 -88L22 -48H11L30 -14H-30L-11 -48H-22Z" />
-      ))}
-      {FIREFLIES.map(([x, y], i) => (
-        <g key={x} transform={`translate(${x} ${y})`}>
-          <g className={styles.firefly} data-i={i}>
-            <circle className={styles.fireflyGlow} r="11" />
-            <circle className={styles.sun} r="2.4" />
+      <Trees trees={POND_TREES} />
+      <g className={styles.fireflies}>
+        {FIREFLIES.map(([x, y]) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <g className={styles.firefly}>
+              <circle className={styles.fireflyGlow} r="11" />
+              <circle className={styles.sun} r="2.4" />
+            </g>
           </g>
-        </g>
-      ))}
+        ))}
+      </g>
       <path className={styles.waveBack} d={wave(176, 22, 260)} />
-      {LOTUSES.map(([x, y, s], i) => (
+      {LOTUSES.map(([x, y, s]) => (
         <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
-          <g className={styles.lotus} data-i={i}>
+          <g className={styles.lotus}>
             <ellipse className={styles.pad} cy="3" rx="32" ry="7" />
             {PETAL_ANGLES.map((a) => (
               <path key={a} className={styles.petal} transform={`rotate(${a})`} d={PETAL} />
@@ -195,12 +358,38 @@ function Pond() {
           </g>
         </g>
       ))}
+      <Butterfly x={330} y={166} path="hopRight" tone="wingGold" />
+      <Butterfly x={1050} y={168} path="hopLeft" tone="wingBlue" />
       <path className={styles.waveFront} d={wave(214, 18, 260)} />
     </svg>
   );
 }
 
+/** A few leaves drifting down behind a section. */
+function Drift() {
+  return (
+    <div className={styles.drift} aria-hidden="true">
+      {range(5).map((i) => (
+        <Leaf key={i} size={28} strokeWidth={1.25} />
+      ))}
+    </div>
+  );
+}
+
+function Heading({ id, left, children }: { id: string; left?: boolean; children: React.ReactNode }) {
+  return (
+    <header className={`${styles.head} ${left ? styles.headLeft : ""}`}>
+      <span className={styles.ornament} aria-hidden="true">
+        <Flower2 size={20} strokeWidth={1.5} />
+      </span>
+      <h2 id={id} className={styles.heading}>{children}</h2>
+    </header>
+  );
+}
+
 export default function AboutPage() {
+  const [feature, ...values] = VALUES;
+
   return (
     <div className={styles.page}>
       <script
@@ -212,26 +401,35 @@ export default function AboutPage() {
         <Sunrise />
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.copy}>
+            <span className={styles.eyebrow}><Leaf size={16} aria-hidden="true" />About Samachitta</span>
             <h1 id="about-title" className={styles.title}>A balanced mind, a life with intention</h1>
             <p className={styles.lead}>
               Samachitta is a meditation and manifestation company. We help people across the United
               States find inner calm, emotional clarity and a clear sense of purpose.
             </p>
             <ul className={styles.perks}>
-              {PERKS.map((perk) => <li key={perk}><CircleCheck size={20} aria-hidden="true" />{perk}</li>)}
+              {PERKS.map((perk) => <li key={perk}><CircleCheck size={18} aria-hidden="true" />{perk}</li>)}
             </ul>
-            <Link href="/courses" className={`btnPrimary ${styles.button}`}>
-              Explore online courses <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            <div className={styles.actions}>
+              <Link href="/courses" className={`${styles.btn} ${styles.solid}`}>
+                Explore online courses <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link href="/book-session" className={`${styles.btn} ${styles.outline}`}>
+                Book a 1-on-1 session
+              </Link>
+            </div>
           </div>
-          <BreathOrb />
+          <div className={styles.heroVisual}>
+            <Rainbow />
+            <BreathOrb />
+          </div>
         </div>
       </section>
 
       <section className={`${styles.block} ${styles.plain}`} aria-labelledby="glance-title">
         <div className={`container ${styles.narrow} ${styles.glanceGrid}`}>
           <div>
-            <h2 id="glance-title" className={`${styles.heading} ${styles.left}`}>What is Samachitta?</h2>
+            <Heading id="glance-title" left>What is Samachitta?</Heading>
             <p className={styles.text}>
               Samachitta is a meditation and manifestation company that teaches beginner-friendly online
               courses and 1-on-1 sessions to people across the United States. The name joins{" "}
@@ -245,16 +443,20 @@ export default function AboutPage() {
             </p>
           </div>
           <dl className={styles.facts}>
-            {FACTS.map(([term, detail]) => (
-              <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>
+            {FACTS.map(([Icon, term, detail]) => (
+              <div key={term} className={styles.fact}>
+                <dt><Icon size={18} aria-hidden="true" />{term}</dt>
+                <dd>{detail}</dd>
+              </div>
             ))}
           </dl>
         </div>
       </section>
 
       <section className={`${styles.block} ${styles.tint}`} aria-labelledby="offer-title">
+        <Drift />
         <div className={`container ${styles.narrow}`}>
-          <h2 id="offer-title" className={styles.heading}>What we offer</h2>
+          <Heading id="offer-title">What we offer</Heading>
           <div className={styles.offerGrid}>
             {OFFERS.map(({ Icon, title, text, points }) => (
               <article key={title} className={styles.offer}>
@@ -262,6 +464,9 @@ export default function AboutPage() {
                 <h3>{title}</h3>
                 <p>{text}</p>
                 <ul>{points.map((p) => <li key={p}><CircleCheck size={20} aria-hidden="true" />{p}</li>)}</ul>
+                <Link href="/courses" className={styles.more}>
+                  Explore courses <ArrowRight size={18} aria-hidden="true" />
+                </Link>
               </article>
             ))}
           </div>
@@ -270,13 +475,24 @@ export default function AboutPage() {
 
       <section className={`${styles.block} ${styles.plain}`} aria-labelledby="values-title">
         <div className={`container ${styles.narrow}`}>
-          <h2 id="values-title" className={styles.heading}>Who we are</h2>
+          <Heading id="values-title">Who we are</Heading>
           <div className={styles.valueGrid}>
-            {VALUES.map(({ Icon, title, text }) => (
+            <article className={`${styles.value} ${styles.feature}`}>
+              <span className={styles.valueIcon}><feature.Icon size={32} strokeWidth={1.5} aria-hidden="true" /></span>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+              <p className={styles.equation} aria-hidden="true">
+                <span><em>sama</em> even</span>
+                <span><em>chitta</em> mind</span>
+              </p>
+            </article>
+            {values.map(({ Icon, title, text }) => (
               <article key={title} className={styles.value}>
-                <Icon size={32} strokeWidth={1.5} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <span className={styles.valueIcon}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -284,8 +500,9 @@ export default function AboutPage() {
       </section>
 
       <section className={`${styles.block} ${styles.tint}`} aria-labelledby="journey-title">
+        <Drift />
         <div className={`container ${styles.narrow}`}>
-          <h2 id="journey-title" className={styles.heading}>Your practice, step by step</h2>
+          <Heading id="journey-title">Your practice, step by step</Heading>
           <ol className={styles.steps}>
             {STEPS.map(({ Icon, title, text }, i) => (
               <li key={title} className={styles.step}>
@@ -303,7 +520,7 @@ export default function AboutPage() {
 
       <section className={`${styles.block} ${styles.plain}`} aria-labelledby="audience-title">
         <div className={`container ${styles.narrow}`}>
-          <h2 id="audience-title" className={styles.heading}>Who Samachitta is for</h2>
+          <Heading id="audience-title">Who Samachitta is for</Heading>
           <div className={styles.audList}>
             {AUDIENCE.map(({ Icon, title, text }) => (
               <article key={title} className={styles.aud}>
@@ -320,7 +537,12 @@ export default function AboutPage() {
 
       <section className={`${styles.block} ${styles.tint}`} aria-labelledby="faq-title">
         <div className={`container ${styles.narrow} ${styles.faqGrid}`}>
-          <h2 id="faq-title" className={`${styles.heading} ${styles.left}`}>Frequently asked questions</h2>
+          <div className={styles.faqIntro}>
+            <Heading id="faq-title" left>Frequently asked questions</Heading>
+            <Link href="/book-session" className={`${styles.btn} ${styles.outline}`}>
+              Book a 1-on-1 session
+            </Link>
+          </div>
           <div className={styles.faqList}>
             {FAQS.map(({ q, a }) => (
               <details key={q} className={styles.faqItem}>
@@ -338,17 +560,17 @@ export default function AboutPage() {
       <section className={`${styles.block} ${styles.mission}`} aria-labelledby="mission-title">
         <Pond />
         <div className={`container ${styles.intro}`}>
-          <h2 id="mission-title" className={styles.heading}>Mission &amp; vision</h2>
+          <Heading id="mission-title">Mission &amp; vision</Heading>
           <p className={styles.lead}>
             Our mission is to make grounded meditation and personal growth accessible to busy
             professionals, creatives and seekers across the United States, so you can lead a
             calmer, more aligned life.
           </p>
           <div className={styles.actions}>
-            <Link href="/courses" className={`${styles.button} ${styles.solid}`}>
+            <Link href="/courses" className={`${styles.btn} ${styles.solid}`}>
               Explore online courses <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="/book-session" className={`${styles.button} ${styles.outline}`}>
+            <Link href="/book-session" className={`${styles.btn} ${styles.outline}`}>
               Book a 1-on-1 session
             </Link>
           </div>

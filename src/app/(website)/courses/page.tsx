@@ -22,7 +22,6 @@ export const metadata: Metadata = {
 export default function CoursesPage() {
   return (
     <>
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Courses" }]} />
       <CoursesClient categories={getAllCategories()} courses={getPublishedCourses()} />
     </>
   );

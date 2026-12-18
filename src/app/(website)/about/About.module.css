@@ -1,10 +1,12 @@
-/* All colors come from global.css variables. Text always sits on a solid background. */
+/* All colors come from global.css variables. */
 .page {
-  overflow: hidden;
+  overflow-x: clip;
   color: var(--foreground);
 }
 
 .block {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(3.5rem, 8vw, 6rem);
 }
 
@@ -25,6 +27,7 @@
   text-align: center;
 }
 
+/* ---------- Type ---------- */
 .title {
   margin: 0 0 1.25rem;
   font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4rem);
@@ -36,31 +39,58 @@
 .lead {
   max-width: 52ch;
   margin: 0 auto 2rem;
-  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem);
+  font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.3rem);
   line-height: 1.7;
-  color: var(--foreground);
+  color: var(--text-light);
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  margin-bottom: 2.5rem;
+  text-align: center;
+}
+
+.headLeft {
+  justify-items: start;
+  margin-bottom: 1.5rem;
+  text-align: left;
 }
 
 .heading {
-  margin: 0 0 2.5rem;
+  margin: 0;
   font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem);
   line-height: 1.2;
-  text-align: center;
   text-wrap: balance;
   color: var(--secondary);
 }
 
-.left {
-  margin-bottom: 1.25rem;
-  text-align: left;
+.ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--primary);
+}
+
+.ornament::before,
+.ornament::after {
+  content: "";
+  width: 2.5rem;
+  border-top: 2px solid var(--accent);
+  border-radius: 100vmax;
+}
+
+.headLeft .ornament::before {
+  display: none;
 }
 
 .text {
   max-width: 62ch;
   margin: 0 0 1.1rem;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   line-height: 1.8;
-  color: var(--foreground);
+  color: var(--text-light);
 }
 
 .text a {
@@ -74,23 +104,65 @@
   color: var(--primary);
 }
 
-.button {
+/* ---------- Buttons ---------- */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
   width: 100%;
   min-height: 3rem;
+  padding: 0.75rem 1.6rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--secondary);
+  border-radius: 100vmax;
+  transition: translate 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-.button:focus-visible,
+.btn svg {
+  transition: translate 0.25s ease;
+}
+
+.btn:hover {
+  translate: 0 -3px;
+  box-shadow: 0 10px 24px var(--primary-glow);
+}
+
+.btn:hover svg {
+  translate: 4px 0;
+}
+
+.solid {
+  color: var(--background);
+  background: var(--secondary);
+}
+
+.outline {
+  color: var(--secondary);
+  background: var(--glass-bg);
+}
+
+.outline:hover {
+  background: var(--primary-soft);
+}
+
+.btn:focus-visible,
+.more:focus-visible,
 .orbBtn:focus-visible,
 .faqItem summary:focus-visible {
   outline: 3px solid var(--foreground);
   outline-offset: 3px;
 }
 
-/* ---------- Hero (plain background, no art behind the text) ---------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* ---------- Hero ---------- */
 .hero {
   position: relative;
   isolation: isolate;
@@ -98,7 +170,7 @@
   padding-block: clamp(3rem, 7vw, 5.5rem);
   padding-bottom: calc(20.8vw + 2rem);
   /* clears the full 1440 x 300 artwork */
-  background: var(--light-bg);
+  background: linear-gradient(180deg, var(--light-bg) 0%, var(--background) 100%);
 }
 
 .heroGrid {
@@ -108,46 +180,159 @@
 }
 
 .copy {
+  display: grid;
+  justify-items: center;
   text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  padding: 0.4rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--secondary);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 100vmax;
+}
+
+.eyebrow svg {
+  color: var(--primary);
 }
 
 .perks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem 1.5rem;
+  gap: 0.6rem;
   margin: 0 0 2rem;
   padding: 0;
   list-style: none;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--foreground);
 }
 
 .perks li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--secondary);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 100vmax;
 }
 
 .perks svg {
   color: var(--primary);
 }
 
+/* ---------- Hero visual: rainbow above the breathing card ---------- */
+.heroVisual {
+  display: grid;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.rainbow {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: -2.5rem;
+  pointer-events: none;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: 0.75;
+  animation: draw 1.6s ease-out calc(var(--i) * 0.18s) backwards,
+    shimmer 4s ease-in-out calc(var(--i) * 0.4s) infinite alternate;
+}
+
+.arcs> :nth-child(1) {
+  --c: var(--secondary);
+  --i: 0;
+}
+
+.arcs> :nth-child(2) {
+  --c: var(--primary);
+  --i: 1;
+}
+
+.arcs> :nth-child(3) {
+  --c: var(--accent);
+  --i: 2;
+}
+
+.arcs> :nth-child(4) {
+  --c: var(--sun);
+  --i: 3;
+  opacity: 0.55;
+}
+
+.arcs> :nth-child(5) {
+  --c: var(--water);
+  --i: 4;
+}
+
+.arcs> :nth-child(6) {
+  --c: var(--water-deep);
+  --i: 5;
+}
+
+.sparkle {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+.nudgeA {
+  animation: nudge 6s ease-in-out infinite alternate;
+}
+
+.nudgeB {
+  animation: nudge 8s ease-in-out infinite alternate-reverse;
+}
+
+.loopA {
+  animation: loopA 14s ease-in-out infinite;
+}
+
+.loopB {
+  animation: loopB 16s ease-in-out -6s infinite;
+}
+
 /* ---------- Breathing orb ---------- */
 .orbWrap {
   display: grid;
   justify-items: center;
-  gap: 1.25rem;
-  padding-block: 1.5rem;
+  gap: 1rem;
+  padding: 2.25rem 1.5rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 2rem;
+  box-shadow: 0 24px 60px var(--primary-soft);
+  backdrop-filter: blur(6px);
 }
 
 .orb {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(11rem, 50vw, 16rem);
+  width: clamp(10rem, 45vw, 14rem);
   aspect-ratio: 1;
+  margin-block: 1.5rem;
   transition: scale 4s ease-in-out;
 }
 
@@ -159,7 +344,7 @@
   color: var(--secondary);
   background: radial-gradient(circle at 35% 30%, var(--foam), var(--water) 75%, var(--water-deep));
   border-radius: 50%;
-  box-shadow: 0 0 0 1rem var(--accent-soft), 0 24px 50px var(--primary-glow);
+  box-shadow: 0 0 0 0.9rem var(--accent-soft), 0 24px 50px var(--primary-glow);
 }
 
 .orbRing {
@@ -170,13 +355,21 @@
   animation: turn 40s linear infinite;
 }
 
+.orbHalo {
+  position: absolute;
+  inset: -3.2rem;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+
 .orbWrap[data-phase="idle"] .orb {
   animation: breatheIdle 5s ease-in-out infinite alternate;
 }
 
 .orbWrap[data-phase="0"] .orb,
 .orbWrap[data-phase="1"] .orb {
-  scale: 1.2;
+  scale: 1.18;
 }
 
 .orbWrap[data-phase="2"] .orb,
@@ -185,10 +378,28 @@
 }
 
 .phase {
-  margin: 0.5rem 0 0;
+  margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--secondary);
+}
+
+.dots {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dot {
+  width: 0.6rem;
+  aspect-ratio: 1;
+  background: var(--border);
+  border-radius: 50%;
+  transition: background-color 0.3s ease, scale 0.3s ease;
+}
+
+.dotOn {
+  scale: 1.4;
+  background: var(--primary);
 }
 
 .orbBtn {
@@ -204,7 +415,7 @@
   background: var(--secondary);
   border: 2px solid var(--secondary);
   border-radius: 100vmax;
-  transition: translate 0.25s, background 0.25s;
+  transition: translate 0.25s ease, background-color 0.25s ease;
 }
 
 .orbBtn:hover {
@@ -214,6 +425,25 @@
 }
 
 /* ---------- Background scenes (animated SVG, behind the content) ---------- */
+.pond,
+.sunrise {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  pointer-events: none;
+}
+
+.pond {
+  aspect-ratio: 1440 / 260;
+}
+
+.sunrise {
+  aspect-ratio: 1440 / 300;
+}
+
 .sunRing {
   fill: none;
   stroke: var(--accent);
@@ -224,16 +454,13 @@
 
 .sunGlow {
   fill: var(--sun-glow);
+  opacity: 0.6;
   animation: pulse 5s ease-in-out infinite alternate;
 }
 
 .sun {
   fill: var(--sun);
-}
-
-.edge {
-  fill: var(--background);
-  animation: flow 24s linear infinite;
+  opacity: 0.6;
 }
 
 .cloud {
@@ -245,23 +472,26 @@
 }
 
 .driftA {
-  animation: drift 14s ease-in-out infinite alternate;
+  animation: cloudDrift 14s ease-in-out infinite alternate;
 }
 
 .driftB {
-  animation: drift 18s ease-in-out infinite alternate-reverse;
+  animation: cloudDrift 18s ease-in-out infinite alternate-reverse;
 }
 
 .mountFar {
-  fill: color-mix(in srgb, var(--primary) 30%, var(--cloud));
+  fill: var(--primary);
+  opacity: 0.14;
 }
 
 .mountMid {
-  fill: color-mix(in srgb, var(--primary) 60%, var(--cloud));
+  fill: var(--primary);
+  opacity: 0.24;
 }
 
 .hill {
   fill: var(--primary);
+  opacity: 0.45;
 }
 
 .mist {
@@ -278,25 +508,26 @@
   animation: fly 16s linear infinite;
 }
 
-.bird[data-i="1"] {
+.birds> :nth-child(2) .bird {
   animation-delay: -4s;
 }
 
-.bird[data-i="2"] {
+.birds> :nth-child(3) .bird {
   animation-delay: -9s;
 }
 
-.pine {
-  fill: var(--secondary);
+.edge {
+  fill: var(--background);
+  animation: flow 24s linear infinite;
 }
 
+/* Same color as the mission background, so the scene ends seamlessly */
 .waveBack {
   fill: var(--water);
   opacity: 0.35;
   animation: flow 30s linear infinite;
 }
 
-/* Same color as the mission background, so the scene ends seamlessly */
 .waveFront {
   fill: var(--background);
   animation: flow 18s linear infinite reverse;
@@ -304,11 +535,6 @@
 
 .lotus {
   animation: bob 5s ease-in-out infinite alternate;
-}
-
-.lotus[data-i="1"] {
-  animation-duration: 6.5s;
-  animation-delay: -2s;
 }
 
 .pad {
@@ -325,8 +551,7 @@
   animation: wander 9s ease-in-out infinite alternate;
 }
 
-.firefly[data-i="1"],
-.firefly[data-i="3"] {
+.fireflies> :nth-child(even) .firefly {
   animation-duration: 12s;
   animation-delay: -4s;
 }
@@ -336,32 +561,193 @@
   animation: twinkle 3s ease-in-out infinite alternate;
 }
 
+/* Trees */
+.trees> :nth-child(odd) {
+  --sway-d: -2s;
+}
+
+.trees> :nth-child(3n) {
+  --sway-d: -4.5s;
+}
+
+.treeShadow {
+  fill: var(--foreground);
+  opacity: 0.15;
+}
+
+.trunk {
+  fill: var(--trunk);
+}
+
+.birchTrunk {
+  fill: var(--background);
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.birchMark {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.leavesDark {
+  fill: var(--secondary);
+}
+
+.leavesMid {
+  fill: var(--primary);
+}
+
+.leavesLight {
+  fill: var(--accent);
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 4s ease-in-out infinite alternate;
+}
+
+/* Foliage sways from its base; the middle layer moves against it so leaves seem to rustle. */
+.canopy,
+.rustle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 7s ease-in-out var(--sway-d, 0s) infinite alternate;
+}
+
+.rustle {
+  animation-duration: 4.5s;
+  animation-direction: alternate-reverse;
+}
+
+/* Butterflies hop from one lotus to the other and rest there */
+.hopRight {
+  animation: hopRight 30s ease-in-out -4s infinite;
+}
+
+.hopLeft {
+  animation: hopLeft 34s ease-in-out -17s infinite;
+}
+
+.wings {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: flap 0.35s ease-in-out infinite alternate;
+}
+
+.wing {
+  stroke: var(--secondary);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.wingGold {
+  fill: var(--accent);
+}
+
+.wingBlue {
+  fill: var(--water);
+}
+
+.butterflyBody {
+  fill: var(--secondary);
+}
+
+/* Leaves drifting behind a section */
+.drift {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.drift>* {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  opacity: 0.2;
+  animation: leafFall var(--t) linear var(--d) infinite;
+}
+
+.drift> :nth-child(1) {
+  --x: 8%;
+  --t: 22s;
+  --d: -4s;
+}
+
+.drift> :nth-child(2) {
+  --x: 27%;
+  --t: 28s;
+  --d: -15s;
+}
+
+.drift> :nth-child(3) {
+  --x: 52%;
+  --t: 24s;
+  --d: -9s;
+}
+
+.drift> :nth-child(4) {
+  --x: 73%;
+  --t: 30s;
+  --d: -21s;
+}
+
+.drift> :nth-child(5) {
+  --x: 91%;
+  --t: 26s;
+  --d: -12s;
+}
+
 /* ---------- What is Samachitta ---------- */
 .glanceGrid {
   display: grid;
   gap: 2.5rem;
-  align-items: start;
+  align-items: center;
 }
 
 .facts {
   display: grid;
-  gap: 1.25rem;
   margin: 0;
-  padding: 0.25rem 0 0.25rem 1.5rem;
-  border-left: 4px solid var(--accent);
+  padding: 0.5rem 1.5rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 40px var(--primary-soft);
 }
 
-.facts dt {
-  font-size: 1rem;
+.fact {
+  padding: 1rem 0;
+  border-bottom: 1px dashed var(--accent);
+}
+
+.fact:last-child {
+  border-bottom: 0;
+}
+
+.fact dt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--secondary);
 }
 
-.facts dd {
+.fact dt svg {
+  color: var(--primary);
+}
+
+.fact dd {
   margin: 0.2rem 0 0;
-  font-size: 1.1rem;
+  padding-left: 1.65rem;
+  font-size: 1.05rem;
   line-height: 1.5;
-  color: var(--foreground);
+  color: var(--text-light);
 }
 
 /* ---------- Offers ---------- */
@@ -371,20 +757,30 @@
 }
 
 .offer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   padding: clamp(1.75rem, 4vw, 2.75rem);
+  overflow: hidden;
   background: var(--background);
-  border: 2px solid var(--border);
-  border-radius: 0 3.5rem 0 3.5rem;
-  transition: translate 0.3s, border-color 0.3s;
+  border: 1px solid var(--border);
+  border-radius: 1.75rem;
+  box-shadow: 0 12px 30px var(--primary-soft);
+  transition: translate 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.offer:nth-child(2) {
-  border-radius: 3.5rem 0 3.5rem 0;
+.offer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
 }
 
 .offer:hover {
-  translate: 0 -5px;
+  translate: 0 -6px;
   border-color: var(--accent);
+  box-shadow: 0 22px 44px var(--primary-glow);
 }
 
 .offer h3 {
@@ -397,13 +793,13 @@
   margin: 0;
   font-size: 1.1rem;
   line-height: 1.7;
-  color: var(--foreground);
+  color: var(--text-light);
 }
 
 .offer ul {
   display: grid;
   gap: 0.7rem;
-  margin: 1.25rem 0 0;
+  margin: 1.25rem 0 1.75rem;
   padding: 0;
   list-style: none;
   font-size: 1.05rem;
@@ -420,6 +816,28 @@
   color: var(--primary);
 }
 
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  font-weight: 600;
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+.more svg {
+  transition: translate 0.25s ease;
+}
+
+.more:hover {
+  color: var(--primary);
+}
+
+.more:hover svg {
+  translate: 5px 0;
+}
+
 .badge {
   display: inline-grid;
   flex: none;
@@ -430,7 +848,7 @@
   background: var(--secondary);
   border-radius: 50%;
   box-shadow: 0 0 0 0.4rem var(--accent-soft);
-  transition: scale 0.3s, background 0.3s;
+  transition: scale 0.3s ease, background-color 0.3s ease;
 }
 
 .offer:hover .badge,
@@ -442,50 +860,150 @@
 /* ---------- Values ---------- */
 .valueGrid {
   display: grid;
-  gap: 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem;
 }
 
 .value {
-  padding-top: 1.25rem;
-  border-top: 4px solid var(--accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: 1.6rem;
+  background: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  transition: translate 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.value svg {
+.value:hover {
+  translate: 0 -4px;
+  border-color: var(--accent);
+  box-shadow: 0 16px 36px var(--primary-soft);
+}
+
+.valueIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  aspect-ratio: 1;
   color: var(--primary);
-  transition: rotate 0.4s, scale 0.4s;
+  background: var(--primary-soft);
+  border-radius: 50%;
+  transition: rotate 0.4s ease, scale 0.4s ease;
 }
 
-.value:hover svg {
+.value:hover .valueIcon {
   rotate: 12deg;
-  scale: 1.15;
+  scale: 1.1;
 }
 
 .value h3 {
-  margin: 0.85rem 0 0.5rem;
-  font-size: 1.3rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
   color: var(--secondary);
 }
 
 .value p {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.7;
-  color: var(--foreground);
+  color: var(--text-light);
+}
+
+/* The name gets a feature card with rippling rings */
+.feature {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  background: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.feature::before {
+  content: "";
+  position: absolute;
+  right: -4rem;
+  bottom: -4rem;
+  width: 14rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2rem var(--accent-soft), 0 0 0 4rem var(--primary-soft);
+  opacity: 0.6;
+  animation: pulse 6s ease-in-out infinite alternate;
+}
+
+.feature>* {
+  position: relative;
+}
+
+.feature:hover {
+  border-color: var(--accent);
+}
+
+.feature .valueIcon {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.feature h3 {
+  margin-top: 0.75rem;
+  font-size: 1.6rem;
+  color: var(--background);
+}
+
+.feature p {
+  color: var(--border);
+}
+
+.feature .equation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.equation span {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+  color: var(--background);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 100vmax;
+}
+
+.equation em {
+  margin-right: 0.35rem;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 /* ---------- Journey ---------- */
 .steps {
   position: relative;
   display: grid;
-  gap: 2.5rem 1.5rem;
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .step {
+  padding: 1.75rem 1.25rem;
   text-align: center;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 28px var(--primary-soft);
+  backdrop-filter: blur(6px);
+  transition: translate 0.3s ease, border-color 0.3s ease;
+}
+
+.step:hover {
+  translate: 0 -5px;
+  border-color: var(--accent);
 }
 
 .step h3 {
@@ -496,9 +1014,9 @@
 
 .step p {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.7;
-  color: var(--foreground);
+  color: var(--text-light);
 }
 
 .stepBadge {
@@ -512,7 +1030,7 @@
   border: 2px solid var(--accent);
   border-radius: 50%;
   box-shadow: 0 0 0 0.5rem var(--primary-soft);
-  transition: background 0.3s, color 0.3s, scale 0.3s;
+  transition: background-color 0.3s ease, color 0.3s ease, scale 0.3s ease;
 }
 
 .step:hover .stepBadge {
@@ -539,15 +1057,25 @@
 /* ---------- Audience ---------- */
 .audList {
   display: grid;
-  gap: 0 3rem;
+  gap: 1.25rem;
 }
 
 .aud {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  padding: 1.5rem 0;
-  border-bottom: 1px dashed var(--accent);
+  padding: 1.5rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 1.25rem;
+  transition: translate 0.3s ease, box-shadow 0.3s ease, border-left-color 0.3s ease;
+}
+
+.aud:hover {
+  translate: 0 -4px;
+  border-left-color: var(--primary);
+  box-shadow: 0 16px 36px var(--primary-soft);
 }
 
 .aud h3 {
@@ -558,9 +1086,9 @@
 
 .aud p {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.65;
-  color: var(--foreground);
+  color: var(--text-light);
 }
 
 /* ---------- FAQ ---------- */
@@ -570,6 +1098,12 @@
   align-items: start;
 }
 
+.faqIntro {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
 .faqList {
   display: grid;
   gap: 0.9rem;
@@ -577,14 +1111,18 @@
 
 .faqItem {
   background: var(--background);
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 1.25rem;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .faqItem:hover,
 .faqItem[open] {
   border-color: var(--accent);
+}
+
+.faqItem[open] {
+  box-shadow: 0 12px 28px var(--primary-soft);
 }
 
 .faqItem summary {
@@ -604,7 +1142,7 @@
 
 .faqItem h3 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -612,7 +1150,7 @@
 .chev {
   flex: none;
   color: var(--primary);
-  transition: rotate 0.3s;
+  transition: rotate 0.3s ease;
 }
 
 .faqItem[open] .chev {
@@ -622,82 +1160,27 @@
 .faqItem p {
   margin: 0;
   padding: 0 1.4rem 1.25rem;
-  font-size: 1.05rem;
+  font-size: 1.03rem;
   line-height: 1.75;
-  color: var(--foreground);
+  color: var(--text-light);
 }
 
 /* ---------- Mission + background pond ---------- */
 .mission {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
+  background: var(--background);
   padding-bottom: calc(18.1vw + 3rem);
   /* clears the full 1440 x 260 artwork */
-  background: var(--background);
-}
-
-/* Full width, height follows the artwork ratio, so nothing is ever cropped */
-.pond,
-.sunrise {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-  pointer-events: none;
-}
-
-.pond {
-  aspect-ratio: 1440 / 260;
-}
-
-.sunrise {
-  aspect-ratio: 1440 / 300;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.solid,
-.outline {
-  padding: 0.75rem 1.6rem;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid var(--secondary);
-  border-radius: 100vmax;
-  transition: translate 0.25s, box-shadow 0.25s;
-}
-
-.solid:hover,
-.outline:hover {
-  translate: 0 -3px;
-  box-shadow: 0 10px 24px var(--primary-glow);
-}
-
-.solid {
-  color: var(--background);
-  background: var(--secondary);
-}
-
-.outline {
-  color: var(--secondary);
-  background: var(--background);
 }
 
 /* ---------- Breakpoints: tablet, laptop, desktop ---------- */
 @media (min-width: 560px) {
-  .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .btn {
+    width: auto;
   }
 
-  .button {
-    width: auto;
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -708,11 +1191,19 @@
   }
 
   .offer {
-    border-radius: 0 6rem 0 6rem;
+    border-radius: 0 3.5rem 0 3.5rem;
   }
 
   .offer:nth-child(2) {
-    border-radius: 6rem 0 6rem 0;
+    border-radius: 3.5rem 0 3.5rem 0;
+  }
+
+  .valueGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature {
+    grid-row: 1 / 4;
   }
 
   .audList {
@@ -726,6 +1217,7 @@
   }
 
   .copy {
+    justify-items: start;
     text-align: left;
   }
 
@@ -733,7 +1225,8 @@
     margin-inline: 0;
   }
 
-  .perks {
+  .copy .perks,
+  .copy .actions {
     justify-content: flex-start;
   }
 
@@ -747,6 +1240,11 @@
     gap: 4rem;
   }
 
+  .faqIntro {
+    position: sticky;
+    top: 6rem;
+  }
+
   .steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -755,11 +1253,17 @@
   .steps::before {
     content: "";
     position: absolute;
-    top: 2.25rem;
+    top: 3.5rem;
     right: 12.5%;
     left: 12.5%;
     z-index: -1;
     border-top: 2px dashed var(--accent);
+  }
+}
+
+@media (max-width: 559px) {
+  .drift> :nth-child(n + 4) {
+    display: none;
   }
 }
 
@@ -770,7 +1274,7 @@
   }
 }
 
-@keyframes drift {
+@keyframes cloudDrift {
   to {
     translate: 40px 0;
   }
@@ -853,6 +1357,168 @@
   50% {
     opacity: 0.9;
     scale: 1.3;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes nudge {
+  to {
+    translate: 10px 0;
+  }
+}
+
+@keyframes loopA {
+
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  25% {
+    translate: 30px -24px;
+    rotate: 12deg;
+  }
+
+  50% {
+    translate: 60px 6px;
+    rotate: -10deg;
+  }
+
+  75% {
+    translate: 25px 22px;
+    rotate: 8deg;
+  }
+}
+
+@keyframes loopB {
+
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  25% {
+    translate: -28px 20px;
+    rotate: -12deg;
+  }
+
+  50% {
+    translate: -58px -8px;
+    rotate: 10deg;
+  }
+
+  75% {
+    translate: -24px -24px;
+    rotate: -8deg;
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: -1.4deg;
+  }
+
+  to {
+    rotate: 1.4deg;
+  }
+}
+
+@keyframes flap {
+  to {
+    scale: 0.25 1;
+  }
+}
+
+/* Fly to the next lotus, rest there for a while, then fly back */
+@keyframes hopRight {
+
+  0%,
+  10%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  30% {
+    translate: 110px -40px;
+    rotate: 10deg;
+  }
+
+  50% {
+    translate: 250px -20px;
+    rotate: -8deg;
+  }
+
+  62%,
+  78% {
+    translate: 370px 8px;
+    rotate: 0deg;
+  }
+
+  90% {
+    translate: 180px -30px;
+    rotate: -10deg;
+  }
+}
+
+@keyframes hopLeft {
+
+  0%,
+  10%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  30% {
+    translate: -110px -36px;
+    rotate: -10deg;
+  }
+
+  50% {
+    translate: -240px -18px;
+    rotate: 8deg;
+  }
+
+  62%,
+  78% {
+    translate: -350px 12px;
+    rotate: 0deg;
+  }
+
+  90% {
+    translate: -170px -28px;
+    rotate: 10deg;
+  }
+}
+
+@keyframes leafFall {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  50% {
+    translate: 30px 50vh;
+    rotate: 120deg;
+  }
+
+  100% {
+    translate: -20px 100vh;
+    rotate: 240deg;
   }
 }
 
