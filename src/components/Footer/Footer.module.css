@@ -168,16 +168,18 @@
 }
 
 .disclaimer {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.6;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--foreground);
+  line-height: 1.65;
   text-align: center;
 }
 
 .bottomBar {
-  padding: 1rem 0;
-  font-size: 0.85rem;
-  color: var(--text-light);
+  padding: 1.1rem 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--foreground);
 }
 
 .bottomInner {
