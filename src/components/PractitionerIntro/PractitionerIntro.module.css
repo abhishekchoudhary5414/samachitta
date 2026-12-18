@@ -1,14 +1,207 @@
-/* All colors come from the global.css variables. */
+/* All colors come from the global.css variables (derived tones use color-mix on those variables). */
 
 /* ---------- Section ---------- */
-.section {
+/* [data-focus] raises specificity so the global .section padding never leaves a gap under the landscape */
+.section[data-focus] {
+  --ground: color-mix(in srgb, var(--primary) 50%, var(--background));
+  --ground-front: color-mix(in srgb, var(--secondary) 70%, var(--background));
+  --deer: color-mix(in srgb, var(--accent) 40%, var(--trunk));
+  --hair: color-mix(in srgb, var(--trunk) 55%, #1c1410);
+  --leaf-dark: color-mix(in srgb, var(--secondary) 80%, var(--foreground));
+  --leaf-mid: var(--primary);
+  --leaf-light: color-mix(in srgb, var(--primary) 65%, var(--accent));
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  padding-bottom: 0;
   background:
     radial-gradient(circle at 95% 0%, var(--accent-soft), transparent 40%),
     radial-gradient(circle at 0% 55%, var(--primary-soft), transparent 45%),
     linear-gradient(180deg, var(--background), var(--light-bg));
+}
+
+/* ---------- Shared SVG parts ---------- */
+.cloud {
+  fill: var(--cloud);
+}
+
+.fish,
+.tail {
+  stroke: var(--foreground);
+  stroke-opacity: 0.18;
+  stroke-width: 0.8;
+}
+
+.toneGold {
+  fill: var(--accent);
+}
+
+.toneGreen {
+  fill: var(--primary);
+}
+
+.toneFoam {
+  fill: var(--foam);
+}
+
+.eye {
+  fill: var(--foreground);
+}
+
+.mountainFar {
+  fill: var(--secondary);
+  opacity: 0.16;
+}
+
+.mountainNear {
+  fill: var(--primary);
+  opacity: 0.3;
+}
+
+.snow {
+  fill: var(--foam);
+}
+
+/* Distant woodland: one soft, rounded silhouette */
+.treeline {
+  fill: var(--leaf-dark);
+  opacity: 0.5;
+}
+
+.lake {
+  fill: var(--water);
+  opacity: 0.6;
+}
+
+.lakeDeep {
+  fill: var(--water-deep);
+  opacity: 0.3;
+}
+
+.glints {
+  opacity: 0.55;
+  transition: opacity 1s ease;
+}
+
+.glint {
+  stroke: var(--sun);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glint 3.5s ease-in-out infinite alternate;
+}
+
+.glints> :nth-child(2) {
+  animation-delay: -1s;
+}
+
+.glints> :nth-child(3) {
+  animation-delay: -2s;
+}
+
+.ripples {
+  opacity: 0.4;
+  transition: opacity 1s ease;
+}
+
+.ripples ellipse {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 6s ease-out infinite;
+}
+
+.ripples ellipse:nth-child(2) {
+  animation-delay: 2s;
+}
+
+.ripples ellipse:nth-child(3) {
+  animation-delay: 4s;
+}
+
+.leap {
+  opacity: 0;
+  animation: leap 9s ease-in-out infinite;
+}
+
+/* Lotus */
+.pad {
+  fill: var(--primary);
+  opacity: 0.85;
+}
+
+.petals {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  scale: 0.75 0.82;
+  transition: scale 1.2s ease;
+}
+
+.petal {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--background));
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.lotusCore {
+  fill: var(--sun);
+}
+
+/* ---------- Trees ---------- */
+.trunk {
+  fill: var(--trunk);
+}
+
+.birchTrunk {
+  fill: var(--foam);
+  stroke: var(--trunk);
+  stroke-opacity: 0.25;
+  stroke-width: 1;
+}
+
+.birchMarks {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-opacity: 0.55;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.birchBranch {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.leafDark {
+  fill: var(--leaf-dark);
+}
+
+.leafMid {
+  fill: var(--leaf-mid);
+}
+
+.leafLight {
+  fill: var(--leaf-light);
+}
+
+.canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+
+.trees> :nth-child(2n) .canopy {
+  animation-duration: 8s;
+  animation-delay: -2s;
+}
+
+.trees> :nth-child(3n) .canopy {
+  animation-delay: -4s;
 }
 
 /* ---------- Background: sky ---------- */
@@ -18,12 +211,16 @@
   left: 0;
   z-index: -1;
   width: 100%;
-  height: clamp(14rem, 30vw, 26rem);
+  height: auto;
   pointer-events: none;
 }
 
-.cloud {
-  fill: var(--cloud);
+.skySun {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 1s ease, opacity 1s ease;
+  animation: pulse 7s ease-in-out infinite alternate;
 }
 
 .skyCloud {
@@ -54,84 +251,219 @@
   animation-delay: 1.8s;
 }
 
-.leaf {
-  fill: var(--primary);
-  opacity: 0;
-  animation: fall 16s ease-in-out infinite;
-}
-
-.leaves> :nth-child(2) .leaf {
-  animation-delay: -6s;
-  animation-duration: 19s;
-}
-
-.leaves> :nth-child(3) .leaf {
-  animation-delay: -11s;
-  animation-duration: 21s;
-}
-
-/* ---------- Bottom: forest ---------- */
-.spacer {
-  height: clamp(4rem, 12vw, 9rem);
-}
-
-.forest {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+/* ---------- Background: landscape ---------- */
+/* Sized by its viewBox: always full width, never cropped, and it sits below the content in the flow. */
+.landscape {
+  position: relative;
   z-index: 0;
+  display: block;
   width: 100%;
-  height: clamp(7rem, 16vw, 13rem);
+  height: auto;
+  margin-top: clamp(1rem, 3vw, 2.5rem);
   pointer-events: none;
 }
 
-.ridge {
-  fill: var(--primary);
-  opacity: 0.14;
-}
-
-.pineFar {
-  fill: var(--primary);
-  opacity: 0.3;
-}
-
-.pineNear {
-  fill: var(--secondary);
-  opacity: 0.6;
-}
-
 .ground {
+  fill: var(--ground);
+}
+
+.groundFront {
+  fill: var(--ground-front);
+}
+
+.reedStem {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.reedTop {
+  fill: var(--trunk);
+}
+
+.reed {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+
+.reeds> :nth-child(2n) .reed {
+  animation-delay: -1.5s;
+}
+
+.tuft {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+
+.tufts> :nth-child(2n) .tuft {
+  animation-delay: -2s;
+}
+
+.flower {
+  fill: var(--accent);
+  stroke: var(--trunk);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+
+/* Lake swimmers: each lane sets how far it travels */
+.swimmer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: swim 40s ease-in-out infinite;
+}
+
+.laneFish {
+  --range: 90px;
+}
+
+.laneSchool {
+  --range: 120px;
+  animation-duration: 52s;
+  animation-delay: -18s;
+}
+
+.laneTurtle {
+  --range: 130px;
+  animation-duration: 80s;
+  animation-delay: -30s;
+}
+
+.fishWrap {
+  animation: bob 3.2s ease-in-out infinite alternate;
+}
+
+.tail {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: wag 0.7s ease-in-out infinite alternate;
+}
+
+.turtle {
+  animation: bob 6s ease-in-out infinite alternate;
+}
+
+.shell {
   fill: var(--secondary);
-  opacity: 0.7;
 }
 
-.mist {
+.scutes {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.turtleLimb {
+  fill: var(--primary);
+}
+
+.flipperFront,
+.flipperBack {
+  fill: var(--primary);
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  animation: flap 2.4s ease-in-out infinite alternate;
+}
+
+.flipperBack {
+  animation-delay: -1.2s;
+}
+
+/* Deer and fawn */
+.legs {
+  fill: none;
+  stroke: color-mix(in srgb, var(--deer) 70%, var(--foreground));
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.hide {
+  fill: var(--deer);
+}
+
+.rumpPatch {
+  fill: var(--foam);
+}
+
+.spot {
+  fill: var(--foam);
+  opacity: 0.8;
+}
+
+.antler {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.grazeHead {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: graze 10s ease-in-out infinite;
+}
+
+.fawn .grazeHead {
+  animation-delay: -5s;
+}
+
+/* Rabbit */
+.fur {
   fill: var(--cloud);
-  opacity: 0.55;
-  animation: drift 50s ease-in-out infinite alternate;
+  stroke: var(--rock);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
 }
 
-.mist:nth-of-type(2) {
-  animation-direction: alternate-reverse;
+.hopper {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hop 10s ease-in-out infinite;
 }
 
-.firefly {
-  animation: wander 9s ease-in-out infinite alternate;
+/* Butterflies and fireflies */
+.meander {
+  animation: meander 14s ease-in-out infinite alternate;
 }
 
-.fireflyGlow {
-  fill: var(--sun-glow);
+.wings ellipse {
+  fill: var(--accent);
+  stroke: var(--trunk);
+  stroke-opacity: 0.3;
+}
+
+.wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flutter 0.3s ease-in-out infinite alternate;
+}
+
+.fireflies {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.fireflies circle {
+  fill: var(--sun);
+  filter: drop-shadow(0 0 4px var(--sun));
   animation: twinkle 3s ease-in-out infinite alternate;
 }
 
-.fireflyCore {
-  fill: var(--sun);
+.fireflies circle:nth-child(2n) {
+  animation-duration: 4s;
+  animation-delay: -1.5s;
 }
 
-.fireflies> :nth-child(2n) .firefly {
-  animation-duration: 12s;
-  animation-delay: -4s;
+.fireflies circle:nth-child(3n) {
+  animation-delay: -2.5s;
 }
 
 /* ---------- Layout ---------- */
@@ -183,18 +515,19 @@
   border-radius: var(--arch-radius);
   background: linear-gradient(180deg, var(--accent-soft), var(--light-bg) 70%);
   box-shadow: var(--shadow-md);
-  transition: translate var(--transition-smooth), box-shadow var(--transition-smooth), background 1s ease;
+  transition: translate var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
 /* The sky tint follows the chosen focus */
-.portrait[data-focus="clarity"] .archClip {
+.section[data-focus="clarity"] .archClip {
   background: linear-gradient(180deg, var(--sun-glow), var(--light-bg) 70%);
 }
 
-.portrait[data-focus="intention"] .archClip {
+.section[data-focus="intention"] .archClip {
   background: linear-gradient(180deg, var(--primary-glow), var(--accent-soft) 45%, var(--light-bg) 80%);
 }
 
+/* The portrait viewBox is 4:5 like its frame, so nothing is cropped */
 .scene {
   position: absolute;
   inset: 0;
@@ -227,7 +560,6 @@
   border-radius: var(--radius-full);
   background-color: var(--primary-soft);
   color: var(--primary);
-  box-shadow: 0 0 0 0 var(--primary-glow);
   animation: breatheRing 8s ease-in-out infinite;
 }
 
@@ -275,7 +607,7 @@
   color: var(--secondary);
 }
 
-/* ---------- Scene elements ---------- */
+/* ---------- Portrait scene ---------- */
 .sun {
   transition: translate 1s ease;
 }
@@ -289,7 +621,7 @@
 
 .sunCore {
   fill: var(--sun);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .rays {
@@ -314,43 +646,6 @@
   opacity: 0.85;
 }
 
-.hillFar {
-  fill: var(--primary);
-  opacity: 0.18;
-}
-
-.hillNear {
-  fill: var(--primary);
-  opacity: 0.3;
-}
-
-.water {
-  fill: var(--water);
-  opacity: 0.4;
-}
-
-.ripples {
-  opacity: 0.45;
-  transition: opacity 1s ease;
-}
-
-.ripples ellipse {
-  fill: none;
-  stroke: var(--foam);
-  stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ripple 6s ease-out infinite;
-}
-
-.ripples ellipse:nth-child(2) {
-  animation-delay: 2s;
-}
-
-.ripples ellipse:nth-child(3) {
-  animation-delay: 4s;
-}
-
 .aura {
   fill: var(--accent-soft);
   transform-box: fill-box;
@@ -372,7 +667,7 @@
   animation: breathe 5s ease-in-out infinite alternate;
 }
 
-.legs {
+.legsSeated {
   fill: var(--secondary);
 }
 
@@ -389,6 +684,18 @@
 
 .skin {
   fill: var(--skin);
+}
+
+/* Hair: back mass, fringe and the two strands that frame the face */
+.hair {
+  fill: var(--hair);
+}
+
+.strand {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 
 .sparks {
@@ -413,47 +720,35 @@
   animation-delay: 4.5s;
 }
 
-.pad {
-  fill: var(--primary);
-  opacity: 0.85;
-}
-
-.petals {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  scale: 0.75 0.82;
-  transition: scale 1.2s ease;
-}
-
-.petal {
-  fill: color-mix(in srgb, var(--accent) 45%, var(--background));
-  stroke: var(--accent);
-  stroke-width: 1.4;
-}
-
-.lotusCore {
-  fill: var(--sun);
-}
-
-/* Each focus changes the scene */
-.portrait[data-focus="stillness"] .ripples {
+/* ---------- Each focus changes the whole section ---------- */
+.section[data-focus="stillness"] .ripples {
   opacity: 1;
 }
 
-.portrait[data-focus="clarity"] .sun {
+.section[data-focus="clarity"] .sun {
   translate: 0 -22px;
 }
 
-.portrait[data-focus="clarity"] .rays {
+.section[data-focus="clarity"] .rays,
+.section[data-focus="clarity"] .glints {
   opacity: 1;
 }
 
-.portrait[data-focus="intention"] .sparks {
+.section[data-focus="clarity"] .skySun {
+  scale: 1.35;
+}
+
+.section[data-focus="intention"] .sparks,
+.section[data-focus="intention"] .fireflies {
   opacity: 1;
 }
 
-.portrait[data-focus="intention"] .petals {
+.section[data-focus="intention"] .petals {
   scale: 1;
+}
+
+.section[data-focus="intention"] .canopy {
+  animation-duration: 3.5s;
 }
 
 /* ---------- Content ---------- */
@@ -508,7 +803,6 @@
   outline-offset: 3px;
 }
 
-/* Focus description */
 .blurb {
   max-width: 56ch;
   min-height: 3.4em;
@@ -594,27 +888,180 @@
   }
 }
 
-@keyframes fall {
+/* Swim to one end, turn around, swim back */
+@keyframes swim {
   0% {
-    opacity: 0;
-    translate: 0 0;
-    rotate: 0deg;
+    translate: calc(var(--range) * -1) 0;
+    scale: 1 1;
   }
 
-  10%,
-  80% {
-    opacity: 0.45;
+  48% {
+    translate: var(--range) 0;
+    scale: 1 1;
   }
 
   50% {
-    translate: 60px 200px;
-    rotate: 140deg;
+    translate: var(--range) 0;
+    scale: -1 1;
+  }
+
+  98% {
+    translate: calc(var(--range) * -1) 0;
+    scale: -1 1;
+  }
+
+  100% {
+    translate: calc(var(--range) * -1) 0;
+    scale: 1 1;
+  }
+}
+
+@keyframes bob {
+  to {
+    translate: 0 8px;
+  }
+}
+
+@keyframes wag {
+  to {
+    rotate: 24deg;
+  }
+}
+
+@keyframes flap {
+  to {
+    rotate: 22deg;
+  }
+}
+
+@keyframes sway {
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes graze {
+
+  0%,
+  30%,
+  90%,
+  100% {
+    rotate: 0deg;
+  }
+
+  45%,
+  75% {
+    rotate: 28deg;
+  }
+}
+
+/* Hop right, turn, hop back */
+@keyframes hop {
+  0% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+
+  8% {
+    translate: 10px -14px;
+  }
+
+  16% {
+    translate: 20px 0;
+  }
+
+  24% {
+    translate: 30px -14px;
+  }
+
+  32%,
+  50% {
+    translate: 40px 0;
+    scale: 1 1;
+  }
+
+  50.01% {
+    scale: -1 1;
+  }
+
+  58% {
+    translate: 30px -14px;
+  }
+
+  66% {
+    translate: 20px 0;
+  }
+
+  74% {
+    translate: 10px -14px;
+  }
+
+  82%,
+  100% {
+    translate: 0 0;
+    scale: -1 1;
+  }
+}
+
+@keyframes meander {
+  to {
+    translate: 70px -36px;
+  }
+}
+
+@keyframes flutter {
+  to {
+    scale: 0.3 1;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+    translate: 0 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 10px -14px;
+  }
+}
+
+@keyframes glint {
+  to {
+    scale: 0.6 1;
+    opacity: 0.5;
+  }
+}
+
+@keyframes leap {
+
+  0%,
+  70% {
+    opacity: 0;
+    translate: 0 14px;
+    rotate: -50deg;
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  85% {
+    translate: 26px -34px;
+    rotate: 0deg;
+  }
+
+  95% {
+    opacity: 1;
+    translate: 52px 14px;
+    rotate: 50deg;
   }
 
   100% {
     opacity: 0;
-    translate: -30px 400px;
-    rotate: 300deg;
+    translate: 56px 18px;
+    rotate: 55deg;
   }
 }
 
@@ -648,39 +1095,15 @@
   }
 }
 
-@keyframes wander {
-  from {
-    translate: -24px 8px;
-  }
-
-  to {
-    translate: 30px -22px;
-  }
-}
-
-@keyframes twinkle {
-  from {
-    opacity: 0.2;
-    scale: 0.7;
-  }
-
-  to {
-    opacity: 1;
-    scale: 1.3;
-  }
-}
-
 @keyframes breatheRing {
 
   0%,
   100% {
     scale: 1;
-    box-shadow: 0 0 0 0 var(--primary-glow);
   }
 
   50% {
     scale: 1.18;
-    box-shadow: 0 0 0 0.5rem transparent;
   }
 }
 
@@ -763,8 +1186,7 @@
     transition: none !important;
   }
 
-  .bird,
-  .leaf {
+  .bird {
     opacity: 0.4;
   }
 
