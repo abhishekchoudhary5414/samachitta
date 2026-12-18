@@ -496,7 +496,10 @@
     left: 0;
     z-index: 35;
     width: min(86vw, 20rem);
-    height: auto;
+    height: calc(100dvh - var(--bar-h));
+    max-height: calc(100vh - var(--bar-h));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding-top: 1rem;
     transform: translateX(-100%);
     visibility: hidden;
