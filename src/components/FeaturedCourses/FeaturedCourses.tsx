@@ -1,26 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Flower2, Leaf, Sparkles, Sprout } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Flower2,
+  Headphones,
+  Leaf,
+  PenLine,
+  Sparkles,
+  Sprout,
+  Video,
+} from "lucide-react";
 import { getAllCategories, getPublishedCourses } from "@/lib/course-utils";
 import styles from "./FeaturedCourses.module.css";
 
 const CARD_ICONS = [Sprout, Flower2, Sparkles];
-const LEAF_COUNT = 6;
-const FIREFLY_COUNT = 7;
 
-const spread = (count: number) => Array.from({ length: count }, (_, i) => (360 / count) * i);
+const FEATURES = [
+  { Icon: Video, label: "Self-paced video lessons" },
+  { Icon: Headphones, label: "Guided meditation audio" },
+  { Icon: PenLine, label: "Practical daily exercises" },
+];
+
+const COUNTS = { leaves: 6, orbs: 6 };
+
+/* Grass tufts: [x, y, scale] */
+const GRASS: [number, number, number][] = [
+  [30, 358, 1.2], [140, 360, 1], [310, 358, 1.3], [470, 360, 1], [560, 358, 1.2],
+  [790, 360, 1.3], [1240, 360, 1.2], [1340, 358, 1], [1410, 360, 1.3],
+];
+
+/* Wildflowers: [x, y, stem height, bloom style] */
+const FLOWERS: [number, number, number, "gold" | "pale"][] = [
+  [90, 352, 34, "gold"], [230, 354, 28, "pale"], [420, 356, 32, "gold"],
+  [640, 354, 26, "pale"], [780, 352, 30, "gold"], [1260, 354, 34, "pale"], [1370, 352, 38, "gold"],
+];
 
 /* ---------- Sky ---------- */
 
 function Sun() {
   return (
-    <svg className={styles.sun} viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-      <circle className={styles.sunGlow} r="92" />
-      <g className={styles.sunRays}>
-        {spread(12).map((a) => (
-          <line key={a} x1="0" y1="-66" x2="0" y2="-82" transform={`rotate(${a})`} />
-        ))}
-      </g>
+    <svg className={styles.sun} viewBox="-100 -100 200 200" focusable="false">
+      <circle className={styles.sunHalo} r="96" />
+      <circle className={styles.sunRing} r="70" />
       <circle className={styles.sunCore} r="44" />
     </svg>
   );
@@ -28,39 +50,77 @@ function Sun() {
 
 function Cloud({ className }: { className: string }) {
   return (
-    <svg className={`${styles.cloud} ${className}`} viewBox="0 0 200 80" aria-hidden="true" focusable="false">
-      <ellipse className={styles.cloudShade} cx="100" cy="68" rx="78" ry="9" />
-      <circle cx="62" cy="48" r="24" />
-      <circle cx="100" cy="36" r="30" />
-      <circle cx="140" cy="48" r="24" />
-      <rect x="62" y="48" width="78" height="24" rx="12" />
+    <svg className={`${styles.cloud} ${className}`} viewBox="0 0 220 90" focusable="false">
+      <path d="M36 72C14 72 8 48 30 44C30 22 64 16 78 36C92 14 132 18 138 42C168 34 194 52 182 72Z" />
     </svg>
   );
 }
 
-function Mandala() {
+function Birds({ className }: { className: string }) {
   return (
-    <svg className={styles.mandala} viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">
-      {[52, 108, 190].map((r) => (
-        <circle key={r} r={r} />
-      ))}
-      {spread(12).map((a) => (
-        <path key={a} transform={`rotate(${a})`} d="M0-52C26-78 20-104 0-128C-20-104-26-78 0-52Z" />
-      ))}
+    <svg className={`${styles.birds} ${className}`} viewBox="0 0 90 40" focusable="false">
+      <path className={styles.wing} d="M2 14Q10 4 18 12Q26 4 34 14" />
+      <path className={styles.wing} d="M42 28Q50 18 58 26Q66 18 74 28" />
+      <path className={styles.wing} d="M56 8Q62 2 68 7Q74 2 80 8" />
     </svg>
   );
 }
 
-/* ---------- Meadow (bottom scene) ---------- */
-
-function Tree({ x }: { x: number }) {
+function Butterfly({ className }: { className: string }) {
   return (
-    <g transform={`translate(${x} 0)`}>
-      <rect className={styles.trunk} x="-6" y="196" width="12" height="78" rx="5" />
+    <svg className={`${styles.butterfly} ${className}`} viewBox="0 0 24 20" focusable="false">
+      <g className={styles.flap}>
+        <path className={styles.wingLeft} d="M12 10C6 0 0 2 2 9C3 14 9 14 12 10Z" />
+        <path className={styles.wingRight} d="M12 10C18 0 24 2 22 9C21 14 15 14 12 10Z" />
+      </g>
+      <path className={styles.body} d="M12 6V15" />
+    </svg>
+  );
+}
+
+/* ---------- Meadow pieces ---------- */
+
+function Tree({ x, y, scale }: { x: number; y: number; scale: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path
+        className={styles.trunk}
+        d="M-11 0C-9-30-14-58-28-84C-12-72-3-58 0-44C3-60 12-76 30-90C20-64 15-32 12 0Z"
+      />
       <g className={styles.canopy}>
-        <circle className={styles.foliageDark} cx="-30" cy="208" r="30" />
-        <circle className={styles.foliageDark} cx="30" cy="208" r="30" />
-        <circle className={styles.foliageLight} cx="0" cy="184" r="40" />
+        <circle className={styles.leafDark} cx="-52" cy="-112" r="44" />
+        <circle className={styles.leafDark} cx="52" cy="-112" r="44" />
+        <circle className={styles.leafDark} cx="0" cy="-146" r="54" />
+        <circle className={styles.leafMid} cx="-64" cy="-138" r="32" />
+        <circle className={styles.leafMid} cx="62" cy="-136" r="34" />
+        <circle className={styles.leafMid} cx="0" cy="-184" r="38" />
+        <circle className={styles.leafLight} cx="-22" cy="-168" r="24" />
+        <circle className={styles.leafLight} cx="32" cy="-158" r="20" />
+      </g>
+    </g>
+  );
+}
+
+function Grass({ x, y, scale }: { x: number; y: number; scale: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g className={styles.blades}>
+        <path d="M0 0C-2-14-8-24-16-32C-6-24-2-12 3 0Z" />
+        <path d="M0 0C0-18 4-32 13-42C8-28 8-12 7 0Z" />
+        <path d="M0 0C-5-10-13-14-22-16C-11-10-5-6 0 0Z" />
+        <path d="M0 0C4-8 12-12 20-12C12-6 6-4 3 0Z" />
+      </g>
+    </g>
+  );
+}
+
+function Wildflower({ x, y, height, tone }: { x: number; y: number; height: number; tone: "gold" | "pale" }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.stemSway}>
+        <line className={styles.stem} x1="0" y1="0" x2="0" y2={-height} />
+        <circle className={tone === "gold" ? styles.bloomGold : styles.bloomPale} cy={-height} r="6" />
+        <circle className={styles.bloomHeart} cy={-height} r="2.4" />
       </g>
     </g>
   );
@@ -70,10 +130,10 @@ function Lotus({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className={styles.lotus}>
-        <path d="M0 0C-16-8-16-24 0-34C16-24 16-8 0 0Z" transform="rotate(-42)" />
-        <path d="M0 0C-16-8-16-24 0-34C16-24 16-8 0 0Z" transform="rotate(42)" />
+        <path d="M0 0C-16-8-16-24 0-34C16-24 16-8 0 0Z" transform="rotate(-44)" />
+        <path d="M0 0C-16-8-16-24 0-34C16-24 16-8 0 0Z" transform="rotate(44)" />
         <path d="M0 0C-16-8-16-24 0-34C16-24 16-8 0 0Z" />
-        <circle className={styles.lotusHeart} cy="-6" r="4" />
+        <circle className={styles.lotusHeart} cy="-8" r="4" />
       </g>
     </g>
   );
@@ -81,40 +141,69 @@ function Lotus({ x, y }: { x: number; y: number }) {
 
 function Meadow() {
   return (
-    <svg className={styles.meadow} viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <path className={styles.hillFar} d="M0 220C180 150 360 150 540 200S900 250 1100 180S1360 150 1440 190V320H0Z" />
-      <path className={styles.hillNear} d="M0 272C220 222 420 244 620 264S1000 272 1200 236S1400 232 1440 252V320H0Z" />
+    <svg className={styles.meadow} viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" focusable="false">
+      {/* distant hills with faded trees */}
+      <path
+        className={styles.hillFar}
+        d="M0 232C180 192 360 202 560 228S960 252 1180 208S1380 192 1440 202V360H0Z"
+      />
+      <g className={styles.distant}>
+        <Tree x={90} y={226} scale={0.4} />
+        <Tree x={170} y={220} scale={0.32} />
+        <Tree x={1290} y={206} scale={0.4} />
+        <Tree x={1380} y={204} scale={0.34} />
+      </g>
 
-      <Tree x={190} />
-      <Tree x={1250} />
+      <path className={styles.hillMid} d="M0 272C220 238 440 252 680 272S1100 282 1440 252V360H0Z" />
+      <path className={styles.hillNear} d="M0 314C260 292 480 312 700 324S1160 320 1440 298V360H0Z" />
 
-      <ellipse className={styles.pond} cx="720" cy="296" rx="330" ry="22" />
-      <ellipse className={styles.ripple} cx="720" cy="290" rx="120" ry="12" />
-      <ellipse className={`${styles.ripple} ${styles.rippleLate}`} cx="720" cy="290" rx="120" ry="12" />
+      <Tree x={200} y={294} scale={0.8} />
+      <Tree x={1290} y={290} scale={0.85} />
 
-      <ellipse className={styles.rockDark} cx="720" cy="272" rx="72" ry="18" />
-      <ellipse className={styles.rock} cx="720" cy="264" rx="62" ry="14" />
+      {/* river */}
+      <path
+        className={styles.river}
+        d="M800 360C840 338 920 326 1000 316S1130 296 1190 270L1230 276C1170 308 1070 330 990 346S900 356 900 360Z"
+      />
+      <path className={styles.flow} d="M830 352C900 334 1010 322 1100 296" />
+      <Lotus x={940} y={344} />
+      <Lotus x={1040} y={322} />
+
+      {/* small pond */}
+      <ellipse className={styles.river} cx="330" cy="340" rx="150" ry="14" />
+      <ellipse className={styles.ripple} cx="330" cy="340" rx="90" ry="8" />
+      <ellipse className={`${styles.ripple} ${styles.rippleLate}`} cx="330" cy="340" rx="90" ry="8" />
+      <Lotus x={290} y={344} />
+      <Lotus x={380} y={340} />
+
+      {/* the big tree and the meditator */}
+      <Tree x={600} y={320} scale={1} />
 
       <g className={styles.aura}>
-        <circle cx="720" cy="226" r="46" />
-        <circle cx="720" cy="226" r="68" />
-        <circle cx="720" cy="226" r="90" />
+        <circle className={styles.auraGlow} cx="700" cy="290" r="62" />
+        <circle cx="700" cy="290" r="52" />
+        <circle cx="700" cy="290" r="78" />
+        <circle cx="700" cy="290" r="104" />
       </g>
 
+      <ellipse className={styles.mound} cx="700" cy="322" rx="76" ry="14" />
       <g className={styles.monk}>
-        <ellipse className={styles.legs} cx="720" cy="256" rx="44" ry="10" />
-        <path className={styles.robe} d="M696 256C696 224 704 208 720 208S744 224 744 256Z" />
-        <path className={styles.arms} d="M702 234Q720 254 738 234" />
-        <circle className={styles.head} cx="720" cy="192" r="13" />
+        <ellipse className={styles.legs} cx="700" cy="316" rx="44" ry="10" />
+        <path className={styles.robe} d="M676 316C676 284 686 268 700 268S724 284 724 316Z" />
+        <path className={styles.arms} d="M682 294Q700 314 718 294" />
+        <circle className={styles.head} cx="700" cy="252" r="14" />
+        <circle className={styles.hair} cx="700" cy="237" r="5" />
       </g>
 
-      <path className={styles.waveBack} d="M-100 296Q-10 280 80 296T260 296T440 296T620 296T800 296T980 296T1160 296T1340 296T1520 296V320H-100Z" />
-      <path className={styles.waveFront} d="M-100 308Q-10 296 80 308T260 308T440 308T620 308T800 308T980 308T1160 308T1340 308T1520 308V320H-100Z" />
-
-      <Lotus x={560} y={302} />
-      <Lotus x={880} y={300} />
-      <Lotus x={1010} y={308} />
-      <Lotus x={430} y={308} />
+      {/* foreground */}
+      <g className={styles.grass}>
+        {GRASS.map(([x, y, s]) => (
+          <Grass key={x} x={x} y={y} scale={s} />
+        ))}
+      </g>
+      {FLOWERS.map(([x, y, h, tone]) => (
+        <Wildflower key={x} x={x} y={y} height={h} tone={tone} />
+      ))}
     </svg>
   );
 }
@@ -124,22 +213,31 @@ function Meadow() {
 function Background() {
   return (
     <div className={styles.scene} aria-hidden="true">
-      <Sun />
+      <div className={styles.sky}>
+        <div className={styles.beams} />
+        <Sun />
+      </div>
+
       <Cloud className={styles.cloudA} />
       <Cloud className={styles.cloudB} />
       <Cloud className={styles.cloudC} />
-      <Mandala />
+      <Birds className={styles.birdsA} />
+      <Birds className={styles.birdsB} />
 
-      {Array.from({ length: LEAF_COUNT }, (_, i) =>
-        i % 2 ? (
-          <Flower2 key={i} className={styles.drift} size={18} />
-        ) : (
-          <Leaf key={i} className={styles.drift} size={18} />
-        ),
-      )}
-      {Array.from({ length: FIREFLY_COUNT }, (_, i) => (
-        <span key={i} className={styles.firefly} />
-      ))}
+      <div className={styles.orbs}>
+        {Array.from({ length: COUNTS.orbs }, (_, i) => (
+          <span key={i} />
+        ))}
+      </div>
+
+      <div className={styles.leaves}>
+        {Array.from({ length: COUNTS.leaves }, (_, i) => (
+          <Leaf key={i} size={18} />
+        ))}
+      </div>
+
+      <Butterfly className={styles.butterflyA} />
+      <Butterfly className={styles.butterflyB} />
 
       <Meadow />
     </div>
@@ -161,10 +259,19 @@ export default function FeaturedCourses() {
           <span className="sectionEyebrow">Online Academy</span>
           <h2 className="sectionTitle">Online Meditation &amp; Manifestation Courses</h2>
           <p className="sectionSubtitle">
-            Explore our three core learning paths—self-paced video lessons, guided meditation audio,
-            and practical exercises priced in USD.
+            Explore our three core learning paths, with lessons you can take at your own pace and
+            simple pricing in USD.
           </p>
         </div>
+
+        <ul className={styles.features}>
+          {FEATURES.map(({ Icon, label }) => (
+            <li key={label} className={styles.feature}>
+              <Icon size={18} aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
 
         <div className={styles.grid}>
           {categories.map((cat, i) => {
@@ -181,21 +288,22 @@ export default function FeaturedCourses() {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className={styles.coverImage}
                   />
-                  <div className={styles.coverOverlay} />
-                  <span className={styles.chip}>
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <span className={styles.tagline}>{cat.tagline}</span>
+                  <span className={styles.index}>{String(i + 1).padStart(2, "0")}</span>
                 </div>
 
                 <div className={styles.body}>
+                  <span className={styles.chip}>
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+
+                  <span className={styles.tagline}>{cat.tagline}</span>
+                  <h3 className={styles.title}>{cat.name}</h3>
+                  <p className={styles.desc}>{cat.description}</p>
+
                   <span className={styles.countBadge}>
                     <BookOpen size={14} aria-hidden="true" />
                     {count} {count === 1 ? "Course" : "Courses"}
                   </span>
-
-                  <h3 className={styles.title}>{cat.name}</h3>
-                  <p className={styles.desc}>{cat.description}</p>
 
                   <Link href={`/courses/${cat.slug}`} className={`btnPrimary ${styles.link}`}>
                     Explore Courses
