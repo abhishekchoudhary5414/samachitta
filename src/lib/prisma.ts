@@ -23,7 +23,8 @@ const cachedPrisma =
   "assessment" in globalForPrisma.prisma &&
   "lifeCoach" in globalForPrisma.prisma &&
   "coachAssignmentRequest" in globalForPrisma.prisma &&
-  "blog" in globalForPrisma.prisma
+  "blog" in globalForPrisma.prisma &&
+  "analyticsVisitor" in globalForPrisma.prisma
     ? globalForPrisma.prisma
     : undefined;
 

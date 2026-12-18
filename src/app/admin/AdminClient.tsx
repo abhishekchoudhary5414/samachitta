@@ -36,6 +36,9 @@ import AdminEnrollments from "@/components/admin/AdminEnrollments";
 import LifeCoachManagement from "@/components/admin/LifeCoachManagement";
 import BlogManagement from "@/components/admin/BlogManagement";
 import DriveStorage from "@/components/admin/DriveStorage";
+import AdminAnalytics from "@/components/admin/AdminAnalytics";
+import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
+import AdminCategoryManager from "@/components/admin/AdminCategoryManager";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -171,6 +174,14 @@ export default function AdminClient({
         {tab === "blogs" && <BlogManagement />}
 
         {tab === "drive" && <DriveStorage />}
+
+        {tab === "analytics" && <AdminAnalytics />}
+
+        {tab === "create_course" && (
+          <AdminCourseCreator onCreated={() => router.refresh()} />
+        )}
+
+        {tab === "categories" && <AdminCategoryManager />}
 
         {(tab === "overview" || tab === "courses") && (
           <AdminCourses

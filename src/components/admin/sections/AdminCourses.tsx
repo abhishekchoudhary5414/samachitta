@@ -1,5 +1,10 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { formatUsd } from "@/lib/payment";
 import DataTable from "@/components/common/DataTable";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 import styles from "./AdminSection.module.css";
 
 export interface AdminCourseRow {
@@ -19,6 +24,24 @@ export default function AdminCourses({
   courses: AdminCourseRow[];
   onTogglePublish: (courseId: string, current: boolean) => void;
 }) {
+  const router = useRouter();
+  const [deleteTarget, setDeleteTarget] = useState<AdminCourseRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await fetch(`/api/admin/courses/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      setDeleteTarget(null);
+      router.refresh();
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <section className={styles.panel}>
       <DataTable
@@ -60,16 +83,35 @@ export default function AdminCourses({
             key: "action",
             header: "Action",
             render: (c) => (
-              <button
-                type="button"
-                onClick={() => onTogglePublish(c.id, c.isPublished)}
-                className={styles.smallBtn}
-              >
-                {c.isPublished ? "Unpublish" : "Publish"}
-              </button>
+              <div style={{ display: "flex", gap: "0.45rem" }}>
+                <button
+                  type="button"
+                  onClick={() => onTogglePublish(c.id, c.isPublished)}
+                  className={styles.smallBtn}
+                >
+                  {c.isPublished ? "Unpublish" : "Publish"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(c)}
+                  className={styles.smallBtn}
+                >
+                  Delete
+                </button>
+              </div>
             ),
           },
         ]}
+      />
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Course"
+        message={`Are you sure you want to delete "${
+          deleteTarget?.title || "this course"
+        }"?`}
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </section>
   );

@@ -118,3 +118,79 @@ export async function deleteBlogImageFromDrive(driveFileId: string): Promise<voi
     throw new Error(`Google Drive delete failed (${res.status}): ${errText}`);
   }
 }
+
+async function findOrCreateFolder(
+  accessToken: string,
+  name: string,
+  parentId?: string
+): Promise<string> {
+  const parentClause = parentId ? ` and '${parentId}' in parents` : "";
+  const query = encodeURIComponent(
+    `name='${name}' and mimeType='application/vnd.google-apps.folder' and trashed=false${parentClause}`
+  );
+  const searchRes = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id)`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (searchRes.ok) {
+    const data = (await searchRes.json()) as { files?: Array<{ id: string }> };
+    if (data.files && data.files.length > 0) return data.files[0].id;
+  }
+
+  const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name,
+      mimeType: "application/vnd.google-apps.folder",
+      ...(parentId ? { parents: [parentId] } : {}),
+    }),
+  });
+  const created = (await createRes.json()) as { id: string };
+  return created.id;
+}
+
+export async function uploadCourseMediaToDrive(params: {
+  buffer: Buffer;
+  fileName: string;
+  mimeType: string;
+  folderPath: string[];
+}): Promise<{ driveFileId: string; imageUrl: string }> {
+  const accessToken = await getGoogleAccessToken();
+  let parentId = await findOrCreateFolder(accessToken, "SamaChitta");
+  for (const segment of params.folderPath) {
+    parentId = await findOrCreateFolder(accessToken, segment, parentId);
+  }
+
+  const boundary = `samachitta_${Date.now()}`;
+  const metadata = JSON.stringify({ name: params.fileName, parents: [parentId] });
+  const prefix = Buffer.from(
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${params.mimeType}\r\n\r\n`
+  );
+  const suffix = Buffer.from(`\r\n--${boundary}--`);
+  const body = Buffer.concat([prefix, params.buffer, suffix]);
+
+  const uploadRes = await fetch(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`,
+      },
+      body,
+    }
+  );
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text();
+    throw new Error(`Google Drive upload failed (${uploadRes.status}): ${errText}`);
+  }
+  const uploaded = (await uploadRes.json()) as { id: string };
+  return {
+    driveFileId: uploaded.id,
+    imageUrl: `/api/blogs/image/${uploaded.id}`,
+  };
+}

@@ -21,6 +21,9 @@ const TAB_TITLES: Record<AdminTab, string> = {
   coaches: "Life Coach Management",
   blogs: "Blog Management",
   drive: "Google Drive Storage",
+  analytics: "Website & Course Analytics",
+  create_course: "Add Course",
+  categories: "Course Categories",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");

@@ -40,7 +40,10 @@ export type AdminTab =
   | "enrollments"
   | "coaches"
   | "blogs"
-  | "drive";
+  | "drive"
+  | "analytics"
+  | "create_course"
+  | "categories";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -55,12 +58,15 @@ const NAV_GROUPS: Array<{
       { id: "coaches", label: "Life Coach Management", icon: Users },
       { id: "blogs", label: "Blog Management", icon: BookOpen },
       { id: "drive", label: "Drive Storage", icon: Sparkles },
+      { id: "analytics", label: "Analytics", icon: LayoutDashboard },
     ],
   },
   {
     heading: "Course management",
     items: [
       { id: "courses", label: "All courses", icon: BookOpen },
+      { id: "create_course", label: "Add Course", icon: Sparkles },
+      { id: "categories", label: "Course Categories", icon: BookOpen },
       { id: "enrollments", label: "Enrolled Courses", icon: Users },
     ],
   },

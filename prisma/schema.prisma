@@ -70,14 +70,22 @@ model User {
 }
 
 model CourseCategory {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  slug        String   @unique
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String   @id @default(cuid())
+  name             String   @unique
+  slug             String   @unique
+  shortDescription String?  @map("short_description")
+  description      String?
+  imageUrl         String?  @map("image_url")
+  imageAlt         String?  @map("image_alt")
+  displayOrder     Int      @default(0) @map("display_order")
+  seoTitle         String?  @map("seo_title")
+  seoDescription   String?  @map("seo_description")
+  isPublished      Boolean  @default(true) @map("is_published")
+  isFeatured       Boolean  @default(false) @map("is_featured")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  courses     Course[]
+  courses          Course[]
 }
 
 model Course {
@@ -88,11 +96,30 @@ model Course {
   description        String
   learningObjectives String[]
   priceUsd           Int            // stored in cents, e.g. 14900 = $149.00
+  discountPriceUsd   Int?           @map("discount_price_usd")
+  currency           String         @default("USD")
   level              CourseLevel    @default(BEGINNER)
+  language           String         @default("English")
+  deliveryType       String         @default("LIVE_AND_GUIDED") @map("delivery_type")
   durationLabel      String         // e.g. "6 Weeks"
   imageUrl           String
+  bannerUrl          String?        @map("banner_url")
+  introVideoUrl      String?        @map("intro_video_url")
   isFeatured         Boolean        @default(false)
   isPublished        Boolean        @default(true)
+  isArchived         Boolean        @default(false) @map("is_archived")
+  enrollmentOpen     Boolean        @default(true) @map("enrollment_open")
+  enrollmentLimit    Int?           @map("enrollment_limit")
+  sessionCount       Int            @default(1) @map("session_count")
+  benefits           String[]       @default([])
+  requirements       String[]       @default([])
+  whoShouldEnroll    String[]       @default([]) @map("who_should_enroll")
+  materialsIncluded  String[]       @default([]) @map("materials_included")
+  metaTitle          String?        @map("meta_title")
+  metaDescription    String?        @map("meta_description")
+  canonicalUrl       String?        @map("canonical_url")
+  ogImage            String?        @map("og_image")
+  noIndex            Boolean        @default(false) @map("no_index")
   faqs               Json?          // Array of { question: string, answer: string }
   categoryId         String
   createdAt          DateTime       @default(now())
@@ -107,15 +134,18 @@ model Course {
   coachAssignments   CoachStudentAssignment[]
   coachSessionNotes  CoachSessionNote[]
   coachRequests      CoachAssignmentRequest[]
+  images             CourseImage[]
 
   @@index([slug])
   @@index([categoryId])
 }
 
 model CourseModule {
-  id        String   @id @default(cuid())
-  title     String
-  sortOrder Int      @default(0)
+  id         String   @id @default(cuid())
+  title      String
+  weekNumber Int      @default(1) @map("week_number")
+  dayNumber  Int      @default(1) @map("day_number")
+  sortOrder  Int      @default(0)
   courseId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -759,4 +789,93 @@ model BlogImage {
 
   @@index([blogId])
   @@map("blog_images")
+}
+
+model CourseImage {
+  id          String   @id @default(cuid())
+  courseId    String?  @map("course_id")
+  categoryId  String?  @map("category_id")
+  slot        String   @default("THUMBNAIL") // THUMBNAIL, BANNER, GALLERY, OPENGRAPH, RESOURCE
+  driveFileId String   @unique @map("drive_file_id")
+  imageUrl    String   @map("image_url")
+  fileName    String?  @map("file_name")
+  mimeType    String?  @map("mime_type")
+  sizeBytes   Int      @default(0) @map("size_bytes")
+  altText     String?  @map("alt_text")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("course_images")
+}
+
+model AnalyticsVisitor {
+  id             String             @id @default(cuid())
+  visitorId      String             @unique @map("visitor_id")
+  userId         String?            @map("user_id")
+  firstVisitAt   DateTime           @default(now()) @map("first_visit_at")
+  lastVisitAt    DateTime           @default(now()) @map("last_visit_at")
+  totalSessions  Int                @default(1) @map("total_sessions")
+  totalPageViews Int                @default(0) @map("total_page_views")
+  totalClicks    Int                @default(0) @map("total_clicks")
+  deviceCategory String?            @map("device_category")
+  browser        String?
+  os             String?
+  referrer       String?
+  utmSource      String?            @map("utm_source")
+  utmMedium      String?            @map("utm_medium")
+  utmCampaign    String?            @map("utm_campaign")
+
+  sessions       AnalyticsSession[]
+  events         AnalyticsEvent[]
+
+  @@index([lastVisitAt])
+  @@map("analytics_visitors")
+}
+
+model AnalyticsSession {
+  id          String           @id @default(cuid())
+  sessionId   String           @unique @map("session_id")
+  visitorId   String           @map("visitor_id")
+  entryPage   String?          @map("entry_page")
+  exitPage    String?          @map("exit_page")
+  startedAt   DateTime         @default(now()) @map("started_at")
+  lastActive  DateTime         @default(now()) @map("last_active")
+
+  visitor     AnalyticsVisitor @relation(fields: [visitorId], references: [visitorId], onDelete: Cascade)
+  events      AnalyticsEvent[]
+
+  @@index([visitorId])
+  @@index([lastActive])
+  @@map("analytics_sessions")
+}
+
+model AnalyticsEvent {
+  id              String           @id @default(cuid())
+  visitorId       String           @map("visitor_id")
+  sessionId       String           @map("session_id")
+  eventType       String           @map("event_type") // PAGE_VIEW, CLICK, SCROLL, CHECKOUT, ENROLL
+  eventName       String?          @map("event_name")
+  elementId       String?          @map("element_id")
+  elementLabel    String?          @map("element_label")
+  pagePath        String           @map("page_path")
+  pageTitle       String?          @map("page_title")
+  destinationPath String?          @map("destination_path")
+  courseId        String?          @map("course_id")
+  durationSeconds Int              @default(0) @map("duration_seconds")
+  scrollDepth     Int              @default(0) @map("scroll_depth")
+  deviceCategory  String?          @map("device_category")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  visitor         AnalyticsVisitor @relation(fields: [visitorId], references: [visitorId], onDelete: Cascade)
+  session         AnalyticsSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+
+  @@index([visitorId])
+  @@index([sessionId])
+  @@index([eventType])
+  @@index([pagePath])
+  @@index([courseId])
+  @@index([createdAt])
+  @@map("analytics_events")
 }

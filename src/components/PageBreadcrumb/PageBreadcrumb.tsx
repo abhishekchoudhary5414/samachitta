@@ -37,7 +37,13 @@ export default function PageBreadcrumb() {
   const pathname = usePathname();
   const router = useRouter();
 
-  if (!pathname || pathname === "/") {
+  if (
+    !pathname ||
+    pathname === "/" ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/coach")
+  ) {
     return null;
   }
 
