@@ -1,7 +1,86 @@
-.wrapper {
+/* All colors come from the global.css variables. */
+
+/* ---------- Shell ---------- */
+.shell {
+  /* Scene progress (set per stage below): sun height, lotus bloom, tree growth, dawn glow */
+  --scene-h: clamp(9rem, 22vw, 22rem);
+  --rise: 64px;
+  --bloom: 0.4;
+  --grow: 0.82;
+  --dawn: 0.25;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 1rem calc(var(--scene-h) * 0.62);
+  background: linear-gradient(180deg, var(--light-bg) 0%, var(--background) 55%, var(--accent-soft) 100%);
+}
+
+.shell[data-bloom="1"] {
+  --rise: 34px;
+  --bloom: 0.55;
+  --grow: 0.88;
+  --dawn: 0.4;
+}
+
+.shell[data-bloom="2"] {
+  --rise: 6px;
+  --bloom: 0.7;
+  --grow: 0.94;
+  --dawn: 0.55;
+}
+
+.shell[data-bloom="3"] {
+  --rise: -26px;
+  --bloom: 0.85;
+  --grow: 1;
+  --dawn: 0.7;
+}
+
+.shell[data-bloom="4"] {
+  --rise: -50px;
+  --bloom: 1;
+  --grow: 1.05;
+  --dawn: 0.85;
+}
+
+.shell[data-bloom="5"] {
+  --rise: -76px;
+  --bloom: 1.12;
+  --grow: 1.1;
+  --dawn: 1;
+}
+
+/* Morning light that warms up as the person progresses */
+.shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 100%, var(--sun-glow), transparent 65%);
+  opacity: var(--dawn);
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  margin: 0 auto;
-  padding: 0.5rem 0 2rem;
+  max-width: 60rem;
+  margin-inline: auto;
+  animation: stepIn 0.5s ease both;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem auto 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--text-muted);
 }
 
 .emptyState {
@@ -13,4 +92,524 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   color: var(--text-muted);
+}
+
+/* ---------- Sky (100% width) ---------- */
+.sky,
+.clouds,
+.birds,
+.leaves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky {
+  z-index: -1;
+}
+
+.cloud {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: var(--w);
+  opacity: 0.9;
+  animation: crossSky var(--t) linear var(--d) infinite;
+}
+
+.clouds> :nth-child(1) {
+  --y: 5%;
+  --w: 11rem;
+  --t: 90s;
+  --d: -20s;
+}
+
+.clouds> :nth-child(2) {
+  --y: 20%;
+  --w: 8rem;
+  --t: 120s;
+  --d: -75s;
+}
+
+.clouds> :nth-child(3) {
+  --y: 36%;
+  --w: 13rem;
+  --t: 100s;
+  --d: -45s;
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.cloudBody {
+  fill: var(--cloud);
+}
+
+.bird {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: 1.6rem;
+  animation: crossSky var(--t) linear var(--d) infinite;
+}
+
+.birds> :nth-child(1) {
+  --y: 10%;
+  --t: 46s;
+  --d: -10s;
+}
+
+.birds> :nth-child(2) {
+  --y: 14%;
+  --t: 52s;
+  --d: -14s;
+}
+
+.birds> :nth-child(3) {
+  --y: 28%;
+  --t: 60s;
+  --d: -40s;
+}
+
+.wing {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.7s ease-in-out infinite alternate;
+}
+
+.leaf {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  width: var(--w);
+  opacity: 0;
+  animation: fall var(--t) linear var(--d) infinite;
+}
+
+.leaves> :nth-child(1) {
+  --x: 6%;
+  --w: 1.1rem;
+  --t: 22s;
+  --d: -4s;
+}
+
+.leaves> :nth-child(2) {
+  --x: 17%;
+  --w: 1.4rem;
+  --t: 28s;
+  --d: -15s;
+}
+
+.leaves> :nth-child(3) {
+  --x: 29%;
+  --w: 1rem;
+  --t: 25s;
+  --d: -9s;
+}
+
+.leaves> :nth-child(4) {
+  --x: 42%;
+  --w: 1.3rem;
+  --t: 30s;
+  --d: -21s;
+}
+
+.leaves> :nth-child(5) {
+  --x: 55%;
+  --w: 1.1rem;
+  --t: 24s;
+  --d: -2s;
+}
+
+.leaves> :nth-child(6) {
+  --x: 68%;
+  --w: 1.5rem;
+  --t: 29s;
+  --d: -17s;
+}
+
+.leaves> :nth-child(7) {
+  --x: 80%;
+  --w: 1rem;
+  --t: 26s;
+  --d: -12s;
+}
+
+.leaves> :nth-child(8) {
+  --x: 92%;
+  --w: 1.3rem;
+  --t: 31s;
+  --d: -24s;
+}
+
+.leafShape {
+  fill: var(--primary);
+  opacity: 0.6;
+}
+
+.leaves> :nth-child(even) .leafShape {
+  fill: var(--accent);
+  opacity: 0.9;
+}
+
+.leafVein {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+
+/* ---------- Bottom: sunrise scene (spans the full width) ---------- */
+.scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: var(--scene-h);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mountainFar {
+  fill: color-mix(in srgb, var(--primary) 14%, var(--light-bg));
+}
+
+.mountainMid {
+  fill: color-mix(in srgb, var(--primary) 24%, var(--light-bg));
+}
+
+.terrace0 {
+  fill: color-mix(in srgb, var(--primary) 34%, var(--light-bg));
+}
+
+.terrace1 {
+  fill: color-mix(in srgb, var(--primary) 46%, var(--light-bg));
+}
+
+.terrace2 {
+  fill: color-mix(in srgb, var(--secondary) 45%, var(--light-bg));
+}
+
+/* Sun rises with progress */
+.sun {
+  translate: 0 var(--rise);
+  transition: translate 1.4s ease-out;
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 6s ease-in-out infinite alternate;
+}
+
+.rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 100s linear infinite;
+}
+
+.ray {
+  stroke: var(--sun);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.sunCore {
+  fill: var(--sun);
+  opacity: 0.7;
+}
+
+/* Trees grow with progress */
+.trunk {
+  fill: var(--trunk);
+}
+
+.canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  scale: var(--grow);
+  transition: scale 1.4s ease-out;
+  animation: sway 8s ease-in-out infinite alternate;
+}
+
+.leafDark {
+  fill: var(--secondary);
+  opacity: 0.75;
+}
+
+.leafLight {
+  fill: var(--primary);
+  opacity: 0.8;
+}
+
+/* Prayer flags */
+.pole {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.string {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+.flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: flutter 2.4s ease-in-out infinite alternate;
+}
+
+.flags> :nth-child(odd) .flag {
+  animation-delay: -1.2s;
+}
+
+.flag0 {
+  fill: var(--accent);
+}
+
+.flag1 {
+  fill: var(--primary);
+}
+
+.flag2 {
+  fill: var(--water);
+}
+
+.flag3 {
+  fill: var(--cloud-shade);
+}
+
+.flag4 {
+  fill: var(--sun);
+}
+
+/* Pond and lotus */
+.pondBase {
+  fill: var(--light-bg);
+}
+
+.pond {
+  fill: var(--water);
+  opacity: 0.5;
+}
+
+.pondDeep {
+  fill: var(--water-deep);
+  opacity: 0.25;
+}
+
+.ripples ellipse {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ripple 6s ease-out infinite;
+}
+
+.ripples ellipse:nth-child(2) {
+  animation-delay: 2s;
+}
+
+.ripples ellipse:nth-child(3) {
+  animation-delay: 4s;
+}
+
+.pad {
+  fill: var(--primary);
+  opacity: 0.85;
+}
+
+.lotus {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.petals {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  scale: var(--bloom);
+  transition: scale 1.2s ease-out;
+}
+
+.lotus:hover .petals {
+  scale: calc(var(--bloom) + 0.1);
+}
+
+.petal {
+  fill: color-mix(in srgb, var(--accent) 40%, var(--background));
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.lotusCore {
+  fill: var(--sun);
+}
+
+.firefly {
+  fill: var(--accent);
+  animation: glow 4s ease-in-out infinite alternate;
+}
+
+.fireflies> :nth-child(even) {
+  animation-delay: -2s;
+}
+
+.fireflies> :nth-child(3n) {
+  animation-delay: -1s;
+}
+
+/* ---------- Motion ---------- */
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes pulse {
+  to {
+    scale: 1.1;
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: -1.5deg;
+  }
+
+  to {
+    rotate: 2deg;
+  }
+}
+
+@keyframes flutter {
+  from {
+    rotate: -7deg;
+  }
+
+  to {
+    rotate: 7deg;
+  }
+}
+
+@keyframes flap {
+  to {
+    scale: 1 0.35;
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    scale: 0.5;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.15;
+    translate: 0 0;
+  }
+
+  to {
+    opacity: 0.9;
+    translate: 8px -12px;
+  }
+}
+
+@keyframes crossSky {
+  from {
+    translate: -30vw 0;
+  }
+
+  to {
+    translate: 130vw 0;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    translate: 0 -5vh;
+    rotate: 0deg;
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  50% {
+    translate: 40px 55vh;
+    rotate: 180deg;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -30px 110vh;
+    rotate: 360deg;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 620px) {
+  .shell {
+    padding-inline: 0.75rem;
+  }
+
+  .leaves> :nth-child(n + 6) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .shell *,
+  .shell *::before,
+  .shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .leaf {
+    display: none;
+  }
+
+  .cloud,
+  .bird {
+    translate: 40vw 0;
+  }
 }
