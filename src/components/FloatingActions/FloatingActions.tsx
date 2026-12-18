@@ -1,6 +1,7 @@
 "use client";
 
 import { Mail, MessageCircle } from "lucide-react";
+import siteContact from "@/data/site-contact.json";
 import styles from "./FloatingActions.module.css";
 
 export default function FloatingActions() {
@@ -35,7 +36,7 @@ export default function FloatingActions() {
         <span className={styles.label}>WhatsApp</span>
       </a>
       <a
-        href="mailto:hello@serenapath.com"
+        href={`mailto:${siteContact.email}`}
         onClick={() => track("EMAIL")}
         className={styles.actionBtn}
         aria-label="Send us an Email"

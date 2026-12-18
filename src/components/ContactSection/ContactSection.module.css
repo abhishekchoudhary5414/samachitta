@@ -1,132 +1,709 @@
-/* ---------- Section background ---------- */
+/* All colors come from the global.css variables. */
 .section {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  background:
+    radial-gradient(44rem 22rem at 50% 8%, var(--sun-glow), transparent 70%),
+    linear-gradient(180deg, var(--cloud) 0%, var(--background) 40%, var(--light-bg) 100%);
 }
 
-/* Dotted pattern fading out from the bottom-left corner */
-.section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(var(--accent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0.22;
-  mask-image: radial-gradient(ellipse at 5% 100%, var(--foreground), transparent 60%);
-  pointer-events: none;
+.spacer {
+  height: clamp(9rem, 20vw, 17rem);
 }
 
-/* Cropped mandala line art */
-.art {
-  position: absolute;
-  bottom: -11rem;
-  left: -11rem;
-  z-index: -1;
-  width: clamp(18rem, 36vw, 30rem);
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 0.7;
-  opacity: 0.6;
-  pointer-events: none;
-  animation: spin 150s linear infinite;
-}
-
-/* ---------- Layout ---------- */
-.grid {
+/* ---------- Header ---------- */
+.head {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(2.5rem, 6vw, 4.5rem);
-  align-items: start;
-}
-
-.intro {
-  position: sticky;
-  top: 6rem;
+  justify-items: center;
+  max-width: 48rem;
+  margin: 0 auto clamp(2rem, 4vw, 3rem);
+  text-align: center;
 }
 
 .desc {
-  max-width: 48ch;
-  margin-bottom: 1.75rem;
+  max-width: 56ch;
   font-size: 1.04rem;
   line-height: 1.75;
-  color: var(--text-muted);
+  text-wrap: pretty;
+  color: var(--text-light);
+}
+
+/* ==========================================================
+   Scene
+   ========================================================== */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Mandala line art (shared by the page and the info panel) */
+.art {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.7;
+  animation: turn 150s linear infinite;
+}
+
+.artBg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(20rem, 60vw, 40rem);
+  translate: -50% 0;
+  opacity: 0.35;
+  mask-image: radial-gradient(circle, var(--foreground) 40%, transparent 68%);
+}
+
+.artAside {
+  position: absolute;
+  right: -6rem;
+  bottom: -6rem;
+  z-index: -1;
+  width: 18rem;
+  opacity: 0.45;
+}
+
+/* ---------- Sunrise ---------- */
+.sky {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(22rem, 58vw, 42rem);
+  aspect-ratio: 1;
+  translate: 24% -30%;
+}
+
+.beams {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(var(--sun-glow) 0 5deg, transparent 5deg 15deg);
+  mask-image: radial-gradient(circle, var(--foreground) 0%, transparent 68%);
+  animation: turn 120s linear infinite;
+}
+
+.sun {
+  position: absolute;
+  inset: 32%;
+  width: 36%;
+  aspect-ratio: 1;
+}
+
+.sunHalo {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+.sunRing {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.sunCore {
+  fill: var(--sun);
+}
+
+/* ---------- Clouds + birds ---------- */
+.cloud {
+  position: absolute;
+  fill: var(--background);
+  filter: drop-shadow(0 6px 0 var(--cloud-shade));
+  animation: drift-x 45s ease-in-out infinite alternate;
+}
+
+.cloudA {
+  top: 4rem;
+  left: 3%;
+  width: clamp(6rem, 17vw, 14rem);
+}
+
+.cloudB {
+  top: 12rem;
+  left: 36%;
+  width: clamp(5rem, 11vw, 9rem);
+  animation-duration: 60s;
+  animation-direction: alternate-reverse;
+}
+
+.cloudC {
+  top: 2rem;
+  left: 54%;
+  width: clamp(5rem, 12vw, 10rem);
+  animation-duration: 52s;
+}
+
+.birds {
+  position: absolute;
+  left: 0;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+  animation: fly 50s linear infinite;
+}
+
+.birdsA {
+  top: 7rem;
+  width: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.birdsB {
+  top: 14rem;
+  width: clamp(2.5rem, 5vw, 4rem);
+  animation-duration: 70s;
+  animation-delay: -28s;
+}
+
+.wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flutter 0.9s ease-in-out infinite alternate;
+}
+
+/* ---------- Floating orbs + leaves ---------- */
+.orbs>* {
+  position: absolute;
+  bottom: -3rem;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+  border-radius: var(--radius-full);
+  opacity: 0;
+  animation: float-up 14s ease-in infinite;
+}
+
+.orbs> :nth-child(1) {
+  left: 6%;
+  width: 2.5rem;
+  animation-delay: 0s;
+}
+
+.orbs> :nth-child(2) {
+  left: 22%;
+  width: 1.5rem;
+  animation-delay: -4s;
+}
+
+.orbs> :nth-child(3) {
+  left: 40%;
+  width: 3rem;
+  animation-delay: -8s;
+  animation-duration: 18s;
+}
+
+.orbs> :nth-child(4) {
+  left: 58%;
+  width: 1.75rem;
+  animation-delay: -2s;
+}
+
+.orbs> :nth-child(5) {
+  left: 76%;
+  width: 2.75rem;
+  animation-delay: -10s;
+  animation-duration: 17s;
+}
+
+.orbs> :nth-child(6) {
+  left: 91%;
+  width: 2rem;
+  animation-delay: -6s;
+}
+
+.leaves>* {
+  position: absolute;
+  top: -2rem;
+  color: var(--primary);
+  opacity: 0;
+  animation: fall 17s linear infinite;
+}
+
+.leaves> :nth-child(even) {
+  color: var(--accent);
+}
+
+.leaves> :nth-child(1) {
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.leaves> :nth-child(2) {
+  left: 28%;
+  animation-delay: -5s;
+  animation-duration: 20s;
+}
+
+.leaves> :nth-child(3) {
+  left: 47%;
+  animation-delay: -9s;
+}
+
+.leaves> :nth-child(4) {
+  left: 64%;
+  animation-delay: -3s;
+  animation-duration: 22s;
+}
+
+.leaves> :nth-child(5) {
+  left: 80%;
+  animation-delay: -12s;
+}
+
+.leaves> :nth-child(6) {
+  left: 93%;
+  animation-delay: -7s;
+  animation-duration: 19s;
+}
+
+/* ---------- Butterflies ---------- */
+.butterfly {
+  position: absolute;
+  width: clamp(1.1rem, 2.4vw, 1.6rem);
+  animation: wander 20s ease-in-out infinite alternate;
+}
+
+.butterflyA {
+  bottom: 24%;
+  left: 14%;
+}
+
+.butterflyB {
+  right: 16%;
+  bottom: 32%;
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+.flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beat 0.35s ease-in-out infinite alternate;
+}
+
+.wingLeft {
+  fill: var(--accent);
+}
+
+.wingRight {
+  fill: var(--primary);
+}
+
+.thorax {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* ---------- Meadow ---------- */
+.meadow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(12rem, 28vw, 22rem);
+}
+
+.hillFar {
+  fill: var(--primary);
+  opacity: 0.22;
+}
+
+.distant {
+  opacity: 0.45;
+}
+
+.hillMid {
+  fill: var(--primary);
+  opacity: 0.35;
+}
+
+.hillNear {
+  fill: var(--primary);
+  opacity: 0.6;
+}
+
+.trunk {
+  fill: var(--trunk);
+}
+
+.leafDark {
+  fill: var(--secondary);
+}
+
+.leafMid {
+  fill: var(--primary);
+}
+
+.leafLight {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+
+.canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 8s ease-in-out infinite alternate;
+}
+
+.water {
+  fill: var(--water);
+  opacity: 0.6;
+}
+
+.waterDeep {
+  fill: var(--water-deep);
+  opacity: 0.5;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 6s ease-out infinite;
+}
+
+.rippleLate {
+  animation-delay: -3s;
+}
+
+.lotus {
+  animation: bob 4s ease-in-out infinite alternate;
+}
+
+.lotus path {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.lotusHeart {
+  fill: var(--accent);
+}
+
+/* ---------- Animals ---------- */
+.deer {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.deerHead {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: nod 6s ease-in-out infinite alternate;
+}
+
+.legs {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.fur {
+  fill: var(--trunk);
+}
+
+.spot {
+  fill: var(--foam);
+}
+
+.snout {
+  fill: var(--skin);
+}
+
+.nose {
+  fill: var(--foreground);
+}
+
+.antler {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swan {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bob 3.5s ease-in-out infinite alternate;
+}
+
+.swanBody {
+  fill: var(--background);
+  stroke: var(--cloud-shade);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.swanNeck {
+  fill: none;
+  stroke: var(--background);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.swanHead {
+  fill: var(--background);
+}
+
+.beak {
+  fill: var(--accent);
+}
+
+.rabbit {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 5s ease-in-out infinite;
+}
+
+.coat {
+  fill: var(--foam);
+  stroke: var(--rock);
+  stroke-width: 1;
+}
+
+.tailPuff {
+  fill: var(--background);
+}
+
+.ear {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: twitch 5s ease-in-out infinite;
+}
+
+/* ---------- Foreground ---------- */
+.grass path {
+  fill: var(--secondary);
+}
+
+.blades {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+
+.grass> :nth-child(even) .blades {
+  animation-delay: -2s;
+}
+
+.stemSway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.stem {
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bloomGold {
+  fill: var(--accent);
+}
+
+.bloomPale {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.bloomHeart {
+  fill: var(--sun);
+}
+
+/* ==========================================================
+   Panel (info + form)
+   ========================================================== */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  overflow: hidden;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: rise-in 0.8s ease-out both;
+}
+
+/* ---------- Info side ---------- */
+.aside {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  color: var(--background);
+  background: linear-gradient(160deg, var(--secondary), color-mix(in srgb, var(--secondary) 70%, var(--foreground)));
+}
+
+.aside h3 {
+  margin-bottom: 0.6rem;
+  color: var(--background);
+}
+
+.asideLead {
+  margin-bottom: 1.5rem;
+  line-height: 1.7;
+  color: var(--foam);
 }
 
 .infoList {
   display: grid;
-  gap: 0.75rem;
-  max-width: 26rem;
+  gap: 0.7rem;
+  margin-bottom: 2rem;
 }
 
 .infoItem {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  padding: 0.8rem 1rem;
+  padding: 0.7rem 0.9rem;
   font-size: 0.97rem;
   font-weight: 500;
-  color: var(--text-light);
-  background-color: var(--background);
-  border: 1px solid var(--border);
+  color: var(--background);
+  background-color: color-mix(in srgb, var(--background) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--background) 18%, transparent);
   border-radius: var(--radius-md);
   overflow-wrap: anywhere;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: translate var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 a.infoItem:hover {
-  color: var(--primary);
+  translate: 4px 0;
   border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
+  background-color: color-mix(in srgb, var(--background) 16%, transparent);
 }
 
 a.infoItem:focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
-.infoIcon {
-  display: inline-flex;
+.infoIcon,
+.stepIcon {
+  display: inline-grid;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--primary);
-  background-color: var(--primary-soft);
+  place-items: center;
+  color: var(--foreground);
+  background-color: var(--accent);
   border-radius: var(--radius-full);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-a.infoItem:hover .infoIcon {
-  color: var(--background);
-  background-color: var(--primary);
+.infoIcon {
+  width: 2.5rem;
+  aspect-ratio: 1;
 }
 
-/* ---------- Form card ---------- */
-.formCard {
+.stepsTitle {
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.steps {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
   position: relative;
-  overflow: hidden;
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-  background-color: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
 }
 
-.formCard::before {
+.steps li:not(:last-child)::after {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
+  top: 2.1rem;
+  bottom: -0.9rem;
+  left: 0.95rem;
+  border-left: 2px dashed var(--accent);
+  opacity: 0.55;
+}
+
+.stepIcon {
+  width: 1.9rem;
+  aspect-ratio: 1;
+}
+
+.steps strong {
+  display: block;
+  font-size: 0.97rem;
+  color: var(--background);
+}
+
+.steps li span:not(.stepIcon) {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--foam);
+}
+
+/* ---------- Form side ---------- */
+.formWrap {
+  padding: clamp(1.5rem, 4vw, 2.5rem);
 }
 
 .form {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.segs {
+  display: flex;
+  flex: 1;
+  gap: 0.35rem;
+}
+
+.seg {
+  flex: 1;
+  height: 0.35rem;
+  background-color: var(--border);
+  border-radius: var(--radius-full);
+  transition: background-color 0.4s;
+}
+
+.seg.on {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+.bloom {
+  color: var(--text-muted);
+  transition: color 0.4s, rotate 0.6s, scale 0.6s;
+}
+
+.bloom.ready {
+  color: var(--accent);
+  rotate: 90deg;
+  scale: 1.3;
 }
 
 .row2 {
@@ -159,7 +736,8 @@ a.infoItem:hover .infoIcon {
 .control textarea {
   width: 100%;
   padding: 0.85rem 1rem 0.85rem 2.85rem;
-  font-size: 1rem; /* 16px keeps iOS from zooming on focus */
+  font-size: 1rem;
+  /* 16px keeps iOS from zooming on focus */
   color: var(--foreground);
   background-color: var(--light-bg);
   border: 1px solid var(--border);
@@ -170,6 +748,7 @@ a.infoItem:hover .infoIcon {
 
 .control textarea {
   min-height: 7.5rem;
+  padding-bottom: 1.9rem;
   resize: vertical;
   line-height: 1.6;
 }
@@ -234,10 +813,84 @@ a.infoItem:hover .infoIcon {
   color: var(--primary);
 }
 
+.count {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.55rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .phoneRow {
   display: grid;
   grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
   gap: 0.65rem;
+}
+
+/* ---------- Service chips (radio group) ---------- */
+.services {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.services legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-light);
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: translate var(--transition-fast), color var(--transition-fast),
+    background-color var(--transition-fast), border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.pill input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pill:hover {
+  translate: 0 -2px;
+  border-color: var(--accent);
+}
+
+.pill:has(input:checked) {
+  color: var(--background);
+  background-color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 6px 16px var(--primary-glow);
+}
+
+.pill:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }
 
 /* ---------- Submit + states ---------- */
@@ -270,7 +923,7 @@ a.infoItem:hover .infoIcon {
 }
 
 .spinner {
-  animation: spin 1s linear infinite;
+  animation: turn 1s linear infinite;
 }
 
 .submit:hover:not(:disabled) .spinner {
@@ -294,20 +947,32 @@ a.infoItem:hover .infoIcon {
 }
 
 .successBox {
+  display: grid;
+  justify-items: center;
   padding: 2.5rem 1rem;
   text-align: center;
 }
 
 .successIcon {
-  display: inline-grid;
+  position: relative;
+  display: grid;
   place-items: center;
   width: 5rem;
-  height: 5rem;
+  aspect-ratio: 1;
   color: var(--primary);
   background-color: var(--accent-soft);
   border: 1px solid var(--accent);
   border-radius: var(--radius-full);
   animation: pop 0.5s ease-out;
+}
+
+.successIcon::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  animation: ping 2.4s ease-out infinite;
 }
 
 .successBox h3 {
@@ -316,37 +981,29 @@ a.infoItem:hover .infoIcon {
 }
 
 .successBox p {
+  margin-bottom: 1.5rem;
   color: var(--text-muted);
 }
 
-/* ---------- Motion ---------- */
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
+.again {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .grid {
+  .panel {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .intro {
-    position: static;
-  }
+@media (max-width: 639px) {
 
-  .art {
-    width: 16rem;
-    bottom: -6rem;
-    left: -6rem;
+  .cloudC,
+  .birdsB,
+  .butterflyB {
+    display: none;
   }
 }
 
@@ -358,26 +1015,203 @@ a.infoItem:hover .infoIcon {
   }
 }
 
+/* ---------- Animations ---------- */
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes glow {
+  to {
+    scale: 1.12;
+    opacity: 0.7;
+  }
+}
+
+@keyframes drift-x {
+  to {
+    translate: 6rem 0;
+  }
+}
+
+@keyframes fly {
+  from {
+    translate: -12vw 0;
+  }
+
+  to {
+    translate: 112vw -3rem;
+  }
+}
+
+@keyframes flutter {
+  to {
+    scale: 1 0.6;
+  }
+}
+
+@keyframes beat {
+  to {
+    scale: 0.45 1;
+  }
+}
+
+@keyframes wander {
+  0% {
+    translate: 0 0;
+    rotate: -8deg;
+  }
+
+  33% {
+    translate: 6vw -2.5rem;
+    rotate: 10deg;
+  }
+
+  66% {
+    translate: 2vw -5rem;
+    rotate: -6deg;
+  }
+
+  100% {
+    translate: 10vw -1.5rem;
+    rotate: 8deg;
+  }
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 2rem -70vh;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  10% {
+    opacity: 0.8;
+  }
+
+  50% {
+    translate: 2.5rem 45vh;
+    rotate: 180deg;
+  }
+
+  90% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -1rem 90vh;
+    rotate: 360deg;
+  }
+}
+
+@keyframes sway {
+  to {
+    rotate: 2.5deg;
+  }
+}
+
+@keyframes ripple {
+  from {
+    scale: 0.5;
+    opacity: 0.9;
+  }
+
+  to {
+    scale: 1.8;
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    translate: 0 -3px;
+    scale: 1.015;
+  }
+}
+
+@keyframes nod {
+  to {
+    rotate: -6deg;
+  }
+}
+
+@keyframes twitch {
+
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+
+  88% {
+    rotate: -14deg;
+  }
+}
+
+@keyframes bob {
+  to {
+    translate: 0 -4px;
+    rotate: 3deg;
+  }
+}
+
+@keyframes ping {
+  from {
+    scale: 1;
+    opacity: 0.8;
+  }
+
+  to {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
-  .art,
-  .spinner,
-  .successIcon {
-    animation: none;
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
-  .infoItem,
-  .infoIcon,
-  .control input,
-  .control select,
-  .control textarea,
-  .fieldIcon,
-  .chevron,
-  .submit svg {
-    transition: none;
-  }
-
-  .submit:hover:not(:disabled) svg {
-    transform: none;
+  .orbs,
+  .leaves,
+  .birds,
+  .butterfly {
+    display: none;
   }
 }

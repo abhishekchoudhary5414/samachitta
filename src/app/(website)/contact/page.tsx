@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
       <ContactSection />
     </>
   );
