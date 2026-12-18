@@ -247,7 +247,7 @@
   fill: var(--primary);
 }
 
-.body {
+.thorax {
   fill: none;
   stroke: var(--foreground);
   stroke-width: 1.4;
@@ -350,7 +350,7 @@
   fill: var(--accent);
 }
 
-/* ---------- Meditator ---------- */
+/* ---------- Calm aura behind the deer ---------- */
 .mound {
   fill: var(--secondary);
   opacity: 0.7;
@@ -380,33 +380,95 @@
   opacity: 0.45;
 }
 
-.monk {
+/* ---------- Animals ---------- */
+.deer {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: rise 8s ease-in-out infinite;
 }
 
-.legs {
-  fill: var(--secondary);
+.deerHead {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: nod 6s ease-in-out infinite alternate;
 }
 
-.robe {
-  fill: var(--accent);
+.fur {
+  fill: var(--trunk);
 }
 
-.arms {
-  fill: none;
-  stroke: var(--skin);
-  stroke-width: 6;
-  stroke-linecap: round;
+.deerShade {
+  fill: color-mix(in srgb, var(--trunk) 75%, var(--foreground));
 }
 
-.head {
+.spot {
+  fill: var(--foam);
+}
+
+.snout {
   fill: var(--skin);
 }
 
-.hair {
+.nose {
   fill: var(--foreground);
+}
+
+.antler {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swan {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bob 3.5s ease-in-out infinite alternate;
+}
+
+.swanBody {
+  fill: var(--background);
+  stroke: var(--cloud-shade);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.swanNeck {
+  fill: none;
+  stroke: var(--background);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.swanHead {
+  fill: var(--background);
+}
+
+.beak {
+  fill: var(--accent);
+}
+
+.rabbit {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rise 5s ease-in-out infinite;
+}
+
+.coat {
+  fill: var(--foam);
+  stroke: var(--rock);
+  stroke-width: 1;
+}
+
+.tailPuff {
+  fill: var(--background);
+}
+
+.ear {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: twitch 5s ease-in-out infinite;
 }
 
 /* ---------- Foreground ---------- */
@@ -816,6 +878,25 @@
   50% {
     translate: 0 -3px;
     scale: 1.015;
+  }
+}
+
+@keyframes nod {
+  to {
+    rotate: -6deg;
+  }
+}
+
+@keyframes twitch {
+
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+
+  88% {
+    rotate: -14deg;
   }
 }
 

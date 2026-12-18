@@ -73,7 +73,7 @@ function Butterfly({ className }: { className: string }) {
         <path className={styles.wingLeft} d="M12 10C6 0 0 2 2 9C3 14 9 14 12 10Z" />
         <path className={styles.wingRight} d="M12 10C18 0 24 2 22 9C21 14 15 14 12 10Z" />
       </g>
-      <path className={styles.body} d="M12 6V15" />
+      <path className={styles.thorax} d="M12 6V15" />
     </svg>
   );
 }
@@ -139,6 +139,67 @@ function Lotus({ x, y }: { x: number; y: number }) {
   );
 }
 
+/* ---------- Animals ---------- */
+
+/* A deer resting calmly under the tree, facing right. */
+function Deer({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.deer}>
+        <ellipse className={styles.deerShade} cx="-26" cy="-6" rx="16" ry="9" />
+        <ellipse className={styles.fur} cx="0" cy="-16" rx="42" ry="17" />
+        <ellipse className={styles.fur} cx="30" cy="-4" rx="16" ry="6" />
+        <circle className={styles.spot} cx="-14" cy="-24" r="2.2" />
+        <circle className={styles.spot} cx="-2" cy="-28" r="2" />
+        <circle className={styles.spot} cx="10" cy="-24" r="2.2" />
+        <circle className={styles.spot} cx="-24" cy="-16" r="1.8" />
+        <circle className={styles.spot} cx="-43" cy="-20" r="4.5" />
+        <g className={styles.deerHead}>
+          <path className={styles.fur} d="M24-24C32-40 36-56 40-66L52-62C50-48 48-34 44-20Z" />
+          <ellipse className={styles.fur} cx="50" cy="-68" rx="12" ry="8" transform="rotate(-15 50 -68)" />
+          <ellipse className={styles.snout} cx="60" cy="-64" rx="6" ry="5" />
+          <circle className={styles.nose} cx="65" cy="-65" r="1.8" />
+          <circle className={styles.nose} cx="52" cy="-71" r="1.6" />
+          <path className={styles.fur} d="M44-74L34-86L50-78Z" />
+          <path className={styles.antler} d="M46-76L43-92L37-99M43-92L49-100M51-76L55-91L61-96M55-91L53-99" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/* A swan floating on the pond. */
+function Swan({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.swan}>
+        <path className={styles.swanBody} d="M-20 2L-28-6L-16-4C-12-12 12-12 22-4C18 4-12 6-20 2Z" />
+        <path className={styles.swanNeck} d="M16-6C26-14 26-26 18-32" />
+        <circle className={styles.swanHead} cx="17" cy="-33" r="4.5" />
+        <path className={styles.beak} d="M21-33L29-31L21-29Z" />
+        <circle className={styles.nose} cx="18.5" cy="-34" r="1" />
+      </g>
+    </g>
+  );
+}
+
+/* A rabbit sitting in the grass. */
+function Rabbit({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.rabbit}>
+        <circle className={styles.tailPuff} cx="-9" cy="-8" r="3.5" />
+        <ellipse className={styles.coat} cx="0" cy="-9" rx="10" ry="8" />
+        <circle className={styles.coat} cx="8" cy="-20" r="6" />
+        <ellipse className={`${styles.coat} ${styles.ear}`} cx="6" cy="-32" rx="2.4" ry="7.5" />
+        <ellipse className={`${styles.coat} ${styles.ear}`} cx="11" cy="-31" rx="2.4" ry="7.5" />
+        <circle className={styles.nose} cx="10" cy="-21" r="1.1" />
+        <circle className={styles.snout} cx="13.5" cy="-18.5" r="1.4" />
+      </g>
+    </g>
+  );
+}
+
 function Meadow() {
   return (
     <svg className={styles.meadow} viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" focusable="false">
@@ -173,27 +234,22 @@ function Meadow() {
       <ellipse className={styles.river} cx="330" cy="340" rx="150" ry="14" />
       <ellipse className={styles.ripple} cx="330" cy="340" rx="90" ry="8" />
       <ellipse className={`${styles.ripple} ${styles.rippleLate}`} cx="330" cy="340" rx="90" ry="8" />
-      <Lotus x={290} y={344} />
-      <Lotus x={380} y={340} />
+      <Lotus x={270} y={344} />
+      <Lotus x={400} y={340} />
+      <Swan x={335} y={340} />
 
-      {/* the big tree and the meditator */}
+      {/* the big tree and the resting deer */}
       <Tree x={600} y={320} scale={1} />
 
       <g className={styles.aura}>
-        <circle className={styles.auraGlow} cx="700" cy="290" r="62" />
-        <circle cx="700" cy="290" r="52" />
-        <circle cx="700" cy="290" r="78" />
-        <circle cx="700" cy="290" r="104" />
+        <circle className={styles.auraGlow} cx="705" cy="280" r="62" />
+        <circle cx="705" cy="280" r="52" />
+        <circle cx="705" cy="280" r="78" />
+        <circle cx="705" cy="280" r="104" />
       </g>
 
       <ellipse className={styles.mound} cx="700" cy="322" rx="76" ry="14" />
-      <g className={styles.monk}>
-        <ellipse className={styles.legs} cx="700" cy="316" rx="44" ry="10" />
-        <path className={styles.robe} d="M676 316C676 284 686 268 700 268S724 284 724 316Z" />
-        <path className={styles.arms} d="M682 294Q700 314 718 294" />
-        <circle className={styles.head} cx="700" cy="252" r="14" />
-        <circle className={styles.hair} cx="700" cy="237" r="5" />
-      </g>
+      <Deer x={700} y={322} />
 
       {/* foreground */}
       <g className={styles.grass}>
@@ -201,6 +257,7 @@ function Meadow() {
           <Grass key={x} x={x} y={y} scale={s} />
         ))}
       </g>
+      <Rabbit x={520} y={358} />
       {FLOWERS.map(([x, y, h, tone]) => (
         <Wildflower key={x} x={x} y={y} height={h} tone={tone} />
       ))}
