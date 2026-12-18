@@ -739,7 +739,9 @@
 
   .page *,
   .page *::before,
-  .page *::after {
+  .page *::after,
+  .sky *,
+  .horizon * {
     animation: none !important;
     transition: none !important;
   }

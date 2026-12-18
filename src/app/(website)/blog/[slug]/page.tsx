@@ -1,28 +1,47 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
+  Clock,
+  Sparkles,
+  Tag,
+  UserRound,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { NatureScene, LotusHorizon } from "../BlogScenery";
+import ShareButton from "./ShareButton"
 import styles from "./blogDetail.module.css";
 
 export const dynamic = "force-dynamic";
 
-function estimateReadingTime(html: string): number {
+type Params = Promise<{ slug: string }>;
+
+/* One query per request, shared by generateMetadata and the page */
+const getBlog = cache(async (slug: string) => {
+  const blog = await prisma.blog.findUnique({
+    where: { slug },
+    include: {
+      category: { select: { name: true, slug: true } },
+      author: { select: { name: true } },
+    },
+  });
+  return blog?.status === "PUBLISHED" ? blog : null;
+});
+
+const estimateReadingTime = (html: string) => {
   const text = html.replace(/<[^>]+>/g, " ").trim();
   const words = text ? text.split(/\s+/).length : 0;
   return Math.max(1, Math.ceil(words / 200));
-}
+};
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const blog = await prisma.blog.findUnique({
-    where: { slug },
-  });
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const blog = await getBlog((await params).slug);
 
-  if (!blog || blog.status !== "PUBLISHED") {
+  if (!blog) {
     return {
       title: "Article Not Found | Samachitta",
       robots: { index: false, follow: false },
@@ -31,60 +50,38 @@ export async function generateMetadata({
 
   const title = blog.metaTitle || `${blog.title} | Samachitta`;
   const description = blog.metaDescription || blog.excerpt;
+  const images = blog.featuredImage ? [blog.featuredImage] : [];
 
   return {
     title,
     description,
-    alternates: {
-      canonical: blog.canonicalUrl || `/blog/${blog.slug}`,
-    },
+    alternates: { canonical: blog.canonicalUrl || `/blog/${blog.slug}` },
     openGraph: {
       type: "article",
       title,
       description,
       url: `/blog/${blog.slug}`,
-      images: blog.featuredImage ? [{ url: blog.featuredImage }] : [],
+      images: images.map((url) => ({ url })),
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: blog.featuredImage ? [blog.featuredImage] : [],
-    },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
-export default async function BlogDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-
-  const blog = await prisma.blog.findUnique({
-    where: { slug },
-    include: {
-      category: { select: { id: true, name: true, slug: true } },
-      author: { select: { name: true } },
-    },
-  });
-
-  if (!blog || blog.status !== "PUBLISHED") {
-    notFound();
-  }
+export default async function BlogDetailPage({ params }: { params: Params }) {
+  const blog = await getBlog((await params).slug);
+  if (!blog) notFound();
 
   const related = await prisma.blog.findMany({
     where: {
       status: "PUBLISHED",
       id: { not: blog.id },
-      ...(blog.categoryId ? { categoryId: blog.categoryId } : {}),
+      ...(blog.categoryId && { categoryId: blog.categoryId }),
     },
     take: 3,
     orderBy: { publishedAt: "desc" },
     select: { id: true, title: true, slug: true, excerpt: true },
   });
 
-  const readingTime = estimateReadingTime(blog.content);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://samachitta.com";
 
   const jsonLd = {
@@ -95,84 +92,125 @@ export default async function BlogDetailPage({
     image: blog.featuredImage || undefined,
     datePublished: blog.publishedAt?.toISOString(),
     dateModified: blog.updatedAt.toISOString(),
-    author: {
-      "@type": "Person",
-      name: blog.author.name,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Samachitta",
-      url: siteUrl,
-    },
+    author: { "@type": "Person", name: blog.author.name },
+    publisher: { "@type": "Organization", name: "Samachitta", url: siteUrl },
   };
 
   return (
     <main className={styles.page}>
+      <div className={styles.progress} aria-hidden="true" />
+      <NatureScene />
+
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // "<" is escaped so content can never close the script tag
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
-      <article className={styles.article}>
-        <header className={styles.header}>
-          <span className={styles.category}>
-            {blog.category?.name || "Mindfulness"}
-          </span>
-          <h1 className={styles.title}>{blog.title}</h1>
-          <div className={styles.meta}>
-            <span>By {blog.author.name}</span>
-            <span>•</span>
-            <span>
-              {blog.publishedAt
-                ? new Date(blog.publishedAt).toLocaleDateString()
-                : ""}
-            </span>
-            <span>•</span>
-            <span>{readingTime} min read</span>
-          </div>
-        </header>
+      <div className={styles.container}>
+        <Link href="/blog" className={styles.backLink}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          All articles
+        </Link>
 
-        {blog.featuredImage && (
-          <img
-            src={blog.featuredImage}
-            alt={blog.title}
-            className={styles.featuredImg}
+        <article className={styles.article}>
+          <header className={styles.header}>
+            <Link
+              href={blog.category ? `/blog?category=${blog.category.slug}` : "/blog"}
+              className={styles.category}
+            >
+              {blog.category?.name || "Mindfulness"}
+            </Link>
+            <h1 className={styles.title}>{blog.title}</h1>
+
+            <div className={styles.metaRow}>
+              <ul className={styles.meta}>
+                <li>
+                  <UserRound size={15} aria-hidden="true" />
+                  {blog.author.name}
+                </li>
+                {blog.publishedAt && (
+                  <li>
+                    <CalendarDays size={15} aria-hidden="true" />
+                    <time dateTime={blog.publishedAt.toISOString()}>
+                      {blog.publishedAt.toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </time>
+                  </li>
+                )}
+                <li>
+                  <Clock size={15} aria-hidden="true" />
+                  {estimateReadingTime(blog.content)} min read
+                </li>
+              </ul>
+              <ShareButton title={blog.title} />
+            </div>
+          </header>
+
+          {blog.featuredImage && (
+            <img
+              src={blog.featuredImage}
+              alt={blog.title}
+              decoding="async"
+              className={styles.featuredImg}
+            />
+          )}
+
+          <div
+            className={styles.content}
+            dangerouslySetInnerHTML={{ __html: blog.content }}
           />
-        )}
 
-        <div
-          className={styles.content}
-          dangerouslySetInnerHTML={{ __html: blog.content }}
-        />
+          {blog.tags.length > 0 && (
+            <ul className={styles.tags} aria-label="Tags">
+              {blog.tags.map((t) => (
+                <li key={t} className={styles.tag}>
+                  <Tag size={12} aria-hidden="true" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
 
-        {blog.tags.length > 0 && (
-          <div className={styles.tags}>
-            {blog.tags.map((t) => (
-              <span key={t} className={styles.tag}>
-                #{t}
-              </span>
-            ))}
+        <aside className={styles.cta}>
+          <span className={styles.ctaIcon}>
+            <Sparkles size={22} aria-hidden="true" />
+          </span>
+          <div className={styles.ctaText}>
+            <h2>Ready to deepen your practice?</h2>
+            <p>Explore guided courses in meditation, breathwork and mindful living.</p>
           </div>
-        )}
-      </article>
+          <Link href="/courses" className={styles.ctaBtn}>
+            Explore courses
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </aside>
 
-      {related.length > 0 && (
-        <section className={styles.relatedSection}>
-          <h2>Related Articles</h2>
-          <div className={styles.relatedGrid}>
-            {related.map((r) => (
-              <Link
-                key={r.id}
-                href={`/blog/${r.slug}`}
-                className={styles.relatedCard}
-              >
-                <h3>{r.title}</h3>
-                <p>{r.excerpt}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+        {related.length > 0 && (
+          <section className={styles.related} aria-labelledby="related-title">
+            <h2 id="related-title" className={styles.relatedTitle}>
+              Related articles
+            </h2>
+            <div className={styles.relatedGrid}>
+              {related.map((r) => (
+                <Link key={r.id} href={`/blog/${r.slug}`} className={styles.relatedCard}>
+                  <h3>{r.title}</h3>
+                  <p>{r.excerpt}</p>
+                  <ArrowUpRight size={18} className={styles.relatedArrow} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <LotusHorizon />
     </main>
   );
 }
