@@ -25,7 +25,14 @@ import FindAndRequestCoach from "@/components/dashboard/FindAndRequestCoach";
 import styles from "./dashboard.module.css";
 
 interface DashboardProps {
-  user: { id: string; name: string; email: string; timezone: string };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    timezone: string;
+    dob?: Date | string | null;
+    gender?: string | null;
+  };
   enrollments: CustomerEnrollmentItem[];
   bookings: CustomerBookingItem[];
   orders: CustomerOrderItem[];

@@ -32,7 +32,13 @@ interface CoachData {
     assignmentStatus: string;
     startDate: string;
     notes: string | null;
-    student: { id: string; name: string; email: string };
+    student: {
+      id: string;
+      name: string;
+      email: string;
+      dob?: string | null;
+      gender?: string | null;
+    };
     course: { id: string; title: string } | null;
   }>;
   sessionNotes: Array<{
@@ -164,6 +170,12 @@ export default function CoachDashboardClient({ userName }: { userName: string })
                             <span className={styles.subText}>
                               {a.student.email} •{" "}
                               {a.course?.title || "General Mentorship"}
+                              {a.student.gender ? ` • ${a.student.gender}` : ""}
+                              {a.student.dob
+                                ? ` • DOB: ${new Date(
+                                    a.student.dob
+                                  ).toLocaleDateString()}`
+                                : ""}
                             </span>
                           </div>
                           <span className={styles.badge}>

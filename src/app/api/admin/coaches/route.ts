@@ -35,7 +35,7 @@ export async function GET() {
         prisma.user.findMany({
           where: { role: "CUSTOMER" },
           orderBy: { name: "asc" },
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true, email: true, dob: true, gender: true },
         }),
         prisma.coachStudentAssignment.findMany({
           orderBy: { createdAt: "desc" },

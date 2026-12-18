@@ -29,7 +29,9 @@ export async function GET() {
         assignments: {
           orderBy: { createdAt: "desc" },
           include: {
-            student: { select: { id: true, name: true, email: true } },
+            student: {
+              select: { id: true, name: true, email: true, dob: true, gender: true },
+            },
             course: { select: { id: true, title: true } },
           },
         },

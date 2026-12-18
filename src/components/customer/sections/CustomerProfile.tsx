@@ -1,4 +1,4 @@
-import { Globe, Mail, User } from "lucide-react";
+import { Calendar, Globe, Mail, User } from "lucide-react";
 import styles from "./CustomerProfile.module.css";
 
 function getInitials(name: string) {
@@ -10,12 +10,27 @@ function getInitials(name: string) {
 export default function CustomerProfile({
   user,
 }: {
-  user: { name: string; email: string; timezone: string };
+  user: {
+    name: string;
+    email: string;
+    timezone: string;
+    dob?: Date | string | null;
+    gender?: string | null;
+  };
 }) {
   const initials = getInitials(user.name);
+  const formattedDob = user.dob
+    ? new Date(user.dob).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : "Not set";
   const details = [
     { label: "Name", value: user.name, icon: User },
     { label: "Email", value: user.email, icon: Mail },
+    { label: "Date of Birth", value: formattedDob, icon: Calendar },
+    { label: "Gender", value: user.gender || "Not set", icon: User },
     { label: "Timezone", value: user.timezone, icon: Globe },
   ];
 

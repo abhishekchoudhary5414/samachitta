@@ -333,7 +333,8 @@
     color: var(--primary);
 }
 
-.control input {
+.control input,
+.control select {
     width: 100%;
     min-height: 3.25rem;
     padding: 0 1rem 0 2.9rem;

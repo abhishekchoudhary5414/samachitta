@@ -15,7 +15,7 @@ export async function GET() {
       prisma.enrollment.findMany({
         orderBy: { enrolledAt: "desc" },
         include: {
-          user: { select: { id: true, name: true, email: true } },
+          user: { select: { id: true, name: true, email: true, dob: true, gender: true } },
           course: {
             select: {
               id: true,
@@ -58,6 +58,8 @@ export async function GET() {
           userId: e.user.id,
           studentName: e.user.name,
           studentEmail: e.user.email,
+          studentDob: e.user.dob ? e.user.dob.toISOString() : null,
+          studentGender: e.user.gender || null,
           courseTitle: e.course.title,
           courseSlug: e.course.slug,
           durationLabel: e.course.durationLabel,

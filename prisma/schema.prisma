@@ -45,6 +45,8 @@ model User {
   role             UserRole         @default(CUSTOMER)
   status           UserStatus       @default(ACTIVE)
   bio              String?
+  dob              DateTime?
+  gender           String?
   timezone         String           @default("America/New_York")
   resetToken       String?
   resetTokenExpiry DateTime?

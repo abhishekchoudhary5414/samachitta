@@ -13,7 +13,7 @@ export default async function DashboardPage() {
   const [user, enrollments, bookings, orders] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.userId },
-      select: { id: true, name: true, email: true, timezone: true },
+      select: { id: true, name: true, email: true, timezone: true, dob: true, gender: true },
     }),
     prisma.enrollment.findMany({
       where: { userId: session.userId },

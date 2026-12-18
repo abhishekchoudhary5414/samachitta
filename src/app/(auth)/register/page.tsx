@@ -7,6 +7,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Calendar,
   Check,
   Circle,
   Eye,
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 import styles from "./Register.module.css";
 
-type FieldName = "name" | "email" | "password" | "confirm";
+type FieldName = "name" | "email" | "dob" | "gender" | "password" | "confirm";
 type Values = Record<FieldName, string>;
 
 const STEPS: { id: string; label: string; Icon: LucideIcon; title: string; text: string }[] = [
@@ -30,7 +31,7 @@ const STEPS: { id: string; label: string; Icon: LucideIcon; title: string; text:
   { id: "schedule", label: "Schedule", Icon: Globe, title: "Set your time zone", text: "So live sessions match your schedule." },
 ];
 
-const STEP_FIELDS: FieldName[][] = [["name", "email"], ["password", "confirm"], []];
+const STEP_FIELDS: FieldName[][] = [["name", "email", "dob", "gender"], ["password", "confirm"], []];
 
 const TIMEZONES = [
   { value: "America/New_York", name: "Eastern", abbr: "ET" },
@@ -56,6 +57,8 @@ const isStrongPassword = (p: string) => RULES.every((r) => r.test(p));
 const validate = (v: Values): Record<FieldName, string> => ({
   name: v.name.trim().length < 2 ? "Please enter your full name." : "",
   email: EMAIL_RE.test(v.email.trim()) ? "" : "Please enter a valid email address.",
+  dob: !v.dob ? "Please select your date of birth." : "",
+  gender: !v.gender ? "Please select your gender." : "",
   password: isStrongPassword(v.password) ? "" : "Please meet every password requirement.",
   confirm: !v.confirm ? "Please confirm your password." : v.confirm !== v.password ? "Passwords do not match." : "",
 });
@@ -219,7 +222,7 @@ function PasswordChecklist({ id, password }: { id: string; password: string }) {
 /* ---------- Page ---------- */
 
 export default function RegisterPage() {
-  const [values, setValues] = useState<Values>({ name: "", email: "", password: "", confirm: "" });
+  const [values, setValues] = useState<Values>({ name: "", email: "", dob: "", gender: "", password: "", confirm: "" });
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [timezone, setTimezone] = useState(TIMEZONES[0].value);
   const [step, setStep] = useState(0);
@@ -324,6 +327,8 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: values.name.trim(),
           email: values.email.trim(),
+          dob: values.dob,
+          gender: values.gender,
           password: values.password,
           timezone,
         }),
@@ -436,6 +441,40 @@ export default function RegisterPage() {
                       autoComplete="email"
                       placeholder="you@example.com"
                     />
+                    <Field
+                      id="dob"
+                      label="Date of birth"
+                      Icon={Calendar}
+                      type="date"
+                      value={values.dob}
+                      onChange={setField("dob")}
+                      onBlur={blur("dob")}
+                      error={fieldError("dob")}
+                    />
+                    <div className={styles.field}>
+                      <label htmlFor="gender">Gender</label>
+                      <div className={styles.control}>
+                        <User className={styles.icon} size={18} aria-hidden="true" />
+                        <select
+                          id="gender"
+                          value={values.gender}
+                          onChange={(e) => setField("gender")(e.target.value)}
+                          onBlur={blur("gender")}
+                          aria-invalid={Boolean(fieldError("gender"))}
+                        >
+                          <option value="">Select gender</option>
+                          <option value="Female">Female</option>
+                          <option value="Male">Male</option>
+                          <option value="Non-binary">Non-binary</option>
+                          <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                      </div>
+                      {fieldError("gender") && (
+                        <p className={styles.fieldError} role="alert">
+                          {fieldError("gender")}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
 

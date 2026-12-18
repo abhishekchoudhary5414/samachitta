@@ -9,6 +9,8 @@ interface AdminEnrollmentRow {
   userId: string;
   studentName: string;
   studentEmail: string;
+  studentDob: string | null;
+  studentGender: string | null;
   courseTitle: string;
   courseSlug: string;
   durationLabel: string;
@@ -130,6 +132,17 @@ export default function AdminEnrollments() {
                       {row.studentName}
                     </span>
                     <span className={styles.subText}>{row.studentEmail}</span>
+                    {(row.studentGender || row.studentDob) && (
+                      <span className={styles.subText}>
+                        {row.studentGender || ""}
+                        {row.studentGender && row.studentDob ? " • " : ""}
+                        {row.studentDob
+                          ? `DOB: ${new Date(
+                              row.studentDob
+                            ).toLocaleDateString()}`
+                          : ""}
+                      </span>
+                    )}
                   </td>
                   <td>
                     <span className={styles.primaryText}>
