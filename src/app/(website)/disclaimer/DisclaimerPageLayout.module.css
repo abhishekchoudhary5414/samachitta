@@ -1,0 +1,682 @@
+.page {
+  --sky-h: max(8rem, 16.667vw);
+  --lake-h: max(8rem, 18.056vw);
+  background: var(--light-bg);
+  color: var(--foreground);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.sceneSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 6.5rem 1.25rem calc(var(--sky-h) * 0.7);
+  background: linear-gradient(180deg, var(--cloud) 0%, var(--accent-soft) 55%, var(--light-bg) 100%);
+  text-align: center;
+}
+
+.skyBg,
+.lakeBg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.skyBg {
+  height: var(--sky-h);
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  animation: fadeUp 0.8s ease-out both;
+}
+
+.eyebrow,
+.updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.updated {
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  line-height: 1.7;
+  color: var(--text-light);
+}
+
+/* ---------- Body ---------- */
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 62rem;
+  margin: -2.5rem auto 0;
+  padding: 0 1.25rem 3rem;
+}
+
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px var(--primary-glow);
+}
+
+.calloutIcon {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: var(--primary);
+}
+
+.calloutText {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+
+/* ---------- Zigzag list ---------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  box-shadow: 0 6px 20px var(--primary-soft);
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.cardVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 14px 34px var(--primary-glow);
+}
+
+.cardAlert {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cardAlert:hover {
+  border-color: var(--accent);
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--background);
+  transition: transform 0.3s ease;
+}
+
+.card:hover .badge {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.badgeAlert {
+  background: var(--secondary);
+}
+
+.badgeAlert::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: ring 2.4s ease-out infinite;
+}
+
+.number {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--border);
+}
+
+.cardAlert .number {
+  color: var(--accent);
+}
+
+.cardTitle {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.text {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--text-light);
+}
+
+.text:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Acknowledge ---------- */
+.ack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px dashed var(--primary);
+  background: var(--primary-soft);
+  text-align: center;
+}
+
+.ackText {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text-light);
+}
+
+.ackButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.ackButton:hover,
+.ackDone {
+  background: var(--primary);
+  color: var(--background);
+}
+
+.ackButton:hover {
+  transform: translateY(-2px);
+}
+
+.ackButton:focus-visible,
+.topButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Footer lake (full scene, never cropped) ---------- */
+.footer {
+  position: relative;
+  isolation: isolate;
+  height: var(--lake-h);
+  background: linear-gradient(180deg, var(--light-bg) 0%, var(--cloud) 100%);
+}
+
+.lakeBg {
+  height: var(--lake-h);
+}
+
+.topButton {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  color: var(--secondary);
+  cursor: pointer;
+  box-shadow: 0 8px 20px var(--primary-glow);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.topButton:hover {
+  background: var(--primary);
+  color: var(--background);
+  transform: translateY(-4px);
+}
+
+/* ---------- Scene: sky ---------- */
+.sun {
+  fill: var(--sun);
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.mountainBack {
+  fill: var(--cloud-shade);
+}
+
+.snow {
+  fill: var(--background);
+}
+
+.mountainMid {
+  fill: var(--primary);
+  opacity: 0.45;
+}
+
+.fog {
+  fill: var(--background);
+  opacity: 0.55;
+}
+
+.fogSlow {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.fogFast {
+  animation: drift 18s ease-in-out infinite alternate-reverse;
+}
+
+.hill {
+  fill: var(--light-bg);
+}
+
+.temple {
+  fill: var(--secondary);
+}
+
+.templeRoof {
+  fill: var(--trunk);
+}
+
+.templeDoor {
+  fill: var(--accent);
+}
+
+.lantern {
+  animation: rise 12s ease-in infinite;
+}
+
+.lanternGlow {
+  fill: var(--accent-soft);
+}
+
+.lanternBody {
+  fill: var(--accent);
+}
+
+.lanternCap {
+  fill: var(--trunk);
+}
+
+g:nth-child(odd) > .lantern {
+  animation-delay: -4s;
+}
+
+g:nth-child(3n) > .lantern {
+  animation-delay: -8s;
+}
+
+/* ---------- Scene: lake ---------- */
+.shore {
+  fill: var(--primary);
+  opacity: 0.35;
+}
+
+.water {
+  fill: var(--water);
+}
+
+.shimmer {
+  stroke: var(--foam);
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+.shimmer:nth-of-type(2n) {
+  animation-delay: -2s;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 5s ease-out infinite;
+}
+
+.rippleLate {
+  animation-delay: -2.5s;
+}
+
+.pad {
+  fill: var(--secondary);
+}
+
+.petal {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.petalCore {
+  fill: var(--accent);
+}
+
+.bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bob 4s ease-in-out infinite;
+}
+
+.feather {
+  fill: var(--background);
+}
+
+.neck {
+  fill: none;
+  stroke: var(--background);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.beak {
+  fill: var(--accent);
+}
+
+.leg {
+  stroke: var(--rock-dark);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.crane {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: peck 7s ease-in-out infinite;
+}
+
+.reed {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+
+.stalk {
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.reedTop {
+  fill: var(--trunk);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-150px);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes peck {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+  80% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+  .hero {
+    padding-top: 7.5rem;
+  }
+
+  .card {
+    padding: 2rem;
+  }
+
+  .ack {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero {
+    padding-top: 8.5rem;
+  }
+
+  .list {
+    position: relative;
+    gap: 2rem;
+  }
+
+  .list::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .item {
+    width: calc(50% - 2.5rem);
+  }
+
+  .itemRight {
+    margin-left: auto;
+  }
+
+  .badge {
+    position: absolute;
+    top: 1.5rem;
+    right: -4rem;
+    margin: 0;
+    box-shadow: 0 0 0 6px var(--light-bg);
+  }
+
+  .itemRight .badge {
+    right: auto;
+    left: -4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroContent,
+  .skyBg *,
+  .lakeBg *,
+  .badgeAlert::after {
+    animation: none !important;
+  }
+
+  .card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .lantern {
+    opacity: 1;
+  }
+}

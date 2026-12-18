@@ -40,6 +40,7 @@ const LEGAL = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Refund Policy", href: "/refund-policy" },
+  { label: "Disclaimer", href: "/disclaimer" },
 ];
 
 /* Repeating wave path. Shifting it by one `len` loops seamlessly. */
@@ -249,30 +250,16 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <div>
-          <h3 className={styles.colTitle}>Contact &amp; Legal</h3>
-          <ul className={styles.contactList}>
-            <li>
-              <span className={styles.contactIcon}>
-                <Mail size={16} aria-hidden="true" />
-              </span>
-              <a href="mailto:hello@serenapath.com">hello@serenapath.com</a>
-            </li>
-            <li>
-              <span className={styles.contactIcon}>
-                <MapPin size={16} aria-hidden="true" />
-              </span>
-              <span>Serving Clients Nationwide (USA)</span>
-            </li>
-          </ul>
-          <div className={styles.legalLinks}>
+        <nav aria-label="Policies and legal">
+          <h3 className={styles.colTitle}>Policies &amp; Legal</h3>
+          <ul className={styles.linkList}>
             {LEGAL.map(({ label, href }) => (
-              <Link key={href} href={href}>
-                {label}
-              </Link>
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </nav>
       </div>
 
       <div className={styles.disclaimerWrap}>
@@ -291,6 +278,9 @@ export default function Footer() {
       <div className={styles.bottomBar}>
         <div className={`container ${styles.bottomInner}`}>
           <p>&copy; {new Date().getFullYear()} Samachitta. All rights reserved.</p>
+          <p>
+            <a href="mailto:hello@serenapath.com">hello@serenapath.com</a> • Serving Clients Nationwide (USA)
+          </p>
           <button
             type="button"
             className={styles.topBtn}
