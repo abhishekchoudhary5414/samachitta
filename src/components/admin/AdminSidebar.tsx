@@ -38,7 +38,8 @@ export type AdminTab =
   | "assessments"
   | "meetings"
   | "enrollments"
-  | "coaches";
+  | "coaches"
+  | "blogs";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -51,6 +52,7 @@ const NAV_GROUPS: Array<{
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
       { id: "meetings", label: "Session & Meeting Management", icon: Video },
       { id: "coaches", label: "Life Coach Management", icon: Users },
+      { id: "blogs", label: "Blog Management", icon: BookOpen },
     ],
   },
   {

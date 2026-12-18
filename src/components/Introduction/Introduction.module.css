@@ -3,7 +3,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--light-bg) 0%, var(--foam) 100%);
+  background:
+    radial-gradient(48rem 26rem at 50% 14%, var(--sun-glow), transparent 70%),
+    radial-gradient(28rem 28rem at 0 55%, var(--primary-soft), transparent 70%),
+    radial-gradient(28rem 28rem at 100% 40%, var(--accent-soft), transparent 70%),
+    linear-gradient(180deg, var(--light-bg) 0%, var(--foam) 100%);
 }
 
 /* Faint ripple pattern behind the content */
@@ -13,56 +17,68 @@
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: repeating-radial-gradient(circle at 0 100%,
+  background: repeating-radial-gradient(circle at 100% 0,
       transparent 0 3.4rem,
       var(--accent-soft) 3.4rem calc(3.4rem + 1px));
-  mask-image: radial-gradient(circle at 0 100%, var(--foreground), transparent 60%);
+  mask-image: radial-gradient(circle at 100% 0, var(--foreground), transparent 60%);
 }
 
-.grid {
+.content {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 
 .spacer {
-  height: clamp(6rem, 16vw, 13rem);
+  height: clamp(14rem, 30vw, 26rem);
 }
 
-/* ---------- Left column ---------- */
-.left .title {
-  margin-bottom: 1.5rem;
-  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.35rem);
+/* ---------- Header (centered) ---------- */
+.head {
+  display: grid;
+  justify-items: center;
+  max-width: 48rem;
+  margin: 0 auto clamp(0.5rem, 2vw, 1.5rem);
+  text-align: center;
+}
+
+.title {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem);
   line-height: 1.12;
   letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--secondary);
 }
 
+.mark {
+  background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 .lead,
 .paragraph {
   max-width: 60ch;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
   line-height: 1.75;
   text-wrap: pretty;
+  color: var(--text-light);
 }
 
 .lead {
   font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem);
-  color: var(--text-light);
 }
 
 .paragraph {
   font-size: 1.02rem;
-  color: var(--text-light);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.6rem;
-  margin: 0 0 2rem;
+  margin: 0.4rem 0 1.75rem;
   padding: 0;
   list-style: none;
 }
@@ -78,6 +94,13 @@
   color: var(--foreground);
   font-size: 0.9rem;
   font-weight: 500;
+  transition: translate 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.chips li:hover {
+  translate: 0 -3px;
+  border-color: var(--accent);
+  box-shadow: 0 8px 18px var(--primary-soft);
 }
 
 .chips svg {
@@ -87,10 +110,11 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
 }
 
-.left .cta {
+.head .cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -107,53 +131,56 @@
   transform: translateX(4px);
 }
 
-.left .cta:focus-visible {
+.head .cta:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
 
-/* ---------- Right column ---------- */
+/* ---------- Sub headings ---------- */
 .subhead {
-  margin: 0 0 1rem;
+  margin: 0.5rem 0 0;
+  text-align: center;
   font-size: 1.25rem;
   letter-spacing: 0.02em;
   color: var(--secondary);
 }
 
-.practices {
-  display: grid;
-  gap: 0.85rem;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.practice {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem 1.15rem;
+/* ---------- Cards ---------- */
+.practice,
+.quote,
+.breathe,
+.step {
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
   background: var(--glass-bg);
   backdrop-filter: blur(6px);
+}
+
+.practice,
+.breathe,
+.step {
+  border-radius: var(--radius-md);
   box-shadow: 0 10px 26px var(--primary-soft);
   transition: translate 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
 
-.practice:hover {
-  translate: 6px 0;
+.practice:hover,
+.breathe:hover,
+.step:hover {
+  translate: 0 -6px;
   border-color: var(--accent);
-  box-shadow: 0 14px 30px var(--primary-glow);
+  box-shadow: 0 16px 34px var(--primary-glow);
 }
 
-.practice h4 {
-  margin: 0 0 0.2rem;
-  font-size: 1.02rem;
+.practice h4,
+.breathe h4,
+.step h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
   color: var(--secondary);
 }
 
-.practice p {
+.practice p,
+.step p {
   margin: 0;
   line-height: 1.6;
   color: var(--text-light);
@@ -169,26 +196,62 @@
   background: var(--secondary);
   color: var(--background);
   box-shadow: 0 0 0 0.3rem var(--accent-soft);
-  transition: background 0.3s, scale 0.3s;
+  transition: background 0.3s, scale 0.3s, rotate 0.3s;
 }
 
 .practice:hover .badge,
-.pillar:hover .badge {
+.step:hover .badge {
   background: var(--primary);
-  scale: 1.08;
+  scale: 1.1;
+}
+
+/* Practice cards (numbered) */
+.practices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: practice;
+}
+
+.practice {
+  position: relative;
+  padding: 1.4rem 1.3rem 1.3rem;
+}
+
+.practice .badge {
+  margin-bottom: 0.9rem;
+}
+
+.practice::after {
+  counter-increment: practice;
+  content: "0" counter(practice);
+  position: absolute;
+  top: 0.8rem;
+  right: 1.1rem;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-soft);
+}
+
+/* Quote + breathing guide */
+.extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1rem;
 }
 
 .quote {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
+  gap: 0.9rem;
   margin: 0;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid var(--glass-border);
+  padding: 1.3rem 1.4rem;
   border-left: 4px solid var(--accent);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background: var(--glass-bg);
-  backdrop-filter: blur(6px);
 }
 
 .quote svg {
@@ -199,51 +262,301 @@
 
 .quote p {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-style: italic;
   line-height: 1.65;
   color: var(--foreground);
 }
 
-/* ---------- Pillars (full-width row) ---------- */
-.pillars {
+/* Orb and text share one 8s cycle (4s in, 4s out) */
+.breathe {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.3rem 1.4rem;
+}
+
+.orb {
+  --swell: 1.3;
+  background: var(--primary);
+  animation: swell 8s ease-in-out infinite;
+}
+
+.cue {
   display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 1rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.inhale,
+.exhale {
+  grid-area: 1 / 1;
+}
+
+.inhale {
+  animation: cueIn 8s ease-in-out infinite;
+}
+
+.exhale {
+  animation: cueOut 8s ease-in-out infinite;
+}
+
+/* ---------- Path (3 steps joined by a dotted line) ---------- */
+.journey {
+  --gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pillar {
+.step {
+  position: relative;
   padding: 1.25rem 1.1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 10px 26px var(--primary-soft);
   text-align: center;
-  transition: translate 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
 
-.pillar:hover {
-  translate: 0 -5px;
-  border-color: var(--accent);
-  box-shadow: 0 16px 34px var(--primary-glow);
+.step .badge {
+  margin-bottom: 0.7rem;
 }
 
-.pillar h3 {
-  margin: 0.7rem 0 0.25rem;
-  font-size: 1.1rem;
-  color: var(--secondary);
-}
-
-.pillar p {
-  margin: 0;
+.step p {
   font-size: 0.95rem;
   line-height: 1.55;
-  color: var(--text-light);
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2.55rem;
+  left: calc(50% + 2.2rem);
+  width: calc(100% - 3.4rem);
+  border-top: 2px dashed var(--accent);
+}
+
+/* Entrance */
+.head,
+.practice,
+.quote,
+.breathe,
+.step {
+  animation: rise 0.8s ease-out both;
+}
+
+.practice:nth-child(2),
+.step:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.practice:nth-child(3),
+.step:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.breathe {
+  animation-delay: 0.1s;
+}
+
+/* ---------- Upper decoration (fills the top and the middle) ---------- */
+.mandala {
+  position: absolute;
+  top: clamp(0rem, 2vw, 1.5rem);
+  left: 50%;
+  z-index: -1;
+  width: clamp(22rem, 66vw, 46rem);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  opacity: 0.22;
+  pointer-events: none;
+  mask-image: radial-gradient(circle, var(--foreground) 45%, transparent 68%);
+}
+
+.mRing {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.mDash {
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 8;
+}
+
+.mPetal {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+
+.mCore {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 4s ease-in-out infinite alternate;
+}
+
+.spinA,
+.spinB {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.spinA {
+  animation: turn 90s linear infinite;
+}
+
+.spinB {
+  animation: turn 60s linear infinite reverse;
+}
+
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: clamp(14rem, 26vw, 22rem);
+  pointer-events: none;
+}
+
+.star {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+.foliage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: clamp(7rem, 20vw, 17rem);
+  height: auto;
+  pointer-events: none;
+}
+
+.foliageRight {
+  right: 0;
+  left: auto;
+  scale: -1 1;
+}
+
+.vine {
+  --tilt: 3deg;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+
+.vineLine {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.bud {
+  fill: var(--accent);
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+
+.fan {
+  --tilt: 2deg;
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+
+/* Floating lotus, leaf and feather icons that drift down the sides */
+.drift {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.drift li {
+  position: absolute;
+  opacity: 0.4;
+  animation: bob 7s ease-in-out infinite alternate;
+}
+
+.drift li:nth-child(even) {
+  color: var(--accent);
+  opacity: 0.7;
+  animation-duration: 9s;
+  animation-direction: alternate-reverse;
+}
+
+.drift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.drift li:nth-child(1) {
+  top: 14%;
+  left: 5%;
+  width: 2.4rem;
+}
+
+.drift li:nth-child(2) {
+  top: 22%;
+  left: 92%;
+  width: 2rem;
+}
+
+.drift li:nth-child(3) {
+  top: 32%;
+  left: 3%;
+  width: 1.6rem;
+}
+
+.drift li:nth-child(4) {
+  top: 40%;
+  left: 94%;
+  width: 2.6rem;
+}
+
+.drift li:nth-child(5) {
+  top: 50%;
+  left: 7%;
+  width: 2rem;
+}
+
+.drift li:nth-child(6) {
+  top: 56%;
+  left: 90%;
+  width: 2.2rem;
+}
+
+.drift li:nth-child(7) {
+  top: 28%;
+  left: 14%;
+  width: 1.4rem;
+}
+
+.drift li:nth-child(8) {
+  top: 46%;
+  left: 84%;
+  width: 1.8rem;
+}
+
+@media (max-width: 560px) {
+  .drift li:nth-child(n + 5) {
+    display: none;
+  }
 }
 
 /* ---------- Animated background ---------- */
@@ -254,8 +567,14 @@
   left: 0;
   z-index: -1;
   width: 100%;
-  height: clamp(22rem, 48vw, 40rem);
+  height: clamp(22rem, 46vw, 38rem);
   pointer-events: none;
+}
+
+.sunWrap {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 0.5s;
 }
 
 .sunGlow {
@@ -267,6 +586,17 @@
 
 .sun {
   fill: var(--sun);
+}
+
+.rays {
+  stroke: var(--sun);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turn 60s linear infinite;
+  transition: opacity 0.5s;
 }
 
 .cloud {
@@ -293,36 +623,50 @@
   animation: fly 7s ease-in-out infinite alternate;
 }
 
+.mountain {
+  fill: color-mix(in srgb, var(--primary) 18%, var(--cloud));
+}
+
 .hillFar {
-  fill: color-mix(in srgb, var(--primary) 30%, var(--background));
+  fill: color-mix(in srgb, var(--primary) 32%, var(--background));
 }
 
 .hill {
   fill: var(--primary);
 }
 
-.ground {
+.meadow {
+  fill: color-mix(in srgb, var(--primary) 55%, var(--secondary));
+}
+
+.front {
   fill: var(--secondary);
 }
 
-.trail {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 16;
-  stroke-linecap: round;
+.mist {
+  fill: var(--foam);
+  opacity: 0.55;
+  transition: opacity 0.5s;
 }
 
-.steps {
-  fill: none;
-  stroke: var(--background);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 2.9;
-  animation: march 1.6s linear infinite;
+.mistA {
+  animation: drift 18s ease-in-out infinite alternate;
 }
 
+.mistB {
+  animation: drift 24s ease-in-out infinite alternate-reverse;
+}
+
+/* Trees */
 .trunk {
   fill: var(--trunk);
+}
+
+.branches {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 10;
+  stroke-linecap: round;
 }
 
 .leafDark {
@@ -333,12 +677,87 @@
   fill: var(--primary);
 }
 
-.tree {
+.goldDark {
+  fill: color-mix(in srgb, var(--accent) 75%, var(--primary));
+}
+
+.goldLight {
+  fill: var(--accent);
+}
+
+.tree,
+.canopy {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: sway 5s ease-in-out infinite alternate;
 }
 
+.tree {
+  --tilt: 1.5deg;
+}
+
+.canopy {
+  --tilt: 0.8deg;
+}
+
+.heart {
+  fill: var(--primary);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: flutter 3s ease-in-out infinite alternate;
+}
+
+/* Flowers and grass */
+.flower,
+.grass {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 3.5s ease-in-out infinite alternate;
+}
+
+.flower {
+  --tilt: 5deg;
+}
+
+.grass {
+  --tilt: 7deg;
+  fill: none;
+  stroke: color-mix(in srgb, var(--primary) 70%, var(--foam));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.stem {
+  fill: none;
+  stroke: color-mix(in srgb, var(--primary) 70%, var(--foam));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.stemLeaf {
+  fill: color-mix(in srgb, var(--primary) 70%, var(--foam));
+}
+
+.petal {
+  fill: var(--background);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.stamen {
+  fill: var(--sun);
+}
+
+.tulip {
+  fill: var(--accent);
+  stroke: var(--secondary);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+/* Lake */
 .lake {
   fill: var(--water);
 }
@@ -354,6 +773,34 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: ripple 3.2s ease-out infinite;
+}
+
+.pad {
+  fill: var(--primary);
+}
+
+.lotus {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bloom 6s ease-in-out infinite alternate;
+}
+
+/* Footpath to the meditator */
+.trail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-width 0.4s;
+}
+
+.steps {
+  fill: none;
+  stroke: var(--background);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 2.9;
+  animation: march 1.6s linear infinite;
 }
 
 .marker {
@@ -388,30 +835,13 @@
   fill: var(--primary);
 }
 
-.aura {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-dasharray: 4 7;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: turn 24s linear infinite;
-}
-
-.body {
-  fill: var(--secondary);
-}
-
-.head {
-  fill: var(--skin);
-}
-
-/* Guide dot that climbs the path (hidden where offset-path is unsupported) */
+/* Guide light walking the path (same path as PATH in the component; hidden where offset-path is unsupported) */
 .traveler {
   display: none;
   fill: var(--sun);
   stroke: var(--background);
   stroke-width: 3;
+  offset-path: path("M400 620Q640 600 720 548");
   offset-rotate: 0deg;
   animation: travel 9s ease-in-out infinite alternate;
 }
@@ -422,12 +852,132 @@
   }
 }
 
-.spark {
-  fill: var(--accent);
-  animation: float 3.5s ease-in-out infinite alternate;
+/* Meditator */
+.aura {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turn 24s linear infinite;
 }
 
-/* Hovering a pillar card lights up its milestone on the path */
+.breath {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 6s ease-out infinite;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.rockDark {
+  fill: var(--rock-dark);
+}
+
+.figure {
+  --swell: 1.035;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: swell 8s ease-in-out infinite;
+}
+
+.robe {
+  fill: var(--accent);
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+.hair {
+  fill: var(--foreground);
+}
+
+/* Butterflies */
+.wanderA,
+.wanderB {
+  animation: wander 18s ease-in-out infinite alternate;
+}
+
+.wanderB {
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+
+.wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.35s ease-in-out infinite alternate;
+}
+
+.wing {
+  fill: var(--accent);
+  stroke: var(--secondary);
+  stroke-width: 1;
+}
+
+.bug {
+  fill: var(--foreground);
+}
+
+/* Floating particles */
+.firefly {
+  fill: var(--accent);
+  animation: firefly 3.5s ease-in-out infinite alternate;
+}
+
+.leaf,
+.petalFall {
+  animation: fall 10s linear infinite;
+}
+
+.leaf {
+  fill: var(--primary);
+}
+
+.petalFall {
+  fill: var(--accent);
+}
+
+/* Staggered delays shared by repeated scene items */
+.d0 {
+  animation-delay: 0s;
+}
+
+.d1 {
+  animation-delay: -1.1s;
+}
+
+.d2 {
+  animation-delay: -2.2s;
+}
+
+.d3 {
+  animation-delay: -3.3s;
+}
+
+.d4 {
+  animation-delay: -4.4s;
+}
+
+.d5 {
+  animation-delay: -5.5s;
+}
+
+/* Hovering a card changes the scene */
+.section:has(.practice:hover) .flower {
+  --tilt: 10deg;
+}
+
 .section:has(.p1:hover) .m1,
 .section:has(.p2:hover) .m2,
 .section:has(.p3:hover) .m3 {
@@ -440,31 +990,168 @@
   fill: var(--accent);
 }
 
+.section:has(.p1:hover) .breath {
+  stroke-width: 3.5;
+}
+
+.section:has(.p1:hover) .mist {
+  opacity: 0.85;
+}
+
+.section:has(.p2:hover) .sunWrap {
+  scale: 1.25;
+}
+
+.section:has(.p2:hover) .rays {
+  opacity: 1;
+}
+
+.section:has(.p3:hover) .trail {
+  stroke-width: 20;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .grid {
+  .journey {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step:not(:last-child)::after {
+    display: none;
   }
 }
 
 @media (max-width: 560px) {
 
   .actions,
-  .left .cta {
+  .head .cta {
     width: 100%;
+  }
+
+  .extras {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* ---------- Animations ---------- */
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.2;
+  }
+}
+
+@keyframes bob {
+  to {
+    translate: 0 -22px;
+    rotate: 12deg;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes swell {
+
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: var(--swell);
+  }
+}
+
+@keyframes cueIn {
+
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cueOut {
+
+  0%,
+  45% {
+    opacity: 0;
+  }
+
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+
 @keyframes turn {
   to {
     rotate: 1turn;
   }
 }
 
-@keyframes float {
+@keyframes sway {
+  from {
+    rotate: calc(var(--tilt) * -1);
+  }
+
   to {
-    translate: 0 -10px;
+    rotate: var(--tilt);
+  }
+}
+
+@keyframes flutter {
+  from {
+    rotate: -10deg;
+  }
+
+  to {
+    rotate: 10deg;
+  }
+}
+
+@keyframes flap {
+  to {
+    scale: 0.25 1;
+  }
+}
+
+@keyframes wander {
+  0% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 140px -50px;
+  }
+
+  100% {
+    translate: 280px 10px;
+  }
+}
+
+@keyframes firefly {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 1;
+    translate: 14px -18px;
   }
 }
 
@@ -474,13 +1161,29 @@
   }
 }
 
-@keyframes sway {
+@keyframes fall {
+  0% {
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 60px 220px;
+    rotate: 360deg;
+  }
+}
+
+@keyframes bloom {
   from {
-    rotate: -1.5deg;
+    scale: 0.92;
   }
 
   to {
-    rotate: 1.5deg;
+    scale: 1.08;
   }
 }
 
@@ -541,5 +1244,9 @@
   .section * {
     animation: none !important;
     transition: none !important;
+  }
+
+  .exhale {
+    display: none;
   }
 }

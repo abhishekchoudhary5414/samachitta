@@ -64,6 +64,7 @@ model User {
   coachAssignments   CoachStudentAssignment[] @relation("StudentAssignments")
   coachSessionNotes  CoachSessionNote[]       @relation("StudentSessionNotes")
   coachRequests      CoachAssignmentRequest[] @relation("StudentRequests")
+  blogs              Blog[]
 
   @@index([email])
 }
@@ -697,4 +698,65 @@ model CoachAssignmentHistory {
 
   @@index([assignmentId])
   @@map("coach_assignment_history")
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+model BlogCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  blogs     Blog[]
+
+  @@map("blog_categories")
+}
+
+model Blog {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  excerpt         String
+  content         String
+  featuredImage   String?       @map("featured_image")
+  categoryId      String?       @map("category_id")
+  tags            String[]
+  authorId        String        @map("author_id")
+  status          BlogStatus    @default(DRAFT)
+  metaTitle       String?       @map("meta_title")
+  metaDescription String?       @map("meta_description")
+  canonicalUrl    String?       @map("canonical_url")
+  publishedAt     DateTime?     @map("published_at")
+  scheduledAt     DateTime?     @map("scheduled_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  category        BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  author          User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  images          BlogImage[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([categoryId])
+  @@map("blogs")
+}
+
+model BlogImage {
+  id          String   @id @default(cuid())
+  blogId      String?  @map("blog_id")
+  driveFileId String   @unique @map("drive_file_id")
+  imageUrl    String   @map("image_url")
+  altText     String?  @map("alt_text")
+  caption     String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  blog        Blog?    @relation(fields: [blogId], references: [id], onDelete: SetNull)
+
+  @@index([blogId])
+  @@map("blog_images")
 }
