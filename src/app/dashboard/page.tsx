@@ -1,6 +1,11 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import {
+  DEFAULT_ANSWER_OPTIONS,
+  MENTAL_WELLNESS_SLUG,
+  type AnswerOptionDef,
+} from "@/lib/assessments/questions";
 import DashboardClient from "./DashboardClient";
 
 
@@ -13,7 +18,15 @@ export default async function DashboardPage() {
   const [user, enrollments, bookings, orders] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.userId },
-      select: { id: true, name: true, email: true, timezone: true, dob: true, gender: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        timezone: true,
+        dob: true,
+        gender: true,
+        isAssessmentComplete: true,
+      },
     }),
     prisma.enrollment.findMany({
       where: { userId: session.userId },
@@ -40,6 +53,47 @@ export default async function DashboardPage() {
 
   if (!user) {
     redirect("/login");
+  }
+
+  let pendingAssessment: {
+    title: string;
+    slug: string;
+    questions: Array<{
+      id: string;
+      questionOrder: number;
+      category: string;
+      questionText: string;
+    }>;
+    answerOptions: AnswerOptionDef[];
+  } | null = null;
+
+  if (!user.isAssessmentComplete) {
+    const assessment = await prisma.assessment.findUnique({
+      where: { slug: MENTAL_WELLNESS_SLUG },
+      include: {
+        questions: {
+          where: { isActive: true },
+          orderBy: { questionOrder: "asc" },
+          select: {
+            id: true,
+            questionOrder: true,
+            category: true,
+            questionText: true,
+          },
+        },
+      },
+    });
+
+    if (assessment && assessment.isActive && assessment.questions.length > 0) {
+      pendingAssessment = {
+        title: assessment.title,
+        slug: assessment.slug,
+        questions: assessment.questions,
+        answerOptions:
+          (assessment.answerOptions as unknown as AnswerOptionDef[] | null) ||
+          DEFAULT_ANSWER_OPTIONS,
+      };
+    }
   }
 
   const completedLessons = await prisma.lessonProgress.findMany({
@@ -87,6 +141,7 @@ export default async function DashboardPage() {
       enrollments={formattedEnrollments}
       bookings={formattedBookings}
       orders={formattedOrders}
+      pendingAssessment={pendingAssessment}
     />
   );
 }

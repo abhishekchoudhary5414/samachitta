@@ -8,6 +8,7 @@ import {
   Calendar,
   ChevronRight,
   CreditCard,
+  HeartPulse,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -22,6 +23,7 @@ import styles from "./CustomerSidebar.module.css";
 export type CustomerTab =
   | "overview"
   | "courses"
+  | "assessments"
   | "bookings"
   | "orders"
   | "notifications"
@@ -45,6 +47,7 @@ export const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = 
     heading: "Learn & Grow",
     items: [
       { id: "courses", label: "My Courses", hint: "Meditation & manifestation", icon: BookOpen },
+      { id: "assessments", label: "Wellness Checkup", hint: "Scores, PDFs & checkups", icon: HeartPulse },
     ],
   },
   {

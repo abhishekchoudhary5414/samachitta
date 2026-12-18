@@ -22,6 +22,10 @@ import MyAssessments from "@/components/dashboard/MyAssessments";
 import MySessionsMeetings from "@/components/dashboard/MySessionsMeetings";
 import MyLifeCoaches from "@/components/dashboard/MyLifeCoaches";
 import FindAndRequestCoach from "@/components/dashboard/FindAndRequestCoach";
+import AssessmentRunner, {
+  type RunnerOption,
+  type RunnerQuestion,
+} from "@/components/assessment/AssessmentRunner";
 import styles from "./dashboard.module.css";
 
 interface DashboardProps {
@@ -36,6 +40,12 @@ interface DashboardProps {
   enrollments: CustomerEnrollmentItem[];
   bookings: CustomerBookingItem[];
   orders: CustomerOrderItem[];
+  pendingAssessment?: {
+    title: string;
+    slug: string;
+    questions: RunnerQuestion[];
+    answerOptions: RunnerOption[];
+  } | null;
 }
 
 export default function DashboardClient({
@@ -43,6 +53,7 @@ export default function DashboardClient({
   enrollments,
   bookings,
   orders,
+  pendingAssessment,
 }: DashboardProps) {
   const [tab, setTab] = useState<CustomerTab>("overview");
   const router = useRouter();
@@ -65,7 +76,21 @@ export default function DashboardClient({
         <CustomerHeader activeTab={tab} userName={user.name} />
 
         <main className={styles.main}>
-          {tab === "overview" && (
+          {pendingAssessment ? (
+            <AssessmentRunner
+              title={pendingAssessment.title}
+              slug={pendingAssessment.slug}
+              questions={pendingAssessment.questions}
+              answerOptions={pendingAssessment.answerOptions}
+              loggedInUser={{ name: user.name, email: user.email }}
+              onComplete={() => {
+                setTab("assessments");
+                router.refresh();
+              }}
+            />
+          ) : (
+            <>
+              {tab === "overview" && (
             <CustomerOverview
               enrollmentsCount={enrollments.length}
               bookingsCount={bookings.length}
@@ -79,11 +104,15 @@ export default function DashboardClient({
 
           {tab === "overview" && (
             <>
-              <MyAssessments />
+              <MyAssessments loggedInUser={{ name: user.name, email: user.email }} />
               <MySessionsMeetings />
               <MyLifeCoaches />
               <FindAndRequestCoach />
             </>
+          )}
+
+          {tab === "assessments" && (
+            <MyAssessments loggedInUser={{ name: user.name, email: user.email }} />
           )}
 
           {tab === "bookings" && (
@@ -98,6 +127,8 @@ export default function DashboardClient({
           {tab === "notifications" && <CustomerNotifications />}
 
           {tab === "profile" && <CustomerProfile user={user} />}
+            </>
+          )}
         </main>
       </div>
     </div>

@@ -20,6 +20,7 @@ interface AssessmentIntroProps {
   title: string;
   totalQuestions: number;
   initialParticipant?: ParticipantInfo;
+  skipParticipantForm?: boolean;
   onStart: (participant: ParticipantInfo) => void;
 }
 
@@ -27,6 +28,7 @@ export default function AssessmentIntro({
   title,
   totalQuestions,
   initialParticipant,
+  skipParticipantForm = false,
   onStart,
 }: AssessmentIntroProps) {
   const [name, setName] = React.useState(initialParticipant?.name || "");
@@ -127,6 +129,24 @@ export default function AssessmentIntro({
           </p>
         </div>
 
+        {skipParticipantForm ? (
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.startButton}
+              onClick={() =>
+                onStart({
+                  name: initialParticipant?.name || "",
+                  email: initialParticipant?.email || "",
+                  phone: "",
+                })
+              }
+            >
+              <span>Start Assessment</span>
+              <ArrowForwardIcon className={styles.buttonIcon} />
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className={styles.participantForm}>
           <div className={styles.formGrid}>
             <div className={styles.field}>
@@ -188,6 +208,7 @@ export default function AssessmentIntro({
             </button>
           </div>
         </form>
+        )}
       </div>
     </section>
   );

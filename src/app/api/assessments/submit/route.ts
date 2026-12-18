@@ -111,9 +111,9 @@ export async function POST(req: Request) {
       data: {
         userId: session?.userId ?? null,
         assessmentId: assessment.id,
-        participantName: participantName.trim(),
-        participantEmail: participantEmail.trim().toLowerCase(),
-        participantPhone: participantPhone.trim(),
+        participantName: (participantName || session?.name || "Guest").trim(),
+        participantEmail: (participantEmail || session?.email || "").trim().toLowerCase(),
+        participantPhone: participantPhone ? participantPhone.trim() : null,
         totalScore,
         resultCategory: category.label,
         completedAt: new Date(),
@@ -122,6 +122,13 @@ export async function POST(req: Request) {
         },
       },
     });
+
+    if (session?.userId) {
+      await prisma.user.update({
+        where: { id: session.userId },
+        data: { isAssessmentComplete: true },
+      });
+    }
 
     const response = NextResponse.json(
       {

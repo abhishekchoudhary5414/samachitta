@@ -27,6 +27,8 @@ interface AssessmentRunnerProps {
   slug: string;
   questions: RunnerQuestion[];
   answerOptions: RunnerOption[];
+  loggedInUser?: { name: string; email: string } | null;
+  onComplete?: (attemptId: string) => void;
 }
 
 export default function AssessmentRunner({
@@ -34,12 +36,14 @@ export default function AssessmentRunner({
   slug,
   questions,
   answerOptions,
+  loggedInUser,
+  onComplete,
 }: AssessmentRunnerProps) {
   const router = useRouter();
   const [stage, setStage] = useState<"intro" | "questions" | "confirm">("intro");
   const [participant, setParticipant] = useState<ParticipantInfo>({
-    name: "",
-    email: "",
+    name: loggedInUser?.name || "",
+    email: loggedInUser?.email || "",
     phone: "",
   });
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -112,7 +116,11 @@ export default function AssessmentRunner({
         return;
       }
 
-      router.push(`/assessment/${slug}/result/${data.attemptId}`);
+      if (onComplete) {
+        onComplete(data.attemptId);
+      } else {
+        router.push(`/assessment/${slug}/result/${data.attemptId}`);
+      }
     } catch {
       setError("Network error while submitting. Please try again.");
       setIsSubmitting(false);
@@ -125,6 +133,7 @@ export default function AssessmentRunner({
         title={title}
         totalQuestions={questions.length}
         initialParticipant={participant}
+        skipParticipantForm={Boolean(loggedInUser)}
         onStart={(info) => {
           setParticipant(info);
           setStage("questions");

@@ -2,9 +2,9 @@ import { z } from "zod";
 
 export const submitAssessmentSchema = z.object({
   assessmentSlug: z.string().min(1),
-  participantName: z.string().min(2, "Name is required").max(120),
-  participantEmail: z.string().email("Valid email is required").max(160),
-  participantPhone: z.string().min(7, "Valid phone number is required").max(30),
+  participantName: z.string().min(2, "Name is required").max(120).optional().or(z.literal("")),
+  participantEmail: z.string().email("Valid email is required").max(160).optional().or(z.literal("")),
+  participantPhone: z.string().max(30).optional().or(z.literal("")),
   answers: z
     .array(
       z.object({

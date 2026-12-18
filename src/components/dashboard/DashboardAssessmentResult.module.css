@@ -1,0 +1,140 @@
+.wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.overviewCard {
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.overviewTop {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.overviewBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 0.25rem 0.75rem;
+  background-color: var(--primary-soft);
+  color: var(--secondary);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.title {
+  font-size: 1.55rem;
+  color: var(--foreground);
+}
+
+.scoreLine {
+  font-size: 1rem;
+  color: var(--secondary);
+}
+
+.description {
+  font-size: 0.94rem;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primaryBtn {
+  background-color: var(--primary);
+  color: var(--background);
+  border: none;
+}
+
+.primaryBtn:hover {
+  background-color: var(--secondary);
+}
+
+.secondaryBtn {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.secondaryBtn:hover {
+  border-color: var(--primary);
+}
+
+.disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--accent-soft);
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  color: var(--foreground);
+}
+
+.disclaimerIcon {
+  font-size: 1.1rem;
+  color: var(--secondary);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+@media (max-width: 720px) {
+  .overviewTop {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .metaRow,
+  .actions {
+    justify-content: center;
+  }
+}

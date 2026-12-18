@@ -174,6 +174,10 @@ const TAB_CONTENT: Record<CustomerTab, { title: string; intro: string }> = {
     title: "My Courses",
     intro: "Build a daily meditation and manifestation practice.",
   },
+  assessments: {
+    title: "Wellness Checkup",
+    intro: "View your assessment scores, download PDFs, or take a new checkup.",
+  },
   bookings: {
     title: "My Bookings",
     intro: "Protect this time for calm and personal growth.",
