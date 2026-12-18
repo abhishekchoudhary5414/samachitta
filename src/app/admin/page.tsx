@@ -69,24 +69,23 @@ export default async function AdminPage() {
     .filter((o) => o.status === "PAID")
     .reduce((sum, o) => sum + o.amountUsd, 0);
 
-  const jsonCourses = getPublishedCourses();
-
   return (
     <AdminClient
       stats={{
         totalCustomers,
-        totalCourses: jsonCourses.length,
+        totalCourses: courses.length,
         totalRevenueCents,
         totalEnrollments: enrollmentsCount,
       }}
-      courses={jsonCourses.map((c) => ({
+      courses={courses.map((c) => ({
         id: c.id,
         title: c.title,
         slug: c.slug,
-        priceUsd: Math.round(c.pricing.amount * 100),
+        priceUsd: c.priceUsd,
+        discountPriceUsd: c.discountPriceUsd,
         level: c.level,
         isPublished: c.isPublished,
-        categoryName: getCategoryById(c.category)?.name || c.category,
+        categoryName: c.category?.name || "Uncategorized",
       }))}
       bookings={bookings.map((b) => ({
         id: b.id,

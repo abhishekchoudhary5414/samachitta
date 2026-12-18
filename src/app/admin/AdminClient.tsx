@@ -74,6 +74,7 @@ export default function AdminClient({
   emailLogs,
 }: AdminProps) {
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [courses, setCourses] = useState(initialCourses);
   const [bookings, setBookings] = useState(initialBookings);
   const [leads, setLeads] = useState(initialLeads);
@@ -179,7 +180,9 @@ export default function AdminClient({
 
         {tab === "create_course" && (
           <AdminCourseCreator
+            courseId={editingCourseId}
             onCreated={() => {
+              setEditingCourseId(null);
               router.refresh();
               setTab("courses");
             }}
@@ -192,7 +195,14 @@ export default function AdminClient({
           <AdminCourses
             courses={courses}
             onTogglePublish={toggleCoursePublish}
-            onAddCourse={() => setTab("create_course")}
+            onAddCourse={() => {
+              setEditingCourseId(null);
+              setTab("create_course");
+            }}
+            onEditCourse={(id) => {
+              setEditingCourseId(id);
+              setTab("create_course");
+            }}
           />
         )}
 

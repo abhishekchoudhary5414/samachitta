@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Pencil, Trash2 } from "lucide-react";
 import { formatUsd } from "@/lib/payment";
 import DataTable from "@/components/common/DataTable";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
@@ -12,6 +13,7 @@ export interface AdminCourseRow {
   title: string;
   slug: string;
   priceUsd: number;
+  discountPriceUsd?: number | null;
   level: string;
   isPublished: boolean;
   categoryName: string;
@@ -21,10 +23,12 @@ export default function AdminCourses({
   courses,
   onTogglePublish,
   onAddCourse,
+  onEditCourse,
 }: {
   courses: AdminCourseRow[];
   onTogglePublish: (courseId: string, current: boolean) => void;
   onAddCourse?: () => void;
+  onEditCourse?: (courseId: string) => void;
 }) {
   const router = useRouter();
   const [deleteTarget, setDeleteTarget] = useState<AdminCourseRow | null>(null);
@@ -79,8 +83,19 @@ export default function AdminCourses({
           {
             key: "price",
             header: "Price",
-            exportValue: (c) => formatUsd(c.priceUsd),
-            render: (c) => formatUsd(c.priceUsd),
+            exportValue: (c) =>
+              c.discountPriceUsd && c.discountPriceUsd < c.priceUsd
+                ? `${formatUsd(c.discountPriceUsd)} (was ${formatUsd(c.priceUsd)})`
+                : formatUsd(c.priceUsd),
+            render: (c) =>
+              c.discountPriceUsd && c.discountPriceUsd < c.priceUsd ? (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <strong>{formatUsd(c.discountPriceUsd)}</strong>
+                  <s style={{ opacity: 0.6, fontSize: "0.85em" }}>{formatUsd(c.priceUsd)}</s>
+                </span>
+              ) : (
+                formatUsd(c.priceUsd)
+              ),
           },
           {
             key: "status",
@@ -92,7 +107,7 @@ export default function AdminCourses({
             key: "action",
             header: "Action",
             render: (c) => (
-              <div style={{ display: "flex", gap: "0.45rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                 <button
                   type="button"
                   onClick={() => onTogglePublish(c.id, c.isPublished)}
@@ -102,10 +117,21 @@ export default function AdminCourses({
                 </button>
                 <button
                   type="button"
+                  onClick={() => (onEditCourse ? onEditCourse(c.id) : router.push(`/courses/${c.slug}`))}
+                  className={styles.smallBtn}
+                  title="Edit Course"
+                  aria-label={`Edit ${c.title}`}
+                >
+                  <Pencil size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => setDeleteTarget(c)}
                   className={styles.smallBtn}
+                  title="Delete Course"
+                  aria-label={`Delete ${c.title}`}
                 >
-                  Delete
+                  <Trash2 size={14} aria-hidden="true" />
                 </button>
               </div>
             ),

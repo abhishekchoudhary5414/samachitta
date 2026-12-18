@@ -81,6 +81,20 @@ export async function PATCH(
           : {}),
         ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
         ...(body.bannerUrl !== undefined ? { bannerUrl: body.bannerUrl } : {}),
+        ...(body.sessionCount !== undefined
+          ? { sessionCount: Number(body.sessionCount) || 1 }
+          : {}),
+        ...(Array.isArray(body.learningObjectives)
+          ? { learningObjectives: body.learningObjectives }
+          : {}),
+        ...(Array.isArray(body.benefits) ? { benefits: body.benefits } : {}),
+        ...(Array.isArray(body.whoShouldEnroll)
+          ? { whoShouldEnroll: body.whoShouldEnroll }
+          : {}),
+        ...(Array.isArray(body.requirements)
+          ? { requirements: body.requirements }
+          : {}),
+        ...(Array.isArray(body.faqs) ? { faqs: body.faqs } : {}),
         ...(body.isPublished !== undefined
           ? { isPublished: Boolean(body.isPublished) }
           : {}),
