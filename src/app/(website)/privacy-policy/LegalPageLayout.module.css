@@ -1,0 +1,838 @@
+/* ---------- Containers ---------- */
+.heroScene,
+.footerScene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Sun ---------- */
+.sun {
+  fill: var(--sun);
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.rays {
+  transform-box: view-box;
+  transform-origin: 1130px 130px;
+  animation: spin 60s linear infinite;
+}
+
+.ray {
+  stroke: var(--sun);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* ---------- Clouds ---------- */
+.cloud {
+  fill: var(--cloud);
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.cloudSlow {
+  animation: drift 40s ease-in-out infinite alternate;
+}
+
+.cloudFast {
+  animation: drift 28s ease-in-out infinite alternate-reverse;
+}
+
+/* ---------- Mountains and hills ---------- */
+.mountainBack {
+  fill: var(--primary);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: rise 1.6s ease-out both;
+}
+
+.mountainMid {
+  fill: var(--primary);
+  opacity: 0.6;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: rise 1.6s 0.2s ease-out both;
+}
+
+.hill {
+  fill: var(--light-bg);
+}
+
+.farHills {
+  fill: var(--primary);
+  opacity: 0.3;
+}
+
+/* ---------- Trees ---------- */
+.trunk {
+  fill: var(--trunk);
+}
+
+.foliage {
+  fill: var(--primary);
+}
+
+.foliageDark {
+  fill: var(--secondary);
+}
+
+.sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.swayOne {
+  animation-delay: 0s;
+}
+
+.swayTwo {
+  animation-delay: -1.7s;
+}
+
+.swayThree {
+  animation-delay: -3.2s;
+}
+
+/* ---------- Birds ---------- */
+.bird {
+  position: absolute;
+  left: -60px;
+  width: 36px;
+  animation: fly linear infinite;
+}
+
+.birdOne {
+  top: 16%;
+  animation-duration: 26s;
+}
+
+.birdTwo {
+  top: 28%;
+  width: 26px;
+  animation-duration: 33s;
+  animation-delay: -10s;
+}
+
+.birdThree {
+  top: 10%;
+  width: 20px;
+  animation-duration: 40s;
+  animation-delay: -20s;
+}
+
+.birdSvg {
+  display: block;
+  width: 100%;
+  animation: flap 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.birdWing {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ---------- Water ---------- */
+.water {
+  fill: var(--water);
+}
+
+.waterDeep {
+  fill: var(--water-deep);
+  opacity: 0.55;
+}
+
+.foam {
+  fill: var(--foam);
+  opacity: 0.55;
+}
+
+.waveBack {
+  animation: wave 14s linear infinite;
+}
+
+.waveFront {
+  animation: wave 9s linear infinite reverse;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 5s ease-out infinite;
+}
+
+.rippleLate {
+  animation-delay: -2.5s;
+}
+
+/* ---------- Lotus ---------- */
+.bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bob 4s ease-in-out infinite;
+}
+
+.lotuses > g:nth-child(2) .bob {
+  animation-delay: -1s;
+}
+
+.lotuses > g:nth-child(3) .bob {
+  animation-delay: -2s;
+}
+
+.lotuses > g:nth-child(4) .bob {
+  animation-delay: -3s;
+}
+
+.pad {
+  fill: var(--secondary);
+}
+
+.petal {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.petalCenter {
+  fill: var(--accent);
+}
+
+/* ---------- Rock and meditator ---------- */
+.rock {
+  fill: var(--rock);
+}
+
+.rockDark {
+  fill: var(--rock-dark);
+}
+
+.aura {
+  fill: var(--accent-soft);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 5s ease-in-out infinite;
+}
+
+.breathe {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: breathe 5s ease-in-out infinite;
+}
+
+.legs {
+  fill: var(--secondary);
+}
+
+.body {
+  fill: var(--primary);
+}
+
+.arms {
+  fill: none;
+  stroke: var(--skin);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.head {
+  fill: var(--skin);
+}
+
+/* ---------- Fireflies ---------- */
+.firefly {
+  fill: var(--accent);
+  animation: glow 3.6s ease-in-out infinite;
+}
+
+.fireflies > circle:nth-child(2) {
+  animation-delay: -0.8s;
+}
+
+.fireflies > circle:nth-child(3) {
+  animation-delay: -1.6s;
+}
+
+.fireflies > circle:nth-child(4) {
+  animation-delay: -2.4s;
+}
+
+.fireflies > circle:nth-child(5) {
+  animation-delay: -3s;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(40px) scaleY(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw + 120px));
+  }
+}
+
+@keyframes flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-1440px);
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 640px) {
+  .birdThree {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroScene *,
+  .footerScene *,
+  .bird,
+  .birdSvg {
+    animation: none !important;
+  }
+}
+
+.page {
+  background: var(--light-bg);
+  color: var(--foreground);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 7rem 1.25rem 11rem;
+  background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 100%);
+  text-align: center;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  animation: fadeUp 0.8s ease-out both;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 36rem;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  line-height: 1.7;
+  color: var(--text-light);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.chip svg {
+  color: var(--primary);
+}
+
+/* ---------- Body grid ---------- */
+.body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.5rem;
+  max-width: 72rem;
+  margin: -5rem auto 0;
+  padding: 0 1.25rem 3rem;
+}
+
+.toc {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 5;
+  padding: 0.6rem;
+  border-radius: 1rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px var(--primary-soft);
+}
+
+.tocLabel {
+  display: none;
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tocList {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tocList::-webkit-scrollbar {
+  display: none;
+}
+
+.tocButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--text-light);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.tocIcon {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tocButton:hover {
+  background: var(--primary-soft);
+}
+
+.tocButton:focus-visible,
+.contactLink:focus-visible,
+.topButton:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tocActive {
+  background: var(--primary-soft);
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+.tocActive .tocIcon {
+  opacity: 1;
+}
+
+/* ---------- Cards ---------- */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.card {
+  scroll-margin-top: 5rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px var(--primary-soft);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.cardVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 14px 34px var(--primary-glow);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.iconBadge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.card:hover .iconBadge,
+.contact:hover .iconBadge {
+  background: var(--primary);
+  color: var(--background);
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.step {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cardTitle {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.text {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--text-light);
+}
+
+.text:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.contactText .text {
+  margin: 0;
+}
+
+.contactLink {
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--background);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.contactLink:hover {
+  background: var(--secondary);
+  transform: translateY(-2px);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  position: relative;
+  height: 15rem;
+  background: linear-gradient(180deg, var(--light-bg) 0%, var(--cloud) 100%);
+}
+
+.topButton {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  color: var(--secondary);
+  cursor: pointer;
+  box-shadow: 0 8px 20px var(--primary-glow);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.topButton:hover {
+  background: var(--primary);
+  color: var(--background);
+  transform: translateY(-4px);
+}
+
+/* ---------- Animation ---------- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+  .hero {
+    padding: 8rem 2rem 12rem;
+  }
+
+  .card,
+  .contact {
+    padding: 2rem;
+  }
+
+  .contact {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .contactText {
+    flex: 1;
+  }
+
+  .footer {
+    height: 18rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding: 9rem 2rem 13rem;
+  }
+
+  .body {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 2rem;
+    padding: 0 2rem 4rem;
+  }
+
+  .toc {
+    top: 6rem;
+    align-self: start;
+    padding: 1.1rem;
+  }
+
+  .tocLabel {
+    display: block;
+  }
+
+  .tocList {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .tocButton {
+    white-space: normal;
+  }
+
+  .footer {
+    height: 22rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroContent,
+  .card,
+  .iconBadge,
+  .contactLink,
+  .topButton {
+    animation: none;
+    transition: none;
+  }
+
+  .card {
+    opacity: 1;
+    transform: none;
+  }
+}

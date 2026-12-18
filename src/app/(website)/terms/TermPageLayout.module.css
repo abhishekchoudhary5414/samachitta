@@ -1,0 +1,725 @@
+.page {
+    background: var(--light-bg);
+    color: var(--foreground);
+    min-height: 100vh;
+    overflow-x: clip;
+    position: relative;
+}
+
+.svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---------- Hero (twilight) ---------- */
+.hero {
+    position: relative;
+    isolation: isolate;
+    padding: 6.5rem 1.25rem 10rem;
+    background: linear-gradient(180deg, var(--foreground) 0%, var(--secondary) 100%);
+}
+
+.nightScene,
+.gardenScene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.heroContent {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 44rem;
+    margin: 0 auto;
+    animation: fadeUp 0.8s ease-out both;
+}
+
+.eyebrow,
+.updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--primary-glow);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.updated {
+    color: var(--cloud);
+    letter-spacing: normal;
+    text-transform: none;
+    font-weight: 500;
+}
+
+.title {
+    margin: 0;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    line-height: 1.1;
+    color: var(--background);
+}
+
+.subtitle {
+    margin: 0;
+    max-width: 34rem;
+    font-size: clamp(1rem, 2.2vw, 1.15rem);
+    line-height: 1.7;
+    color: var(--cloud);
+}
+
+/* ---------- Night scene ---------- */
+.star {
+    fill: var(--cloud);
+    animation: twinkle 3s ease-in-out infinite;
+}
+
+.stars>circle:nth-child(2n) {
+    animation-delay: -1s;
+}
+
+.stars>circle:nth-child(3n) {
+    animation-delay: -2s;
+}
+
+.shootingStar {
+    stroke: var(--background);
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: shoot 9s ease-in infinite;
+}
+
+.moon {
+    fill: var(--accent);
+}
+
+.moonShade {
+    fill: var(--secondary);
+}
+
+.moonGlow {
+    fill: var(--accent-soft);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 6s ease-in-out infinite;
+}
+
+.mist {
+    fill: var(--cloud);
+    opacity: 0.12;
+}
+
+.mistSlow {
+    animation: drift 30s ease-in-out infinite alternate;
+}
+
+.mistFast {
+    animation: drift 20s ease-in-out infinite alternate-reverse;
+}
+
+.ridgeBack {
+    fill: var(--primary);
+    opacity: 0.35;
+}
+
+.ridgeFront {
+    fill: var(--light-bg);
+}
+
+.pine {
+    fill: var(--secondary);
+}
+
+.pineA,
+.pineB {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: sway 6s ease-in-out infinite alternate;
+}
+
+.pineB {
+    animation-delay: -3s;
+}
+
+/* ---------- Body ---------- */
+.body {
+    position: relative;
+    z-index: 1;
+    max-width: 50rem;
+    margin: -4rem auto 0;
+    padding: 0 1.25rem max(7rem, 14vw);
+}
+
+.toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: 1.75rem;
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px var(--primary-soft);
+}
+
+.progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.progressLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.progressLabel svg {
+    color: var(--primary);
+}
+
+.track {
+    width: 100%;
+    height: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--border);
+    appearance: none;
+    overflow: hidden;
+}
+
+.track::-webkit-progress-bar {
+    background: var(--border);
+}
+
+.track::-webkit-progress-value {
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+}
+
+.track::-moz-progress-bar {
+    background: var(--primary);
+    border-radius: 999px;
+}
+
+.expandButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--secondary);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease;
+}
+
+.expandButton:hover {
+    background: var(--primary);
+    color: var(--background);
+}
+
+.expandButton:focus-visible,
+.trigger:focus-visible,
+.topButton:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Timeline ---------- */
+.timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 1.25rem;
+    width: 2px;
+    background: var(--border);
+}
+
+.item {
+    position: relative;
+    padding-left: 3.5rem;
+}
+
+.badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--background);
+    color: var(--primary);
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.badgeOpen {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--background);
+    transform: scale(1.08);
+}
+
+.card {
+    border-radius: 1.1rem;
+    border: 1px solid var(--border);
+    background: var(--background);
+    box-shadow: 0 4px 14px var(--primary-soft);
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.card:hover,
+.cardOpen {
+    border-color: var(--primary);
+    box-shadow: 0 12px 28px var(--primary-glow);
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 1rem 1.1rem;
+    border: 0;
+    border-radius: 1.1rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.triggerText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.step {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.cardTitle {
+    font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--foreground);
+}
+
+.chevron {
+    flex-shrink: 0;
+    color: var(--primary);
+    transition: transform 0.35s ease;
+}
+
+.cardOpen .chevron {
+    transform: rotate(180deg);
+}
+
+.panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s ease;
+}
+
+.panelOpen {
+    grid-template-rows: 1fr;
+}
+
+.panelInner {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 1.1rem;
+}
+
+.panelOpen .panelInner {
+    padding-bottom: 1.2rem;
+}
+
+.text {
+    margin: 0 0 0.8rem;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-light);
+}
+
+.text:last-child {
+    margin-bottom: 0;
+}
+
+.note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-top: 2rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1rem;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+}
+
+.noteIcon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: var(--secondary);
+}
+
+.noteText {
+    margin: 0;
+    line-height: 1.7;
+    color: var(--text-light);
+}
+
+/* ---------- Footer (zen garden) ---------- */
+.footer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    aspect-ratio: 1440 / 340;
+    min-height: 11rem;
+    background: linear-gradient(180deg, transparent 0%, var(--accent-soft) 100%);
+    pointer-events: none;
+}
+
+.sand {
+    fill: var(--accent-soft);
+}
+
+.rake {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 14 10;
+    animation: flow 8s linear infinite;
+}
+
+.stone {
+    fill: var(--rock);
+}
+
+.stoneDark {
+    fill: var(--rock-dark);
+}
+
+.lantern {
+    fill: var(--accent);
+    animation: glow 3.5s ease-in-out infinite;
+}
+
+.cairn {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: wobble 6s ease-in-out infinite;
+}
+
+.bamboo {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+}
+
+.swayOne {
+    animation: sway 5s ease-in-out infinite alternate;
+}
+
+.swayTwo {
+    animation: sway 6.5s -2s ease-in-out infinite alternate;
+}
+
+.stalk {
+    fill: var(--primary);
+}
+
+.node {
+    fill: var(--secondary);
+}
+
+.bambooLeaf {
+    fill: var(--primary);
+}
+
+.leaf {
+    fill: var(--primary);
+    animation: fall 12s linear infinite;
+}
+
+.leaves>path:nth-child(1) {
+    translate: 220px 0;
+}
+
+.leaves>path:nth-child(2) {
+    translate: 480px 0;
+    animation-delay: -3s;
+}
+
+.leaves>path:nth-child(3) {
+    translate: 900px 0;
+    animation-delay: -6s;
+}
+
+.leaves>path:nth-child(4) {
+    translate: 1180px 0;
+    animation-delay: -9s;
+}
+
+.leaves>path:nth-child(5) {
+    translate: 700px 0;
+    animation-delay: -11s;
+}
+
+.topButton {
+    pointer-events: auto;
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg);
+    color: var(--secondary);
+    cursor: pointer;
+    box-shadow: 0 8px 20px var(--primary-glow);
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        color 0.25s ease;
+}
+
+.topButton:hover {
+    background: var(--primary);
+    color: var(--background);
+    transform: translateY(-4px);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes shoot {
+
+    0%,
+    70% {
+        transform: translate(0, 0);
+        opacity: 0;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-260px, 130px);
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-60px);
+    }
+
+    to {
+        transform: translateX(80px);
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-2deg);
+    }
+
+    to {
+        transform: rotate(2deg);
+    }
+}
+
+@keyframes flow {
+    to {
+        stroke-dashoffset: -96;
+    }
+}
+
+@keyframes glow {
+
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes wobble {
+
+    0%,
+    100% {
+        transform: rotate(-0.8deg);
+    }
+
+    50% {
+        transform: rotate(0.8deg);
+    }
+}
+
+@keyframes fall {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-90px, 330px) rotate(300deg);
+        opacity: 0;
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .hero {
+        padding: 7.5rem 2rem 11rem;
+    }
+
+    .toolbar {
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .item {
+        padding-left: 4.25rem;
+    }
+
+    .badge {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .timeline::before {
+        left: 1.5rem;
+    }
+
+    .trigger {
+        padding: 1.2rem 1.5rem;
+    }
+
+    .panelInner {
+        padding: 0 1.5rem;
+    }
+
+    .panelOpen .panelInner {
+        padding-bottom: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero {
+        padding: 9rem 2rem 12rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nightScene *,
+    .gardenScene *,
+    .heroContent {
+        animation: none !important;
+    }
+
+    .panel,
+    .chevron,
+    .badge,
+    .card {
+        transition: none;
+    }
+}
