@@ -4,6 +4,7 @@ import Footer from "@/components/Footer/Footer";
 import LeadMagnetPopup from "@/components/LeadMagnetPopup/LeadMagnetPopup";
 import FloatingActions from "@/components/FloatingActions/FloatingActions";
 import FloatingAssessmentButton from "@/components/assessment/FloatingAssessmentButton";
+import PageBreadcrumb from "@/components/PageBreadcrumb/PageBreadcrumb";
 import { getSession } from "@/lib/auth";
 
 export default async function WebsiteLayout({
@@ -20,6 +21,7 @@ export default async function WebsiteLayout({
         isAuthenticated={Boolean(session)}
         userRole={session?.role ?? null}
       />
+      <PageBreadcrumb />
       <main>{children}</main>
       <Footer />
       <LeadMagnetPopup />

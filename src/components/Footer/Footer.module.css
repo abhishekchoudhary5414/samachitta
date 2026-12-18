@@ -1,13 +1,33 @@
 /* ---------- Layout ---------- */
 .footer {
+  --scene-h: max(7rem, 16.667vw);
   position: relative;
-  background-color: var(--light-bg);
+  isolation: isolate;
   overflow: hidden;
+  background-color: var(--light-bg);
+  /* reserve the full scene height so the bottom SVG is never covered or cropped */
+  padding-bottom: var(--scene-h);
 }
 
-.skyScene {
-  height: clamp(150px, 22vw, 260px);
+/* Background scenes: the whole scene always fits (meet), never cropped */
+.skyBg,
+.waterBg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--scene-h);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.skyBg {
+  top: 0;
   background: linear-gradient(to bottom, var(--cloud), var(--light-bg));
+}
+
+.waterBg {
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--light-bg), var(--cloud));
 }
 
 .sceneSvg {
@@ -21,7 +41,7 @@
   display: grid;
   grid-template-columns: 1.5fr 1fr 1.15fr 1.2fr;
   gap: 3rem;
-  padding-block: 1rem 3.5rem;
+  padding-block: clamp(6rem, 14vw, 12rem) 3rem;
 }
 
 /* ---------- Brand ---------- */
@@ -187,7 +207,8 @@
   position: relative;
   border-top: 1px solid var(--border);
   padding: 1.25rem 0;
-  background-color: var(--background);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(8px);
 }
 
 .disclaimer {
@@ -200,7 +221,8 @@
 .bottomBar {
   position: relative;
   border-top: 1px solid var(--border);
-  background-color: var(--cloud);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(8px);
   padding: 1rem 0;
   font-size: 0.85rem;
   color: var(--text-light);
@@ -214,23 +236,16 @@
   gap: 0.75rem;
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.pill,
 .topBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
   background-color: var(--glass-bg);
   color: var(--secondary);
-  font: inherit;
-  font-weight: 600;
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -238,29 +253,12 @@
     transform var(--transition-fast);
 }
 
-.pill {
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-full);
-}
-
-.topBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-}
-
-.pill:hover,
-.topBtn:hover,
-.pill[aria-pressed="true"] {
+.topBtn:hover {
   background-color: var(--primary);
   color: var(--background);
-}
-
-.topBtn:hover {
   transform: translateY(-3px);
 }
 
-.pill:focus-visible,
 .topBtn:focus-visible,
 .socialLink:focus-visible,
 .linkList a:focus-visible {
@@ -269,11 +267,6 @@
 }
 
 /* ---------- Scene: shared fills ---------- */
-.waterScene {
-  height: clamp(130px, 17vw, 240px);
-  background: linear-gradient(to bottom, var(--cloud), var(--background));
-}
-
 .sun {
   fill: var(--sun);
 }
@@ -336,36 +329,6 @@
   opacity: 0.45;
 }
 
-.rock {
-  fill: var(--rock);
-}
-
-.rockDark {
-  fill: var(--rock-dark);
-}
-
-.robe {
-  fill: var(--secondary);
-}
-
-.robeDark {
-  fill: var(--primary);
-}
-
-.skin {
-  fill: var(--skin);
-}
-
-.aura {
-  fill: var(--accent-soft);
-}
-
-.auraRing {
-  fill: none;
-  stroke: var(--primary-glow);
-  stroke-width: 2;
-}
-
 .pad {
   fill: var(--primary);
 }
@@ -386,8 +349,6 @@
 
 /* ---------- Scene: animation ---------- */
 .sunGlow,
-.aura,
-.auraRing,
 .sway,
 .bob,
 .firefly {
@@ -436,22 +397,6 @@
   animation: flow 8s linear infinite reverse;
 }
 
-.aura {
-  animation: pulse 7s ease-in-out infinite;
-}
-
-.auraRing {
-  animation: pulse 7s ease-in-out infinite 0.6s;
-}
-
-.breathing .aura {
-  animation: breathe 8s ease-in-out infinite;
-}
-
-.breathing .auraRing {
-  animation: breathe 8s ease-in-out infinite 0.4s;
-}
-
 .bob {
   animation: bob 4s ease-in-out infinite alternate;
 }
@@ -482,20 +427,6 @@
 
   50% {
     transform: scale(1.07);
-    opacity: 1;
-  }
-}
-
-@keyframes breathe {
-
-  0%,
-  100% {
-    transform: scale(0.82);
-    opacity: 0.7;
-  }
-
-  50% {
-    transform: scale(1.3);
     opacity: 1;
   }
 }

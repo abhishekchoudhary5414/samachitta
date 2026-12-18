@@ -1,16 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUp,
+  Camera,
   Leaf,
   Mail,
   MapPin,
-  Camera,
-  Video,
   ThumbsUp,
-  Wind,
-  ArrowUp,
+  Video,
   type LucideIcon,
 } from "lucide-react";
 import styles from "./Footer.module.css";
@@ -53,6 +51,21 @@ const wave = (y: number, amp: number, len = 240, count = 24) =>
 const WAVE_BACK = wave(150, 10);
 const WAVE_FRONT = wave(176, 8);
 
+const FIREFLIES = [
+  { id: "f1", cx: 560, cy: 100, r: 2.5 },
+  { id: "f2", cx: 880, cy: 84, r: 2.5 },
+  { id: "f3", cx: 1040, cy: 116, r: 2 },
+  { id: "f4", cx: 380, cy: 118, r: 2 },
+];
+
+const LOTUSES = [
+  { id: "l1", x: 470, y: 176, scale: 1.1 },
+  { id: "l2", x: 990, y: 184, scale: 0.9 },
+  { id: "l3", x: 1150, y: 170, scale: 0.7 },
+  { id: "l4", x: 100, y: 200, scale: 1.2 },
+  { id: "l5", x: 750, y: 150, scale: 0.9 },
+];
+
 function Pine({
   x,
   y,
@@ -66,7 +79,7 @@ function Pine({
 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <g className={`${styles.sway} ${styles[`delay${delay}`]}`}>
+      <g className={`${styles.sway} ${styles[`delay${delay}`] ?? ""}`}>
         <rect className={styles.trunk} x="-4" y="4" width="8" height="16" rx="2" />
         <polygon className={styles.pineDark} points="0,-62 20,-24 -20,-24" />
         <polygon className={styles.pineLight} points="0,-44 26,-4 -26,-4" />
@@ -76,7 +89,7 @@ function Pine({
   );
 }
 
-function Lotus({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+function Lotus({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <g className={styles.bob}>
@@ -90,69 +103,70 @@ function Lotus({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   );
 }
 
+/* Background layers: the whole scene always fits (meet), so nothing is cropped. */
 function SkyScene() {
   return (
-    <svg
-      className={styles.sceneSvg}
-      viewBox="0 0 1440 240"
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle className={styles.sunGlow} cx="1130" cy="104" r="92" />
-      <circle className={styles.sun} cx="1130" cy="104" r="46" />
-
-      <g transform="translate(180 46)">
-        <g className={styles.cloudSlow}>
-          <circle className={styles.cloud} cx="22" cy="34" r="20" />
-          <circle className={styles.cloud} cx="58" cy="22" r="26" />
-          <circle className={styles.cloud} cx="96" cy="34" r="20" />
-          <rect className={styles.cloud} x="22" y="34" width="74" height="20" rx="10" />
-        </g>
-      </g>
-      <g transform="translate(700 24)">
-        <g className={styles.cloudFast}>
-          <circle className={styles.cloudShade} cx="18" cy="28" r="16" />
-          <circle className={styles.cloudShade} cx="46" cy="18" r="21" />
-          <circle className={styles.cloudShade} cx="76" cy="28" r="16" />
-          <rect className={styles.cloudShade} x="18" y="28" width="58" height="16" rx="8" />
-        </g>
-      </g>
-
-      <g className={styles.birds}>
-        <path d="M420 70 q8 -9 16 0 q8 -9 16 0" />
-        <path d="M468 88 q6 -7 12 0 q6 -7 12 0" />
-      </g>
-
-      <path
-        className={styles.mountainFar}
-        d="M0 240 V150 L160 80 L300 140 L450 60 L640 150 L800 90 L980 160 L1180 100 L1320 150 L1440 110 V240 Z"
-      />
-      <path
-        className={styles.hillMid}
-        d="M0 240 V170 Q180 110 360 160 T720 150 T1080 165 T1440 140 V240 Z"
-      />
-      <path
-        className={styles.hillFront}
-        d="M0 240 V200 Q240 160 480 195 T960 190 T1440 185 V240 Z"
-      />
-
-      <Pine x={90} y={206} scale={1.1} />
-      <Pine x={160} y={214} scale={0.8} delay={1} />
-      <Pine x={1290} y={200} scale={1} delay={2} />
-      <Pine x={1360} y={210} scale={0.75} delay={3} />
-    </svg>
-  );
-}
-
-function WaterScene({ breathing }: { breathing: boolean }) {
-  return (
-    <div className={`${styles.waterScene} ${breathing ? styles.breathing : ""}`}>
+    <div className={styles.skyBg} aria-hidden="true">
       <svg
         className={styles.sceneSvg}
         viewBox="0 0 1440 240"
-        preserveAspectRatio="xMidYMax slice"
-        aria-hidden="true"
+        preserveAspectRatio="xMidYMax meet"
+        focusable="false"
+      >
+        <circle className={styles.sunGlow} cx="1130" cy="104" r="92" />
+        <circle className={styles.sun} cx="1130" cy="104" r="46" />
+
+        <g transform="translate(180 46)">
+          <g className={styles.cloudSlow}>
+            <circle className={styles.cloud} cx="22" cy="34" r="20" />
+            <circle className={styles.cloud} cx="58" cy="22" r="26" />
+            <circle className={styles.cloud} cx="96" cy="34" r="20" />
+            <rect className={styles.cloud} x="22" y="34" width="74" height="20" rx="10" />
+          </g>
+        </g>
+        <g transform="translate(700 24)">
+          <g className={styles.cloudFast}>
+            <circle className={styles.cloudShade} cx="18" cy="28" r="16" />
+            <circle className={styles.cloudShade} cx="46" cy="18" r="21" />
+            <circle className={styles.cloudShade} cx="76" cy="28" r="16" />
+            <rect className={styles.cloudShade} x="18" y="28" width="58" height="16" rx="8" />
+          </g>
+        </g>
+
+        <g className={styles.birds}>
+          <path d="M420 70 q8 -9 16 0 q8 -9 16 0" />
+          <path d="M468 88 q6 -7 12 0 q6 -7 12 0" />
+        </g>
+
+        <path
+          className={styles.mountainFar}
+          d="M0 240 V150 L160 80 L300 140 L450 60 L640 150 L800 90 L980 160 L1180 100 L1320 150 L1440 110 V240 Z"
+        />
+        <path
+          className={styles.hillMid}
+          d="M0 240 V170 Q180 110 360 160 T720 150 T1080 165 T1440 140 V240 Z"
+        />
+        <path
+          className={styles.hillFront}
+          d="M0 240 V200 Q240 160 480 195 T960 190 T1440 185 V240 Z"
+        />
+
+        <Pine x={90} y={206} scale={1.1} />
+        <Pine x={160} y={214} scale={0.8} delay={1} />
+        <Pine x={1290} y={200} scale={1} delay={2} />
+        <Pine x={1360} y={210} scale={0.75} delay={3} />
+      </svg>
+    </div>
+  );
+}
+
+function WaterScene() {
+  return (
+    <div className={styles.waterBg} aria-hidden="true">
+      <svg
+        className={styles.sceneSvg}
+        viewBox="0 0 1440 240"
+        preserveAspectRatio="xMidYMax meet"
         focusable="false"
       >
         <path
@@ -164,33 +178,25 @@ function WaterScene({ breathing }: { breathing: boolean }) {
         <path className={`${styles.waveBack} ${styles.waveSlow}`} d={WAVE_BACK} />
         <path className={`${styles.waveFront} ${styles.waveFast}`} d={WAVE_FRONT} />
 
+        {LOTUSES.map(({ id, x, y, scale }) => (
+          <Lotus key={id} x={x} y={y} scale={scale} />
+        ))}
 
-        <Lotus x={470} y={176} scale={1.1} />
-        <Lotus x={990} y={184} scale={0.9} />
-        <Lotus x={1150} y={170} scale={0.7} />
-        <Lotus x={100} y={200} scale={1.2} />
-        <Lotus x={750} y={150} scale={0.9} />
-
-
-        <circle className={`${styles.firefly} ${styles.f1}`} cx="560" cy="100" r="2.5" />
-        <circle className={`${styles.firefly} ${styles.f2}`} cx="880" cy="84" r="2.5" />
-        <circle className={`${styles.firefly} ${styles.f3}`} cx="1040" cy="116" r="2" />
-        <circle className={`${styles.firefly} ${styles.f4}`} cx="380" cy="118" r="2" />
+        {FIREFLIES.map(({ id, cx, cy, r }) => (
+          <circle key={id} className={`${styles.firefly} ${styles[id] ?? ""}`} cx={cx} cy={cy} r={r} />
+        ))}
       </svg>
     </div>
   );
 }
 
 export default function Footer() {
-  const [breathing, setBreathing] = useState(false);
-
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
     <footer className={styles.footer}>
-      <div className={styles.skyScene}>
-        <SkyScene />
-      </div>
+      <SkyScene />
+      <WaterScene />
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.brandCol}>
@@ -285,22 +291,17 @@ export default function Footer() {
       <div className={styles.bottomBar}>
         <div className={`container ${styles.bottomInner}`}>
           <p>&copy; {new Date().getFullYear()} Samachitta. All rights reserved.</p>
-          <div className={styles.actions}>
-
-            <button
-              type="button"
-              className={styles.topBtn}
-              aria-label="Back to top"
-              onClick={scrollToTop}
-            >
-              <ArrowUp size={16} aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            className={styles.topBtn}
+            aria-label="Back to top"
+            onClick={scrollToTop}
+          >
+            <ArrowUp size={16} aria-hidden="true" />
+          </button>
           <p>Prices in USD ($) &bull; United States</p>
         </div>
       </div>
-
-      <WaterScene breathing={breathing} />
     </footer>
   );
 }
