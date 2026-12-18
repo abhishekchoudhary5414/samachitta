@@ -7,6 +7,7 @@ import DeleteOutlineIcon from "@mui/icons-material/Delete";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 import styles from "./BlogManagement.module.css";
 
 interface BlogCategory {
@@ -101,6 +102,8 @@ export default function BlogManagement() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BlogRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const editorRef = useRef<HTMLDivElement>(null);
 
@@ -277,10 +280,16 @@ export default function BlogManagement() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm("Delete this blog and its Drive images?")) return;
-    await fetch(`/api/admin/blogs/${id}`, { method: "DELETE" });
-    await loadData();
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await fetch(`/api/admin/blogs/${deleteTarget.id}`, { method: "DELETE" });
+      setDeleteTarget(null);
+      await loadData();
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const filtered = blogs.filter((b) => {
@@ -685,7 +694,7 @@ export default function BlogManagement() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(b.id)}
+                  onClick={() => setDeleteTarget(b)}
                   className={styles.deleteBtn}
                   aria-label="Delete blog"
                 >
@@ -696,6 +705,17 @@ export default function BlogManagement() {
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Blog Post"
+        message={`Are you sure you want to delete "${
+          deleteTarget?.title || "this blog"
+        }" and its associated Google Drive images?`}
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }

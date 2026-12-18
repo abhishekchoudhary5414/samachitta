@@ -20,6 +20,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   enrollments: "Enrolled Courses",
   coaches: "Life Coach Management",
   blogs: "Blog Management",
+  drive: "Google Drive Storage",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");

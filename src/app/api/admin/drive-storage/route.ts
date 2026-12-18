@@ -1,0 +1,130 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import { getGoogleAccessToken } from "@/lib/google/calendar";
+import { deleteBlogImageFromDrive } from "@/lib/google/drive";
+
+export async function GET() {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== "ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const accessToken = await getGoogleAccessToken();
+    const res = await fetch(
+      "https://www.googleapis.com/drive/v3/about?fields=storageQuota,user",
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+
+    if (!res.ok) {
+      const errText = await res.text();
+      return NextResponse.json(
+        { error: `Failed to fetch Google Drive quota: ${errText}` },
+        { status: 500 }
+      );
+    }
+
+    const about = (await res.json()) as {
+      storageQuota?: {
+        limit?: string;
+        usage?: string;
+        usageInDrive?: string;
+        usageInDriveTrash?: string;
+      };
+      user?: {
+        displayName?: string;
+        emailAddress?: string;
+      };
+    };
+
+    const images = await prisma.blogImage.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 24,
+      include: {
+        blog: { select: { title: true, slug: true } },
+      },
+    });
+
+    const enrichedImages = await Promise.all(
+      images.map(async (img) => {
+        try {
+          const metaRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(
+              img.driveFileId
+            )}?fields=name,size,mimeType`,
+            { headers: { Authorization: `Bearer ${accessToken}` } }
+          );
+          if (metaRes.ok) {
+            const meta = (await metaRes.json()) as {
+              name?: string;
+              size?: string;
+              mimeType?: string;
+            };
+            return {
+              ...img,
+              fileName: meta.name || null,
+              sizeBytes: Number(meta.size || 0),
+              mimeType: meta.mimeType || null,
+            };
+          }
+        } catch {
+          // ignore per-file metadata fetch errors
+        }
+        return { ...img, fileName: null, sizeBytes: 0, mimeType: null };
+      })
+    );
+
+    const limitBytes = Number(about.storageQuota?.limit || 0);
+    const usageBytes = Number(about.storageQuota?.usage || 0);
+    const driveBytes = Number(about.storageQuota?.usageInDrive || 0);
+    const trashBytes = Number(about.storageQuota?.usageInDriveTrash || 0);
+    const availableBytes = Math.max(0, limitBytes - usageBytes);
+
+    return NextResponse.json({
+      account: about.user || null,
+      quota: {
+        limitBytes,
+        usageBytes,
+        availableBytes,
+        driveBytes,
+        trashBytes,
+      },
+      images: enrichedImages,
+    });
+  } catch (error) {
+    console.error("GET /api/admin/drive-storage error:", error);
+    return NextResponse.json(
+      { error: "Failed to load Google Drive storage details." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== "ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const { id, driveFileId } = await req.json();
+    if (!id || !driveFileId) {
+      return NextResponse.json(
+        { error: "Image ID and Drive File ID are required." },
+        { status: 400 }
+      );
+    }
+
+    await deleteBlogImageFromDrive(driveFileId);
+    await prisma.blogImage.delete({ where: { id } });
+
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    console.error("DELETE /api/admin/drive-storage error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete image from Google Drive." },
+      { status: 500 }
+    );
+  }
+}

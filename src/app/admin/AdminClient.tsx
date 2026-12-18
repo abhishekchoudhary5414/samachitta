@@ -35,6 +35,7 @@ import SessionMeetingManagement from "@/components/admin/SessionMeetingManagemen
 import AdminEnrollments from "@/components/admin/AdminEnrollments";
 import LifeCoachManagement from "@/components/admin/LifeCoachManagement";
 import BlogManagement from "@/components/admin/BlogManagement";
+import DriveStorage from "@/components/admin/DriveStorage";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -168,6 +169,8 @@ export default function AdminClient({
         {tab === "coaches" && <LifeCoachManagement />}
 
         {tab === "blogs" && <BlogManagement />}
+
+        {tab === "drive" && <DriveStorage />}
 
         {(tab === "overview" || tab === "courses") && (
           <AdminCourses
