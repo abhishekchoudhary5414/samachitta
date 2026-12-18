@@ -161,35 +161,35 @@ function SkyScene() {
   );
 }
 
-function WaterScene() {
-  return (
-    <div className={styles.waterBg} aria-hidden="true">
-      <svg
-        className={styles.sceneSvg}
-        viewBox="0 0 1440 240"
-        preserveAspectRatio="xMidYMax meet"
-        focusable="false"
-      >
-        <path
-          className={styles.mountainFar}
-          d="M0 150 L200 96 L360 140 L560 80 L760 144 L960 92 L1160 142 L1320 104 L1440 140 V160 H0 Z"
-        />
+// function WaterScene() {
+//   return (
+//     <div className={styles.waterBg} aria-hidden="true">
+//       <svg
+//         className={styles.sceneSvg}
+//         viewBox="0 0 1440 240"
+//         preserveAspectRatio="xMidYMax meet"
+//         focusable="false"
+//       >
+//         <path
+//           className={styles.mountainFar}
+//           d="M0 150 L200 96 L360 140 L560 80 L760 144 L960 92 L1160 142 L1320 104 L1440 140 V160 H0 Z"
+//         />
 
-        <rect className={styles.water} x="0" y="146" width="1440" height="94" />
-        <path className={`${styles.waveBack} ${styles.waveSlow}`} d={WAVE_BACK} />
-        <path className={`${styles.waveFront} ${styles.waveFast}`} d={WAVE_FRONT} />
+//         <rect className={styles.water} x="0" y="146" width="1440" height="94" />
+//         <path className={`${styles.waveBack} ${styles.waveSlow}`} d={WAVE_BACK} />
+//         <path className={`${styles.waveFront} ${styles.waveFast}`} d={WAVE_FRONT} />
 
-        {LOTUSES.map(({ id, x, y, scale }) => (
-          <Lotus key={id} x={x} y={y} scale={scale} />
-        ))}
+//         {LOTUSES.map(({ id, x, y, scale }) => (
+//           <Lotus key={id} x={x} y={y} scale={scale} />
+//         ))}
 
-        {FIREFLIES.map(({ id, cx, cy, r }) => (
-          <circle key={id} className={`${styles.firefly} ${styles[id] ?? ""}`} cx={cx} cy={cy} r={r} />
-        ))}
-      </svg>
-    </div>
-  );
-}
+//         {FIREFLIES.map(({ id, cx, cy, r }) => (
+//           <circle key={id} className={`${styles.firefly} ${styles[id] ?? ""}`} cx={cx} cy={cy} r={r} />
+//         ))}
+//       </svg>
+//     </div>
+//   );
+// }
 
 export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
@@ -197,7 +197,7 @@ export default function Footer() {
   return (
     <footer className={styles.footer}>
       <SkyScene />
-      <WaterScene />
+      {/* <WaterScene /> */}
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.brandCol}>
@@ -279,16 +279,9 @@ export default function Footer() {
         <div className={`container ${styles.bottomInner}`}>
           <p>&copy; {new Date().getFullYear()} Samachitta. All rights reserved.</p>
           <p>
-            <a href="mailto:hello@serenapath.com">hello@serenapath.com</a> • Serving Clients Nationwide (USA)
+            <a href="mailto:contact@samachitta.com">contact@samachitta.com</a> • Serving Clients Nationwide (USA)
           </p>
-          <button
-            type="button"
-            className={styles.topBtn}
-            aria-label="Back to top"
-            onClick={scrollToTop}
-          >
-            <ArrowUp size={16} aria-hidden="true" />
-          </button>
+     
           <p>Prices in USD ($) &bull; United States</p>
         </div>
       </div>

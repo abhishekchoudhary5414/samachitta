@@ -1,6 +1,6 @@
 /* ---------- Layout ---------- */
 .footer {
-  --scene-h: max(7rem, 16.667vw);
+  /* --scene-h: max(7rem, 16.667vw); */
   position: relative;
   isolation: isolate;
   overflow: hidden;
