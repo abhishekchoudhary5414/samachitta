@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getPublishedCourses } from "@/lib/course-utils";
-import { applyCourseCoupon, getCourseCoupon } from "@/lib/course-coupons";
+import { applyCourseCoupon } from "@/lib/course-coupons";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -16,9 +16,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Course and coupon code are required." }, { status: 400 });
     }
 
-    const coupon = getCourseCoupon(couponCode);
-    if (!coupon) {
+    const coupon = await prisma.coupon.findUnique({
+      where: { code: couponCode.trim().toUpperCase() },
+      select: {
+        id: true,
+        code: true,
+        discountPercent: true,
+        isActive: true,
+        remainingUses: true,
+      },
+    });
+    if (!coupon || !coupon.isActive || coupon.remainingUses === 0) {
       return NextResponse.json({ error: "That coupon code is invalid or expired." }, { status: 400 });
+    }
+    const priorRedemption = await prisma.couponRedemption.findUnique({
+      where: {
+        couponId_userId: { couponId: coupon.id, userId: session.userId },
+      },
+      select: { status: true },
+    });
+    if (priorRedemption) {
+      return NextResponse.json(
+        { error: priorRedemption.status === "PENDING" ? "This coupon is already reserved by a checkout in progress." : "You have already redeemed this coupon." },
+        { status: 409 }
+      );
     }
 
     const dbCourse = await prisma.course.findUnique({

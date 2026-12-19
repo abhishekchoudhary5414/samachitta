@@ -17,6 +17,7 @@ import {
   Sparkles,
   ClipboardCheck,
   Video,
+  TicketPercent,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
@@ -43,7 +44,8 @@ export type AdminTab =
   | "drive"
   | "analytics"
   | "create_course"
-  | "categories";
+  | "categories"
+  | "coupons";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -66,6 +68,7 @@ const NAV_GROUPS: Array<{
     items: [
       { id: "courses", label: "Course Management", icon: BookOpen },
       { id: "categories", label: "Course Categories", icon: BookOpen },
+      { id: "coupons", label: "Coupons & Discounts", icon: TicketPercent },
       { id: "enrollments", label: "Enrolled Courses", icon: Users },
     ],
   },

@@ -106,14 +106,26 @@ export async function POST(request: Request) {
     const courseId = order.courseId;
 
     await prisma.$transaction(async (tx) => {
-      await tx.order.update({
-        where: { id: order.id },
+      const claimedOrder = await tx.order.updateMany({
+        where: { id: order.id, status: "PENDING" },
         data: { status: "PAID" },
       });
+      if (!claimedOrder.count) return;
+
       await tx.payment.update({
         where: { id: payment.id },
         data: { status: "PAID", providerTransactionId: razorpay_payment_id },
       });
+      if (order.couponId) {
+        await tx.coupon.updateMany({
+          where: { id: order.couponId, reservedUses: { gt: 0 } },
+          data: { reservedUses: { decrement: 1 }, usageCount: { increment: 1 } },
+        });
+        await tx.couponRedemption.updateMany({
+          where: { orderId: order.id, status: "PENDING" },
+          data: { status: "PAID" },
+        });
+      }
       await tx.enrollment.upsert({
         where: {
           userId_courseId: { userId: session.userId, courseId },

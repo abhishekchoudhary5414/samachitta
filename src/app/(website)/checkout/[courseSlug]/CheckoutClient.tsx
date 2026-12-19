@@ -23,7 +23,7 @@ export default function CheckoutClient({
   customerEmail: string;
 }) {
   const [name, setName] = useState(customerName);
-  const [email, setEmail] = useState(customerEmail);
+  const email = customerEmail;
   const [couponCode, setCouponCode] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [couponQuote, setCouponQuote] = useState<{
@@ -102,6 +102,7 @@ export default function CheckoutClient({
 
         if (!win.Razorpay) throw new Error("Payment checkout is unavailable.");
 
+        let paymentCompleted = false;
         const gateway = new win.Razorpay({
           key: data.keyId,
           amount: data.amountCents,
@@ -115,6 +116,7 @@ export default function CheckoutClient({
             razorpay_payment_id: string;
             razorpay_signature: string;
           }) => {
+            paymentCompleted = true;
             try {
               const verifyRes = await fetch("/api/checkout/verify", {
                 method: "POST",
@@ -128,7 +130,18 @@ export default function CheckoutClient({
               setLoading(false);
             }
           },
-          modal: { ondismiss: () => setLoading(false) },
+          modal: {
+            ondismiss: () => {
+              if (!paymentCompleted) {
+                void fetch("/api/checkout/cancel", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ orderId: data.orderId }),
+                });
+              }
+              setLoading(false);
+            },
+          },
         });
         gateway.open();
         return;
@@ -172,9 +185,9 @@ export default function CheckoutClient({
             <input
               id="bill-email"
               type="email"
-              required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              readOnly
+              aria-readonly="true"
             />
           </div>
 

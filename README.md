@@ -31,13 +31,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Course coupons
 
-Configure active course coupon codes on the server with `COURSE_COUPONS` as a JSON object of code-to-percentage pairs, for example:
-
-```env
-COURSE_COUPONS='{"WELCOME10":10,"PEACE20":20}'
-```
-
-Coupon codes are case-insensitive; percentages must be between 1 and 100. The checkout API revalidates the code and recalculates the total before creating the payment order.
+Admins can create, pause, activate, and delete coupons from the **Coupons & Discounts** section in the admin dashboard. Each coupon has a percentage discount and an optional maximum redemption count; leave the limit empty for unlimited uses. The dashboard shows completed redemptions, pending reservations, and uses remaining. The checkout API validates and reserves limited redemptions server-side.
 
 ## Deploy on Vercel
 

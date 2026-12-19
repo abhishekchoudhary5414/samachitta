@@ -64,6 +64,7 @@ model User {
   coachAssignments   CoachStudentAssignment[] @relation("StudentAssignments")
   coachSessionNotes  CoachSessionNote[]       @relation("StudentSessionNotes")
   coachRequests      CoachAssignmentRequest[] @relation("StudentRequests")
+  couponRedemptions  CouponRedemption[]
   blogs              Blog[]
 
   @@index([email])
@@ -209,6 +210,7 @@ model Order {
   id                    String      @id @default(cuid())
   userId                String
   courseId              String?
+  couponId              String?
   amountUsd             Int         // in cents
   status                OrderStatus @default(PENDING)
   stripeSessionId       String?     @unique
@@ -218,10 +220,13 @@ model Order {
 
   user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   course                Course?     @relation(fields: [courseId], references: [id])
+  coupon                Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponRedemption      CouponRedemption?
   payments              Payment[]
 
   @@index([userId])
   @@index([status])
+  @@index([couponId])
 }
 
 model Payment {
@@ -237,6 +242,41 @@ model Payment {
   order                 Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  discountPercent Int      @map("discount_percent")
+  maxUses         Int?     @map("max_uses")
+  usageCount      Int      @default(0) @map("usage_count")
+  reservedUses    Int      @default(0) @map("reserved_uses")
+  remainingUses   Int?     @map("remaining_uses")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  orders          Order[]
+  redemptions     CouponRedemption[]
+
+  @@index([isActive])
+}
+
+model CouponRedemption {
+  id        String   @id @default(cuid())
+  couponId  String
+  userId    String
+  orderId   String   @unique
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  coupon    Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, userId])
+  @@index([userId])
 }
 
 model SessionType {

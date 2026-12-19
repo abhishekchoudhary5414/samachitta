@@ -39,6 +39,7 @@ import DriveStorage from "@/components/admin/DriveStorage";
 import AdminAnalytics from "@/components/admin/AdminAnalytics";
 import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
 import AdminCategoryManager from "@/components/admin/AdminCategoryManager";
+import CouponManagement from "@/components/admin/CouponManagement";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -190,6 +191,8 @@ export default function AdminClient({
         )}
 
         {tab === "categories" && <AdminCategoryManager />}
+
+        {tab === "coupons" && <CouponManagement />}
 
         {(tab === "overview" || tab === "courses") && (
           <AdminCourses

@@ -17,10 +17,22 @@ export default function EnrollButton({
   const router = useRouter();
   const dashboardHref = `/dashboard/courses/${courseSlug}`;
 
-  const handleEnroll = () => {
+  const handleEnroll = async () => {
     setLoading(true);
     setError("");
-    router.push(`/checkout/${courseSlug}`);
+    try {
+      const response = await fetch("/api/checkout/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseSlug }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to prepare checkout.");
+      router.push("/checkout");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to prepare checkout.");
+      setLoading(false);
+    }
   };
 
   return (

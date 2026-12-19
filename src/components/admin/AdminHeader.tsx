@@ -24,6 +24,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   analytics: "Website & Course Analytics",
   create_course: "Add Course",
   categories: "Course Categories",
+  coupons: "Coupons & Discounts",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");

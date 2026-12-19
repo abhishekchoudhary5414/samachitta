@@ -54,6 +54,12 @@
   font-size: 0.94rem;
 }
 
+.field input:read-only {
+  background-color: var(--light-bg);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
 .coupon {
   display: flex;
   flex-direction: column;

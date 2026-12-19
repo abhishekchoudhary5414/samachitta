@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { createRazorpayOrder, getRazorpayConfig } from "@/lib/payment";
 import { getPublishedCourses } from "@/lib/course-utils";
-import { applyCourseCoupon, getCourseCoupon } from "@/lib/course-coupons";
+import { applyCourseCoupon } from "@/lib/course-coupons";
 
 export async function POST(request: Request) {
   try {
@@ -101,27 +101,64 @@ export async function POST(request: Request) {
       dbCourse.discountPriceUsd !== null && dbCourse.discountPriceUsd < dbCourse.priceUsd
         ? dbCourse.discountPriceUsd
         : dbCourse.priceUsd;
-    const coupon = couponCode ? getCourseCoupon(couponCode) : null;
-    if (couponCode && !coupon) {
-      return NextResponse.json({ error: "That coupon code is invalid or expired." }, { status: 400 });
+    const coupon = couponCode
+      ? await prisma.coupon.findUnique({
+          where: { code: couponCode.trim().toUpperCase() },
+        })
+      : null;
+    if (couponCode && (!coupon || !coupon.isActive || coupon.remainingUses === 0)) {
+      return NextResponse.json({ error: "That coupon code is invalid or has no uses remaining." }, { status: 400 });
     }
     const { totalCents: payableCents } = applyCourseCoupon(subtotalCents, coupon);
 
     if (payableCents <= 0) {
-      const order = await prisma.order.create({
-        data: {
-          userId: session.userId,
-          courseId: dbCourse.id,
-          amountUsd: payableCents,
-          status: "PAID",
-        },
-      });
-      await prisma.enrollment.upsert({
-        where: {
-          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
-        },
-        update: {},
-        create: { userId: session.userId, courseId: dbCourse.id },
+      const order = await prisma.$transaction(async (tx) => {
+        if (coupon) {
+          const reserved = await tx.coupon.updateMany({
+            where: {
+              id: coupon.id,
+              isActive: true,
+              OR: [{ remainingUses: null }, { remainingUses: { gt: 0 } }],
+            },
+            data: {
+              reservedUses: { increment: 1 },
+              ...(coupon.remainingUses === null ? {} : { remainingUses: { decrement: 1 } }),
+            },
+          });
+          if (!reserved.count) throw new Error("Coupon has no uses remaining.");
+        }
+
+        const createdOrder = await tx.order.create({
+          data: {
+            userId: session.userId,
+            courseId: dbCourse.id,
+            couponId: coupon?.id,
+            amountUsd: payableCents,
+            status: "PAID",
+          },
+        });
+
+        if (coupon) {
+          await tx.couponRedemption.create({
+            data: {
+              couponId: coupon.id,
+              userId: session.userId,
+              orderId: createdOrder.id,
+              status: "PAID",
+            },
+          });
+          await tx.coupon.update({
+            where: { id: coupon.id },
+            data: { reservedUses: { decrement: 1 }, usageCount: { increment: 1 } },
+          });
+        }
+
+        await tx.enrollment.upsert({
+          where: { userId_courseId: { userId: session.userId, courseId: dbCourse.id } },
+          update: {},
+          create: { userId: session.userId, courseId: dbCourse.id },
+        });
+        return createdOrder;
       });
       return NextResponse.json({ orderId: order.id, url: courseUrl });
     }
@@ -134,13 +171,42 @@ export async function POST(request: Request) {
       );
     }
 
-    const order = await prisma.order.create({
-      data: {
-        userId: session.userId,
-        courseId: dbCourse.id,
-        amountUsd: payableCents,
-        status: "PENDING",
-      },
+    const order = await prisma.$transaction(async (tx) => {
+      if (coupon) {
+        const reserved = await tx.coupon.updateMany({
+          where: {
+            id: coupon.id,
+            isActive: true,
+            OR: [{ remainingUses: null }, { remainingUses: { gt: 0 } }],
+          },
+          data: {
+            reservedUses: { increment: 1 },
+            ...(coupon.remainingUses === null ? {} : { remainingUses: { decrement: 1 } }),
+          },
+        });
+        if (!reserved.count) throw new Error("Coupon has no uses remaining.");
+      }
+
+      const createdOrder = await tx.order.create({
+        data: {
+          userId: session.userId,
+          courseId: dbCourse.id,
+          couponId: coupon?.id,
+          amountUsd: payableCents,
+          status: "PENDING",
+        },
+      });
+
+      if (coupon) {
+        await tx.couponRedemption.create({
+          data: {
+            couponId: coupon.id,
+            userId: session.userId,
+            orderId: createdOrder.id,
+          },
+        });
+      }
+      return createdOrder;
     });
 
     try {
@@ -174,10 +240,33 @@ export async function POST(request: Request) {
         url: `${courseUrl}?success=1`,
       });
     } catch (error) {
-      await prisma.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+      await prisma.$transaction(async (tx) => {
+        const failed = await tx.order.updateMany({
+          where: { id: order.id, status: "PENDING" },
+          data: { status: "FAILED" },
+        });
+        if (failed.count && coupon) {
+          await tx.couponRedemption.deleteMany({
+            where: { orderId: order.id, status: "PENDING" },
+          });
+          await tx.coupon.updateMany({
+            where: { id: coupon.id, reservedUses: { gt: 0 } },
+            data: {
+              reservedUses: { decrement: 1 },
+              ...(coupon.maxUses === null ? {} : { remainingUses: { increment: 1 } }),
+            },
+          });
+        }
+      });
       throw error;
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "Coupon has no uses remaining.") {
+      return NextResponse.json({ error: "That coupon has no uses remaining." }, { status: 409 });
+    }
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+      return NextResponse.json({ error: "You have already redeemed this coupon." }, { status: 409 });
+    }
     return NextResponse.json(
       { error: "Unable to initiate checkout." },
       { status: 500 }
