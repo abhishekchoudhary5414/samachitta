@@ -115,7 +115,7 @@ export default function AdminLoginPage() {
       <section className={styles.card} aria-labelledby="admin-login-title">
         <Link href="/" className={styles.brand}>
           <Sparkles size={20} aria-hidden="true" />
-          Samachitta Admin
+          SamaChitta Admin
         </Link>
 
         <p className={styles.badge}>

@@ -307,7 +307,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
     "@type": "Course",
     name: course.title,
     description: course.description,
-    provider: { "@type": "Organization", name: "Samachitta" },
+    provider: { "@type": "Organization", name: "SamaChitta" },
     hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online" },
     offers: { "@type": "Offer", price: amount.toFixed(2), priceCurrency: "USD" },
   };

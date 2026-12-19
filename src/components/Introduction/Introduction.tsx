@@ -427,7 +427,7 @@ export default function Introduction() {
             clarity, and a sense of what you actually want.
           </p>
           <p className={styles.paragraph}>
-            At Samachitta, gentle guided meditation meets grounded mindset coaching. You’ll practice
+            At SamaChitta, gentle guided meditation meets grounded mindset coaching. You’ll practice
             easing overwhelm, building emotional resilience, and setting intentions you can act on.
           </p>
 

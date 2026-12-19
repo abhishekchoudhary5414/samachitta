@@ -56,7 +56,7 @@ export async function ensureMeetingForBooking(bookingId: string) {
   try {
     const gcal = await createGoogleMeetEvent({
       summary: `${booking.sessionType.name} — ${booking.guestName}`,
-      description: `Samachitta 1-on-1 Session with ${booking.guestName}${
+      description: `SamaChitta 1-on-1 Session with ${booking.guestName}${
         booking.notes ? `\nNotes: ${booking.notes}` : ""
       }`,
       startTime,

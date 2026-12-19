@@ -203,7 +203,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
             <span className={styles.logoMark}>
               <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
-            <span className={styles.logoText}>Samachitta</span>
+            <span className={styles.logoText}>SamaChitta</span>
           </Link>
           <button
             ref={closeRef}

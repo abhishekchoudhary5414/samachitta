@@ -21,11 +21,11 @@ export async function sendMeetingNotificationEmail(
   });
 
   const subjectMap: Record<MeetingEmailPayload["type"], string> = {
-    CONFIRMED: `Booking Confirmed: ${payload.sessionTitle} — Samachitta`,
-    RESCHEDULED: `Session Rescheduled: ${payload.sessionTitle} — Samachitta`,
-    CANCELLED: `Session Cancelled: ${payload.sessionTitle} — Samachitta`,
-    REGENERATED: `Updated Google Meet Link: ${payload.sessionTitle} — Samachitta`,
-    FAILED: `Booking Received: ${payload.sessionTitle} — Samachitta`,
+    CONFIRMED: `Booking Confirmed: ${payload.sessionTitle} — SamaChitta`,
+    RESCHEDULED: `Session Rescheduled: ${payload.sessionTitle} — SamaChitta`,
+    CANCELLED: `Session Cancelled: ${payload.sessionTitle} — SamaChitta`,
+    REGENERATED: `Updated Google Meet Link: ${payload.sessionTitle} — SamaChitta`,
+    FAILED: `Booking Received: ${payload.sessionTitle} — SamaChitta`,
   };
 
   const headingMap: Record<MeetingEmailPayload["type"], string> = {
@@ -52,7 +52,7 @@ export async function sendMeetingNotificationEmail(
       <p><strong>Date &amp; Time:</strong> ${dateStr} (${payload.timezone})</p>
       <p><strong>Duration:</strong> ${payload.durationMinutes} minutes</p>
       ${meetSection}
-      <p style="margin-top:20px;">Warmly,<br/><strong>Samachitta</strong></p>
+      <p style="margin-top:20px;">Warmly,<br/><strong>SamaChitta</strong></p>
     </div>
   `;
 

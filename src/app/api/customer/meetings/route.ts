@@ -27,7 +27,7 @@ export async function GET() {
         timezone: b.timezone,
         durationMinutes:
           b.meeting?.durationMinutes || b.sessionType.durationMinutes,
-        instructor: "Samachitta Meditation Expert",
+        instructor: "SamaChitta Meditation Expert",
         meetingStatus: b.meeting?.meetingStatus || "PENDING",
         googleMeetUrl: b.meeting?.googleMeetUrl || b.meetingUrl || null,
         startTime: b.meeting?.startTime?.toISOString() || b.scheduledDate.toISOString(),

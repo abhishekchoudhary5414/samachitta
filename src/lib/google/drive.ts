@@ -1,6 +1,6 @@
 import { getGoogleAccessToken } from "@/lib/google/calendar";
 
-const BLOG_FOLDER_NAME = "Samachitta Blog Images";
+const BLOG_FOLDER_NAME = "SamaChitta Blog Images";
 
 async function getOrCreateBlogFolder(accessToken: string): Promise<string> {
   if (process.env.GOOGLE_DRIVE_FOLDER_ID) {

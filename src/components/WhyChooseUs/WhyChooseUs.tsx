@@ -466,7 +466,7 @@ export default function WhyChooseUs() {
         <header className={styles.header}>
           <span className={styles.eyebrow}>
             <Leaf size={16} aria-hidden="true" />
-            Why Samachitta
+            Why SamaChitta
           </span>
           <h2 id="why-choose-us-heading" className={styles.heading}>
             Meditation and Manifestation Courses Built Around Your Real Life

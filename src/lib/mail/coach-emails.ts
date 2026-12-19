@@ -27,8 +27,8 @@ export async function sendCoachWelcomeEmail(params: {
       </head>
       <body>
         <div class="card">
-          <div class="brand">Samachitta</div>
-          <h1>Welcome to Samachitta, ${params.name}</h1>
+          <div class="brand">SamaChitta</div>
+          <h1>Welcome to SamaChitta, ${params.name}</h1>
           <p>Your Life Coach account (${params.designation}) has been created. You can now sign in to view your assigned courses, students, and sessions.</p>
           <div class="creds">
             <p><strong>Login URL:</strong> <a href="${loginUrl}">${loginUrl}</a></p>
@@ -37,7 +37,7 @@ export async function sendCoachWelcomeEmail(params: {
           </div>
           <p><a class="btn" href="${loginUrl}">Sign In to Coach Dashboard</a></p>
           <div class="footer">
-            Samachitta • Meditation &amp; Mindfulness Platform<br/>
+            SamaChitta • Meditation &amp; Mindfulness Platform<br/>
             If you did not expect this email, please contact our support team.
           </div>
         </div>
@@ -46,11 +46,11 @@ export async function sendCoachWelcomeEmail(params: {
   `;
 
   const inlinedHtml = juice(rawHtml);
-  const text = `Welcome to Samachitta, ${params.name}\n\nYour Life Coach account (${params.designation}) is ready.\nLogin URL: ${loginUrl}\nEmail: ${params.to}\nTemporary Password: ${params.password}\n`;
+  const text = `Welcome to SamaChitta, ${params.name}\n\nYour Life Coach account (${params.designation}) is ready.\nLogin URL: ${loginUrl}\nEmail: ${params.to}\nTemporary Password: ${params.password}\n`;
 
   await sendEmail({
     to: params.to,
-    subject: "Your Samachitta Life Coach Account",
+    subject: "Your SamaChitta Life Coach Account",
     html: inlinedHtml,
     text,
   });

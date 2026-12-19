@@ -32,7 +32,7 @@ import styles from "./AdminCategoryManager.module.css";
 /* ---------- Constants & helpers ---------- */
 
 const SITE_DOMAIN = "samachitta.com";
-const BRAND = "Samachitta";
+const BRAND = "SamaChitta";
 const TITLE_RANGE = [15, 60] as const;
 const DESC_RANGE = [70, 155] as const;
 const DESC_MAX = 155;

@@ -11,7 +11,7 @@ import AssessmentRunner from "@/components/assessment/AssessmentRunner";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mental Wellness Assessment | Samachitta",
+  title: "Mental Wellness Assessment | SamaChitta",
   description:
     "Take a moment to understand your emotional well-being, thoughts, and overall mental wellness through our 10-question self-reflection assessment.",
 };

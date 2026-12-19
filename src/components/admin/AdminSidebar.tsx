@@ -167,9 +167,9 @@ export default function AdminSidebar({
       <div className={styles.mobileBar}>
         <Link href="/" className={styles.mobileBrand}>
           <span className={styles.logo}>
-            <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+            <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </span>
-          <span>Samachitta Admin</span>
+          <span>SamaChitta Admin</span>
         </Link>
         <button
           type="button"
@@ -206,10 +206,10 @@ export default function AdminSidebar({
         <div className={styles.topRow}>
           <Link href="/" className={styles.brand}>
             <span className={styles.logo}>
-              <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             <span className={`${styles.brandText} ${styles.label}`}>
-              <strong>Samachitta</strong>
+              <strong>SamaChitta</strong>
               <small>Admin</small>
             </span>
           </Link>

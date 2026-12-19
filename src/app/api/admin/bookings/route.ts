@@ -52,7 +52,7 @@ export async function PATCH(request: Request) {
     await sendEmail({
       to: updated.guestEmail,
       subject: `Session Confirmed: ${updated.sessionType.name}`,
-      html: `<div style="font-family:sans-serif;padding:24px;"><h2>Session Schedule Update</h2><p>Hi ${updated.guestName},</p><p>Your <strong>${updated.sessionType.name}</strong> has been updated:</p><p><strong>Date:</strong> ${dateStr}<br/><strong>Time:</strong> ${updated.scheduledTime} (${updated.timezone})<br/><strong>Status:</strong> ${updated.status}${updated.meetingUrl ? `<br/><strong>Google Meet:</strong> <a href="${updated.meetingUrl}">${updated.meetingUrl}</a>` : ""}</p><p>Warmly,<br/>Samachitta</p></div>`,
+      html: `<div style="font-family:sans-serif;padding:24px;"><h2>Session Schedule Update</h2><p>Hi ${updated.guestName},</p><p>Your <strong>${updated.sessionType.name}</strong> has been updated:</p><p><strong>Date:</strong> ${dateStr}<br/><strong>Time:</strong> ${updated.scheduledTime} (${updated.timezone})<br/><strong>Status:</strong> ${updated.status}${updated.meetingUrl ? `<br/><strong>Google Meet:</strong> <a href="${updated.meetingUrl}">${updated.meetingUrl}</a>` : ""}</p><p>Warmly,<br/>SamaChitta</p></div>`,
       text: `Hi ${updated.guestName}, your ${updated.sessionType.name} is scheduled for ${dateStr} at ${updated.scheduledTime} (${updated.timezone}).${updated.meetingUrl ? ` Join Google Meet: ${updated.meetingUrl}` : ""}`,
       templateSlug: "booking-schedule-update",
     });

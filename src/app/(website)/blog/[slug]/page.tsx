@@ -43,12 +43,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   if (!blog) {
     return {
-      title: "Article Not Found | Samachitta",
+      title: "Article Not Found | SamaChitta",
       robots: { index: false, follow: false },
     };
   }
 
-  const title = blog.metaTitle || `${blog.title} | Samachitta`;
+  const title = blog.metaTitle || `${blog.title} | SamaChitta`;
   const description = blog.metaDescription || blog.excerpt;
   const images = blog.featuredImage ? [blog.featuredImage] : [];
 
@@ -93,7 +93,7 @@ export default async function BlogDetailPage({ params }: { params: Params }) {
     datePublished: blog.publishedAt?.toISOString(),
     dateModified: blog.updatedAt.toISOString(),
     author: { "@type": "Person", name: blog.author.name },
-    publisher: { "@type": "Organization", name: "Samachitta", url: siteUrl },
+    publisher: { "@type": "Organization", name: "SamaChitta", url: siteUrl },
   };
 
   return (

@@ -8,9 +8,9 @@ import styles from "./blog.module.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Blog — Meditation, Mindfulness & Manifestation | Samachitta",
+  title: "Blog — Meditation, Mindfulness & Manifestation | SamaChitta",
   description:
-    "Read calming guides on meditation, breathwork, mindfulness, and intentional living from Samachitta.",
+    "Read calming guides on meditation, breathwork, mindfulness, and intentional living from SamaChitta.",
   alternates: { canonical: "/blog" },
 };
 
@@ -84,7 +84,7 @@ export default async function BlogListingPage({
         <header className={styles.hero}>
           <span className={styles.eyebrow}>
             <Leaf size={14} aria-hidden="true" />
-            Samachitta Journal
+            SamaChitta Journal
           </span>
           <h1 className={styles.title}>Mindfulness &amp; Wellness Blog</h1>
           <p className={styles.subtitle}>

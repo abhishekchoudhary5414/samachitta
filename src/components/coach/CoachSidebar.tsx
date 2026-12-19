@@ -162,12 +162,12 @@ function Scenery() {
 
 function Brand() {
   return (
-    <Link href="/" className={styles.brand} aria-label="Samachitta home">
+    <Link href="/" className={styles.brand} aria-label="SamaChitta home">
       <span className={styles.mark}>
         <img src="/logo/logo.svg" alt="" className={styles.logo} />
       </span>
       <span className={styles.brandText}>
-        <span className={styles.name}>Samachitta</span>
+        <span className={styles.name}>SamaChitta</span>
         <span className={styles.tagline}>Life Coach Portal</span>
       </span>
     </Link>

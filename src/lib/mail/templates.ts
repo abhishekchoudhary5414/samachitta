@@ -17,7 +17,7 @@ function wrapEmailLayout(title: string, bodyHtml: string): string {
   <div class="card">
     <div class="header"><h1>${title}</h1></div>
     <div class="content">${bodyHtml}</div>
-    <div class="footer">Samachitta &bull; Online Meditation &amp; Manifestation (USA)</div>
+    <div class="footer">SamaChitta &bull; Online Meditation &amp; Manifestation (USA)</div>
   </div>
 </body>
 </html>`;
@@ -25,7 +25,7 @@ function wrapEmailLayout(title: string, bodyHtml: string): string {
 
 export function passwordResetTemplate(name: string, resetUrl: string) {
   return {
-    subject: "Reset Your Samachitta Password",
+    subject: "Reset Your SamaChitta Password",
     html: wrapEmailLayout(
       "Password Reset Request",
       `<p>Hi ${name},</p>

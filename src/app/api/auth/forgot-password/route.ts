@@ -23,9 +23,9 @@ export async function POST(request: Request) {
 
       await sendEmail({
         to: user.email,
-        subject: "Your Samachitta Password Reset OTP",
+        subject: "Your SamaChitta Password Reset OTP",
         html: `<div style="font-family:sans-serif;padding:24px;"><h2>Password Reset OTP</h2><p>Hi ${user.name},</p><p>Your 6-digit verification code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#3b0a45;">${otp}</p><p>This code expires in 15 minutes.</p></div>`,
-        text: `Your Samachitta password reset OTP is: ${otp} (valid for 15 minutes).`,
+        text: `Your SamaChitta password reset OTP is: ${otp} (valid for 15 minutes).`,
         templateSlug: "password-reset-otp",
       });
     }

@@ -273,7 +273,7 @@ export default function TermsPageLayout({
                 <aside className={styles.note}>
                     <Scale size={22} className={styles.noteIcon} />
                     <p className={styles.noteText}>
-                        By continuing to use Samachitta, you confirm that you have read and accepted these terms.
+                        By continuing to use SamaChitta, you confirm that you have read and accepted these terms.
                     </p>
                 </aside>
             </div>

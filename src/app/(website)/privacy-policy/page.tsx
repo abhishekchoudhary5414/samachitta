@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import LegalPageLayout, { type LegalSection } from "./LegalPageLayout";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Samachitta",
+  title: "Privacy Policy | SamaChitta",
   description:
-    "Learn how Samachitta collects, protects, and respects your personal and wellness data.",
+    "Learn how SamaChitta collects, protects, and respects your personal and wellness data.",
 };
 
 const SECTIONS: LegalSection[] = [
@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
     <LegalPageLayout
       eyebrow="Legal & Privacy"
       title="Privacy Policy"
-      subtitle="Your trust and inner peace matter to us. Here is how Samachitta handles your personal information."
+      subtitle="Your trust and inner peace matter to us. Here is how SamaChitta handles your personal information."
       lastUpdated="December 2026"
       contactEmail="hello@serenapath.com"
       sections={SECTIONS}

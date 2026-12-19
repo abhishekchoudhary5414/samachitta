@@ -16,7 +16,7 @@ export interface CustomerNotificationItem {
 const DEFAULT_NOTIFICATIONS: CustomerNotificationItem[] = [
   {
     id: "notif-1",
-    title: "Welcome to Samachitta",
+    title: "Welcome to SamaChitta",
     message:
       "Explore our meditation & manifestation courses at your own pace.",
     date: "Today",

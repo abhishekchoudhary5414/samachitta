@@ -183,9 +183,9 @@ export default function Footer() {
         <div className={styles.brandCol}>
           <Link href="/" className={styles.logo}>
             <span className={styles.logoMark}>
-              <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
-            <span className={styles.logoText}>Samachitta</span>
+            <span className={styles.logoText}>SamaChitta</span>
           </Link>
           <p className={styles.brandDesc}>
             Guiding individuals across the United States toward deeper calm,
@@ -226,7 +226,7 @@ export default function Footer() {
         <div className="container">
           <p className={styles.disclaimer}>
             <strong>Wellness Disclaimer:</strong> All meditation programs,
-            manifestation courses, and coaching sessions offered on Samachitta
+            manifestation courses, and coaching sessions offered on SamaChitta
             are educational and personal wellness offerings. They are not
             intended to diagnose, treat, cure, or prevent any medical or mental
             health condition, and are not a substitute for professional medical
@@ -237,7 +237,7 @@ export default function Footer() {
 
       <div className={styles.bottomBar}>
         <div className={`container ${styles.bottomInner}`}>
-          <p>&copy; {new Date().getFullYear()} Samachitta. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} SamaChitta. All rights reserved.</p>
           <p>
             <a href="mailto:contact@samachitta.com">contact@samachitta.com</a>
           </p>

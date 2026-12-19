@@ -19,7 +19,7 @@ import AssessmentResult from "@/components/assessment/AssessmentResult";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Your Mental Wellness Result | Samachitta",
+  title: "Your Mental Wellness Result | SamaChitta",
   description:
     "View your personalized Mental Wellness Assessment score, breakdown, and supportive wellness recommendations.",
 };

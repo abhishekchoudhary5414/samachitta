@@ -24,8 +24,8 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Samachitta | Online Meditation & Manifestation Courses USA",
-    template: "%s | Samachitta",
+    default: "SamaChitta | Online Meditation & Manifestation Courses USA",
+    template: "%s | SamaChitta",
   },
   description:
     "Transform your inner world with online meditation courses, guided mindfulness programs, and 1-on-1 manifestation coaching for clients across the United States.",
@@ -43,8 +43,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Samachitta",
-    title: "Samachitta | Online Meditation & Manifestation Courses USA",
+    siteName: "SamaChitta",
+    title: "SamaChitta | Online Meditation & Manifestation Courses USA",
     description:
       "Explore self-paced meditation courses, guided practices, and 1-on-1 coaching for daily calm and clarity.",
     images: [
@@ -52,13 +52,13 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Samachitta — Online Meditation & Manifestation Courses",
+        alt: "SamaChitta — Online Meditation & Manifestation Courses",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Samachitta | Meditation & Manifestation",
+    title: "SamaChitta | Meditation & Manifestation",
     description:
       "Online meditation courses, guided audio practices, and manifestation coaching across the United States.",
     images: ["/opengraph-image"],

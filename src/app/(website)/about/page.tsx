@@ -10,15 +10,15 @@ import BreathOrb from "./BreathOrb";
 // TODO: replace with your real domain.
 const SITE_URL = "https://www.samachitta.com";
 const PAGE_URL = `${SITE_URL}/about`;
-const TITLE = "About Samachitta | Meditation & Manifestation Courses";
+const TITLE = "About SamaChitta | Meditation & Manifestation Courses";
 const DESCRIPTION =
-  "Samachitta offers beginner-friendly meditation and manifestation courses and 1-on-1 sessions online for people across the United States.";
+  "SamaChitta offers beginner-friendly meditation and manifestation courses and 1-on-1 sessions online for people across the United States.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/about" },
-  openGraph: { type: "website", url: "/about", siteName: "Samachitta", locale: "en_US", title: TITLE, description: DESCRIPTION },
+  openGraph: { type: "website", url: "/about", siteName: "SamaChitta", locale: "en_US", title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
@@ -35,7 +35,7 @@ const FACTS: readonly (readonly [LucideIcon, string, string])[] = [
 ];
 
 const VALUES: readonly Item[] = [
-  { Icon: Sparkles, title: "Our Name", text: "Sama means even and chitta means mind. Samachitta stands for a steady, balanced mind, and that is what we help you practice." },
+  { Icon: Sparkles, title: "Our Name", text: "Sama means even and chitta means mind. SamaChitta stands for a steady, balanced mind, and that is what we help you practice." },
   { Icon: Heart, title: "Meditation Philosophy", text: "You don’t need to empty your mind or do it perfectly. Meditation is a gentle, consistent space to notice your thoughts and come back to the present." },
   { Icon: Compass, title: "Manifestation Approach", text: "Clear intention works best with aligned daily action. We help you build habits that reflect the life you want, without unrealistic promises." },
   { Icon: BookOpen, title: "Teaching Method", text: "Every course and 1-on-1 session is structured, practical and beginner-friendly, with guided audio, reflection and supportive accountability." },
@@ -62,15 +62,15 @@ const AUDIENCE: readonly Item[] = [
 
 // Single source for the visible FAQ and the FAQPage structured data.
 const FAQS = [
-  { q: "What is Samachitta?", a: "Samachitta is a meditation and manifestation company that offers beginner-friendly online courses and 1-on-1 sessions for people across the United States. We teach simple, practical tools for inner calm, emotional clarity and a clear sense of purpose." },
-  { q: "What does Samachitta mean?", a: "Samachitta comes from Sanskrit. Sama means even or balanced and chitta means mind, so the name stands for a steady, balanced mind. That is the quality our courses and sessions help you practice." },
+  { q: "What is SamaChitta?", a: "SamaChitta is a meditation and manifestation company that offers beginner-friendly online courses and 1-on-1 sessions for people across the United States. We teach simple, practical tools for inner calm, emotional clarity and a clear sense of purpose." },
+  { q: "What does SamaChitta mean?", a: "SamaChitta comes from Sanskrit. Sama means even or balanced and chitta means mind, so the name stands for a steady, balanced mind. That is the quality our courses and sessions help you practice." },
   { q: "Do I need experience to start meditating?", a: "No. Every course and session is beginner-friendly. You don’t need to empty your mind or sit perfectly still. You learn simple breathwork and guided practices that you can begin with a few quiet minutes a day." },
   { q: "What is manifestation?", a: "Manifestation is the practice of setting a clear intention and backing it with aligned daily action. We teach it through intention setting, reflective journaling and supportive accountability, and we don’t promise guaranteed outcomes." },
   { q: "What is the difference between an online course and a 1-on-1 session?", a: "An online course gives you structured lessons with guided audio and reflection. A 1-on-1 session adds personal attention, so you can work on your own questions and goals with a teacher." },
   { q: "How long does it take to feel calmer?", a: "It varies from person to person. Some people notice small changes in how they respond to stress after practicing consistently, but results are not guaranteed. Short, regular practice usually matters more than long, occasional sessions." },
   { q: "Are your courses available across the United States?", a: "Yes. Our courses are online, so you can join from anywhere in the United States. You can also book a 1-on-1 session through our booking page." },
   { q: "Is meditation a substitute for medical or mental health care?", a: "No. Meditation and manifestation support everyday wellbeing, but they do not replace professional medical or mental health care. If you are struggling, please talk with a licensed professional." },
-  { q: "How do I get started with Samachitta?", a: "Browse our online courses and choose the one that fits your goal, or book a 1-on-1 session if you would like personal guidance. Both start from where you are right now." },
+  { q: "How do I get started with SamaChitta?", a: "Browse our online courses and choose the one that fits your goal, or book a 1-on-1 session if you would like personal guidance. Both start from where you are right now." },
 ] as const;
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -81,7 +81,7 @@ const JSON_LD = {
     {
       "@type": "Organization",
       "@id": ORG_ID,
-      name: "Samachitta",
+      name: "SamaChitta",
       url: SITE_URL,
       description: DESCRIPTION,
       areaServed: { "@type": "Country", name: "United States" },
@@ -401,10 +401,10 @@ export default function AboutPage() {
         <Sunrise />
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.copy}>
-            <span className={styles.eyebrow}><Leaf size={16} aria-hidden="true" />About Samachitta</span>
+            <span className={styles.eyebrow}><Leaf size={16} aria-hidden="true" />About SamaChitta</span>
             <h1 id="about-title" className={styles.title}>A balanced mind, a life with intention</h1>
             <p className={styles.lead}>
-              Samachitta is a meditation and manifestation company. We help people across the United
+              SamaChitta is a meditation and manifestation company. We help people across the United
               States find inner calm, emotional clarity and a clear sense of purpose.
             </p>
             <ul className={styles.perks}>
@@ -429,9 +429,9 @@ export default function AboutPage() {
       <section className={`${styles.block} ${styles.plain}`} aria-labelledby="glance-title">
         <div className={`container ${styles.narrow} ${styles.glanceGrid}`}>
           <div>
-            <Heading id="glance-title" left>What is Samachitta?</Heading>
+            <Heading id="glance-title" left>What is SamaChitta?</Heading>
             <p className={styles.text}>
-              Samachitta is a meditation and manifestation company that teaches beginner-friendly online
+              SamaChitta is a meditation and manifestation company that teaches beginner-friendly online
               courses and 1-on-1 sessions to people across the United States. The name joins{" "}
               <em>sama</em> (even) and <em>chitta</em> (mind) and points to a steady, balanced mind. Lessons
               combine guided audio, simple breathwork, reflective journaling and supportive accountability.
@@ -520,7 +520,7 @@ export default function AboutPage() {
 
       <section className={`${styles.block} ${styles.plain}`} aria-labelledby="audience-title">
         <div className={`container ${styles.narrow}`}>
-          <Heading id="audience-title">Who Samachitta is for</Heading>
+          <Heading id="audience-title">Who SamaChitta is for</Heading>
           <div className={styles.audList}>
             {AUDIENCE.map(({ Icon, title, text }) => (
               <article key={title} className={styles.aud}>

@@ -61,12 +61,12 @@ export async function POST(req: Request) {
         imageUrl: imageUrl || null,
         imageAlt: imageAlt || null,
         displayOrder: Number(displayOrder) || 0,
-        seoTitle: seoTitle || `${String(name).trim()} | Samachitta`,
+        seoTitle: seoTitle || `${String(name).trim()} | SamaChitta`,
         seoDescription:
           seoDescription ||
           shortDescription ||
           description ||
-          `Explore ${String(name).trim()} courses and guided practices on Samachitta.`,
+          `Explore ${String(name).trim()} courses and guided practices on SamaChitta.`,
         isPublished: Boolean(isPublished),
         isFeatured: Boolean(isFeatured),
       },

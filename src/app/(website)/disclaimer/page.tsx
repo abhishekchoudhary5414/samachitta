@@ -4,9 +4,9 @@ import DisclaimerPageLayout, {
 } from "./DisclaimerPageLayout";
 
 export const metadata: Metadata = {
-  title: "Disclaimer | Samachitta",
+  title: "Disclaimer | SamaChitta",
   description:
-    "Important wellness and non-clinical disclaimer for Samachitta courses, Life Coaching, and self-assessments.",
+    "Important wellness and non-clinical disclaimer for SamaChitta courses, Life Coaching, and self-assessments.",
 };
 
 const SECTIONS: DisclaimerSection[] = [
@@ -15,7 +15,7 @@ const SECTIONS: DisclaimerSection[] = [
     icon: "medical",
     tone: "info",
     paragraphs: [
-      "Samachitta provides educational meditation courses, mindfulness practices, manifestation guidance, and non-clinical Life Coaching. Nothing on this platform constitutes medical, psychological, psychiatric, or therapeutic advice.",
+      "SamaChitta provides educational meditation courses, mindfulness practices, manifestation guidance, and non-clinical Life Coaching. Nothing on this platform constitutes medical, psychological, psychiatric, or therapeutic advice.",
     ],
   },
   {
@@ -41,9 +41,9 @@ export default function DisclaimerPage() {
     <DisclaimerPageLayout
       eyebrow="Important Notice"
       title="Wellness Disclaimer"
-      subtitle="Understanding the scope of Samachitta's meditation, mindfulness, and life coaching offerings."
+      subtitle="Understanding the scope of SamaChitta's meditation, mindfulness, and life coaching offerings."
       lastUpdated="December 2026"
-      callout="Samachitta offers educational and non-clinical wellness support. It is not a substitute for medical or mental health care."
+      callout="SamaChitta offers educational and non-clinical wellness support. It is not a substitute for medical or mental health care."
       sections={SECTIONS}
     />
   );

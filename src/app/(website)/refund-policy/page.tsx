@@ -5,9 +5,9 @@ import RefundPageLayout, {
 } from "./RefundPageLayout";
 
 export const metadata: Metadata = {
-  title: "Refund Policy | Samachitta",
+  title: "Refund Policy | SamaChitta",
   description:
-    "Samachitta's refund and rescheduling policy for meditation courses and 1-on-1 Life Coach sessions.",
+    "SamaChitta's refund and rescheduling policy for meditation courses and 1-on-1 Life Coach sessions.",
 };
 
 const HIGHLIGHTS: RefundHighlight[] = [

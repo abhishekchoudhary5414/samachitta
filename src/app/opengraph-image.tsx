@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Samachitta — Online Meditation & Manifestation Courses";
+export const alt = "SamaChitta — Online Meditation & Manifestation Courses";
 export const size = {
   width: 1200,
   height: 630,
@@ -42,7 +42,7 @@ export default function OpenGraphImage() {
               backgroundColor: "#648B57",
             }}
           />
-          <span>Samachitta</span>
+          <span>SamaChitta</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "920px" }}>

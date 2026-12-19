@@ -40,7 +40,7 @@ export default async function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Samachitta",
+    name: "SamaChitta",
     description:
       "Online meditation courses, guided mindfulness programs, and manifestation coaching for clients in the United States.",
     areaServed: "US",

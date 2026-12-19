@@ -155,8 +155,8 @@ export default function LoginPage() {
         <Mandala className={styles.art} />
 
         <Link href="/" className={styles.brand}>
-          <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
-          Samachitta
+          <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
+          SamaChitta
         </Link>
 
         <div className={styles.asideBody}>
@@ -265,7 +265,7 @@ export default function LoginPage() {
           </form>
 
           <p className={styles.register}>
-            New to Samachitta? <Link href="/register">Create an account</Link>
+            New to SamaChitta? <Link href="/register">Create an account</Link>
           </p>
         </section>
       </main>

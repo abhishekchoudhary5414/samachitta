@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import LegalPageLayout from "@/components/LegalPage/LegalPageLayout";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | Samachitta",
+  title: "Frequently Asked Questions | SamaChitta",
   description:
-    "Answers to common questions about Samachitta meditation courses, Life Coaches, Google Meet sessions, and wellness assessments.",
+    "Answers to common questions about SamaChitta meditation courses, Life Coaches, Google Meet sessions, and wellness assessments.",
 };
 
 export default function FaqPage() {

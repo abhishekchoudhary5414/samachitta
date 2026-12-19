@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   const res = await sendEmail({
     to,
-    subject: "Samachitta — SMTP Test Email",
+    subject: "SamaChitta — SMTP Test Email",
     html: `<div style="font-family:sans-serif;padding:24px;"><h2>SMTP Test Successful</h2><p>Your Nodemailer + Juice email configuration is working.</p></div>`,
     text: "SMTP Test Successful. Your Nodemailer + Juice email configuration is working.",
     templateSlug: "smtp-test",

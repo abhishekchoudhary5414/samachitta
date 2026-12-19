@@ -358,8 +358,8 @@ export default function RegisterPage() {
       <Backdrop />
 
       <Link href="/" className={styles.brand}>
-        <img src="/logo/logo.svg" alt="Samachitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
-        Samachitta
+        <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
+        SamaChitta
       </Link>
 
       <main className={styles.main}>
