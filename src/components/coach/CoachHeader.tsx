@@ -7,6 +7,7 @@ import styles from "./CoachHeader.module.css";
 const TAB_TITLES: Record<CoachTab, string> = {
   overview: "Coach Overview",
   students: "My Assigned Students",
+  availability: "Availability",
   courses: "My Assigned Courses",
   notes: "Private Session Notes",
   profile: "My Profile",

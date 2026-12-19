@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   BookOpen,
+  Calendar,
   ChevronRight,
   LogOut,
   Menu,
@@ -21,6 +22,7 @@ import styles from "./CoachSidebar.module.css";
 export type CoachTab =
   | "overview"
   | "students"
+  | "availability"
   | "courses"
   | "notes"
   | "profile";
@@ -43,6 +45,7 @@ const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = [
     heading: "Mentorship",
     items: [
       { id: "students", label: "My Students", hint: "Assigned students & Meet", icon: Users },
+      { id: "availability", label: "Availability", hint: "Weekly hours & slots", icon: Calendar },
       { id: "courses", label: "My Courses", hint: "Assigned programs", icon: BookOpen },
       { id: "notes", label: "Session Notes", hint: "Private coach notes", icon: NotebookPen },
     ],

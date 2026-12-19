@@ -8,6 +8,7 @@ import CoachSidebar, {
 import CoachHeader from "@/components/coach/CoachHeader";
 import CoachOverview from "@/components/coach/sections/CoachOverview";
 import CoachProfile from "@/components/coach/sections/CoachProfile";
+import CoachAvailabilityManager from "@/components/coach/CoachAvailabilityManager";
 import styles from "./CoachDashboard.module.css";
 
 interface CoachData {
@@ -156,6 +157,8 @@ export default function CoachDashboardClient({ userName }: { userName: string })
                 />
               )}
 
+              {tab === "availability" && <CoachAvailabilityManager />}
+
               {(tab === "overview" || tab === "students") && (
                 <section className={styles.panel}>
                   <h2>My Assigned Students</h2>
@@ -210,6 +213,8 @@ export default function CoachDashboardClient({ userName }: { userName: string })
                   )}
                 </section>
               )}
+
+              {tab === "availability" && <CoachAvailabilityManager />}
 
               {(tab === "overview" || tab === "students") && (
                 <section className={styles.panel}>

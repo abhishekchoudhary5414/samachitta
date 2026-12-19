@@ -19,7 +19,8 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { bookingId } = await context.params;
+    const { bookingId: rawBookingId } = await context.params;
+    const [bookingId, lessonId] = rawBookingId.split("__");
     const body = await req.json();
     const action = body.action as string;
 
@@ -153,6 +154,21 @@ export async function POST(
       const durationMinutes = body.durationMinutes
         ? Number(body.durationMinutes)
         : undefined;
+
+      if (status === "COMPLETED" && lessonId && booking.userId) {
+        await prisma.lessonProgress.upsert({
+          where: {
+            userId_lessonId: { userId: booking.userId, lessonId },
+          },
+          update: { completed: true, completedAt: new Date() },
+          create: {
+            userId: booking.userId,
+            lessonId,
+            completed: true,
+            completedAt: new Date(),
+          },
+        });
+      }
 
       const updated = await prisma.meeting.upsert({
         where: { bookingId },

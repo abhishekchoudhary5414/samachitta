@@ -56,25 +56,25 @@ const NAV_GROUPS: Array<{
     items: [
       { id: "overview", label: "Dashboard", icon: LayoutDashboard },
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
-      { id: "meetings", label: "Session & Meeting Management", icon: Video },
-      { id: "coaches", label: "Life Coach Management", icon: Users },
-      { id: "blogs", label: "Blog Management", icon: BookOpen },
       { id: "drive", label: "Drive Storage", icon: Sparkles },
       { id: "analytics", label: "Analytics", icon: LayoutDashboard },
     ],
   },
   {
-    heading: "Course management",
+    heading: "Management",
     items: [
       { id: "courses", label: "Course Management", icon: BookOpen },
-      { id: "categories", label: "Course Categories", icon: BookOpen },
-      { id: "coupons", label: "Coupons & Discounts", icon: TicketPercent },
-      { id: "enrollments", label: "Enrolled Courses", icon: Users },
+      { id: "categories", label: "Categories Management", icon: BookOpen },
+      { id: "blogs", label: "Blog Management", icon: BookOpen },
+      { id: "meetings", label: "Session & Meeting Management", icon: Video },
+      { id: "coaches", label: "Life Coach Management", icon: Users },
     ],
   },
   {
     heading: "Customers & bookings",
     items: [
+      { id: "enrollments", label: "Enrolled Courses", icon: Users },
+      { id: "coupons", label: "Coupons & Discounts", icon: TicketPercent },
       { id: "bookings", label: "Bookings", icon: Calendar },
       { id: "orders", label: "Orders & payments", icon: CreditCard },
       { id: "customers", label: "Customers", icon: Users },

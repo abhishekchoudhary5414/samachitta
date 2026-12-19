@@ -962,3 +962,77 @@ model AnalyticsEvent {
   @@index([createdAt])
   @@map("analytics_events")
 }
+
+// ============================================================
+// Automated Session Scheduling & Rescheduling System
+// ============================================================
+
+model CourseSessionConfig {
+  id                       String   @id @default(cuid())
+  courseId                 String   @unique
+  totalSessions            Int      @default(8)
+  sessionDurationMinutes   Int      @default(45)
+  sessionsPerWeek          Int      @default(2)
+  sessionType              String   @default("INDIVIDUAL")
+  minimumSessionGapHours   Int      @default(24)
+  maxStudentsPerGroup      Int      @default(1)
+  minAdvanceBookingHours   Int      @default(12)
+  maximumReschedules       Int      @default(3)
+  rescheduleNoticeHours    Int      @default(24)
+  requiresRescheduleApproval Boolean @default(false)
+  meetingPlatform          String   @default("GOOGLE_MEET")
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model CourseSession {
+  id                 String    @id @default(cuid())
+  enrollmentId       String
+  courseId           String
+  studentId          String
+  lifeCoachId        String?
+  sessionNumber      Int
+  scheduledStartAt   DateTime? @db.Timestamptz(6)
+  scheduledEndAt     DateTime? @db.Timestamptz(6)
+  studentTimezone    String    @default("America/New_York")
+  lifeCoachTimezone  String    @default("Asia/Kolkata")
+  meetingUrl         String?
+  calendarEventId    String?
+  sessionStatus      String    @default("SCHEDULED")
+  rescheduleCount    Int       @default(0)
+  attendanceStatus   String    @default("PENDING")
+  notes              String?
+  completedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  rescheduleHistory  SessionRescheduleHistory[]
+
+  @@index([studentId, scheduledStartAt])
+  @@index([lifeCoachId, scheduledStartAt])
+  @@index([enrollmentId])
+  @@index([courseId])
+  @@index([sessionStatus])
+}
+
+model SessionRescheduleHistory {
+  id              String    @id @default(cuid())
+  sessionId       String
+  requestedById   String
+  requestedByRole String
+  previousStartAt DateTime? @db.Timestamptz(6)
+  previousEndAt   DateTime? @db.Timestamptz(6)
+  proposedStartAt DateTime  @db.Timestamptz(6)
+  proposedEndAt   DateTime  @db.Timestamptz(6)
+  reason          String?
+  requestStatus   String    @default("APPROVED")
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  session         CourseSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([requestStatus])
+}
