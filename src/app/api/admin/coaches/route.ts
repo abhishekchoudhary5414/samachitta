@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession, hashPassword } from "@/lib/auth";
 import { sendCoachWelcomeEmail } from "@/lib/mail/coach-emails";
+import { isTimezoneInCountry } from "@/lib/country-timezone";
 
 export async function GET() {
   try {
@@ -15,7 +16,7 @@ export async function GET() {
         prisma.lifeCoach.findMany({
           orderBy: { createdAt: "desc" },
           include: {
-            user: { select: { id: true, name: true, email: true, status: true } },
+            user: { select: { id: true, name: true, email: true, status: true, phone: true, countryCode: true, timezone: true } },
             courses: {
               include: { course: { select: { id: true, title: true, slug: true } } },
             },
@@ -35,7 +36,7 @@ export async function GET() {
         prisma.user.findMany({
           where: { role: "CUSTOMER" },
           orderBy: { name: "asc" },
-          select: { id: true, name: true, email: true, dob: true, gender: true },
+          select: { id: true, name: true, email: true, dob: true, gender: true, countryCode: true, timezone: true },
         }),
         prisma.coachStudentAssignment.findMany({
           orderBy: { createdAt: "desc" },
@@ -101,6 +102,8 @@ export async function POST(req: Request) {
       email,
       password,
       phone,
+      countryCode,
+      timezone,
       designation,
       shortBio,
       biography,
@@ -113,6 +116,7 @@ export async function POST(req: Request) {
       specializations = [],
       languages = ["English"],
       courseIds = [],
+      availability,
     } = body;
 
     if (!name || !email || !password || !designation || !shortBio || !biography) {
@@ -120,6 +124,25 @@ export async function POST(req: Request) {
         { error: "Name, email, password, designation, and bio are required." },
         { status: 400 }
       );
+    }
+
+    const normalizedCountry = typeof countryCode === "string" ? countryCode.trim().toUpperCase() : "";
+    const normalizedTimezone = typeof timezone === "string" ? timezone.trim() : "";
+    if (!/^[A-Z]{2}$/.test(normalizedCountry) || !isTimezoneInCountry(normalizedCountry, normalizedTimezone)) {
+      return NextResponse.json({ error: "Select a valid coach country and matching time zone." }, { status: 400 });
+    }
+    if (!phone || String(phone).trim().length < 5) {
+      return NextResponse.json({ error: "Coach phone number is required." }, { status: 400 });
+    }
+    if (!availability || !Array.isArray(availability.days) || availability.days.length === 0) {
+      return NextResponse.json({ error: "Choose at least one weekly availability day." }, { status: 400 });
+    }
+    const validClock = (value: unknown) => typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+    if (!validClock(availability.startLocal) || !validClock(availability.endLocal) || availability.startLocal >= availability.endLocal) {
+      return NextResponse.json({ error: "Enter valid availability start and end times." }, { status: 400 });
+    }
+    if (!Number.isInteger(availability.sessionMinutes) || availability.sessionMinutes < 15 || availability.sessionMinutes > 240) {
+      return NextResponse.json({ error: "Session duration must be from 15 to 240 minutes." }, { status: 400 });
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -140,9 +163,12 @@ export async function POST(req: Request) {
         data: {
           name: String(name).trim(),
           email: normalizedEmail,
+          phone: String(phone).trim(),
           passwordHash,
           role: "LIFE_COACH",
           status: "ACTIVE",
+          countryCode: normalizedCountry,
+          timezone: normalizedTimezone,
         },
       });
 
@@ -166,6 +192,18 @@ export async function POST(req: Request) {
             create: (Array.isArray(courseIds) ? courseIds : []).map(
               (courseId: string) => ({ courseId })
             ),
+          },
+          weeklyAvailability: {
+            create: availability.days.map((day: number) => ({
+              dayOfWeek: day,
+              startLocal: availability.startLocal,
+              endLocal: availability.endLocal,
+              breakStartLocal: validClock(availability.breakStartLocal) ? availability.breakStartLocal : null,
+              breakEndLocal: validClock(availability.breakEndLocal) ? availability.breakEndLocal : null,
+              sessionMinutes: availability.sessionMinutes,
+              timezone: normalizedTimezone,
+              maxSessions: Number.isInteger(availability.maxSessionsPerDay) ? availability.maxSessionsPerDay : null,
+            })),
           },
         },
       });

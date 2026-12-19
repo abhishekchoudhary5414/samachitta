@@ -1,15 +1,21 @@
 import { z } from "zod";
+import { isTimezoneInCountry } from "@/lib/country-timezone";
 
 export const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
+  phone: z.string().trim().min(5, "Phone number is required").max(32),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
     .max(100),
   dob: z.string().min(1, "Date of birth is required"),
   gender: z.string().min(1, "Gender is required"),
-  timezone: z.string().optional(),
+  countryCode: z.string().length(2, "Select a country").transform((value) => value.toUpperCase()),
+  timezone: z.string().min(1, "Select a time zone"),
+}).refine((value) => isTimezoneInCountry(value.countryCode, value.timezone), {
+  message: "Choose a time zone that belongs to the selected country",
+  path: ["timezone"],
 });
 
 export const loginSchema = z.object({

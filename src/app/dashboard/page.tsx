@@ -23,6 +23,7 @@ export default async function DashboardPage() {
         name: true,
         email: true,
         timezone: true,
+        countryCode: true,
         currency: true,
         dob: true,
         gender: true,

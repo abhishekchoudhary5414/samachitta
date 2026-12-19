@@ -16,29 +16,24 @@ import {
   Loader2,
   Lock,
   Mail,
+  Phone,
   Sparkles,
   User,
   type LucideIcon,
 } from "lucide-react";
 import styles from "./Register.module.css";
+import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
 
-type FieldName = "name" | "email" | "dob" | "gender" | "password" | "confirm";
+type FieldName = "name" | "email" | "phone" | "dob" | "gender" | "password" | "confirm";
 type Values = Record<FieldName, string>;
 
 const STEPS: { id: string; label: string; Icon: LucideIcon; title: string; text: string }[] = [
   { id: "account", label: "Account", Icon: User, title: "Let's get to know you", text: "Tell us who's joining the journey." },
   { id: "security", label: "Security", Icon: Lock, title: "Secure your account", text: "Choose a strong password you'll remember." },
-  { id: "schedule", label: "Schedule", Icon: Globe, title: "Set your time zone", text: "So live sessions match your schedule." },
+  { id: "schedule", label: "Location", Icon: Globe, title: "Set your country and time zone", text: "We use your local time zone for sessions and reminders." },
 ];
 
-const STEP_FIELDS: FieldName[][] = [["name", "email", "dob", "gender"], ["password", "confirm"], []];
-
-const TIMEZONES = [
-  { value: "America/New_York", name: "Eastern", abbr: "ET" },
-  { value: "America/Chicago", name: "Central", abbr: "CT" },
-  { value: "America/Denver", name: "Mountain", abbr: "MT" },
-  { value: "America/Los_Angeles", name: "Pacific", abbr: "PT" },
-];
+const STEP_FIELDS: FieldName[][] = [["name", "email", "phone", "dob", "gender"], ["password", "confirm"], []];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -57,6 +52,7 @@ const isStrongPassword = (p: string) => RULES.every((r) => r.test(p));
 const validate = (v: Values): Record<FieldName, string> => ({
   name: v.name.trim().length < 2 ? "Please enter your full name." : "",
   email: EMAIL_RE.test(v.email.trim()) ? "" : "Please enter a valid email address.",
+  phone: v.phone.trim().length >= 5 ? "" : "Please enter a valid phone number.",
   dob: !v.dob ? "Please select your date of birth." : "",
   gender: !v.gender ? "Please select your gender." : "",
   password: isStrongPassword(v.password) ? "" : "Please meet every password requirement.",
@@ -222,9 +218,10 @@ function PasswordChecklist({ id, password }: { id: string; password: string }) {
 /* ---------- Page ---------- */
 
 export default function RegisterPage() {
-  const [values, setValues] = useState<Values>({ name: "", email: "", dob: "", gender: "", password: "", confirm: "" });
+  const [values, setValues] = useState<Values>({ name: "", email: "", phone: "", dob: "", gender: "", password: "", confirm: "" });
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
-  const [timezone, setTimezone] = useState(TIMEZONES[0].value);
+  const [countryCode, setCountryCode] = useState("");
+  const [timezone, setTimezone] = useState("");
   const [step, setStep] = useState(0);
   const [unlocked, setUnlocked] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -243,12 +240,6 @@ export default function RegisterPage() {
   const blur = (f: FieldName) => () => setTouched((t) => ({ ...t, [f]: true }));
   const markTouched = (fields: FieldName[]) =>
     setTouched((t) => ({ ...t, ...Object.fromEntries(fields.map((f) => [f, true])) }));
-
-  /* Preselect the visitor's time zone when it is one of the four US options */
-  useEffect(() => {
-    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (TIMEZONES.some((t) => t.value === detected)) setTimezone(detected);
-  }, []);
 
   /* Move focus into the new tab's first field (skipped on first render) */
   useEffect(() => {
@@ -287,6 +278,10 @@ export default function RegisterPage() {
       document.getElementById(firstBad)?.focus();
       return;
     }
+    if (step === last && (!countryCode || !timezone)) {
+      setError("Select your country and time zone to continue.");
+      return;
+    }
     const next = Math.min(step + 1, last);
     setUnlocked((u) => Math.max(u, next));
     goTo(next);
@@ -311,6 +306,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!countryCode || !timezone) {
+      setError("Select your country and time zone to create your account.");
+      return;
+    }
+
     const badStep = STEP_FIELDS.findIndex((fields) => fields.some((f) => errors[f]));
     if (badStep !== -1) {
       markTouched(STEP_FIELDS[badStep]);
@@ -327,9 +327,11 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: values.name.trim(),
           email: values.email.trim(),
+          phone: values.phone.trim(),
           dob: values.dob,
           gender: values.gender,
           password: values.password,
+          countryCode,
           timezone,
         }),
       });
@@ -442,6 +444,18 @@ export default function RegisterPage() {
                       placeholder="you@example.com"
                     />
                     <Field
+                      id="phone"
+                      label="Phone number"
+                      Icon={Phone}
+                      type="tel"
+                      value={values.phone}
+                      onChange={setField("phone")}
+                      onBlur={blur("phone")}
+                      error={fieldError("phone")}
+                      autoComplete="tel"
+                      placeholder="Include country code if possible"
+                    />
+                    <Field
                       id="dob"
                       label="Date of birth"
                       Icon={Calendar}
@@ -516,31 +530,22 @@ export default function RegisterPage() {
                 )}
 
                 {i === 2 && (
-                  <fieldset className={styles.zones}>
-                    <legend>Your US time zone</legend>
-                    <div className={styles.zoneGrid}>
-                      {TIMEZONES.map(({ value, name, abbr }) => (
-                        <label key={value} className={styles.zone}>
-                          <input
-                            type="radio"
-                            name="timezone"
-                            value={value}
-                            className={styles.radio}
-                            checked={timezone === value}
-                            onChange={() => setTimezone(value)}
-                          />
-                          <span className={styles.chip}>
-                            <strong>{abbr}</strong>
-                            <small>{name}</small>
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                  <div className={styles.zones}>
+                    <CountryTimezoneSelector
+                      countryCode={countryCode}
+                      timezone={timezone}
+                      required
+                      onChange={(country, zone) => {
+                        setCountryCode(country);
+                        setTimezone(zone);
+                        setError("");
+                      }}
+                    />
                     <p className={styles.summary}>
                       Creating an account for <strong>{values.name.trim() || "you"}</strong>
                       {values.email.trim() && <> ({values.email.trim()})</>}.
                     </p>
-                  </fieldset>
+                  </div>
                 )}
               </div>
             ))}

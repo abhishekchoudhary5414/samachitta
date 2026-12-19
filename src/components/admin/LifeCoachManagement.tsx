@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import CoachAssignmentManagement from "./CoachAssignmentManagement";
+import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
+import { getCountryOptions, getTimezoneOptions } from "@/lib/country-timezone";
 import styles from "./LifeCoachManagement.module.css";
 
 interface CoachRow {
@@ -12,7 +14,7 @@ interface CoachRow {
   shortBio: string;
   experienceYears: number;
   status: "ACTIVE" | "INACTIVE";
-  user: { id: string; name: string; email: string };
+  user: { id: string; name: string; email: string; phone: string | null; countryCode: string | null; timezone: string };
   courses: Array<{ course: { id: string; title: string } }>;
   assignments: Array<{ id: string }>;
 }
@@ -26,6 +28,8 @@ interface StudentOption {
   id: string;
   name: string;
   email: string;
+  countryCode: string | null;
+  timezone: string;
 }
 
 interface AssignmentRow {
@@ -57,6 +61,9 @@ export default function LifeCoachManagement() {
   // Add Coach form
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [timezone, setTimezone] = useState("");
   const [password, setPassword] = useState("");
   const [designation, setDesignation] = useState("");
   const [shortBio, setShortBio] = useState("");
@@ -66,6 +73,16 @@ export default function LifeCoachManagement() {
     "Meditation & Mindfulness, Breathwork"
   );
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
+  const [availabilityDays, setAvailabilityDays] = useState<number[]>([]);
+  const [availabilityStart, setAvailabilityStart] = useState("09:00");
+  const [availabilityEnd, setAvailabilityEnd] = useState("17:00");
+  const [breakStart, setBreakStart] = useState("");
+  const [breakEnd, setBreakEnd] = useState("");
+  const [sessionMinutes, setSessionMinutes] = useState(60);
+  const [maxSessionsPerDay, setMaxSessionsPerDay] = useState(6);
+  const [coachCountryFilter, setCoachCountryFilter] = useState("");
+  const [coachTimezoneFilter, setCoachTimezoneFilter] = useState("");
+  const [studentCountryFilter, setStudentCountryFilter] = useState("");
 
   // Assign Student form
   const [assignCoachId, setAssignCoachId] = useState("");
@@ -107,6 +124,9 @@ export default function LifeCoachManagement() {
       body: JSON.stringify({
         name,
         email,
+        phone,
+        countryCode,
+        timezone,
         password,
         designation,
         shortBio,
@@ -117,6 +137,15 @@ export default function LifeCoachManagement() {
           .map((s) => s.trim())
           .filter(Boolean),
         courseIds: selectedCourseIds,
+        availability: {
+          days: availabilityDays,
+          startLocal: availabilityStart,
+          endLocal: availabilityEnd,
+          breakStartLocal: breakStart || null,
+          breakEndLocal: breakEnd || null,
+          sessionMinutes,
+          maxSessionsPerDay,
+        },
       }),
     });
     const data = await res.json();
@@ -126,13 +155,27 @@ export default function LifeCoachManagement() {
     }
     setName("");
     setEmail("");
+    setPhone("");
+    setCountryCode("");
+    setTimezone("");
     setPassword("");
     setDesignation("");
     setShortBio("");
     setBiography("");
     setSelectedCourseIds([]);
+    setAvailabilityDays([]);
     await loadData();
   };
+
+  const countryOptions = getCountryOptions();
+  const coachTimezones = coachCountryFilter ? getTimezoneOptions(coachCountryFilter) : [];
+  const filteredCoaches = coaches.filter((coach) =>
+    (!coachCountryFilter || coach.user.countryCode === coachCountryFilter) &&
+    (!coachTimezoneFilter || coach.user.timezone === coachTimezoneFilter)
+  );
+  const filteredStudents = students.filter((student) =>
+    !studentCountryFilter || student.countryCode === studentCountryFilter
+  );
 
   const handleToggleStatus = async (coach: CoachRow) => {
     await fetch(`/api/admin/coaches/${coach.id}`, {
@@ -237,6 +280,13 @@ export default function LifeCoachManagement() {
               required
               className={styles.input}
             />
+            <input type="tel" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} required className={styles.input} />
+            <CountryTimezoneSelector
+              countryCode={countryCode}
+              timezone={timezone}
+              required
+              onChange={(country, zone) => { setCountryCode(country); setTimezone(zone); }}
+            />
             <input
               type="password"
               placeholder="Initial Login Password"
@@ -274,6 +324,25 @@ export default function LifeCoachManagement() {
                 className={styles.input}
               />
             </label>
+            <fieldset className={styles.courseCheckboxes}>
+              <legend className={styles.subLabel}>Weekly availability (coach local time)</legend>
+              <div className={styles.checkboxList}>
+                {["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((day, index) => (
+                  <label key={day} className={styles.checkboxLabel}>
+                    <input type="checkbox" checked={availabilityDays.includes(index)} onChange={(event) => setAvailabilityDays((current) => event.target.checked ? [...current, index].sort() : current.filter((item) => item !== index))} />
+                    <span>{day}</span>
+                  </label>
+                ))}
+              </div>
+              <div className={styles.availabilityFields}>
+                <label className={styles.subLabel}>Start<input type="time" value={availabilityStart} onChange={(e) => setAvailabilityStart(e.target.value)} className={styles.input} required /></label>
+                <label className={styles.subLabel}>End<input type="time" value={availabilityEnd} onChange={(e) => setAvailabilityEnd(e.target.value)} className={styles.input} required /></label>
+                <label className={styles.subLabel}>Break starts<input type="time" value={breakStart} onChange={(e) => setBreakStart(e.target.value)} className={styles.input} /></label>
+                <label className={styles.subLabel}>Break ends<input type="time" value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} className={styles.input} /></label>
+                <label className={styles.subLabel}>Session minutes<input type="number" min={15} max={240} step={15} value={sessionMinutes} onChange={(e) => setSessionMinutes(Number(e.target.value))} className={styles.input} /></label>
+                <label className={styles.subLabel}>Max sessions/day<input type="number" min={1} max={24} value={maxSessionsPerDay} onChange={(e) => setMaxSessionsPerDay(Number(e.target.value))} className={styles.input} /></label>
+              </div>
+            </fieldset>
             <input
               type="text"
               placeholder="Short Introduction"
@@ -338,7 +407,11 @@ export default function LifeCoachManagement() {
                 <span className={styles.subLabel}>
                   Select Students ({selectedStudentIds.length} selected):
                 </span>
-                {students.map((s) => (
+                <select value={studentCountryFilter} onChange={(e) => setStudentCountryFilter(e.target.value)} className={styles.input} aria-label="Filter students by country">
+                  <option value="">All countries</option>
+                  {countryOptions.map((country) => <option key={country.code} value={country.code}>{country.flag} {country.name}</option>)}
+                </select>
+                {filteredStudents.map((s) => (
                   <label key={s.id} className={styles.checkboxLabel}>
                     <input
                       type="checkbox"
@@ -385,12 +458,22 @@ export default function LifeCoachManagement() {
 
             <div className={styles.listSection}>
               <h3 className={styles.panelTitle}>All Life Coaches</h3>
-              {coaches.map((c) => (
+              <div className={styles.availabilityFields}>
+                <select value={coachCountryFilter} onChange={(e) => { setCoachCountryFilter(e.target.value); setCoachTimezoneFilter(""); }} className={styles.input} aria-label="Filter coaches by country">
+                  <option value="">All countries</option>
+                  {countryOptions.map((country) => <option key={country.code} value={country.code}>{country.flag} {country.name}</option>)}
+                </select>
+                <select value={coachTimezoneFilter} onChange={(e) => setCoachTimezoneFilter(e.target.value)} className={styles.input} aria-label="Filter coaches by time zone" disabled={!coachCountryFilter}>
+                  <option value="">All time zones</option>
+                  {coachTimezones.map((zone) => <option key={zone.value} value={zone.value}>{zone.label} ({zone.value})</option>)}
+                </select>
+              </div>
+              {filteredCoaches.map((c) => (
                 <div key={c.id} className={styles.coachRow}>
                   <div>
                     <strong>{c.user.name}</strong>
                     <span className={styles.subText}>
-                      {c.designation} • {c.courses.length} courses •{" "}
+                      {c.designation} • {c.user.countryCode || "Location incomplete"} • {c.user.timezone} • {c.courses.length} courses •{" "}
                       {c.assignments.length} assignments
                     </span>
                   </div>

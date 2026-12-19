@@ -111,6 +111,24 @@
   gap: 0.35rem;
 }
 
+.checkboxList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.35rem 0.7rem;
+  padding: 0.4rem 0;
+}
+
+.availabilityFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.55rem;
+}
+
+.availabilityFields .subLabel {
+  display: grid;
+  gap: 0.3rem;
+}
+
 .subLabel {
   font-size: 0.82rem;
   font-weight: 600;

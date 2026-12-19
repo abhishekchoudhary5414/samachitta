@@ -14,7 +14,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, password, dob, gender, timezone } = parsed.data;
+    const { name, email, password, dob, gender, timezone, countryCode, phone } = parsed.data;
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       return NextResponse.json(
@@ -28,10 +28,12 @@ export async function POST(request: Request) {
       data: {
         name,
         email,
+        phone,
         passwordHash,
         dob: dob ? new Date(dob) : null,
         gender: gender || null,
-        timezone: timezone || "America/New_York",
+        countryCode,
+        timezone,
       },
     });
 

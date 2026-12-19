@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Calendar, Globe, Mail, User } from "lucide-react";
 import { CURRENCY_OPTIONS, isCurrencyCode, type CurrencyCode } from "@/lib/currency";
+import TimezoneSettings from "@/components/timezone/TimezoneSettings";
 import styles from "./CustomerProfile.module.css";
 
 function getInitials(name: string) {
@@ -18,6 +19,7 @@ export default function CustomerProfile({
     name: string;
     email: string;
     timezone: string;
+    countryCode: string | null;
     currency: string;
     dob?: Date | string | null;
     gender?: string | null;
@@ -42,7 +44,6 @@ export default function CustomerProfile({
     { label: "Email", value: user.email, icon: Mail },
     { label: "Date of Birth", value: formattedDob, icon: Calendar },
     { label: "Gender", value: user.gender || "Not set", icon: User },
-    { label: "Timezone", value: user.timezone, icon: Globe },
     { label: "Currency", value: currency, icon: Globe },
   ];
 
@@ -132,6 +133,7 @@ export default function CustomerProfile({
           </div>
         </dl>
       </div>
+      <TimezoneSettings countryCode={user.countryCode} timezone={user.timezone} />
     </section>
   );
 }

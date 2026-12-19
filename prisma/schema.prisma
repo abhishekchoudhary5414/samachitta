@@ -41,6 +41,7 @@ model User {
   id               String           @id @default(cuid())
   name             String
   email            String           @unique
+  phone            String?
   passwordHash     String
   role             UserRole         @default(CUSTOMER)
   status           UserStatus       @default(ACTIVE)
@@ -49,6 +50,7 @@ model User {
   gender               String?
   isAssessmentComplete Boolean          @default(false) @map("is_assessment_complete")
   timezone             String           @default("America/New_York")
+  countryCode          String?          @map("country_code") @db.VarChar(2)
   currency             String           @default("USD")
   resetToken       String?
   resetTokenExpiry DateTime?
@@ -315,6 +317,7 @@ model Booking {
   guestEmail    String
   scheduledDate DateTime
   scheduledTime String        // e.g. "10:00 AM"
+  scheduledAt   DateTime?     @map("scheduled_at") @db.Timestamptz(3)
   timezone      String        @default("America/New_York")
   notes         String?
   meetingUrl    String?
@@ -566,8 +569,8 @@ model Meeting {
   customerEmail    String        @map("customer_email")
   googleEventId    String?       @unique @map("google_event_id")
   googleMeetUrl    String?       @map("google_meet_url")
-  startTime        DateTime      @map("start_time")
-  endTime          DateTime      @map("end_time")
+  startTime        DateTime      @map("start_time") @db.Timestamptz(3)
+  endTime          DateTime      @map("end_time") @db.Timestamptz(3)
   timezone         String        @default("America/New_York")
   durationMinutes  Int           @default(45) @map("duration_minutes")
   meetingStatus    MeetingStatus @default(PENDING) @map("meeting_status")
@@ -633,6 +636,8 @@ model LifeCoach {
   assignments     CoachStudentAssignment[]
   sessionNotes    CoachSessionNote[]
   availability    CoachAvailability?
+  weeklyAvailability CoachWeeklyAvailability[]
+  unavailableDates CoachUnavailableDate[]
   requestedBy     CoachAssignmentRequest[] @relation("RequestedCoach")
   offeredBy       CoachAssignmentRequest[] @relation("OfferedCoach")
 
@@ -726,6 +731,42 @@ model CoachAvailability {
   coach              LifeCoach @relation(fields: [coachId], references: [id], onDelete: Cascade)
 
   @@map("coach_availabilities")
+}
+
+model CoachWeeklyAvailability {
+  id              String   @id @default(cuid())
+  coachId         String   @map("coach_id")
+  dayOfWeek       Int      @map("day_of_week")
+  startLocal      String   @map("start_local")
+  endLocal        String   @map("end_local")
+  breakStartLocal String?  @map("break_start_local")
+  breakEndLocal   String?  @map("break_end_local")
+  sessionMinutes  Int      @default(60) @map("session_minutes")
+  timezone        String
+  maxSessions     Int?     @map("max_sessions")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  coach           LifeCoach @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@unique([coachId, dayOfWeek])
+  @@index([coachId, isActive])
+  @@map("coach_weekly_availability")
+}
+
+model CoachUnavailableDate {
+  id        String   @id @default(cuid())
+  coachId   String   @map("coach_id")
+  date      DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  coach     LifeCoach @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@unique([coachId, date])
+  @@index([coachId, date])
+  @@map("coach_unavailable_dates")
 }
 
 model CoachAssignmentRequest {
