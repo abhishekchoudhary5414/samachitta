@@ -233,24 +233,49 @@ export async function POST(req: Request) {
       }
 
       const result = await prisma.$transaction(async (tx) => {
-        const assignment = await tx.coachStudentAssignment.create({
-          data: {
-            coachId: targetCoachId,
+        const existingAssignment = await tx.coachStudentAssignment.findFirst({
+          where: {
             studentId: requestRecord.studentId,
-            courseId: requestRecord.courseId,
-            requestId: requestRecord.id,
-            assignedBy: session.userId,
             assignmentStatus: "ACTIVE",
-            notes: overrideCapacity
-              ? `Capacity Override: ${overrideReason || "Admin override"}`
-              : adminResponse || null,
+            ...(requestRecord.courseId
+              ? { OR: [{ courseId: requestRecord.courseId }, { courseId: null }] }
+              : {}),
           },
+          orderBy: { updatedAt: "desc" },
         });
+
+        const assignment = existingAssignment
+          ? await tx.coachStudentAssignment.update({
+              where: { id: existingAssignment.id },
+              data: {
+                coachId: targetCoachId,
+                courseId: requestRecord.courseId,
+                assignedBy: session.userId,
+                assignmentStatus: "ACTIVE",
+                requestId: requestRecord.id,
+                notes: overrideCapacity
+                  ? `Capacity Override: ${overrideReason || "Admin override"}`
+                  : adminResponse || existingAssignment.notes,
+              },
+            })
+          : await tx.coachStudentAssignment.create({
+              data: {
+                coachId: targetCoachId,
+                studentId: requestRecord.studentId,
+                courseId: requestRecord.courseId,
+                requestId: requestRecord.id,
+                assignedBy: session.userId,
+                assignmentStatus: "ACTIVE",
+                notes: overrideCapacity
+                  ? `Capacity Override: ${overrideReason || "Admin override"}`
+                  : adminResponse || null,
+              },
+            });
 
         await tx.coachAssignmentHistory.create({
           data: {
             assignmentId: assignment.id,
-            previousCoachId: null,
+            previousCoachId: existingAssignment?.coachId ?? null,
             newCoachId: targetCoachId,
             changedBy: session.userId,
             changeReason:

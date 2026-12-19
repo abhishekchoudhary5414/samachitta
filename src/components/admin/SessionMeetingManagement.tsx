@@ -182,6 +182,7 @@ export default function SessionMeetingManagement() {
   }, [notify]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadMeetings();
   }, [loadMeetings]);
 
@@ -290,6 +291,7 @@ export default function SessionMeetingManagement() {
   }, [rows, search, quick, statusFilter, range, customFrom, customTo]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage(1);
   }, [search, quick, statusFilter, range, customFrom, customTo]);
 

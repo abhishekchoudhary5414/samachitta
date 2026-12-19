@@ -68,7 +68,10 @@ export async function GET() {
     ]);
 
     const coachByStudent = new Map(
-      assignments.map((a) => [a.studentId, a.coach.user.name])
+      assignments.map((a) => [
+        a.studentId,
+        { id: a.coachId, name: a.coach.user.name },
+      ])
     );
 
     const completedSet = new Set(
@@ -89,7 +92,8 @@ export async function GET() {
             bookingId: b.id,
             customerName: b.guestName,
             customerEmail: b.guestEmail,
-            coachName: b.userId ? coachByStudent.get(b.userId) || "Unassigned" : "Unassigned",
+            coachId: b.userId ? coachByStudent.get(b.userId)?.id || null : null,
+            coachName: b.userId ? coachByStudent.get(b.userId)?.name || "Unassigned" : "Unassigned",
             sessionName: b.sessionType.name,
             notes: b.notes || null,
             bookingDate: b.createdAt.toISOString(),
@@ -117,7 +121,8 @@ export async function GET() {
           bookingId: `${b.id}__${lesson.id}`,
           customerName: b.guestName,
           customerEmail: b.guestEmail,
-          coachName: b.userId ? coachByStudent.get(b.userId) || "Unassigned" : "Unassigned",
+          coachId: b.userId ? coachByStudent.get(b.userId)?.id || null : null,
+          coachName: b.userId ? coachByStudent.get(b.userId)?.name || "Unassigned" : "Unassigned",
           sessionName: lesson.title,
           notes: lesson.description || null,
           bookingDate: b.createdAt.toISOString(),

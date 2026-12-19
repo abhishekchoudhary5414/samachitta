@@ -209,6 +209,119 @@ export async function POST(
       return NextResponse.json({ sent: true });
     }
 
+    if (action === "assign_coach") {
+      const coachId = typeof body.coachId === "string" ? body.coachId.trim() : "";
+      if (!coachId) {
+        return NextResponse.json({ error: "Please select a Life Coach." }, { status: 400 });
+      }
+
+      const coach = await prisma.lifeCoach.findUnique({
+        where: { id: coachId },
+        include: { user: { select: { timezone: true } } },
+      });
+      if (!coach || coach.status !== "ACTIVE") {
+        return NextResponse.json({ error: "Selected Life Coach is inactive or unavailable." }, { status: 400 });
+      }
+
+      const scheduledDate = typeof body.scheduledDate === "string" ? body.scheduledDate : booking.scheduledDate.toISOString().slice(0, 10);
+      const scheduledTime = typeof body.scheduledTime === "string" && body.scheduledTime
+        ? body.scheduledTime
+        : booking.scheduledTime;
+
+      if (booking.userId) {
+        const existingAssignment = await prisma.coachStudentAssignment.findFirst({
+          where: { studentId: booking.userId, assignmentStatus: "ACTIVE" },
+          orderBy: { updatedAt: "desc" },
+        });
+
+        const assignment = existingAssignment
+          ? await prisma.coachStudentAssignment.update({
+              where: { id: existingAssignment.id },
+              data: {
+                coachId,
+                assignedBy: session.userId,
+                assignmentStatus: "ACTIVE",
+                requestId: existingAssignment.requestId,
+              },
+            })
+          : await prisma.coachStudentAssignment.create({
+              data: {
+                coachId,
+                studentId: booking.userId,
+                assignedBy: session.userId,
+                assignmentStatus: "ACTIVE",
+              },
+            });
+
+        await prisma.coachAssignmentHistory.create({
+          data: {
+            assignmentId: assignment.id,
+            previousCoachId: existingAssignment?.coachId ?? null,
+            newCoachId: coachId,
+            changedBy: session.userId,
+            changeReason: "Coach assigned from Session & Meeting Management",
+          },
+        });
+      }
+
+      const timezone = coach.user.timezone || booking.timezone;
+      const updatedBooking = await prisma.booking.update({
+        where: { id: bookingId },
+        data: {
+          scheduledDate: new Date(`${scheduledDate}T12:00:00`),
+          scheduledTime,
+          timezone,
+          notes: [
+            ...(booking.notes ? [booking.notes] : []),
+            `coach:${coachId}`,
+          ].filter((value, index, values) => values.indexOf(value) === index).join("|"),
+        },
+      });
+
+      const match = scheduledTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      let startTime = new Date(`${scheduledDate}T12:00:00`);
+      if (match) {
+        let hour = Number(match[1]) % 12;
+        if (match[3].toUpperCase() === "PM") hour += 12;
+        startTime = new Date(`${scheduledDate}T${String(hour).padStart(2, "0")}:${match[2]}:00`);
+      }
+      const durationMinutes = booking.meeting?.durationMinutes || booking.sessionType.durationMinutes;
+      const endTime = new Date(startTime.getTime() + durationMinutes * 60 * 1000);
+
+      if (booking.meeting?.googleEventId) {
+        await updateGoogleMeetEvent({
+          eventId: booking.meeting.googleEventId,
+          startTime,
+          endTime,
+          timezone,
+        }).catch((error) => console.error("Google Calendar update error:", error));
+      }
+
+      const updatedMeeting = await prisma.meeting.upsert({
+        where: { bookingId },
+        update: {
+          startTime,
+          endTime,
+          durationMinutes,
+          timezone,
+          meetingStatus: "SCHEDULED",
+        },
+        create: {
+          bookingId,
+          customerId: booking.userId,
+          sessionId: booking.sessionTypeId,
+          customerEmail: booking.guestEmail,
+          startTime,
+          endTime,
+          durationMinutes,
+          timezone,
+          meetingStatus: "SCHEDULED",
+        },
+      });
+
+      return NextResponse.json({ booking: updatedBooking, meeting: updatedMeeting });
+    }
+
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (error) {
     console.error("POST /api/admin/meetings/[bookingId] error:", error);

@@ -8,8 +8,8 @@ import {
   Clock,
   ExternalLink,
   Globe,
-  Hourglass,
   Loader2,
+  UserRound,
   Video,
   XCircle,
 } from "lucide-react";
@@ -19,7 +19,6 @@ const FALLBACK_TIMEZONE = "America/New_York";
 const REFRESH_MS = 60_000;
 
 const LIVE_STATUSES = ["IN_PROGRESS", "ONGOING", "LIVE", "STARTED", "RUNNING"];
-const DONE_STATUSES = ["COMPLETED", "CANCELLED"];
 
 type SessionState = "live" | "upcoming" | "completed" | "cancelled";
 
@@ -30,6 +29,8 @@ interface CourseBookingInfo {
   durationMinutes: number | null;
   meetingStatus: string;
   googleMeetUrl: string | null;
+  coachId: string | null;
+  coachName: string | null;
 }
 
 interface CoachOption {
@@ -223,11 +224,18 @@ export default function CourseLiveSessionPanel({
   const weekday = date.toLocaleDateString(undefined, { weekday: "long" });
   const year = date.getFullYear();
 
+  const effectiveDuration = durationMinutes ?? booking.durationMinutes;
   const facts = [
+    ...(booking.coachName
+      ? [{ icon: UserRound, text: `Life Coach · ${booking.coachName}` }]
+      : []),
     ...(booking.timezone
       ? [{ icon: Globe, text: booking.timezone.replace(/_/g, " ") }]
       : []),
     { icon: Video, text: "One-to-one on Google Meet" },
+    ...(effectiveDuration
+      ? [{ icon: Clock, text: `${effectiveDuration} minutes` }]
+      : []),
   ];
 
   const effectiveState: SessionState = isCompleted ? "completed" : state;

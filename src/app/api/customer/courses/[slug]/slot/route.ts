@@ -46,35 +46,46 @@ export async function GET(req: Request) {
       },
     });
 
-    const activeCoachId = coachIdParam || coaches[0]?.id || "";
+    const activeAssignment = await prisma.coachStudentAssignment.findFirst({
+      where: { studentId: session.userId, assignmentStatus: "ACTIVE" },
+      include: { coach: { select: { id: true, user: { select: { name: true, timezone: true } } } } },
+      orderBy: { updatedAt: "desc" },
+    });
 
-    const [userBooking, bookedOnDate, coachAvailability] = await Promise.all([
-      prisma.booking.findFirst({
-        where: {
-          OR: [{ userId: session.userId }, { guestEmail: session.email }],
-          status: { not: "CANCELLED" },
-        },
-        orderBy: { createdAt: "desc" },
-        include: { meeting: true, sessionType: true },
-      }),
-      prisma.booking.findMany({
-        where: {
-          scheduledDate: { gte: targetDate, lt: nextDate },
-          status: { not: "CANCELLED" },
-          ...(activeCoachId
-            ? { notes: { contains: `coach:${activeCoachId}` } }
-            : {}),
-        },
-        select: { scheduledTime: true },
-      }),
-      prisma.coachWeeklyAvailability.findFirst({
-        where: {
-          coachId: activeCoachId,
-          dayOfWeek: getDayOfWeek(dateParam),
-          isActive: true,
-        },
-      }),
-    ]);
+    const activeCoachId =
+      coachIdParam ||
+      activeAssignment?.coach.id ||
+      coaches[0]?.id ||
+      "";
+
+    const [userBooking, bookedOnDate, coachAvailability] =
+      await Promise.all([
+        prisma.booking.findFirst({
+          where: {
+            OR: [{ userId: session.userId }, { guestEmail: session.email }],
+            status: { not: "CANCELLED" },
+          },
+          orderBy: { createdAt: "desc" },
+          include: { meeting: true, sessionType: true },
+        }),
+        prisma.booking.findMany({
+          where: {
+            scheduledDate: { gte: targetDate, lt: nextDate },
+            status: { not: "CANCELLED" },
+            ...(activeCoachId
+              ? { notes: { contains: `coach:${activeCoachId}` } }
+              : {}),
+          },
+          select: { scheduledTime: true },
+        }),
+        prisma.coachWeeklyAvailability.findFirst({
+          where: {
+            coachId: activeCoachId,
+            dayOfWeek: getDayOfWeek(dateParam),
+            isActive: true,
+          },
+        }),
+      ]);
 
     const taken = new Set(bookedOnDate.map((b) => b.scheduledTime));
     const allSlots: string[] = [];
@@ -131,6 +142,8 @@ export async function GET(req: Request) {
               userBooking.meeting?.googleMeetUrl ||
               userBooking.meetingUrl ||
               null,
+            coachId: activeAssignment?.coach.id || null,
+            coachName: activeAssignment?.coach.user.name || null,
           }
         : null,
       emptySlots,

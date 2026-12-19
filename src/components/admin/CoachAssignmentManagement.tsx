@@ -74,6 +74,7 @@ export default function CoachAssignmentManagement() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -84,6 +85,10 @@ export default function CoachAssignmentManagement() {
     overrideCapacity = false
   ) => {
     setErrorMsg(null);
+    if ((action === "assign_recommended" || action === "offer_alternative") && !selectedCoachByReq[requestId]) {
+      setErrorMsg("Please select a Life Coach first.");
+      return;
+    }
     const res = await fetch("/api/admin/coach-requests", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -98,6 +103,13 @@ export default function CoachAssignmentManagement() {
     });
     const data = await res.json();
     if (!res.ok) {
+      if (res.status === 409 && data.capacityExceeded && !overrideCapacity) {
+        const confirmed = window.confirm("This coach is at maximum capacity. Assign anyway with an admin capacity override?");
+        if (confirmed) {
+          await runAction(requestId, action, true);
+          return;
+        }
+      }
       setErrorMsg(data.error || "Action failed.");
       return;
     }
