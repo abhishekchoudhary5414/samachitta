@@ -1,0 +1,881 @@
+/* ============ Page ============ */
+.page {
+    --scene-h: clamp(12rem, 30vw, 26rem);
+    --px: 0;
+    --py: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100svh;
+    padding: clamp(1.5rem, 5vw, 4.5rem) 0 calc(var(--scene-h) * 0.7);
+    background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 50%, var(--background) 100%);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: start;
+}
+
+/* ============ Cards ============ */
+.card {
+    min-width: 0;
+    padding: clamp(1.25rem, 3.5vw, 2.25rem);
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm), 0 12px 40px var(--primary-soft);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.summary {
+    position: sticky;
+    top: 1.5rem;
+}
+
+.header h1 {
+    font-size: clamp(1.5rem, 4vw, 1.9rem);
+    color: var(--foreground);
+}
+
+.subtitle {
+    margin-top: 0.4rem;
+    font-size: 0.94rem;
+    color: var(--text-muted);
+}
+
+.subtitle strong {
+    color: var(--secondary);
+}
+
+/* ============ Fields ============ */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.field label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-light);
+}
+
+.field input,
+.couponInput {
+    width: 100%;
+    padding: 0.78rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.94rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:hover,
+.couponInput:hover {
+    border-color: var(--primary);
+}
+
+.field input:focus-visible,
+.couponInput:focus-within {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-glow);
+}
+
+.field input:read-only {
+    background-color: var(--light-bg);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.couponRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.55rem;
+}
+
+.couponInput {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0 0 1rem;
+    color: var(--text-muted);
+}
+
+.couponInput input {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-transform: uppercase;
+}
+
+.couponInput input:focus-visible {
+    box-shadow: none;
+}
+
+.applyBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 5.5rem;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.applyBtn:hover:not(:disabled) {
+    background-color: var(--primary);
+    color: var(--background);
+}
+
+.applyBtn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.couponMessage,
+.couponSuccess,
+.error {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.84rem;
+}
+
+.couponMessage,
+.error {
+    color: var(--error);
+}
+
+.error {
+    font-size: 0.9rem;
+}
+
+.couponSuccess,
+.savings {
+    color: var(--secondary);
+    font-weight: 700;
+}
+
+/* ============ Pay button ============ */
+.payBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.95rem 1.5rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--background);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px var(--primary-glow);
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.payBtn:hover:not(:disabled) {
+    background-color: var(--secondary);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px var(--primary-glow);
+}
+
+.payBtn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.applyBtn:focus-visible,
+.payBtn:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.applyBtn:disabled,
+.payBtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.spin {
+    animation: spin 0.9s linear infinite;
+}
+
+.legal {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.legal a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.legal a:hover {
+    color: var(--secondary);
+}
+
+/* ============ Summary ============ */
+.summary h2 {
+    margin-bottom: 1.25rem;
+    font-size: 1.4rem;
+    color: var(--foreground);
+}
+
+.courseRow {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.thumb {
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.courseInfo {
+    min-width: 0;
+    color: var(--foreground);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.divider {
+    height: 1px;
+    margin: 1.25rem 0;
+    background-color: var(--border);
+}
+
+.line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.94rem;
+    color: var(--text-light);
+}
+
+.strike {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.totalRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 1.15rem;
+    color: var(--secondary);
+}
+
+.trust {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-soft);
+    font-size: 0.84rem;
+    color: var(--text-light);
+}
+
+/* ============ Scenery ============ */
+.scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.sky {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: min(60%, 34rem);
+}
+
+.land {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--scene-h);
+}
+
+/* Pointer parallax: each depth layer shifts by a different amount */
+.depthFar,
+.depthMid,
+.depthNear {
+    transition: transform 0.5s ease-out;
+}
+
+.depthFar {
+    transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -3px), 0);
+}
+
+.depthMid {
+    transform: translate3d(calc(var(--px) * -12px), calc(var(--py) * -5px), 0);
+}
+
+.depthNear {
+    transform: translate3d(calc(var(--px) * -20px), calc(var(--py) * -8px), 0);
+}
+
+/* Sky */
+.glowIn {
+    stop-color: var(--sun);
+    stop-opacity: 0.5;
+}
+
+.glowOut {
+    stop-color: var(--sun);
+    stop-opacity: 0;
+}
+
+.sunGlow {
+    animation: glow 6s ease-in-out infinite;
+}
+
+.sun {
+    fill: var(--sun);
+}
+
+.rays {
+    transform-origin: 0 0;
+    animation: spin 60s linear infinite;
+}
+
+.ray {
+    stroke: var(--sun);
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.6;
+}
+
+.cloud {
+    fill: var(--background);
+}
+
+.cloudShade {
+    fill: var(--cloud-shade);
+}
+
+.cloudWrap {
+    opacity: 0.9;
+}
+
+.driftA {
+    animation: drift 28s ease-in-out infinite alternate;
+}
+
+.driftB {
+    animation: drift 36s ease-in-out infinite alternate-reverse;
+}
+
+.driftC {
+    animation: drift 32s ease-in-out infinite alternate;
+}
+
+.bird {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.55;
+}
+
+.flock {
+    animation: fly 46s linear infinite;
+}
+
+.petals ellipse {
+    fill: var(--accent);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fall 16s linear infinite;
+}
+
+.petals ellipse:nth-child(2) {
+    animation-duration: 20s;
+    animation-delay: -6s;
+}
+
+.petals ellipse:nth-child(3) {
+    animation-duration: 18s;
+    animation-delay: -11s;
+}
+
+.petals ellipse:nth-child(4) {
+    animation-duration: 22s;
+    animation-delay: -3s;
+}
+
+.petals ellipse:nth-child(5) {
+    animation-duration: 19s;
+    animation-delay: -9s;
+}
+
+.petals ellipse:nth-child(6) {
+    animation-duration: 24s;
+    animation-delay: -14s;
+}
+
+/* Land */
+.mountain {
+    fill: var(--primary);
+    opacity: 0.12;
+}
+
+.hillFar {
+    fill: var(--primary);
+    opacity: 0.18;
+}
+
+.hillNear {
+    fill: var(--primary);
+    opacity: 0.32;
+}
+
+.mist {
+    fill: var(--background);
+    opacity: 0.55;
+}
+
+.mistA {
+    animation: mist 18s ease-in-out infinite alternate;
+}
+
+.mistB {
+    animation: mist 24s ease-in-out infinite alternate-reverse;
+}
+
+.trunk {
+    fill: var(--trunk);
+}
+
+.canopy {
+    fill: var(--primary);
+}
+
+.canopyDark {
+    fill: var(--secondary);
+}
+
+.tree {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sway 7s ease-in-out infinite alternate;
+}
+
+.treeAlt {
+    animation-duration: 9s;
+    animation-delay: -3s;
+}
+
+/* Water */
+.waterBase {
+    fill: var(--water-deep);
+    opacity: 0.55;
+}
+
+.wave {
+    animation: wave 14s linear infinite;
+}
+
+.waveBack {
+    fill: var(--water);
+    opacity: 0.6;
+}
+
+.waveFront {
+    fill: var(--water-deep);
+    opacity: 0.45;
+    animation-duration: 20s;
+    animation-direction: reverse;
+}
+
+.ripple {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ripple 6s ease-out infinite;
+}
+
+.rippleB {
+    animation-delay: -3s;
+}
+
+/* Central lotus bloom: opens and closes like a slow breath */
+.bloom {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: bloom 8s ease-in-out infinite;
+}
+
+.bloomPetal {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: open 8s ease-in-out infinite;
+}
+
+.bloomBack {
+    fill: var(--foam);
+}
+
+.bloomFront {
+    fill: var(--background);
+    animation-delay: -0.4s;
+}
+
+.bloomCore {
+    fill: var(--accent);
+}
+
+.bloomGlow {
+    fill: var(--accent-soft);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glowPulse 8s ease-in-out infinite;
+}
+
+/* Stone cairns */
+.rock {
+    fill: var(--rock);
+}
+
+.rockDark {
+    fill: var(--rock-dark);
+}
+
+.reflection {
+    fill: var(--rock-dark);
+    opacity: 0.18;
+}
+
+/* Lotus + fireflies */
+.lotus {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.bobA {
+    animation: bob 5s ease-in-out infinite;
+}
+
+.bobB {
+    animation: bob 6.5s ease-in-out infinite;
+    animation-delay: -2s;
+}
+
+.pad {
+    fill: var(--primary);
+    opacity: 0.8;
+}
+
+.petal {
+    fill: var(--foam);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
+
+.petalCore {
+    fill: var(--background);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
+
+.motes circle {
+    fill: var(--accent);
+    animation: twinkle 4s ease-in-out infinite;
+}
+
+.motes circle:nth-child(2) {
+    animation-delay: -0.7s;
+}
+
+.motes circle:nth-child(3) {
+    animation-delay: -1.4s;
+}
+
+.motes circle:nth-child(4) {
+    animation-delay: -2.1s;
+}
+
+.motes circle:nth-child(5) {
+    animation-delay: -2.8s;
+}
+
+.motes circle:nth-child(6) {
+    animation-delay: -3.4s;
+}
+
+/* Busy state: the scene breathes faster while payment is processing */
+.page[data-busy="true"] .bloom,
+.page[data-busy="true"] .bloomPetal,
+.page[data-busy="true"] .bloomGlow {
+    animation-duration: 3.5s;
+}
+
+/* ============ Keyframes ============ */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes glow {
+
+    0%,
+    100% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-40px);
+    }
+
+    to {
+        transform: translateX(120px);
+    }
+}
+
+@keyframes fly {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-1700px);
+    }
+}
+
+@keyframes fall {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(0deg);
+    }
+
+    10% {
+        opacity: 0.6;
+    }
+
+    90% {
+        opacity: 0.45;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-70px, 560px) rotate(220deg);
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-1.2deg);
+    }
+
+    to {
+        transform: rotate(1.2deg);
+    }
+}
+
+@keyframes mist {
+    from {
+        transform: translateX(-30px);
+    }
+
+    to {
+        transform: translateX(50px);
+    }
+}
+
+@keyframes wave {
+    to {
+        transform: translateX(-720px);
+    }
+}
+
+@keyframes ripple {
+    0% {
+        opacity: 0.9;
+        transform: scale(0.3);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+
+@keyframes bloom {
+
+    0%,
+    100% {
+        transform: scale(0.9);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes open {
+
+    0%,
+    100% {
+        transform: scaleX(0.7) scaleY(0.92);
+    }
+
+    50% {
+        transform: scaleX(1.08) scaleY(1.05);
+    }
+}
+
+@keyframes glowPulse {
+
+    0%,
+    100% {
+        opacity: 0.4;
+        transform: scale(0.85);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+}
+
+@keyframes bob {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(-2deg);
+    }
+
+    50% {
+        transform: translateY(-4px) rotate(2deg);
+    }
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        opacity: 0.1;
+        transform: translateY(0);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: translateY(-8px);
+    }
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .summary {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .couponRow {
+        grid-template-columns: 1fr;
+    }
+
+    .courseRow {
+        align-items: flex-start;
+    }
+}
+
+@media (min-width: 1600px) {
+    .grid {
+        max-width: 1200px;
+        margin-inline: auto;
+    }
+}
+
+/* ============ Reduced motion ============ */
+@media (prefers-reduced-motion: reduce) {
+
+    .scene *,
+    .spin,
+    .payBtn,
+    .applyBtn {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .depthFar,
+    .depthMid,
+    .depthNear {
+        transform: none;
+    }
+
+    .petals ellipse {
+        opacity: 0.4;
+    }
+
+    .motes circle {
+        opacity: 0.6;
+    }
+}

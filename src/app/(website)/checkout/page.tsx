@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { getCourseBySlug } from "@/lib/course-utils";
 import { prisma } from "@/lib/prisma";
 import type { CoursePricing } from "@/types/course";
-import CheckoutClient from "./[courseSlug]/CheckoutClient";
+import CheckoutClient from "./CheckoutClient";
 
 export default async function CheckoutPage() {
   const cookieStore = await cookies();
