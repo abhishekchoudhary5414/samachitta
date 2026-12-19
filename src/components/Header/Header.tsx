@@ -16,7 +16,7 @@ const navLinks = [
   { label: "About", href: "/about" },
   { label: "Courses", href: "/courses" },
   { label: "Guided Meditations", href: "/meditations" },
-  { label: "Testimonials", href: "/#testimonials" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
