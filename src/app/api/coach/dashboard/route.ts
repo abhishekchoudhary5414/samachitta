@@ -71,7 +71,93 @@ export async function GET() {
       },
     });
 
-    return NextResponse.json({ coach, studentMeetings });
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const endOfToday = new Date(startOfToday);
+    endOfToday.setDate(endOfToday.getDate() + 1);
+
+    const weeklySessions = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(startOfToday);
+      date.setDate(date.getDate() - (6 - i));
+      const next = new Date(date);
+      next.setDate(next.getDate() + 1);
+      const value = studentMeetings.filter((meeting) =>
+        meeting.startTime >= date && meeting.startTime < next
+        && meeting.meetingStatus !== "CANCELLED"
+      ).length;
+      return { label: date.toLocaleDateString("en-US", { weekday: "short" }), value };
+    });
+
+    const monthlySessions = Array.from({ length: 6 }, (_, i) => {
+      const end = new Date(startOfToday);
+      end.setDate(end.getDate() - i * 7);
+      const start = new Date(end);
+      start.setDate(start.getDate() - 7);
+      const value = studentMeetings.filter((meeting) =>
+        meeting.startTime >= start && meeting.startTime < end
+        && meeting.meetingStatus !== "CANCELLED"
+      ).length;
+      return { label: `W${6 - i}`, value };
+    }).reverse();
+
+    const practiceLevels = Array.from({ length: 84 }, (_, i) => {
+      const date = new Date(startOfToday);
+      date.setDate(date.getDate() - (83 - i));
+      const next = new Date(date);
+      next.setDate(next.getDate() + 1);
+      const count = studentMeetings.filter((meeting) =>
+        meeting.startTime >= date && meeting.startTime < next
+        && meeting.meetingStatus !== "CANCELLED"
+      ).length;
+      return Math.min(count, 4);
+    });
+
+    const schedule = studentMeetings
+      .filter((meeting) => meeting.startTime >= startOfToday && meeting.startTime < endOfToday)
+      .sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+      .map((meeting) => ({
+        id: meeting.id,
+        student: meeting.customer?.name || meeting.booking?.guestName || "Student",
+        course: meeting.sessionType?.name || "Guided Session",
+        time: meeting.booking?.scheduledTime || meeting.startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        mode: "video" as const,
+      }));
+
+    const activity = [
+      ...coach.sessionNotes.slice(0, 5).map((note) => ({
+        id: note.id,
+        text: `Session note saved for ${note.student.name}`,
+        time: note.createdAt.toISOString(),
+        kind: "note" as const,
+      })),
+      ...studentMeetings.slice(0, 5).map((meeting) => ({
+        id: meeting.id,
+        text: `${meeting.customer?.name || meeting.booking?.guestName || "Student"} session ${meeting.meetingStatus.toLowerCase()}`,
+        time: meeting.startTime.toISOString(),
+        kind: "student" as const,
+      })),
+    ].sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()).slice(0, 8);
+
+    const studentProgress: Array<{ id: string; name: string; progress: number }> = [];
+    for (const assignment of coach.assignments) {
+      if (!assignment.course) continue;
+      const course = await prisma.course.findUnique({
+        where: { id: assignment.course.id },
+        select: { modules: { select: { lessons: { select: { id: true } } } } },
+      });
+      const lessonIds = course?.modules.flatMap((module) => module.lessons.map((lesson) => lesson.id)) || [];
+      if (lessonIds.length === 0) continue;
+      const completed = await prisma.lessonProgress.count({
+        where: { userId: assignment.student.id, lessonId: { in: lessonIds }, completed: true },
+      });
+      studentProgress.push({
+        id: assignment.student.id,
+        name: assignment.student.name,
+        progress: Math.round((completed / lessonIds.length) * 100),
+      });
+    }
+
+    return NextResponse.json({ coach, studentMeetings, overview: { weeklySessions, monthlySessions, progressTrend: [], studentProgress, schedule, activity, practiceLevels } });
   } catch (error) {
     console.error("GET /api/coach/dashboard error:", error);
     return NextResponse.json(

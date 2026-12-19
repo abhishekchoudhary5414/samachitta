@@ -71,6 +71,15 @@ export default function CoachDashboardClient({ userName }: { userName: string })
   const [tab, setTab] = useState<CoachTab>("overview");
   const [coach, setCoach] = useState<CoachData | null>(null);
   const [studentMeetings, setStudentMeetings] = useState<StudentMeetingItem[]>([]);
+  const [overview, setOverview] = useState({
+    weeklySessions: [] as Array<{ label: string; value: number }>,
+    monthlySessions: [] as Array<{ label: string; value: number }>,
+    progressTrend: [] as Array<{ label: string; value: number }>,
+    studentProgress: [] as Array<{ id: string; name: string; progress: number }>,
+    schedule: [] as Array<{ id: string; student: string; course: string; time: string; mode: "video" | "in-person" }>,
+    activity: [] as Array<{ id: string; text: string; time: string; kind: "student" | "course" | "note" }>,
+    practiceLevels: Array.from({ length: 84 }, () => 0),
+  });
   const [loading, setLoading] = useState(true);
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [noteText, setNoteText] = useState("");
@@ -84,6 +93,7 @@ export default function CoachDashboardClient({ userName }: { userName: string })
         const data = await res.json();
         setCoach(data.coach);
         setStudentMeetings(data.studentMeetings || []);
+        if (data.overview) setOverview(data.overview);
         if (!selectedStudentId && data.coach?.assignments?.length > 0) {
           setSelectedStudentId(data.coach.assignments[0].student.id);
         }
@@ -94,6 +104,7 @@ export default function CoachDashboardClient({ userName }: { userName: string })
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDashboard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -154,6 +165,13 @@ export default function CoachDashboardClient({ userName }: { userName: string })
                   }
                   assignedCoursesCount={coach.courses.length}
                   notesCount={coach.sessionNotes.length}
+                  weeklySessions={overview.weeklySessions}
+                  monthlySessions={overview.monthlySessions}
+                  progressTrend={overview.progressTrend}
+                  studentProgress={overview.studentProgress}
+                  schedule={overview.schedule}
+                  activity={overview.activity}
+                  practiceLevels={overview.practiceLevels}
                 />
               )}
 
@@ -213,8 +231,6 @@ export default function CoachDashboardClient({ userName }: { userName: string })
                   )}
                 </section>
               )}
-
-              {tab === "availability" && <CoachAvailabilityManager />}
 
               {(tab === "overview" || tab === "students") && (
                 <section className={styles.panel}>

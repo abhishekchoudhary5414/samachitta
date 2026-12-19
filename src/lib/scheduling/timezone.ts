@@ -36,6 +36,17 @@ export const COUNTRY_TIMEZONES: Record<string, TimezoneOption[]> = {
   ],
 };
 
+export const COUNTRY_FLAGS: Record<string, string> = {
+  "United States": "🇺🇸",
+  India: "🇮🇳",
+  "United Kingdom": "🇬🇧",
+  Canada: "🇨🇦",
+  Australia: "🇦🇺",
+  Germany: "🇩🇪",
+  Singapore: "🇸🇬",
+  "United Arab Emirates": "🇦🇪",
+};
+
 export const SUPPORTED_COUNTRIES = Object.keys(COUNTRY_TIMEZONES);
 
 export function isValidIanaTimezone(tz: string): boolean {
