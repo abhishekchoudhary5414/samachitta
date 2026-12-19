@@ -7,18 +7,18 @@ import {
   CircleX,
   Hourglass,
 } from "lucide-react";
-import { formatUsd } from "@/lib/payment";
 import styles from "./CustomerOrders.module.css";
 
 export interface CustomerOrderItem {
   id: string;
   courseTitle: string;
   amountUsd: number;
+  currency: string;
   status: string;
   createdAt: string;
 }
 
-const COLUMNS = ["Item", "Amount (USD)", "Status", "Date"];
+const COLUMNS = ["Item", "Amount", "Status", "Date"];
 
 /* Negative words are tested first: "unpaid" also contains "paid" */
 function getStatusStyle(status: string) {
@@ -43,8 +43,8 @@ function OrderRow({ order }: { order: CustomerOrderItem }) {
       <th scope="row" className={styles.item} role="rowheader">
         {order.courseTitle}
       </th>
-      <td className={styles.cell} data-label="Amount (USD)" role="cell">
-        <span className={styles.amount}>{formatUsd(order.amountUsd)}</span>
+      <td className={styles.cell} data-label="Amount" role="cell">
+        <span className={styles.amount}>{new Intl.NumberFormat(undefined, { style: "currency", currency: order.currency || "USD" }).format(order.amountUsd / 100)}</span>
       </td>
       <td className={styles.cell} data-label="Status" role="cell">
         <span className={styles.status} data-tone={tone}>

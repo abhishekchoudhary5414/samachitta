@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { createRazorpayOrder, getRazorpayConfig } from "@/lib/payment";
 import { getPublishedCourses } from "@/lib/course-utils";
 import { applyCourseCoupon } from "@/lib/course-coupons";
+import { convertUsdCents, getUsdExchangeRate, isCurrencyCode } from "@/lib/currency";
 
 export async function POST(request: Request) {
   try {
@@ -12,12 +13,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { courseId, provider = "razorpay", couponCode } = await request.json();
+    const { courseId, provider = "razorpay", couponCode, currency = "USD" } = await request.json();
     if (provider !== "razorpay") {
       return NextResponse.json({ error: "Unsupported payment provider." }, { status: 400 });
     }
     if (couponCode !== undefined && couponCode !== null && typeof couponCode !== "string") {
       return NextResponse.json({ error: "Invalid coupon code." }, { status: 400 });
+    }
+    if (!isCurrencyCode(currency)) {
+      return NextResponse.json({ error: "Unsupported checkout currency." }, { status: 400 });
     }
     const jsonCourse = getPublishedCourses().find(
       (c) => c.id === courseId || c.slug === courseId
@@ -109,7 +113,9 @@ export async function POST(request: Request) {
     if (couponCode && (!coupon || !coupon.isActive || coupon.remainingUses === 0)) {
       return NextResponse.json({ error: "That coupon code is invalid or has no uses remaining." }, { status: 400 });
     }
-    const { totalCents: payableCents } = applyCourseCoupon(subtotalCents, coupon);
+    const exchangeRate = await getUsdExchangeRate(currency);
+    const { totalCents: payableUsdCents } = applyCourseCoupon(subtotalCents, coupon);
+    const payableCents = convertUsdCents(payableUsdCents, exchangeRate);
 
     if (payableCents <= 0) {
       const order = await prisma.$transaction(async (tx) => {
@@ -133,7 +139,8 @@ export async function POST(request: Request) {
             userId: session.userId,
             courseId: dbCourse.id,
             couponId: coupon?.id,
-            amountUsd: payableCents,
+            amountUsd: payableUsdCents,
+            currency,
             status: "PAID",
           },
         });
@@ -192,7 +199,8 @@ export async function POST(request: Request) {
           userId: session.userId,
           courseId: dbCourse.id,
           couponId: coupon?.id,
-          amountUsd: payableCents,
+          amountUsd: payableUsdCents,
+          currency,
           status: "PENDING",
         },
       });
@@ -212,7 +220,7 @@ export async function POST(request: Request) {
     try {
       const rzpOrder = await createRazorpayOrder({
         amountCents: payableCents,
-        currency: dbCourse.currency || "USD",
+        currency,
         receipt: order.id,
       });
 
@@ -224,7 +232,7 @@ export async function POST(request: Request) {
         data: {
           orderId: order.id,
           amountUsd: payableCents,
-          currency: (dbCourse.currency || "USD").toLowerCase(),
+          currency: currency.toLowerCase(),
           status: "PENDING",
           provider: "razorpay",
           providerTransactionId: rzpOrder.id,

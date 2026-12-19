@@ -16,6 +16,11 @@ export default async function CheckoutPage() {
     redirect(`/login?redirect=${encodeURIComponent("/checkout")}`);
   }
 
+  const account = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { currency: true },
+  });
+
   const dbCourse = await prisma.course.findUnique({ where: { slug: courseSlug } });
   const jsonCourse = getCourseBySlug(courseSlug);
   const dbPriceCents = dbCourse
@@ -58,6 +63,7 @@ export default async function CheckoutPage() {
       course={course}
       customerName={session.name}
       customerEmail={session.email}
+      customerCurrency={account?.currency || "USD"}
     />
   );
 }

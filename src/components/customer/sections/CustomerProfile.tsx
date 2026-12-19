@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { Calendar, Globe, Mail, User } from "lucide-react";
+import { CURRENCY_OPTIONS, isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 import styles from "./CustomerProfile.module.css";
 
 function getInitials(name: string) {
@@ -14,10 +18,17 @@ export default function CustomerProfile({
     name: string;
     email: string;
     timezone: string;
+    currency: string;
     dob?: Date | string | null;
     gender?: string | null;
   };
 }) {
+  const [currency, setCurrency] = useState<CurrencyCode>(
+    isCurrencyCode(user.currency) ? user.currency : "USD"
+  );
+  const [currencyMessage, setCurrencyMessage] = useState("");
+  const [currencyError, setCurrencyError] = useState("");
+  const [savingCurrency, setSavingCurrency] = useState(false);
   const initials = getInitials(user.name);
   const formattedDob = user.dob
     ? new Date(user.dob).toLocaleDateString(undefined, {
@@ -32,7 +43,30 @@ export default function CustomerProfile({
     { label: "Date of Birth", value: formattedDob, icon: Calendar },
     { label: "Gender", value: user.gender || "Not set", icon: User },
     { label: "Timezone", value: user.timezone, icon: Globe },
+    { label: "Currency", value: currency, icon: Globe },
   ];
+
+  const saveCurrency = async (value: string) => {
+    if (!isCurrencyCode(value)) return;
+    setCurrency(value);
+    setCurrencyMessage("");
+    setCurrencyError("");
+    setSavingCurrency(true);
+    try {
+      const response = await fetch("/api/account/preferences", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currency: value }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to save currency preference.");
+      setCurrencyMessage("Currency preference saved.");
+    } catch (error) {
+      setCurrencyError(error instanceof Error ? error.message : "Unable to save currency preference.");
+    } finally {
+      setSavingCurrency(false);
+    }
+  };
 
   return (
     <section className={styles.panel} aria-labelledby="profile-heading">
@@ -79,6 +113,23 @@ export default function CustomerProfile({
               <dd className={styles.value}>{value}</dd>
             </div>
           ))}
+          <div className={styles.currencyPreference}>
+            <label htmlFor="account-currency">Preferred checkout currency</label>
+            <select
+              id="account-currency"
+              value={currency}
+              onChange={(event) => void saveCurrency(event.target.value)}
+              disabled={savingCurrency}
+            >
+              {CURRENCY_OPTIONS.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.code} — {option.label}
+                </option>
+              ))}
+            </select>
+            {currencyMessage && <p className={styles.preferenceSuccess} role="status">{currencyMessage}</p>}
+            {currencyError && <p className={styles.preferenceError} role="alert">{currencyError}</p>}
+          </div>
         </dl>
       </div>
     </section>

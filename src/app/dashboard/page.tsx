@@ -23,6 +23,7 @@ export default async function DashboardPage() {
         name: true,
         email: true,
         timezone: true,
+        currency: true,
         dob: true,
         gender: true,
         isAssessmentComplete: true,
@@ -46,7 +47,7 @@ export default async function DashboardPage() {
     }),
     prisma.order.findMany({
       where: { userId: session.userId },
-      include: { course: true },
+      include: { course: true, payments: true },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -130,7 +131,8 @@ export default async function DashboardPage() {
   const formattedOrders = orders.map((o) => ({
     id: o.id,
     courseTitle: o.course?.title || "Coaching / Order",
-    amountUsd: o.amountUsd,
+    amountUsd: o.payments.find((payment) => payment.status === "PAID")?.amountUsd ?? o.payments[0]?.amountUsd ?? o.amountUsd,
+    currency: (o.payments.find((payment) => payment.status === "PAID")?.currency ?? o.payments[0]?.currency ?? o.currency).toUpperCase(),
     status: o.status,
     createdAt: o.createdAt.toISOString().split("T")[0],
   }));

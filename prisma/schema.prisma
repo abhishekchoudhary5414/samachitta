@@ -49,6 +49,7 @@ model User {
   gender               String?
   isAssessmentComplete Boolean          @default(false) @map("is_assessment_complete")
   timezone             String           @default("America/New_York")
+  currency             String           @default("USD")
   resetToken       String?
   resetTokenExpiry DateTime?
   createdAt        DateTime         @default(now())
@@ -212,6 +213,7 @@ model Order {
   courseId              String?
   couponId              String?
   amountUsd             Int         // in cents
+  currency              String      @default("USD")
   status                OrderStatus @default(PENDING)
   stripeSessionId       String?     @unique
   stripePaymentIntentId String?

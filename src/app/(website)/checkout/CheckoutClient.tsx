@@ -1,16 +1,17 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Check, Clock, Info, Loader2, Lock, ShieldCheck, Tag } from "lucide-react";
 import { formatCoursePrice } from "@/lib/course-utils";
+import { CURRENCY_OPTIONS, formatCurrencyCents, isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 import type { Course } from "@/types/course";
 import CheckoutScenery from "./CheckoutScenery";
 import styles from "./checkout.module.css";
 
 type CheckoutCourse = Pick<Course, "id" | "slug" | "title" | "thumbnail" | "duration" | "accessType" | "pricing">;
-type CouponQuote = { couponCode: string; discountCents: number; discountPercent: number; totalCents: number };
+type CouponQuote = { couponCode: string | null; discountCents: number; discountPercent: number; subtotalCents: number; totalCents: number; exchangeRate: number; currency: CurrencyCode };
 type RazorpayHandlerResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayCtor = new (options: Record<string, unknown>) => { open: () => void };
 
@@ -43,23 +44,61 @@ async function postJson(url: string, body: unknown) {
   return { ok: res.ok, data };
 }
 
-type Props = { course: CheckoutCourse; customerName: string; customerEmail: string };
+type Props = { course: CheckoutCourse; customerName: string; customerEmail: string; customerCurrency: string };
 
-export default function CheckoutClient({ course, customerName, customerEmail }: Props) {
+export default function CheckoutClient({ course, customerName, customerEmail, customerCurrency }: Props) {
   const pageRef = useRef<HTMLElement>(null);
   const [name, setName] = useState(customerName);
+  const [currency, setCurrency] = useState<CurrencyCode>(isCurrencyCode(customerCurrency) ? customerCurrency : "USD");
   const [couponCode, setCouponCode] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [couponQuote, setCouponQuote] = useState<CouponQuote | null>(null);
   const [applying, setApplying] = useState(false);
+  const [currencyLoading, setCurrencyLoading] = useState(true);
+  const [currencyMessage, setCurrencyMessage] = useState("");
+  const [priceQuote, setPriceQuote] = useState<CouponQuote | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const subtotalCents = Math.round(course.pricing.amount * 100);
-  const totalCents = couponQuote?.totalCents ?? subtotalCents;
+  const activeCouponCode = couponQuote?.couponCode || "";
+  const quote = couponQuote ?? priceQuote;
+  const totalCents = quote?.totalCents ?? (currency === "USD" ? subtotalCents : null);
   const isFree = totalCents === 0;
-  const totalLabel = isFree ? "Free" : formatCoursePrice(totalCents / 100);
-  const priceLabel = formatCoursePrice(course.pricing.amount, course.pricing.type);
+  const totalLabel = totalCents === null ? "Loading price…" : totalCents === 0 ? "Free" : formatCurrencyCents(totalCents, currency);
+  const priceLabel = quote
+    ? formatCurrencyCents(quote.subtotalCents, currency)
+    : currency === "USD"
+      ? formatCoursePrice(course.pricing.amount, course.pricing.type)
+      : "Loading…";
+
+  const refreshPrice = useCallback(async (targetCurrency: CurrencyCode, code = "") => {
+    const { ok, data } = await postJson("/api/checkout/quote", {
+      courseSlug: course.slug,
+      currency: targetCurrency,
+      ...(code.trim() ? { couponCode: code.trim() } : {}),
+    });
+    if (!ok) throw new Error(data.error || "Unable to update the checkout total.");
+    return data as CouponQuote;
+  }, [course.slug]);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(async () => {
+      try {
+        const updatedQuote = await refreshPrice(currency, activeCouponCode);
+        if (active) {
+          setPriceQuote(updatedQuote);
+          if (activeCouponCode) setCouponQuote(updatedQuote);
+        }
+      } catch (quoteError) {
+        if (active) setError(quoteError instanceof Error ? quoteError.message : "Unable to load currency rate.");
+      } finally {
+        if (active) setCurrencyLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, [activeCouponCode, currency, refreshPrice]);
 
   // Scenery parallax: only writes two CSS variables, never touches layout.
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
@@ -74,21 +113,55 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
     setCouponMessage(message);
   };
 
+  const handleCouponChange = (value: string) => {
+    const hadAppliedCoupon = Boolean(couponQuote?.couponCode);
+    setCouponCode(value);
+    setCouponQuote(null);
+    setCouponMessage("");
+    if (hadAppliedCoupon) {
+      setPriceQuote(null);
+      setCurrencyLoading(true);
+    }
+  };
+
   const applyCoupon = async () => {
     const code = couponCode.trim();
     setError("");
     if (!code) return resetCoupon("Enter a coupon code to apply it.");
     setApplying(true);
     try {
-      const { ok, data } = await postJson("/api/checkout/quote", { courseSlug: course.slug, couponCode: code });
+      const { ok, data } = await postJson("/api/checkout/quote", { courseSlug: course.slug, couponCode: code, currency });
       if (!ok) return resetCoupon(data.error || "That coupon code could not be applied.");
       setCouponQuote(data);
+      setPriceQuote(data);
       setCouponCode(data.couponCode);
       setCouponMessage(`Coupon applied — ${data.discountPercent}% off.`);
     } catch {
       resetCoupon("Unable to validate the coupon. Please try again.");
     } finally {
       setApplying(false);
+    }
+  };
+
+  const handleCurrencyChange = async (value: string) => {
+    if (!isCurrencyCode(value) || value === currency) return;
+    setCurrency(value);
+    setCurrencyLoading(true);
+    setCurrencyMessage("");
+    setError("");
+    try {
+      const response = await fetch("/api/account/preferences", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currency: value }),
+      });
+      const preference = await response.json();
+      if (!response.ok) throw new Error(preference.error || "Unable to save currency preference.");
+      setCurrencyMessage("Saved to your account.");
+    } catch (currencyError) {
+      setError(currencyError instanceof Error ? currencyError.message : "Unable to update currency.");
+      setPriceQuote(null);
+      setCouponQuote(null);
     }
   };
 
@@ -103,7 +176,7 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
     setLoading(true);
     setError("");
     try {
-      const { ok, data } = await postJson("/api/checkout", { courseId: course.id, couponCode: couponQuote?.couponCode });
+      const { ok, data } = await postJson("/api/checkout", { courseId: course.id, couponCode: couponQuote?.couponCode, currency });
       if (!ok) {
         setError(data.error || "Unable to initiate checkout.");
         setLoading(false);
@@ -152,7 +225,7 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
     <section ref={pageRef} className={styles.page} data-busy={loading} onPointerMove={handlePointerMove}>
       <CheckoutScenery />
       <div className={`container ${styles.grid}`}>
-        <form onSubmit={handleCheckout} className={`${styles.card} ${styles.form}`}>
+        <form id="checkout-payment-form" onSubmit={handleCheckout} className={`${styles.card} ${styles.form}`}>
           <header className={styles.header}>
             <h1>Begin your practice</h1>
             <p className={styles.subtitle}>Complete your enrollment for <strong>{course.title}</strong>.</p>
@@ -169,6 +242,15 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
           </div>
 
           <div className={styles.field}>
+            <label htmlFor="checkout-currency">Checkout currency</label>
+            <select id="checkout-currency" value={currency} onChange={(event) => void handleCurrencyChange(event.target.value)} disabled={currencyLoading || loading}>
+              {CURRENCY_OPTIONS.map((option) => <option key={option.code} value={option.code}>{option.code} — {option.label}</option>)}
+            </select>
+            {currencyMessage && <p className={styles.preferenceMessage} role="status">{currencyMessage}</p>}
+            <small className={styles.currencyHint}>The final charge is placed in this currency; rates refresh hourly.</small>
+          </div>
+
+          <div className={styles.field}>
             <label htmlFor="coupon-code">Coupon code</label>
             <div className={styles.couponRow}>
               <div className={styles.couponInput}>
@@ -177,14 +259,14 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
                   id="coupon-code"
                   type="text"
                   value={couponCode}
-                  onChange={(e) => { setCouponCode(e.target.value); resetCoupon(); }}
+                  onChange={(e) => handleCouponChange(e.target.value)}
                   onKeyDown={handleCouponKey}
                   placeholder="Enter coupon code"
                   autoComplete="off"
                   spellCheck={false}
                 />
               </div>
-              <button type="button" className={styles.applyBtn} onClick={applyCoupon} disabled={loading || applying}>
+              <button type="button" className={styles.applyBtn} onClick={applyCoupon} disabled={loading || applying || currencyLoading}>
                 {applying ? <Loader2 size={16} className={styles.spin} aria-label="Checking coupon" /> : "Apply"}
               </button>
             </div>
@@ -198,9 +280,9 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
 
           {error && <p className={styles.error} role="alert"><Info size={16} aria-hidden="true" />{error}</p>}
 
-          <button type="submit" disabled={loading} className={styles.payBtn}>
-            {loading ? <Loader2 size={18} className={styles.spin} aria-hidden="true" /> : <Lock size={18} aria-hidden="true" />}
-            {loading ? "Processing…" : isFree ? "Enroll for free" : `Pay ${totalLabel}`}
+          <button type="submit" disabled={loading || currencyLoading || totalCents === null} className={styles.payBtn}>
+            {loading || currencyLoading ? <Loader2 size={18} className={styles.spin} aria-hidden="true" /> : <Lock size={18} aria-hidden="true" />}
+            {loading ? "Processing…" : currencyLoading ? "Updating price…" : isFree ? "Enroll for free" : `Pay ${totalLabel}`}
           </button>
 
           <p className={styles.legal}>
@@ -222,16 +304,43 @@ export default function CheckoutClient({ course, customerName, customerEmail }: 
           </div>
 
           <div className={styles.divider} />
-          <div className={styles.line}><span>Course tuition</span><span>{priceLabel}</span></div>
+          <div className={styles.line}>
+            <span>Course tuition</span>
+            <span>{currencyLoading ? <span className={`${styles.skeleton} ${styles.skeletonAmount}`} aria-label="Updating price" /> : priceLabel}</span>
+          </div>
           {course.pricing.originalAmount && (
-            <div className={styles.line}><span>Original price</span><span className={styles.strike}>{formatCoursePrice(course.pricing.originalAmount)}</span></div>
+            <div className={styles.line}>
+              <span>Original price</span>
+              <span className={styles.strike}>
+                {currencyLoading ? <span className={`${styles.skeleton} ${styles.skeletonAmount}`} aria-label="Updating price" /> : currency === "USD" ? formatCoursePrice(course.pricing.originalAmount) : quote ? formatCurrencyCents(Math.round(course.pricing.originalAmount * 100 * quote.exchangeRate), currency) : "Price unavailable"}
+              </span>
+            </div>
           )}
-          {couponQuote && (
-            <div className={styles.line}><span>Coupon ({couponQuote.couponCode})</span><span className={styles.savings}>−{formatCoursePrice(couponQuote.discountCents / 100)}</span></div>
+          {couponQuote && couponQuote.couponCode && (
+            <div className={styles.line}>
+              <span>Coupon ({couponQuote.couponCode})</span>
+              <span className={styles.savings}>
+                {currencyLoading ? <span className={`${styles.skeleton} ${styles.skeletonAmount}`} aria-label="Updating discount" /> : `−${formatCurrencyCents(couponQuote.discountCents, currency)}`}
+              </span>
+            </div>
           )}
-          <div className={styles.totalRow}><strong>Total (USD)</strong><strong>{totalLabel}</strong></div>
+          <div className={styles.totalRow} aria-busy={currencyLoading}>
+            <strong>Total ({currency})</strong>
+            <strong>{currencyLoading ? <span className={`${styles.skeleton} ${styles.skeletonTotal}`} aria-label="Updating total" /> : totalLabel}</strong>
+          </div>
           <div className={styles.trust}><ShieldCheck size={16} aria-hidden="true" /><span>Encrypted checkout powered by Razorpay</span></div>
         </aside>
+      </div>
+      <div className={styles.stickyPay}>
+        <div className={styles.stickyPayInner}>
+          <span className={styles.stickyTotal} aria-live="polite">
+            {currencyLoading ? <span className={`${styles.skeleton} ${styles.skeletonSticky}`} aria-label="Updating total" /> : isFree ? "Free enrollment" : totalLabel}
+          </span>
+          <button type="submit" form="checkout-payment-form" disabled={loading || currencyLoading || totalCents === null} className={styles.stickyPayButton}>
+            {loading || currencyLoading ? <Loader2 size={18} className={styles.spin} aria-hidden="true" /> : <Lock size={17} aria-hidden="true" />}
+            {loading ? "Processing…" : currencyLoading ? "Updating price…" : isFree ? "Enroll for free" : `Pay ${totalLabel}`}
+          </button>
+        </div>
       </div>
     </section>
   );

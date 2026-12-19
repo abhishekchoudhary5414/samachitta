@@ -156,6 +156,39 @@
     color: var(--foreground);
 }
 
+.currencyPreference {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.15rem 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.currencyPreference label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.currencyPreference select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+}
+
+.preferenceSuccess,
+.preferenceError {
+    margin: 0;
+    font-size: 0.82rem;
+}
+
+.preferenceSuccess { color: var(--secondary); }
+.preferenceError { color: var(--error); }
+
 @container (max-width: 40rem) {
     .card {
         grid-template-columns: minmax(0, 1fr);

@@ -34,6 +34,7 @@ interface DashboardProps {
     name: string;
     email: string;
     timezone: string;
+    currency: string;
     dob?: Date | string | null;
     gender?: string | null;
   };

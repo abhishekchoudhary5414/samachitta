@@ -70,6 +70,7 @@
 }
 
 .field input,
+.field select,
 .couponInput {
     width: 100%;
     padding: 0.78rem 1rem;
@@ -83,11 +84,13 @@
 }
 
 .field input:hover,
+.field select:hover,
 .couponInput:hover {
     border-color: var(--primary);
 }
 
 .field input:focus-visible,
+.field select:focus-visible,
 .couponInput:focus-within {
     outline: none;
     border-color: var(--primary);
@@ -99,6 +102,20 @@
     color: var(--text-muted);
     cursor: not-allowed;
 }
+
+.field select {
+    min-height: 2.85rem;
+    cursor: pointer;
+}
+
+.currencyHint,
+.preferenceMessage {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.preferenceMessage { color: var(--secondary); }
 
 .couponRow {
     display: grid;
@@ -176,6 +193,25 @@
     font-weight: 700;
 }
 
+.skeleton {
+    display: inline-block;
+    height: 0.95em;
+    vertical-align: middle;
+    border-radius: var(--radius-full);
+    background: linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--primary) 9%, var(--background)) 25%,
+        color-mix(in srgb, var(--primary) 18%, var(--background)) 42%,
+           color-mix(in srgb, var(--primary) 9%, var(--background)) 100%
+    );
+    background-size: 220% 100%;
+    animation: priceShimmer 1.15s ease-in-out infinite;
+}
+
+.skeletonAmount { width: 5.5rem; }
+.skeletonTotal { width: 7rem; height: 1.15rem; }
+.skeletonSticky { width: 4.5rem; height: 1rem; }
+
 /* ============ Pay button ============ */
 .payBtn {
     display: inline-flex;
@@ -217,6 +253,8 @@
     cursor: not-allowed;
     opacity: 0.6;
 }
+
+.stickyPay { display: none; }
 
 .spin {
     animation: spin 0.9s linear infinite;
@@ -671,6 +709,10 @@
     }
 }
 
+@keyframes priceShimmer {
+    to { background-position: -220% 0; }
+}
+
 @keyframes glow {
 
     0%,
@@ -835,6 +877,64 @@
         position: static;
         order: -1;
     }
+
+    .form .payBtn { display: none; }
+
+    .stickyPay {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 80;
+        display: block;
+        padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--glass-border);
+        background: color-mix(in srgb, var(--background) 92%, transparent);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 -8px 26px color-mix(in srgb, var(--foreground) 10%, transparent);
+    }
+
+    .stickyPayInner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        width: min(100%, 48rem);
+        margin-inline: auto;
+    }
+
+    .stickyTotal {
+        min-width: 0;
+        overflow: hidden;
+        color: var(--foreground);
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .stickyPayButton {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-height: 2.9rem;
+        padding: 0.65rem 1rem;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: var(--primary);
+        color: var(--background);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .stickyPayButton:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
 }
 
 @media (max-width: 480px) {
@@ -860,10 +960,13 @@
     .scene *,
     .spin,
     .payBtn,
+    .stickyPayButton,
     .applyBtn {
         animation: none !important;
         transition: none !important;
     }
+
+    .skeleton { animation: none; }
 
     .depthFar,
     .depthMid,

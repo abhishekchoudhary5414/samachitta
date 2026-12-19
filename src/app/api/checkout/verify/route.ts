@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       (item) =>
         item.provider === "razorpay" &&
         item.providerTransactionId === razorpay_order_id &&
-        item.amountUsd === order.amountUsd
+        item.currency.toUpperCase() === order.currency.toUpperCase()
     );
     if (!payment || order.status !== "PENDING") {
       return NextResponse.json({ error: "Payment order does not match." }, { status: 400 });
@@ -96,8 +96,9 @@ export async function POST(request: Request) {
     };
     if (
       gatewayPayment.order_id !== razorpay_order_id ||
-      gatewayPayment.amount !== order.amountUsd ||
-      gatewayPayment.currency?.toLowerCase() !== payment.currency ||
+      gatewayPayment.amount !== payment.amountUsd ||
+      gatewayPayment.currency?.toLowerCase() !== payment.currency.toLowerCase() ||
+      gatewayPayment.currency?.toUpperCase() !== order.currency.toUpperCase() ||
       gatewayPayment.status !== "captured"
     ) {
       return NextResponse.json({ error: "Payment has not been captured." }, { status: 400 });

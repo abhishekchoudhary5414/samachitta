@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { getCategoryById, getPublishedCourses } from "@/lib/course-utils";
 import AdminClient from "./AdminClient";
 
 
@@ -30,7 +29,7 @@ export default async function AdminPage() {
     }),
     prisma.enrollment.count(),
     prisma.order.findMany({
-      include: { user: true, course: true },
+      include: { user: true, course: true, payments: true },
       orderBy: { createdAt: "desc" },
       take: 25,
     }),
@@ -102,7 +101,8 @@ export default async function AdminPage() {
         id: o.id,
         customerEmail: o.user.email,
         courseTitle: o.course?.title || "Order",
-        amountUsd: o.amountUsd,
+        amountUsd: o.payments.find((payment) => payment.status === "PAID")?.amountUsd ?? o.payments[0]?.amountUsd ?? o.amountUsd,
+        currency: (o.payments.find((payment) => payment.status === "PAID")?.currency ?? o.payments[0]?.currency ?? o.currency).toUpperCase(),
         status: o.status,
         createdAt: o.createdAt.toISOString().split("T")[0],
       }))}

@@ -1,4 +1,3 @@
-import { formatUsd } from "@/lib/payment";
 import DataTable from "@/components/common/DataTable";
 import styles from "./AdminSection.module.css";
 
@@ -7,6 +6,7 @@ export interface AdminOrderRow {
   customerEmail: string;
   courseTitle: string;
   amountUsd: number;
+  currency: string;
   status: string;
   createdAt: string;
 }
@@ -34,8 +34,8 @@ export default function AdminOrders({ orders }: { orders: AdminOrderRow[] }) {
           {
             key: "amount",
             header: "Amount",
-            exportValue: (o) => formatUsd(o.amountUsd),
-            render: (o) => formatUsd(o.amountUsd),
+            exportValue: (o) => new Intl.NumberFormat("en-US", { style: "currency", currency: o.currency || "USD" }).format(o.amountUsd / 100),
+            render: (o) => new Intl.NumberFormat("en-US", { style: "currency", currency: o.currency || "USD" }).format(o.amountUsd / 100),
           },
           {
             key: "status",

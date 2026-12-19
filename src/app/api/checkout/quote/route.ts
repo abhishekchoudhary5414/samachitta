@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getPublishedCourses } from "@/lib/course-utils";
 import { applyCourseCoupon } from "@/lib/course-coupons";
+import { convertUsdCents, getUsdExchangeRate, isCurrencyCode } from "@/lib/currency";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -11,35 +12,39 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { courseSlug, couponCode } = await request.json();
-    if (typeof courseSlug !== "string" || typeof couponCode !== "string") {
-      return NextResponse.json({ error: "Course and coupon code are required." }, { status: 400 });
+    const { courseSlug, couponCode, currency = "USD" } = await request.json();
+    if (typeof courseSlug !== "string" || !isCurrencyCode(currency)) {
+      return NextResponse.json({ error: "Course and a supported currency are required." }, { status: 400 });
+    }
+    if (couponCode !== undefined && couponCode !== null && typeof couponCode !== "string") {
+      return NextResponse.json({ error: "Invalid coupon code." }, { status: 400 });
     }
 
-    const coupon = await prisma.coupon.findUnique({
-      where: { code: couponCode.trim().toUpperCase() },
-      select: {
-        id: true,
-        code: true,
-        discountPercent: true,
-        isActive: true,
-        remainingUses: true,
-      },
-    });
-    if (!coupon || !coupon.isActive || coupon.remainingUses === 0) {
-      return NextResponse.json({ error: "That coupon code is invalid or expired." }, { status: 400 });
-    }
-    const priorRedemption = await prisma.couponRedemption.findUnique({
-      where: {
-        couponId_userId: { couponId: coupon.id, userId: session.userId },
-      },
-      select: { status: true },
-    });
-    if (priorRedemption) {
-      return NextResponse.json(
-        { error: priorRedemption.status === "PENDING" ? "This coupon is already reserved by a checkout in progress." : "You have already redeemed this coupon." },
-        { status: 409 }
-      );
+    let coupon: {
+      id: string;
+      code: string;
+      discountPercent: number;
+      isActive: boolean;
+      remainingUses: number | null;
+    } | null = null;
+    if (couponCode?.trim()) {
+      coupon = await prisma.coupon.findUnique({
+        where: { code: couponCode.trim().toUpperCase() },
+        select: { id: true, code: true, discountPercent: true, isActive: true, remainingUses: true },
+      });
+      if (!coupon || !coupon.isActive || coupon.remainingUses === 0) {
+        return NextResponse.json({ error: "That coupon code is invalid or expired." }, { status: 400 });
+      }
+      const priorRedemption = await prisma.couponRedemption.findUnique({
+        where: { couponId_userId: { couponId: coupon.id, userId: session.userId } },
+        select: { status: true },
+      });
+      if (priorRedemption) {
+        return NextResponse.json(
+          { error: priorRedemption.status === "PENDING" ? "This coupon is already reserved by a checkout in progress." : "You have already redeemed this coupon." },
+          { status: 409 }
+        );
+      }
     }
 
     const dbCourse = await prisma.course.findUnique({
@@ -57,12 +62,22 @@ export async function POST(request: Request) {
         ? dbCourse.discountPriceUsd
         : dbCourse.priceUsd
       : Math.round((jsonCourse?.pricing.amount ?? 0) * 100);
-    const quote = applyCourseCoupon(subtotalCents, coupon);
+    const exchangeRate = await getUsdExchangeRate(currency);
+    const usdQuote = applyCourseCoupon(subtotalCents, coupon);
+    const convertedSubtotal = convertUsdCents(subtotalCents, exchangeRate);
+    const convertedTotal = convertUsdCents(usdQuote.totalCents, exchangeRate);
+    const quote = {
+      subtotalCents: convertedSubtotal,
+      totalCents: convertedTotal,
+      discountCents: Math.max(0, convertedSubtotal - convertedTotal),
+    };
 
     return NextResponse.json({
       ...quote,
-      couponCode: coupon.code,
-      discountPercent: coupon.discountPercent,
+      currency,
+      exchangeRate,
+      couponCode: coupon?.code ?? null,
+      discountPercent: coupon?.discountPercent ?? 0,
     });
   } catch {
     return NextResponse.json({ error: "Unable to validate coupon." }, { status: 500 });
