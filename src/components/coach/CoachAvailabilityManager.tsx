@@ -51,7 +51,7 @@ export default function CoachAvailabilityManager() {
             prev.map((p) => {
               const daySlots = data.weeklyAvailability
                 .filter(
-                  (w: Slot & { startLocal?: string; endLocal?: string }) =>
+                  (w: Slot & { startLocal?: string; endLocal?: string; breakStartLocal?: string | null; breakEndLocal?: string | null }) =>
                     w.dayOfWeek === p.dayOfWeek
                 )
                 .sort((a: { startLocal?: string }, b: { startLocal?: string }) =>
@@ -66,8 +66,8 @@ export default function CoachAvailabilityManager() {
                 dayOfWeek: p.dayOfWeek,
                 startTime: first.startLocal || first.startTime || "09:00",
                 endTime: last.endLocal || last.endTime || "17:00",
-                breakStart: daySlots.length > 1 ? first.endLocal || "" : "",
-                breakEnd: daySlots.length > 1 ? daySlots[1].startLocal || "" : "",
+                breakStart: first.breakStartLocal || (daySlots.length > 1 ? first.endLocal || "" : ""),
+                breakEnd: first.breakEndLocal || (daySlots.length > 1 ? daySlots[1].startLocal || "" : ""),
                 isActive: first.isActive,
               };
             })
@@ -81,22 +81,20 @@ export default function CoachAvailabilityManager() {
     setSaving(true);
     setStatus("");
     try {
-      const expandedSlots = slots
-        .filter((s) => s.isActive)
-        .flatMap((s) => {
-          if (s.breakStart && s.breakEnd && s.breakStart > s.startTime && s.breakEnd < s.endTime) {
-            return [
-              { dayOfWeek: s.dayOfWeek, startTime: s.startTime, endTime: s.breakStart, isActive: true },
-              { dayOfWeek: s.dayOfWeek, startTime: s.breakEnd, endTime: s.endTime, isActive: true },
-            ];
-          }
-          return [{ dayOfWeek: s.dayOfWeek, startTime: s.startTime, endTime: s.endTime, isActive: true }];
-        });
       const res = await fetch("/api/coach/availability", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slots: expandedSlots,
+          slots: slots
+            .filter((s) => s.isActive)
+            .map((s) => ({
+              dayOfWeek: s.dayOfWeek,
+              startTime: s.startTime,
+              endTime: s.endTime,
+              breakStart: s.breakStart,
+              breakEnd: s.breakEnd,
+              isActive: true,
+            })),
           ...(leaveDate ? { unavailableDate: { date: leaveDate, reason: leaveReason } } : {}),
         }),
       });

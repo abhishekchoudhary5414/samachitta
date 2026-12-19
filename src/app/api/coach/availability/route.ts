@@ -63,12 +63,16 @@ export async function POST(req: Request) {
               dayOfWeek: number;
               startTime: string;
               endTime: string;
+              breakStart?: string;
+              breakEnd?: string;
               isActive?: boolean;
             }) => ({
               coachId: coach.id,
               dayOfWeek: Number(s.dayOfWeek),
               startLocal: String(s.startTime),
               endLocal: String(s.endTime),
+              breakStartLocal: s.breakStart ? String(s.breakStart) : null,
+              breakEndLocal: s.breakEnd ? String(s.breakEnd) : null,
               timezone: coach.user.timezone || "Asia/Kolkata",
               isActive: s.isActive !== false,
             })

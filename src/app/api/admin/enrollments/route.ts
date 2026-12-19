@@ -23,6 +23,7 @@ export async function GET() {
               slug: true,
               durationLabel: true,
               priceUsd: true,
+              discountPriceUsd: true,
             },
           },
         },
@@ -40,6 +41,12 @@ export async function GET() {
       }),
     ]);
 
+    const paidOrders = await prisma.order.findMany({
+      where: { status: "PAID" },
+      orderBy: { createdAt: "desc" },
+      select: { userId: true, courseId: true, amountUsd: true, currency: true },
+    });
+
     return NextResponse.json({
       enrollments: enrollments.map((e) => {
         const assignment =
@@ -53,9 +60,16 @@ export async function GET() {
             (!b.notes || b.notes.includes(`course:${e.course.slug}`))
         ) || bookings.find((b) => b.userId === e.user.id || b.guestEmail === e.user.email);
 
+        const paidOrder = paidOrders.find(
+          (o) => o.userId === e.user.id && o.courseId === e.course.id
+        );
+
         return {
           id: e.id,
           userId: e.user.id,
+          purchasedPriceUsd: paidOrder?.amountUsd ?? null,
+          purchasedCurrency: paidOrder?.currency ?? "USD",
+          discountPriceUsd: e.course.discountPriceUsd ?? null,
           studentName: e.user.name,
           studentEmail: e.user.email,
           studentDob: e.user.dob ? e.user.dob.toISOString() : null,
