@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Wind } from "lucide-react";
+import CourseCheckoutLink from "@/components/courses/CourseCheckoutLink";
 import styles from "./courseDetail.module.css";
 
 export default function EnrollButton({
@@ -15,7 +16,6 @@ export default function EnrollButton({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  const dashboardHref = `/dashboard/courses/${courseSlug}`;
 
   const handleEnroll = async () => {
     setLoading(true);
@@ -29,8 +29,8 @@ export default function EnrollButton({
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to prepare checkout.");
       router.push("/checkout");
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "Unable to prepare checkout.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to prepare checkout.");
       setLoading(false);
     }
   };
@@ -39,7 +39,7 @@ export default function EnrollButton({
     <div>
       <button
         type="button"
-        onClick={isEnrolled ? () => router.push(dashboardHref) : handleEnroll}
+        onClick={isEnrolled ? () => router.push(`/dashboard/courses/${courseSlug}`) : handleEnroll}
         disabled={loading}
         aria-busy={loading}
         className={`btnPrimary ${styles.button}`}
@@ -62,6 +62,7 @@ export default function EnrollButton({
 
 type NavLink = { id: string; label: string };
 
+/** "On this page" links that highlight the section currently near the top. */
 export function CourseNav({ links }: { links: NavLink[] }) {
   const [active, setActive] = useState(links[0]?.id ?? "");
 
@@ -70,7 +71,6 @@ export function CourseNav({ links }: { links: NavLink[] }) {
       .map(({ id }) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
-    // A section is "current" while it crosses the band near the top of the viewport.
     const observer = new IntersectionObserver(
       (entries) => {
         const inBand = entries
@@ -102,10 +102,18 @@ export function CourseNav({ links }: { links: NavLink[] }) {
   );
 }
 
-export function CourseFloating({ title, priceLabel }: { title: string; priceLabel: string }) {
+/** Reading progress line (pure CSS) and a mobile enroll bar that appears after the enroll card scrolls away. */
+export function CourseFloating({
+  title,
+  priceLabel,
+  courseSlug,
+}: {
+  title: string;
+  priceLabel: string;
+  courseSlug: string;
+}) {
   const [showBar, setShowBar] = useState(false);
 
-  // Show the enroll bar once the enroll card has scrolled out of view above.
   useEffect(() => {
     const card = document.getElementById("enroll");
     if (!card) return;
@@ -119,7 +127,6 @@ export function CourseFloating({ title, priceLabel }: { title: string; priceLabe
 
   return (
     <>
-      {/* Reading progress is drawn by CSS (scroll-driven animation). */}
       <div className={styles.progress} aria-hidden="true" />
       <div
         className={`${styles.stickyBar} ${showBar ? styles.stickyBarShown : ""}`}
@@ -129,14 +136,14 @@ export function CourseFloating({ title, priceLabel }: { title: string; priceLabe
           <span className={styles.stickyTitle}>{title}</span>
           <strong>{priceLabel}</strong>
         </div>
-        <a
-          href="#enroll"
+        <CourseCheckoutLink
+          courseSlug={courseSlug}
           tabIndex={showBar ? 0 : -1}
           className={`btnPrimary ${styles.stickyButton}`}
         >
           Enroll
           <ArrowRight size={18} aria-hidden="true" />
-        </a>
+        </CourseCheckoutLink>
       </div>
     </>
   );
@@ -144,7 +151,10 @@ export function CourseFloating({ title, priceLabel }: { title: string; priceLabe
 
 const BREATH_PHASES = ["Inhale", "Hold", "Exhale"] as const;
 
-/** Tiny guided-breathing toggle: 4s inhale, 4s hold, 4s exhale. */
+/**
+ * Guided breathing: 4s inhale, 4s hold, 4s exhale.
+ * While it is on, the hero sun swells and settles in the same rhythm (see `.hero:has(...)` in the CSS).
+ */
 export function BreathingGuide() {
   const [active, setActive] = useState(false);
   const [step, setStep] = useState(0);
@@ -160,12 +170,12 @@ export function BreathingGuide() {
     setActive((on) => !on);
   };
 
-  const orbClass = active && step < 2 ? styles.breathOrbFull : styles.breathOrb;
+  const full = active && step < 2;
 
   return (
     <button type="button" className={styles.breath} onClick={toggle} aria-pressed={active}>
-      <span className={orbClass} aria-hidden="true" />
-      <span aria-live="polite">{active ? BREATH_PHASES[step] : "Breathe with us"}</span>
+      <span className={`${styles.breathOrb} ${full ? styles.breathOrbFull : ""}`} aria-hidden="true" />
+      <span aria-live="polite">{active ? BREATH_PHASES[step] : "Breathe with the sun"}</span>
       <Wind size={16} aria-hidden="true" />
     </button>
   );

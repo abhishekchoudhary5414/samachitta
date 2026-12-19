@@ -1,43 +1,52 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import type { Course, CourseCategory } from "@/types/course";
 import {
-  ArrowDown,
-  ArrowRight,
+    ArrowRight,
   BarChart,
-  BookOpen,
-  CheckCircle2,
+  CalendarDays,
+  Check,
+  ChevronDown,
   Clock,
+  Flower2,
   Globe,
+  Heart,
+  HeartHandshake,
   Leaf,
+  ListChecks,
   Lock,
-  ShieldAlert,
-  ShieldCheck,
+  Radio,
   Sprout,
+  Sun,
   Tag,
-  Unlock,
   Users,
+  Wind,
   type LucideIcon,
 } from "lucide-react";
 import { formatCoursePrice } from "@/lib/course-utils";
+import MeditationCategoryPage from "@/components/courses/MeditationCategoryPage";
+import CourseCard from "@/components/courses/CourseCard";
+import CourseCheckoutLink from "@/components/courses/CourseCheckoutLink";
+import EnrollButton, { BreathingGuide, CourseNav, CourseFloating } from "./EnrollButton";
+import { HeroLandscape, HeroSky, LotusEmblem, Meadow } from "./CourseScenes";
+import styles from "./courseDetail.module.css";
 
 export const dynamic = "force-dynamic";
-import MeditationCategoryPage from "@/components/courses/MeditationCategoryPage";
-import CourseCurriculum from "@/components/courses/CourseCurriculum";
-import CourseFAQ from "@/components/courses/CourseFAQ";
-import CourseCard from "@/components/courses/CourseCard";
-import EnrollButton, { BreathingGuide, CourseNav, CourseFloating } from "./EnrollButton";
-import { Forest, HeroLandscape, HeroSky, LotusEmblem } from "./CourseScenes";
-import styles from "./courseDetail.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+const BENEFIT_ICONS: LucideIcon[] = [Sprout, Sun, Wind, Heart, Flower2, Leaf];
+
+const LEVELS: Record<string, Course["level"]> = {
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+};
+
 function mapDbCategory(c: {
-  id: string;
   name: string;
   slug: string;
   shortDescription: string | null;
@@ -91,33 +100,22 @@ function mapDbCourse(c: {
     }>;
   }>;
 }): Course {
-  const effectiveCents =
-    c.discountPriceUsd && c.discountPriceUsd < c.priceUsd
-      ? c.discountPriceUsd
-      : c.priceUsd;
-  const levelMap: Record<string, Course["level"]> = {
-    BEGINNER: "Beginner",
-    INTERMEDIATE: "Intermediate",
-    ADVANCED: "Advanced",
-  };
+  const hasDiscount = c.discountPriceUsd !== null && c.discountPriceUsd < c.priceUsd;
+  const effectiveCents = hasDiscount ? (c.discountPriceUsd as number) : c.priceUsd;
+
   return {
     id: c.id,
     slug: c.slug,
     title: c.title,
     category: c.category?.slug || c.categoryId,
     subcategory: "",
-    level: levelMap[c.level] || "Beginner",
-    duration: c.durationLabel || "Self-paced",
+    level: LEVELS[c.level] || "Beginner",
+    duration: c.durationLabel || "Flexible",
     shortDescription: c.subtitle || "",
     description: c.description || "",
     thumbnail: c.imageUrl || "/images/course-placeholder.jpg",
-    format: "Self-paced",
-    instructor: {
-      name: "SamaChitta",
-      designation: "Mindfulness Guide",
-      bio: "",
-      image: "/logo/logo.svg",
-    },
+    format: "Live",
+    instructor: { name: "SamaChitta", designation: "", bio: "", image: "/logo/logo.svg" },
     language: "English",
     totalLessons: c.sessionCount,
     accessType: "lifetime",
@@ -126,6 +124,10 @@ function mapDbCourse(c: {
       type: effectiveCents === 0 ? "free" : "one-time",
       amount: effectiveCents / 100,
       currency: "USD",
+      ...(hasDiscount && {
+        originalAmount: c.priceUsd / 100,
+        discount: Math.round(((c.priceUsd - effectiveCents) / c.priceUsd) * 100),
+      }),
     },
     isFeatured: false,
     isPopular: false,
@@ -142,11 +144,12 @@ function mapDbCourse(c: {
         type: "video" as const,
         duration: `${l.durationMinutes} min`,
         description: l.description || "",
-        isPreview: lIdx === 0 && idx === 0,
+        isPreview: false,
       })),
     })),
     learningOutcomes: c.learningObjectives,
     benefits: c.benefits.map((b) => ({ title: b, description: "" })),
+    audience: c.whoShouldEnroll,
     requirements: c.requirements,
     faqs: Array.isArray(c.faqs)
       ? (c.faqs as Array<{ question: string; answer: string }>)
@@ -186,26 +189,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   );
 }
 
-function CheckList({
+/** A titled list: ruled rows with check marks, or pill chips. */
+function ListBlock({
   id,
   title,
   items,
   icon: Icon,
+  chips = false,
 }: {
   id?: string;
   title: string;
   items?: string[];
   icon: LucideIcon;
+  chips?: boolean;
 }) {
   if (!items?.length) return null;
 
   return (
     <div id={id} className={styles.block}>
       <h2 className={styles.sectionHeading}>{title}</h2>
-      <ul className={styles.objectives}>
+      <ul className={chips ? styles.chips : styles.rows}>
         {items.map((item) => (
           <li key={item}>
-            <Icon size={18} className={styles.checkIcon} aria-hidden="true" />
+            <Icon size={chips ? 16 : 18} className={styles.listIcon} aria-hidden="true" />
             <span>{item}</span>
           </li>
         ))}
@@ -248,44 +254,47 @@ export default async function CourseDetailPage({ params }: PageProps) {
   }
 
   const session = await getSession();
-  const enrollment = session
-    ? await prisma.enrollment.findUnique({
-        where: {
-          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
-        },
-        select: { id: true },
-      })
-    : null;
-  const isEnrolled = Boolean(enrollment);
+  const [enrollment, dbRelated] = await Promise.all([
+    session
+      ? prisma.enrollment.findUnique({
+          where: { userId_courseId: { userId: session.userId, courseId: dbCourse.id } },
+          select: { id: true },
+        })
+      : null,
+    prisma.course.findMany({
+      where: { isPublished: true, id: { not: dbCourse.id }, categoryId: dbCourse.categoryId },
+      include: { category: true },
+      take: 3,
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
   const course = mapDbCourse(dbCourse);
-  const category = dbCourse.category ? mapDbCategory(dbCourse.category) : undefined;
-  const dbRelated = await prisma.course.findMany({
-    where: {
-      isPublished: true,
-      id: { not: dbCourse.id },
-      categoryId: dbCourse.categoryId,
-    },
-    include: { category: true },
-    take: 3,
-    orderBy: { createdAt: "desc" },
-  });
   const relatedCourses = dbRelated.map(mapDbCourse);
+  const categoryName = dbCourse.category?.name || "Meditation";
+  const paragraphs = course.description.split(/\n+/).filter(Boolean);
+  const hasPlan = course.modules.length > 0;
 
   const { amount, type, originalAmount, discount } = course.pricing;
   const priceLabel = formatCoursePrice(amount, type);
 
   const facts = [
-    { icon: Clock, caption: "Duration", label: course.duration },
-    { icon: BarChart, caption: "Level", label: course.level },
-    { icon: BookOpen, caption: "Lessons", label: `${course.totalLessons} lessons` },
-    { icon: Globe, caption: "Language", label: course.language },
+    { icon: Clock, label: course.duration },
+    { icon: CalendarDays, label: `${course.totalLessons} live sessions` },
+    { icon: BarChart, label: course.level },
+    { icon: Globe, label: course.language },
+  ];
+
+  const highlights = [
+    { icon: Radio, title: "Live, not recorded", text: "Every session happens in real time with you." },
+    { icon: HeartHandshake, title: "One-to-one", text: "Personal attention, paced around you." },
+    { icon: ListChecks, title: `${course.totalLessons} guided sessions`, text: "A clear path from first session to last." },
   ];
 
   const jumpLinks = [
     { id: "about", label: "Overview", show: true },
     { id: "learn", label: "What You’ll Learn", show: Boolean(course.learningOutcomes?.length) },
-    { id: "curriculum", label: "Curriculum", show: true },
+    { id: "plan", label: "Session Plan", show: hasPlan },
     { id: "benefits", label: "How It Helps", show: Boolean(course.benefits?.length) },
     { id: "audience", label: "Who It’s For", show: Boolean(course.audience?.length) },
     { id: "faq", label: "FAQs", show: course.faqs.length > 0 },
@@ -293,25 +302,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
     .filter((link) => link.show)
     .map(({ id, label }) => ({ id, label }));
 
-  const initials = course.instructor.name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-
   const courseJsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
     name: course.title,
     description: course.description,
     provider: { "@type": "Organization", name: "Samachitta" },
-    offers: {
-      "@type": "Offer",
-      price: amount.toFixed(2),
-      priceCurrency: "USD",
-    },
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online" },
+    offers: { "@type": "Offer", price: amount.toFixed(2), priceCurrency: "USD" },
   };
 
   return (
@@ -323,177 +321,207 @@ export default async function CourseDetailPage({ params }: PageProps) {
         }}
       />
 
-      <CourseFloating title={course.title} priceLabel={priceLabel} />
+      <CourseFloating title={course.title} priceLabel={priceLabel} courseSlug={course.slug} />
 
+      {/* ---------- Hero ---------- */}
       <section className={styles.hero}>
         <HeroSky />
 
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroText}>
-            <span className={styles.eyebrow}>
-              <Leaf size={15} aria-hidden="true" />
-              {category?.name || "Online Course"}
-            </span>
+            <div className={styles.badges}>
+              <span className={styles.livePill}>
+                <span className={styles.liveDot} aria-hidden="true" />
+                Live one-to-one sessions
+              </span>
+              <span className={styles.eyebrow}>
+                <Leaf size={15} aria-hidden="true" />
+                {categoryName}
+              </span>
+            </div>
             <h1 className={styles.title}>{course.title}</h1>
             <p className={styles.subtitle}>{course.shortDescription}</p>
 
             <ul className={styles.facts}>
-              {facts.map(({ icon: Icon, caption, label }) => (
-                <li key={caption}>
-                  <Icon size={18} aria-hidden="true" />
-                  <span>
-                    <small>{caption}</small>
-                    {label}
-                  </span>
+              {facts.map(({ icon: Icon, label }) => (
+                <li key={label}>
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
                 </li>
               ))}
             </ul>
 
             <div className={styles.heroActions}>
-              <div className={styles.teacher}>
-                <span className={styles.teacherAvatar} aria-hidden="true">
-                  {initials}
-                </span>
-                <span>
-                  <small>Taught by</small>
-                  {course.instructor.name}
-                </span>
-              </div>
-              <a href="#curriculum" className={styles.ghost}>
-                View curriculum
-                <ArrowDown size={16} aria-hidden="true" />
-              </a>
               <BreathingGuide />
             </div>
           </div>
 
-          <div id="enroll" className={styles.enrollCard}>
-            <div className={styles.cover}>
-              {course.thumbnail ? (
-                <Image
-                  src={course.thumbnail}
-                  alt={course.title}
-                  fill
-                  priority
-                  sizes="(max-width: 900px) 90vw, 28rem"
-                  className={styles.coverImg}
-                />
-              ) : (
-                <LotusEmblem />
-              )}
-              <div className={styles.coverMeta}>
-                <span className={styles.coverBadge}>
-                  <BookOpen size={14} aria-hidden="true" />
-                  {course.totalLessons} lessons
-                </span>
-                {discount ? (
-                  <span className={styles.saveRibbon}>
-                    <Tag size={14} aria-hidden="true" />
-                    Save {discount}%
-                  </span>
-                ) : null}
-              </div>
-            </div>
-
-            <div className={styles.enrollBody}>
-              <span className={styles.priceLabel}>Course Tuition (USD)</span>
-              <div className={styles.priceRow}>
-                <span className={styles.price}>{priceLabel}</span>
-                {originalAmount ? (
-                  <s className={styles.oldPrice} aria-label={`Original price ${formatCoursePrice(originalAmount)}`}>
-                    {formatCoursePrice(originalAmount)}
-                  </s>
-                ) : null}
-              </div>
-              <EnrollButton isEnrolled={isEnrolled} courseSlug={course.slug} />
-
-              <ul className={styles.assurances}>
-                <li>
-                  <Unlock size={16} aria-hidden="true" />
-                  {course.accessType}
-                </li>
-                <li>
-                  <Lock size={16} aria-hidden="true" />
-                  Secure checkout
-                </li>
-              </ul>
-            </div>
+          <div id="enroll" className={styles.booking}>
+        <div className={styles.cover}>
+          {course.thumbnail ? (
+            <Image
+              src={course.thumbnail}
+              alt={course.title}
+              fill
+              priority
+              sizes="(max-width: 900px) 90vw, 26rem"
+              className={styles.coverImg}
+            />
+          ) : (
+            <LotusEmblem />
+          )}
+          <div className={styles.coverMeta}>
+            <span className={styles.coverBadge}>
+              <Radio size={14} aria-hidden="true" />
+              {course.totalLessons} live sessions
+            </span>
+            {discount ? (
+              <span className={styles.saveRibbon}>
+                <Tag size={14} aria-hidden="true" />
+                Save {discount}%
+              </span>
+            ) : null}
           </div>
+        </div>
+
+        <div className={styles.bookingBody}>
+          <span className={styles.priceLabel}>Price (USD)</span>
+          <div className={styles.priceRow}>
+            <span className={styles.price}>{priceLabel}</span>
+            {originalAmount ? (
+              <s className={styles.oldPrice} aria-label={`Original price ${formatCoursePrice(originalAmount)}`}>
+                {formatCoursePrice(originalAmount)}
+              </s>
+            ) : null}
+          </div>
+          <EnrollButton isEnrolled={Boolean(enrollment)} courseSlug={course.slug} />
+
+          <ul className={styles.assurances}>
+            <li>
+              <Radio size={16} aria-hidden="true" />
+              Live one-to-one sessions
+            </li>
+            <li>
+              <Lock size={16} aria-hidden="true" />
+              Secure checkout
+            </li>
+          </ul>
+        </div>
+      </div>
         </div>
 
         <HeroLandscape />
       </section>
 
+      <div className={styles.tabs}>
+        <div className="container">
+          <CourseNav links={jumpLinks} />
+        </div>
+      </div>
+
+      {/* ---------- Content ---------- */}
       <section className="section">
-        <div className={`container ${styles.contentGrid}`}>
-          <div>
-            <div id="about" className={styles.anchor}>
-              <h2 className={styles.sectionHeading}>About This Course</h2>
-              <p className={styles.description}>{course.description}</p>
-            </div>
+        <div className={`container ${styles.content}`}>
+        <div id="about" className={styles.anchor}>
+          <h2 className={styles.sectionHeading}>About This Course</h2>
+          {paragraphs.map((p) => (
+            <p key={p} className={styles.description}>
+              {p}
+            </p>
+          ))}
+          <ul className={styles.highlights}>
+            {highlights.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <span className={styles.highlightIcon} aria-hidden="true">
+                  <Icon size={22} />
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-            <CheckList title="Course Benefits" items={course.features} icon={ShieldCheck} />
-            <CheckList id="learn" title="What You’ll Learn" items={course.learningOutcomes} icon={CheckCircle2} />
+        <ListBlock id="learn" title="What You’ll Learn" items={course.learningOutcomes} icon={Check} />
 
-            <div id="curriculum" className={styles.block}>
-              <h2 className={styles.sectionHeading}>Course Curriculum</h2>
-              <CourseCurriculum modules={course.modules} />
-            </div>
-
-            {course.benefits && course.benefits.length > 0 && (
-              <div id="benefits" className={styles.block}>
-                <h2 className={styles.sectionHeading}>How This Course Helps You</h2>
-                <div className={styles.benefits}>
-                  {course.benefits.map((b) => (
-                    <div key={b.title} className={styles.benefit}>
-                      <h3>{b.title}</h3>
-                      <p>{b.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <CheckList id="audience" title="Who Is This Course For?" items={course.audience} icon={Users} />
-
-            {course.safetyNote && (
-              <div className={`${styles.block} ${styles.safety}`} role="note">
-                <ShieldAlert size={22} className={styles.checkIcon} aria-hidden="true" />
-                <div>
-                  <h2>Who Should Approach This Course With Extra Care?</h2>
-                  <p>{course.safetyNote}</p>
-                </div>
-              </div>
-            )}
-
-            <CheckList title="Requirements" items={course.requirements} icon={CheckCircle2} />
-
-            {course.faqs.length > 0 && (
-              <div id="faq" className={styles.block}>
-                <h2 className={styles.sectionHeading}>Frequently Asked Questions</h2>
-                <CourseFAQ faqs={course.faqs} />
-              </div>
-            )}
+        {hasPlan && (
+          <div id="plan" className={styles.block}>
+            <h2 className={styles.sectionHeading}>Your Session Plan</h2>
+            <ol className={styles.plan}>
+              {course.modules.map((m, i) => (
+                <li key={`${m.title}-${i}`}>
+                  <details className={styles.session} open={i === 0}>
+                    <summary>
+                      <span className={styles.sessionNum} aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <span className={styles.sessionTitle}>
+                        {m.title}
+                        <small>{m.lessons.length} topics</small>
+                      </span>
+                      <ChevronDown size={20} className={styles.chev} aria-hidden="true" />
+                    </summary>
+                    <ul className={styles.topics}>
+                      {m.lessons.map((l, lessonIndex) => (
+                        <li key={`${l.title}-${lessonIndex}`}>
+                          <span>
+                            {l.title}
+                            {l.description && <small>{l.description}</small>}
+                          </span>
+                          <span className={styles.topicTime}>
+                            <Clock size={14} aria-hidden="true" />
+                            {l.duration}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ol>
           </div>
+        )}
 
-          <aside className={styles.sidebar}>
-            <CourseNav links={jumpLinks} />
-            <a href="#enroll" className={`btnSecondary ${styles.button}`}>
-              Enroll for {priceLabel}
-            </a>
-            <div className={styles.instructorCard}>
-              <span className={styles.avatar} aria-hidden="true">
-                {initials}
-              </span>
-              <h2>Your Instructor</h2>
-              <strong>{course.instructor.name}</strong>
-              <span>{course.instructor.designation}</span>
-              <p>{course.instructor.bio}</p>
-              <Link href="/about" className={styles.aboutLink}>
-                Read Instructor Bio
-              </Link>
+        {Boolean(course.benefits?.length) && (
+          <div id="benefits" className={styles.block}>
+            <h2 className={styles.sectionHeading}>How This Course Helps You</h2>
+            <div className={styles.benefits}>
+              {course.benefits?.map((b, i) => {
+                const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length];
+                return (
+                  <div key={b.title} className={styles.benefit}>
+                    <span className={styles.benefitIcon} aria-hidden="true">
+                      <Icon size={22} />
+                    </span>
+                    <h3>{b.title}</h3>
+                  </div>
+                );
+              })}
             </div>
-          </aside>
+          </div>
+        )}
+
+        <ListBlock id="audience" title="Who Is This Course For?" items={course.audience} icon={Users} chips />
+        <ListBlock title="Requirements" items={course.requirements} icon={Check} />
+
+        {course.faqs.length > 0 && (
+          <div id="faq" className={styles.block}>
+            <h2 className={styles.sectionHeading}>Frequently Asked Questions</h2>
+            <div className={styles.faq}>
+              {course.faqs.map((f) => (
+                <details key={f.question} className={styles.faqItem}>
+                  <summary>
+                    <span className={styles.sessionTitle}>{f.question}</span>
+                    <ChevronDown size={20} className={styles.chev} aria-hidden="true" />
+                  </summary>
+                  <p>{f.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        )}
         </div>
       </section>
 
@@ -513,21 +541,22 @@ export default async function CourseDetailPage({ params }: PageProps) {
         </section>
       )}
 
+      {/* ---------- Closing ---------- */}
       <section className={styles.closing} aria-labelledby="closing-heading">
         <div className={styles.closingInner}>
           <h2 id="closing-heading" className={styles.closingTitle}>
             Your calm begins with one breath
           </h2>
           <p className={styles.closingText}>
-            Join {course.title} and build a steady daily practice, at your own pace.
+            Book your live one-to-one sessions for {course.title} and build a steady daily practice.
           </p>
-          <a href="#enroll" className="btnPrimary">
+          <CourseCheckoutLink courseSlug={course.slug} className="btnPrimary">
             <Sprout size={18} aria-hidden="true" />
             Enroll for {priceLabel}
             <ArrowRight size={17} aria-hidden="true" />
-          </a>
+          </CourseCheckoutLink>
         </div>
-        <Forest />
+        <Meadow />
       </section>
     </>
   );

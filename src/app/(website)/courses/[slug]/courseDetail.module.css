@@ -1,15 +1,5 @@
 /* All colors come from the global.css variables. */
 
-/* Dark-section helpers, derived from global tokens */
-.hero,
-.closing,
-.instructorCard {
-  --glass: color-mix(in srgb, var(--background) 12%, transparent);
-  --glass-line: color-mix(in srgb, var(--background) 24%, transparent);
-  --soft-text: color-mix(in srgb, var(--background) 82%, transparent);
-  --faint-text: color-mix(in srgb, var(--background) 66%, transparent);
-}
-
 /* ---------- Reading progress (CSS scroll timeline) + mobile enroll bar ---------- */
 .progress {
   display: none;
@@ -22,7 +12,7 @@
     z-index: 1000;
     display: block;
     height: 3px;
-    background-color: var(--accent);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
     transform-origin: left;
     pointer-events: none;
     animation: grow linear both;
@@ -39,9 +29,10 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background-color: var(--background);
-  border-top: 1px solid var(--border);
+  background-color: var(--glass-bg);
+  border-top: 1px solid var(--glass-border);
   box-shadow: var(--shadow-md);
+  backdrop-filter: blur(10px);
   transform: translateY(110%);
   transition: transform var(--transition-smooth);
 }
@@ -82,215 +73,183 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(8rem, 21vw, 16rem);
-  color: var(--background);
-  background:
-    radial-gradient(ellipse at 80% 15%, var(--primary-glow), transparent 55%),
-    linear-gradient(165deg, var(--foreground), var(--secondary));
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 max(9rem, 22vw);
+  color: var(--foreground);
+  background: linear-gradient(180deg, var(--cloud), var(--light-bg) 70%, var(--background));
 }
 
 .heroGrid {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: center;
 }
 
-.heroText > * {
+.heroText>* {
   animation: rise 0.7s ease-out both;
 }
 
-.heroText > :nth-child(2) {
+.heroText> :nth-child(2) {
   animation-delay: 0.08s;
 }
 
-.heroText > :nth-child(3) {
+.heroText> :nth-child(3) {
   animation-delay: 0.16s;
 }
 
-.heroText > :nth-child(4) {
+.heroText> :nth-child(4) {
   animation-delay: 0.24s;
 }
 
-.heroText > :nth-child(5) {
+.heroText> :nth-child(5) {
   animation-delay: 0.32s;
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.livePill,
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 1.1rem;
   padding: 0.4rem 0.95rem;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--accent);
-  background-color: var(--glass);
-  border: 1px solid var(--glass-line);
   border-radius: var(--radius-full);
+}
+
+.livePill {
+  color: var(--background);
+  background-color: var(--secondary);
+}
+
+.liveDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background-color: var(--sun);
+  border-radius: var(--radius-full);
+  animation: pulse 2s ease-out infinite;
+}
+
+.eyebrow {
+  color: var(--secondary);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   backdrop-filter: blur(6px);
+}
+
+.eyebrow svg {
+  color: var(--primary);
 }
 
 .title {
   margin-bottom: 1.1rem;
-  font-size: clamp(2.2rem, 1.3rem + 3.4vw, 3.9rem);
+  font-size: clamp(2.2rem, 1.3rem + 3.2vw, 3.7rem);
   line-height: 1.1;
   text-wrap: balance;
-  color: var(--background);
+  color: var(--foreground);
 }
 
 .subtitle {
-  max-width: 58ch;
-  margin-bottom: 1.75rem;
+  max-width: 52ch;
+  margin-bottom: 1.5rem;
   font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
   line-height: 1.75;
-  color: var(--soft-text);
+  color: var(--text-light);
 }
 
-/* Fact chips */
 .facts,
-.objectives,
-.assurances {
+.rows,
+.chips,
+.assurances,
+.highlights,
+.plan,
+.topics {
   padding: 0;
   list-style: none;
 }
 
 .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
 .facts li {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.7rem 0.9rem;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  color: var(--background);
-  background-color: var(--glass);
-  border: 1px solid var(--glass-line);
-  border-radius: var(--radius-md);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
   backdrop-filter: blur(6px);
-  transition: translate var(--transition-fast), background-color var(--transition-fast),
-    border-color var(--transition-fast);
+  transition: translate var(--transition-fast), border-color var(--transition-fast);
 }
 
 .facts li:hover {
   translate: 0 -3px;
-  background-color: color-mix(in srgb, var(--background) 20%, transparent);
   border-color: var(--accent);
 }
 
 .facts svg {
-  box-sizing: content-box;
-  flex-shrink: 0;
-  padding: 0.5rem;
-  color: var(--accent);
-  background-color: var(--accent-soft);
-  border-radius: var(--radius-full);
+  color: var(--primary);
 }
 
-.facts small {
-  display: block;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--faint-text);
-}
-
-/* Instructor pill + ghost button + breathing guide */
 .heroActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.5rem;
+  gap: 1rem;
   margin-top: 1.75rem;
 }
 
-.teacher {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-weight: 600;
-}
-
-.teacher small {
-  display: block;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--faint-text);
-}
-
-.teacherAvatar {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  font-family: var(--font-heading), Georgia, serif;
-  font-weight: 700;
-  color: var(--foreground);
-  background-color: var(--accent);
-  border-radius: var(--radius-full);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-
-.ghost,
 .breath {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   min-height: 2.9rem;
-  padding: 0.6rem 1.25rem;
+  padding: 0.6rem 1.25rem 0.6rem 1rem;
   font: inherit;
   font-weight: 600;
-  color: var(--background);
-  background-color: transparent;
-  border: 1px solid var(--glass-line);
+  color: var(--secondary);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--border);
   border-radius: var(--radius-full);
+  cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.ghost:hover,
 .breath:hover,
 .breath[aria-pressed="true"] {
-  background-color: var(--glass);
+  background-color: var(--accent-soft);
   border-color: var(--accent);
 }
 
-.ghost:focus-visible,
 .breath:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
 
-.ghost svg {
-  transition: translate var(--transition-fast);
+.breath>svg {
+  color: var(--primary);
 }
 
-.ghost:hover svg {
-  translate: 0 3px;
-}
-
-/* Breathing guide */
-.breath {
-  gap: 0.75rem;
-  padding-left: 1rem;
-  cursor: pointer;
-}
-
-.breath > svg {
-  color: var(--accent);
-}
-
-.breathOrb,
-.breathOrbFull {
+/* The orb here and the hero sun breathe together */
+.breathOrb {
   flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
-  background-color: var(--accent);
+  background-color: var(--sun);
   border-radius: var(--radius-full);
   box-shadow: 0 0 0 0 var(--sun-glow);
   transition: scale 4s ease-in-out, box-shadow 4s ease-in-out;
@@ -299,6 +258,154 @@
 .breathOrbFull {
   scale: 1.5;
   box-shadow: 0 0 0 0.6rem var(--sun-glow);
+}
+
+/* ---------- Gradient stops (colors for the SVG scenes) ---------- */
+.sGlow0 {
+  stop-color: var(--sun);
+  stop-opacity: 0.55;
+}
+
+.sGlow1 {
+  stop-color: var(--sun);
+  stop-opacity: 0.16;
+}
+
+.sGlow2 {
+  stop-color: var(--sun);
+  stop-opacity: 0;
+}
+
+.sCore0 {
+  stop-color: var(--background);
+}
+
+.sCore1 {
+  stop-color: var(--sun);
+}
+
+.sRay0 {
+  stop-color: var(--sun);
+  stop-opacity: 0.2;
+}
+
+.sRay1 {
+  stop-color: var(--sun);
+  stop-opacity: 0;
+}
+
+.sFar0 {
+  stop-color: color-mix(in srgb, var(--primary) 30%, var(--cloud));
+}
+
+.sFar1 {
+  stop-color: color-mix(in srgb, var(--primary) 6%, var(--cloud));
+}
+
+.sMid0 {
+  stop-color: color-mix(in srgb, var(--primary) 52%, var(--cloud));
+}
+
+.sMid1 {
+  stop-color: color-mix(in srgb, var(--primary) 18%, var(--cloud));
+}
+
+.sNear0 {
+  stop-color: color-mix(in srgb, var(--secondary) 65%, var(--cloud));
+}
+
+.sNear1 {
+  stop-color: color-mix(in srgb, var(--primary) 40%, var(--cloud));
+}
+
+.sForest0 {
+  stop-color: var(--secondary);
+}
+
+.sForest1 {
+  stop-color: color-mix(in srgb, var(--secondary) 65%, var(--foreground));
+}
+
+.sLitNone {
+  stop-color: var(--sun);
+  stop-opacity: 0;
+}
+
+.sLitStrong {
+  stop-color: var(--sun);
+  stop-opacity: 0.28;
+}
+
+.sLake0 {
+  stop-color: color-mix(in srgb, var(--cloud) 75%, var(--water));
+}
+
+.sLake1 {
+  stop-color: var(--water);
+}
+
+.sLake2 {
+  stop-color: var(--water-deep);
+}
+
+.sRock0 {
+  stop-color: color-mix(in srgb, var(--rock) 70%, var(--foam));
+}
+
+.sRock1 {
+  stop-color: var(--rock-dark);
+}
+
+.sPad0 {
+  stop-color: var(--primary);
+}
+
+.sPad1 {
+  stop-color: var(--secondary);
+}
+
+.sPetal0 {
+  stop-color: var(--background);
+}
+
+.sPetal1 {
+  stop-color: color-mix(in srgb, var(--accent) 60%, var(--background));
+}
+
+.sMist0 {
+  stop-color: var(--cloud);
+  stop-opacity: 0;
+}
+
+.sMist1 {
+  stop-color: var(--cloud);
+  stop-opacity: 0.75;
+}
+
+.sFade0 {
+  stop-color: var(--background);
+  stop-opacity: 0;
+}
+
+.sFade1 {
+  stop-color: var(--background);
+  stop-opacity: 1;
+}
+
+.sGround0 {
+  stop-color: var(--secondary);
+}
+
+.sGround1 {
+  stop-color: color-mix(in srgb, var(--secondary) 60%, var(--foreground));
+}
+
+.sGrass0 {
+  stop-color: var(--secondary);
+}
+
+.sGrass1 {
+  stop-color: var(--primary);
 }
 
 /* ---------- Hero sky ---------- */
@@ -311,140 +418,180 @@
   pointer-events: none;
 }
 
-.mandala {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 0.8;
-  opacity: 0.35;
+.sun,
+.rays,
+.cloudDrift,
+.halo,
+.dawnGlow,
+.ripple {
   transform-box: fill-box;
   transform-origin: center;
-  animation: spin 150s linear infinite;
 }
 
-.dashRing {
-  fill: none;
-  stroke: var(--background);
-  stroke-width: 0.6;
-  stroke-dasharray: 2 6;
-  opacity: 0.3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 90s linear infinite reverse;
+.rays {
+  transform-origin: top center;
+  animation: sweep 16s ease-in-out infinite alternate;
 }
 
-.star {
+.ray {
+  animation: shimmer 7s ease-in-out infinite alternate;
+}
+
+.rays> :nth-child(even) {
+  animation-delay: -3.5s;
+}
+
+.hero:has(.breath[aria-pressed="true"]) .sun {
+  animation: sunBreath 12s ease-in-out infinite;
+}
+
+.cloud {
   fill: var(--background);
-  opacity: 0;
-  animation: twinkle 4s ease-in-out infinite;
+  opacity: 0.8;
 }
 
-.star1 {
-  animation-delay: 1.3s;
+.cloudShade {
+  fill: var(--cloud-shade);
+  opacity: 0.7;
 }
 
-.star2 {
-  animation-delay: 2.6s;
-}
-
-.sparkle {
-  fill: var(--accent);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: twinkle 5s ease-in-out infinite;
-}
-
-.sparkles > :nth-child(2) .sparkle {
-  animation-delay: 1.2s;
-}
-
-.sparkles > :nth-child(3) .sparkle {
-  animation-delay: 2.4s;
-}
-
-.sparkles > :nth-child(4) .sparkle {
-  animation-delay: 3.6s;
-}
-
-.wisp {
-  fill: var(--cloud);
-  opacity: 0.08;
+.cloudDrift {
   animation: drift 80s ease-in-out infinite alternate;
 }
 
-.wisps > :nth-child(2) .wisp {
+.clouds> :nth-child(2) .cloudDrift {
   animation-duration: 100s;
   animation-direction: alternate-reverse;
 }
 
-.fallPetal {
-  fill: var(--accent);
+.bird {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flap 0.9s ease-in-out infinite alternate;
+}
+
+.birdFly {
   opacity: 0;
-  animation: fall 18s ease-in-out infinite;
+  animation: fly 36s linear infinite;
 }
 
-.fallingPetals > :nth-child(2) .fallPetal {
-  animation-delay: -6s;
-  animation-duration: 21s;
+.birds> :nth-child(2) .birdFly {
+  animation-delay: -2s;
 }
 
-.fallingPetals > :nth-child(3) .fallPetal {
-  animation-delay: -11s;
-  animation-duration: 23s;
+.birds> :nth-child(3) .birdFly {
+  animation-delay: -4s;
 }
 
-.fallingPetals > :nth-child(4) .fallPetal {
-  animation-delay: -14s;
-  animation-duration: 20s;
+.mote {
+  fill: var(--sun);
+  opacity: 0;
+  animation: float 14s ease-in-out infinite;
 }
 
-/* ---------- Hero landscape ---------- */
-.heroLandscape {
+.motes> :nth-child(2n) {
+  animation-delay: -5s;
+}
+
+.motes> :nth-child(3n) {
+  animation-delay: -9s;
+}
+
+/* ---------- Landscape + meadow (full width, never cropped on wide screens) ---------- */
+.heroLandscape,
+.meadow {
   position: absolute;
   right: 0;
   bottom: -1px;
   left: 0;
   z-index: 0;
   width: 100%;
-  height: clamp(8rem, 20vw, 16rem);
+  height: auto;
   pointer-events: none;
 }
 
-.hillFar {
-  fill: var(--primary);
-  opacity: 0.35;
+.heroLandscape {
+  aspect-ratio: 1440 / 360;
+  min-height: 9.5rem;
 }
 
-.hillMid {
-  fill: var(--secondary);
-  opacity: 0.85;
+.meadow {
+  aspect-ratio: 1440 / 240;
+  min-height: 7rem;
 }
 
-.hillNear {
-  fill: var(--foreground);
-  opacity: 0.9;
+.mistBand {
+  animation: drift 60s ease-in-out infinite alternate;
 }
 
-.pineHill {
-  fill: var(--foreground);
-  opacity: 0.8;
+.mistAlt {
+  animation-direction: alternate-reverse;
 }
 
-.waveBack {
-  fill: var(--water);
-  opacity: 0.28;
-  animation: flow 32s linear infinite;
-}
-
-.waveMid {
-  fill: var(--primary);
+.reflection {
   opacity: 0.4;
-  animation: flow 22s linear infinite reverse;
+  animation: waver 7s ease-in-out infinite alternate;
 }
 
-.waveFront {
-  fill: var(--background);
-  animation: flow 16s linear infinite;
+.streak {
+  fill: var(--sun);
+  opacity: 0.5;
+  animation: shimmer 4s ease-in-out infinite alternate;
+}
+
+.streaks> :nth-child(2n) {
+  animation-delay: -1.5s;
+}
+
+.streaks> :nth-child(3n) {
+  animation-delay: -2.7s;
+}
+
+.sheen {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.2;
+  opacity: 0.4;
+  animation: flow 30s linear infinite;
+}
+
+.sheenSlow {
+  animation-duration: 44s;
+  animation-direction: reverse;
+}
+
+.sheenFast {
+  animation-duration: 20s;
+}
+
+.halo {
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.4;
+  opacity: 0;
+  animation: ripple 6s ease-out infinite;
+}
+
+.rippleLate {
+  animation-delay: 3s;
+}
+
+.rockHi {
+  fill: var(--foam);
+  opacity: 0.3;
+}
+
+.stoneHi {
+  fill: var(--foam);
+  opacity: 0.35;
 }
 
 .lotus {
@@ -456,9 +603,24 @@
   animation-delay: -2s;
 }
 
-.pad {
-  fill: var(--primary);
-  opacity: 0.9;
+.padShadow {
+  fill: var(--foreground);
+  opacity: 0.18;
+}
+
+.petalBack,
+.petalFront {
+  stroke: var(--accent);
+  stroke-width: 0.6;
+  stroke-opacity: 0.6;
+}
+
+.petalFront {
+  stroke-opacity: 0.9;
+}
+
+.lotusCore {
+  fill: var(--sun);
 }
 
 .petal {
@@ -467,76 +629,45 @@
   stroke-width: 1.4;
 }
 
-.lotusCore {
-  fill: var(--sun);
+/* Meadow */
+.dawnGlow {
+  animation: glow 7s ease-in-out infinite alternate;
 }
 
-/* Meditator */
-.aura {
-  fill: none;
-  stroke: var(--sun);
-  stroke-width: 1.2;
-  opacity: 0;
+.blade {
   transform-box: fill-box;
-  transform-origin: center;
-  animation: aura 6s ease-out infinite;
+  transform-origin: 50% 100%;
+  animation: sway 4s ease-in-out infinite alternate;
 }
 
-.auraLate {
-  animation-delay: 3s;
+.grass> :nth-child(3n + 2) .blade {
+  animation-delay: -1.3s;
 }
 
-.legs {
-  fill: var(--secondary);
+.grass> :nth-child(3n) .blade {
+  animation-delay: -2.6s;
+  animation-duration: 5s;
 }
 
-.robe {
-  fill: var(--primary);
+.bokeh {
+  fill: var(--sun);
+  opacity: 0.45;
+  animation: float 12s ease-in-out infinite;
 }
 
-.arms {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.head {
-  fill: var(--skin);
-}
-
-/* ---------- Enroll card: image, price, details ---------- */
-.enrollCard {
-  position: relative;
-  isolation: isolate;
+/* ---------- Enroll card (in the hero) ---------- */
+.booking {
   justify-self: end;
   width: 100%;
   max-width: 26rem;
   padding: 0.75rem 0.75rem 1.5rem;
-  color: var(--foreground);
   scroll-margin-top: 6rem;
-  background-color: var(--background);
-  border-radius: 8rem 8rem var(--radius-lg) var(--radius-lg);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
   animation: rise 0.7s 0.2s ease-out both;
-}
-
-/* Slow "breathing" golden halo */
-.enrollCard::before,
-.enrollCard::after {
-  content: "";
-  position: absolute;
-  inset: -0.8rem;
-  z-index: -1;
-  border: 1px solid var(--accent);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  animation: breathe 8s ease-in-out infinite;
-}
-
-.enrollCard::after {
-  animation-delay: 4s;
 }
 
 .cover {
@@ -544,17 +675,16 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  aspect-ratio: 5 / 4;
-  background: linear-gradient(160deg, var(--primary), var(--secondary));
-  border-radius: 7.25rem 7.25rem var(--radius-md) var(--radius-md);
+  aspect-ratio: 16 / 11;
+  background: linear-gradient(160deg, var(--primary-soft), var(--accent-soft));
+  border-radius: var(--radius-md);
 }
 
 .cover::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
-  background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--foreground) 60%, transparent));
+  background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--foreground) 45%, transparent));
   pointer-events: none;
 }
 
@@ -563,15 +693,15 @@
   transition: scale 0.8s ease;
 }
 
-.enrollCard:hover .coverImg {
+.booking:hover .coverImg {
   scale: 1.06;
 }
 
 .coverMeta {
   position: absolute;
-  right: 0.9rem;
-  bottom: 0.9rem;
-  left: 0.9rem;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  left: 0.8rem;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -587,23 +717,20 @@
   padding: 0.3rem 0.8rem;
   font-size: 0.8rem;
   font-weight: 700;
+  color: var(--foreground);
   border-radius: var(--radius-full);
 }
 
 .coverBadge {
-  color: var(--background);
-  background-color: color-mix(in srgb, var(--foreground) 55%, transparent);
-  border: 1px solid var(--glass-line);
+  background-color: var(--glass-bg);
   backdrop-filter: blur(6px);
 }
 
 .saveRibbon {
   margin-left: auto;
-  color: var(--foreground);
   background-color: var(--accent);
 }
 
-/* Fallback when a course has no image */
 .emblem {
   width: 45%;
   height: auto;
@@ -616,12 +743,12 @@
   transition: scale 1s ease;
 }
 
-.enrollCard:hover .emblemPetals,
-.enrollCard:focus-within .emblemPetals {
+.booking:hover .emblemPetals,
+.booking:focus-within .emblemPetals {
   scale: 1.05;
 }
 
-.enrollBody {
+.bookingBody {
   padding: 1.25rem 0.9rem 0;
 }
 
@@ -715,188 +842,44 @@
   color: var(--secondary);
 }
 
-/* ---------- Content ---------- */
-.contentGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
-  gap: clamp(2rem, 5vw, 3.5rem);
-}
-
-.anchor,
-.block {
-  scroll-margin-top: 6rem;
-}
-
-.block {
-  margin-top: 3.5rem;
-}
-
-.sectionHeading {
-  position: relative;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.9rem;
-  font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.9rem);
-  color: var(--secondary);
-}
-
-.sectionHeading::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 3.5rem;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--primary));
-  border-radius: var(--radius-full);
-}
-
-.description {
-  max-width: 70ch;
-  font-size: 1.07rem;
-  line-height: 1.85;
-  color: var(--text-light);
-}
-
-.objectives {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 0.85rem;
-}
-
-.objectives li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.8rem;
-  padding: 1rem 1.15rem;
-  line-height: 1.6;
-  background-color: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  transition: translate var(--transition-fast), border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.objectives li:hover {
-  translate: 0 -3px;
-  border-color: var(--accent);
-  box-shadow: var(--shadow-md);
-}
-
-.checkIcon {
-  box-sizing: content-box;
-  flex-shrink: 0;
-  padding: 0.3rem;
-  color: var(--primary);
-  background-color: var(--primary-soft);
-  border-radius: var(--radius-full);
-}
-
-/* How this course helps: numbered arch cards */
-.benefits {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
-  counter-reset: benefit;
-}
-
-.benefit {
-  padding: 2.25rem 1.5rem 1.6rem;
-  text-align: center;
-  background: linear-gradient(180deg, var(--accent-soft), var(--background) 70%);
-  border: 1px solid var(--border);
-  border-radius: 5rem 5rem var(--radius-md) var(--radius-md);
-  counter-increment: benefit;
-  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth),
-    border-color var(--transition-smooth);
-}
-
-.benefit::before {
-  content: counter(benefit, decimal-leading-zero);
-  display: block;
-  margin-bottom: 0.75rem;
-  font-family: var(--font-heading), Georgia, serif;
-  font-size: 2.4rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.benefit h3 {
-  margin-bottom: 0.5rem;
-  font-size: 1.12rem;
-  color: var(--secondary);
-}
-
-.benefit p {
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-/* Safety note */
-.safety {
-  display: flex;
-  gap: 1rem;
-  padding: 1.5rem;
-  background-color: var(--accent-soft);
-  border: 1px solid var(--accent);
-  border-left: 5px solid var(--secondary);
-  border-radius: var(--radius-md);
-}
-
-.safety h2 {
-  margin-bottom: 0.5rem;
-  font-size: 1.15rem;
-}
-
-.safety p {
-  line-height: 1.7;
-  color: var(--text-light);
-}
-
-/* ---------- Sidebar ---------- */
-.sidebar {
+/* ---------- Sticky section tabs ---------- */
+.tabs {
   position: sticky;
-  top: 6rem;
-  display: grid;
-  gap: 1rem;
-  align-self: start;
-  max-height: calc(100vh - 7rem);
-  overflow-y: auto;
+  top: 5rem;
+  z-index: 50;
+  background-color: var(--glass-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
 }
 
 .jumpNav {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.9rem;
-  background-color: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+  scrollbar-width: none;
+}
+
+.jumpNav::-webkit-scrollbar {
+  display: none;
 }
 
 .jumpTitle {
-  margin: 0 0 0.35rem 0.5rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  display: none;
 }
 
 .jumpNav a {
-  display: flex;
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.9rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-light);
-  border-left: 3px solid transparent;
-  border-radius: var(--radius-md);
-  transition: background-color var(--transition-fast), color var(--transition-fast),
-    border-color var(--transition-fast);
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .jumpNav a:hover {
@@ -910,66 +893,309 @@
 }
 
 .jumpNav a.jumpActive {
+  color: var(--background);
+  background-color: var(--secondary);
+}
+
+/* ---------- Content ---------- */
+.content {
+  max-width: 60rem;
+}
+
+.anchor,
+.block {
+  scroll-margin-top: 8.5rem;
+}
+
+.block {
+  margin-top: 3.5rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.9rem);
+  color: var(--secondary);
+}
+
+/* Leaf marker */
+.sectionHeading::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  background-color: var(--accent);
+  border-radius: 0 100% 0 100%;
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.description {
+  max-width: 70ch;
+  margin-bottom: 1rem;
+  font-size: 1.07rem;
+  line-height: 1.85;
+  color: var(--text-light);
+}
+
+/* Live / one-to-one highlights */
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+
+.highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.highlights strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--secondary);
+}
+
+.highlightIcon,
+.benefitIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   color: var(--secondary);
   background-color: var(--accent-soft);
-  border-left-color: var(--accent);
-}
-
-/* Instructor: dark green arch card */
-.instructorCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 2.25rem 1.5rem 1.75rem;
-  text-align: center;
-  color: var(--background);
-  background: linear-gradient(160deg, var(--secondary), var(--foreground));
-  border-radius: 7rem 7rem var(--radius-md) var(--radius-md);
-  box-shadow: var(--shadow-md);
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 4.75rem;
-  height: 4.75rem;
-  font-family: var(--font-heading), Georgia, serif;
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: var(--foreground);
-  background-color: var(--accent);
   border-radius: var(--radius-full);
-  box-shadow: 0 0 0 6px var(--accent-soft);
 }
 
-.instructorCard h2 {
-  font-size: 1.3rem;
-  color: var(--background);
+/* Learn + requirements: ruled rows */
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  column-gap: 2rem;
 }
 
-.instructorCard strong {
-  font-size: 1.1rem;
-  color: var(--accent);
+.rows li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0.95rem 0.25rem;
+  line-height: 1.6;
+  color: var(--text-light);
+  border-bottom: 1px solid var(--border);
+  transition: color var(--transition-fast), padding-left var(--transition-fast);
 }
 
-.instructorCard > span:not(.avatar) {
-  font-size: 0.9rem;
-  color: var(--faint-text);
+.rows li:hover {
+  padding-left: 0.6rem;
+  color: var(--foreground);
 }
 
-.instructorCard p {
-  font-size: 0.93rem;
-  line-height: 1.7;
-  color: var(--soft-text);
+.listIcon {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  padding: 0.3rem;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  border-radius: var(--radius-full);
 }
 
-.aboutLink {
-  font-size: 0.92rem;
+/* Audience: pills */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
   font-weight: 600;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.25rem;
+  color: var(--text-light);
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.chips li:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.chips .listIcon {
+  padding: 0;
+  background: none;
+}
+
+/* Session plan + FAQ accordions (native <details>) */
+.plan,
+.faq {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.session,
+.faqItem {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.faqItem {
+  background-color: var(--light-bg);
+}
+
+.session:hover,
+.faqItem:hover,
+.session[open],
+.faqItem[open] {
+  border-color: var(--accent);
+}
+
+.session[open],
+.faqItem[open] {
+  box-shadow: var(--shadow-sm);
+}
+
+.session summary,
+.faqItem summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  list-style: none;
+  cursor: pointer;
+  border-radius: inherit;
+}
+
+.session summary::-webkit-details-marker,
+.faqItem summary::-webkit-details-marker {
+  display: none;
+}
+
+.session summary:focus-visible,
+.faqItem summary:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.sessionNum {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 700;
+  color: var(--secondary);
+  background-color: var(--primary-soft);
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-fast);
+}
+
+.session[open] .sessionNum {
+  background-color: var(--accent);
+}
+
+.sessionTitle {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.sessionTitle small,
+.topics small {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.chev {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: rotate var(--transition-fast);
+}
+
+details[open]>summary .chev {
+  rotate: 180deg;
+}
+
+.topics {
+  margin: 0 1.25rem 0.5rem 4.65rem;
+}
+
+.topics li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-light);
+  border-top: 1px solid var(--border);
+}
+
+.topicTime {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.faqItem p {
+  padding: 0 1.25rem 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* How this course helps: leaf-shaped cards */
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(160deg, var(--light-bg), var(--background));
+  border: 1px solid var(--border);
+  border-radius: 2.5rem 0.75rem;
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth),
+    border-color var(--transition-smooth);
+}
+
+.benefit:nth-child(even) {
+  border-radius: 0.75rem 2.5rem;
+}
+
+.benefit h3 {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--secondary);
 }
 
 .related {
@@ -978,19 +1204,16 @@
   gap: 1.75rem;
 }
 
-/* ---------- Closing band + night forest ---------- */
+/* ---------- Closing band + dawn meadow ---------- */
 .closing {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin-top: -2.5rem;
-  padding: clamp(5rem, 9vw, 7rem) 1.25rem clamp(9rem, 20vw, 15rem);
+  padding: clamp(4.5rem, 8vw, 6.5rem) 1.25rem max(9rem, 17vw);
   text-align: center;
-  color: var(--background);
   background:
-    radial-gradient(ellipse at 50% 0%, var(--primary-glow), transparent 60%),
-    linear-gradient(180deg, var(--foreground), var(--secondary));
-  border-radius: 2.5rem 2.5rem 0 0;
+    radial-gradient(ellipse at 50% 100%, var(--sun-glow), transparent 55%),
+    linear-gradient(180deg, var(--background), var(--light-bg) 40%, var(--cloud));
 }
 
 .closingInner {
@@ -1006,180 +1229,14 @@
 .closingTitle {
   font-size: clamp(1.7rem, 1.25rem + 1.6vw, 2.5rem);
   text-wrap: balance;
-  color: var(--background);
+  color: var(--secondary);
 }
 
 .closingText {
   max-width: 46ch;
   margin-bottom: 0.5rem;
   line-height: 1.7;
-  color: var(--soft-text);
-}
-
-.forest {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 0;
-  width: 100%;
-  height: clamp(7rem, 16vw, 13rem);
-  pointer-events: none;
-}
-
-.ridge {
-  fill: var(--primary);
-  opacity: 0.25;
-}
-
-.pineFar {
-  fill: var(--primary);
-  opacity: 0.4;
-}
-
-.pineNear {
-  fill: var(--foreground);
-  opacity: 0.9;
-}
-
-.ground {
-  fill: var(--foreground);
-}
-
-.mist {
-  fill: var(--cloud);
-  opacity: 0.12;
-  animation: drift 50s ease-in-out infinite alternate;
-}
-
-.mistAlt {
-  animation-direction: alternate-reverse;
-}
-
-.firefly {
-  animation: wander 9s ease-in-out infinite alternate;
-}
-
-.fireflySlow {
-  animation-duration: 12s;
-  animation-delay: -4s;
-}
-
-.fireflyGlow {
-  fill: var(--sun-glow);
-  animation: twinkle 3s ease-in-out infinite alternate;
-}
-
-.fireflyCore {
-  fill: var(--sun);
-}
-
-/* ---------- Used by CourseCurriculum ---------- */
-.curriculum {
-  display: grid;
-  gap: 1rem;
-}
-
-.moduleCard {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.moduleCard:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-md);
-}
-
-.moduleTitle {
-  padding: 1rem 1.25rem;
-  font-size: 1.12rem;
-  color: var(--secondary);
-  background-color: var(--accent-soft);
-}
-
-.lessonList {
-  list-style: none;
-}
-
-.lessonItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.94rem;
-  transition: background-color var(--transition-fast);
-}
-
-.lessonItem:hover {
-  background-color: var(--light-bg);
-}
-
-.lessonName {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-}
-
-.previewIcon {
-  flex-shrink: 0;
-  color: var(--primary);
-}
-
-.lockIcon {
-  flex-shrink: 0;
-  color: var(--text-muted);
-}
-
-.lessonDur {
-  flex-shrink: 0;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-/* ---------- Used by CourseFAQ ---------- */
-.faqList {
-  display: grid;
-  gap: 1rem;
-}
-
-.faqItem {
-  padding: 1.5rem;
-  background-color: var(--light-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.faqItem:hover {
-  background-color: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.faqItem h3 {
-  margin-bottom: 0.45rem;
-  font-size: 1.12rem;
-  color: var(--secondary);
-}
-
-.faqItem p {
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-/* ---------- Scroll reveal (progressive enhancement) ---------- */
-@supports (animation-timeline: view()) {
-  .block,
-  .benefit {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 40%;
-  }
+  color: var(--text-light);
 }
 
 /* ---------- Motion ---------- */
@@ -1206,34 +1263,82 @@
   }
 }
 
-@keyframes reveal {
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--sun-glow);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+
+@keyframes sunBreath {
+  0% {
+    scale: 1;
+  }
+
+  33%,
+  66% {
+    scale: 1.14;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes sweep {
   from {
-    opacity: 0;
-    translate: 0 1.5rem;
+    rotate: -5deg;
+  }
+
+  to {
+    rotate: 5deg;
   }
 }
 
-@keyframes breathe {
+@keyframes shimmer {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.5;
+    scale: 0.92;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.1;
+  }
+}
+
+@keyframes ripple {
   0% {
-    opacity: 0.55;
-    transform: scale(1);
+    opacity: 0.7;
+    scale: 0.6;
   }
 
   100% {
     opacity: 0;
-    transform: scale(1.12);
+    scale: 1.3;
   }
 }
 
-@keyframes aura {
-  0% {
-    opacity: 0.6;
-    scale: 0.7;
+@keyframes waver {
+  from {
+    translate: -4px 0;
   }
 
-  100% {
-    opacity: 0;
-    scale: 1.5;
+  to {
+    translate: 4px 0;
   }
 }
 
@@ -1247,40 +1352,40 @@
   }
 }
 
-@keyframes fall {
+@keyframes fly {
   0% {
     opacity: 0;
     translate: 0 0;
-    rotate: 0deg;
   }
 
-  10%,
-  80% {
-    opacity: 0.55;
-  }
-
-  50% {
-    translate: 60px 200px;
-    rotate: 140deg;
+  8%,
+  92% {
+    opacity: 0.8;
   }
 
   100% {
     opacity: 0;
-    translate: -30px 400px;
-    rotate: 300deg;
+    translate: 900px -70px;
   }
 }
 
-@keyframes twinkle {
+@keyframes flap {
+  to {
+    scale: 1 0.35;
+  }
+}
+
+@keyframes float {
+
   0%,
   100% {
-    opacity: 0.1;
-    scale: 0.6;
+    opacity: 0;
+    translate: 0 0;
   }
 
   50% {
-    opacity: 0.9;
-    scale: 1.3;
+    opacity: 0.7;
+    translate: 18px -40px;
   }
 }
 
@@ -1292,27 +1397,27 @@
 
 @keyframes bob {
   from {
-    translate: 0 -3px;
+    translate: 0 -2px;
   }
 
   to {
-    translate: 0 5px;
+    translate: 0 4px;
   }
 }
 
-@keyframes wander {
+@keyframes sway {
   from {
-    translate: -24px 8px;
+    rotate: -4deg;
   }
 
   to {
-    translate: 30px -22px;
+    rotate: 5deg;
   }
 }
 
 @media (hover: hover) {
   .benefit:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     border-color: var(--accent);
     box-shadow: var(--shadow-md);
   }
@@ -1320,44 +1425,17 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .heroGrid,
-  .contentGrid {
+  .heroGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .enrollCard {
+  .booking {
     justify-self: center;
     max-width: 28rem;
   }
 
-  .sidebar {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .jumpNav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .jumpTitle {
-    display: none;
-  }
-
-  .jumpNav a {
-    padding: 0.4rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-full);
-  }
-
-  .jumpNav a.jumpActive {
-    border-color: var(--accent);
+  .tabs {
+    top: 4.25rem;
   }
 
   .stickyBar {
@@ -1366,63 +1444,50 @@
 
   /* Leave room for the fixed enroll bar */
   .closing {
-    padding-bottom: calc(clamp(9rem, 20vw, 15rem) + 4.5rem);
+    padding-bottom: calc(max(9rem, 17vw) + 4.5rem);
   }
 }
 
-@media (max-width: 480px) {
-  .enrollCard {
-    border-radius: 5rem 5rem var(--radius-lg) var(--radius-lg);
+@media (max-width: 600px) {
+  .topics {
+    margin-left: 1.25rem;
   }
 
-  .cover {
-    border-radius: 4.25rem 4.25rem var(--radius-md) var(--radius-md);
-  }
-
-  .benefit {
-    border-radius: 3rem 3rem var(--radius-md) var(--radius-md);
-  }
-
-  .instructorCard {
-    border-radius: 5rem 5rem var(--radius-md) var(--radius-md);
-  }
-
-  .facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ghost,
-  .breath {
+  .heroActions>* {
     width: 100%;
     justify-content: center;
+  }
+
+  .benefit,
+  .benefit:nth-child(even) {
+    border-radius: 2rem 0.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .heroSky *,
   .heroLandscape *,
-  .forest *,
-  .heroText > *,
-  .enrollCard,
-  .enrollCard::before,
-  .enrollCard::after,
-  .block,
-  .benefit {
+  .meadow *,
+  .liveDot,
+  .booking,
+  .hero:has(.breath[aria-pressed="true"]) .sun,
+  .heroText>* {
     animation: none !important;
   }
 
   .stickyBar,
   .benefit,
   .button svg,
-  .ghost svg,
   .breathOrb,
-  .breathOrbFull,
   .facts li,
-  .objectives li,
+  .rows li,
+  .chips li,
   .coverImg,
   .emblemPetals,
   .jumpNav a,
-  .moduleCard,
+  .chev,
+  .session,
   .faqItem {
     transition: none;
   }
@@ -1431,10 +1496,9 @@
     transform: none;
   }
 
-  .star,
-  .sparkle,
-  .fallPetal,
-  .fireflyGlow {
+  .mote,
+  .birdFly,
+  .ripple {
     opacity: 0.4;
   }
 }
