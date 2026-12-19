@@ -2,6 +2,20 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
+type NotificationReadDelegate = {
+  findMany: (args: {
+    select: { notificationId: true };
+  }) => Promise<Array<{ notificationId: string }>>;
+  createMany: (args: {
+    data: Array<{ notificationId: string }>;
+    skipDuplicates: boolean;
+  }) => Promise<{ count: number }>;
+};
+
+const notificationRead = (
+  prisma as unknown as { adminNotificationRead: NotificationReadDelegate }
+).adminNotificationRead;
+
 export async function GET() {
   try {
     const session = await getSession();
@@ -63,7 +77,7 @@ export async function GET() {
         orderBy: { createdAt: "desc" },
         take: 15,
       }),
-      prisma.adminNotificationRead.findMany({
+      notificationRead.findMany({
         select: { notificationId: true },
       }),
     ]);
@@ -150,7 +164,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Notification IDs required." }, { status: 400 });
     }
 
-    await prisma.adminNotificationRead.createMany({
+    await notificationRead.createMany({
       data: ids.map((id: string) => ({ notificationId: String(id) })),
       skipDuplicates: true,
     });
