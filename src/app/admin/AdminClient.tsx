@@ -155,6 +155,7 @@ export default function AdminClient({
           activeTab={tab}
           subscribersCount={subscribersCount}
           messagesCount={messagesCount}
+          onOpenNotifications={() => setTab("notifications")}
         />
         <main className={styles.main}>
 

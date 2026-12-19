@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Bell, Mail } from "lucide-react";
 import type { AdminTab } from "./AdminSidebar";
 import styles from "./AdminHeader.module.css";
@@ -52,15 +53,41 @@ function HeaderArt() {
 export default function AdminHeader({
   activeTab,
   subscribersCount,
-  messagesCount,
+  onOpenNotifications,
 }: {
   activeTab: AdminTab;
   subscribersCount: number;
-  messagesCount: number;
+  onOpenNotifications?: () => void;
 }) {
+  const [notifCount, setNotifCount] = useState<number>(0);
+
+  useEffect(() => {
+    const loadCount = () => {
+      fetch("/api/admin/notifications")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (typeof d?.unreadCount === "number") {
+            setNotifCount(d.unreadCount);
+          } else if (Array.isArray(d?.notifications)) {
+            setNotifCount(d.notifications.length);
+          }
+        })
+        .catch(() => {});
+    };
+    loadCount();
+    window.addEventListener("admin-notifications-updated", loadCount);
+    const pollId = window.setInterval(loadCount, 15000);
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("admin-notifications") : null;
+    channel?.addEventListener("message", loadCount);
+    return () => {
+      window.removeEventListener("admin-notifications-updated", loadCount);
+      window.clearInterval(pollId);
+      channel?.close();
+    };
+  }, []);
+
   const subscribersLabel = subscribersCount === 1 ? "subscriber" : "subscribers";
-  const messagesLabel = `${formatCount(messagesCount)} contact ${messagesCount === 1 ? "message" : "messages"
-    }`;
+  const messagesLabel = `${formatCount(notifCount)} ${notifCount === 1 ? "notification" : "notifications"}`;
 
   return (
     <header className={styles.header}>
@@ -85,11 +112,12 @@ export default function AdminHeader({
           className={styles.notifBtn}
           aria-label={messagesLabel}
           title={messagesLabel}
+          onClick={onOpenNotifications}
         >
           <Bell size={18} aria-hidden="true" />
-          {messagesCount > 0 && (
+          {notifCount > 0 && (
             <span className={styles.notifCount} aria-hidden="true">
-              {messagesCount > 99 ? "99+" : messagesCount}
+              {notifCount > 99 ? "99+" : notifCount}
             </span>
           )}
         </button>

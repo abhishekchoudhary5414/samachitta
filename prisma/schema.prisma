@@ -1036,3 +1036,9 @@ model SessionRescheduleHistory {
   @@index([sessionId])
   @@index([requestStatus])
 }
+
+model AdminNotificationRead {
+  id             String   @id @default(cuid())
+  notificationId String   @unique
+  readAt         DateTime @default(now())
+}
