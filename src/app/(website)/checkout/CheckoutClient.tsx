@@ -191,10 +191,10 @@ export default function CheckoutClient({ course, customerName, customerEmail, cu
           currency: data.currency || "USD",
           name: "SamaChitta",
           description: course.title,
-          image: `${window.location.origin}/logo/logo.png`,
+          image: `${window.location.origin}/logo/logo.svg`,
           theme: {
             color: "#648B57",
-            backdrop_color: "#F7FAF3",
+            backdrop_color: "rgba(36, 59, 45, 0.55)",
           },
           order_id: data.razorpayOrderId,
           prefill: { name, email: customerEmail },
