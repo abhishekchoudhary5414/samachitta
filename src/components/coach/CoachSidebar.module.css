@@ -1,17 +1,6 @@
-/* Layout, drawer and footer */
-.mobileBar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem clamp(1rem, 4vw, 2rem);
-  border-bottom: 1px solid var(--border);
-  background-color: color-mix(in srgb, var(--background) 88%, transparent);
-  backdrop-filter: blur(12px);
-}
+/* Coach sidebar. Colors come from global.css variables only. */
+
+/* ------------------------------ Layout ------------------------------ */
 
 .sidebar {
   position: sticky;
@@ -27,8 +16,8 @@
   padding: 1.25rem 0.75rem;
   overflow: hidden;
   border-right: 1px solid var(--border);
-  background: radial-gradient(circle at 0 0, var(--primary-soft), transparent 45%),
-    linear-gradient(180deg, var(--background), var(--light-bg));
+  background-color: var(--background);
+  background-image: linear-gradient(180deg, var(--cloud) 0%, var(--background) 34%, var(--light-bg) 72%, var(--primary-soft) 100%);
   transition: width var(--transition-fast);
 }
 
@@ -36,19 +25,42 @@
   width: 5.5rem;
 }
 
+.topRow,
+.nav,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
 .topRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 1.25rem;
-  padding: 0.25rem 0.25rem 1rem;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+  padding: 0.25rem 0.25rem 0.9rem;
+  border-bottom: 1px solid var(--glass-border);
 }
 
-.sidebar[data-collapsed="true"] .topRow {
-  flex-direction: column;
+.mobileBar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(12px);
 }
+
+.backdrop {
+  display: none;
+}
+
+/* ----------------------------- Buttons ------------------------------ */
 
 .iconBtn {
   display: inline-flex;
@@ -60,21 +72,16 @@
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background-color: var(--background);
+  background-color: var(--glass-bg);
   color: var(--primary);
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .iconBtn:hover {
   border-color: var(--accent);
   background-color: var(--primary-soft);
-}
-
-.iconBtn:focus-visible,
-.logoutBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  transform: scale(1.06);
 }
 
 .collapseBtn {
@@ -88,110 +95,40 @@
 
 .logoutBtn {
   display: flex;
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  margin-top: 0.75rem;
+  width: 100%;
   padding: 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background-color: var(--background);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(6px);
   font: inherit;
   font-weight: 600;
   color: var(--secondary);
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .logoutBtn:hover {
   border-color: var(--secondary);
   background-color: var(--secondary);
   color: var(--background);
+  box-shadow: 0 0.5rem 1.25rem var(--primary-glow);
 }
 
-.backdrop {
-  display: none;
+.iconBtn:focus-visible,
+.logoutBtn:focus-visible,
+.item:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-@media (min-width: 961px) {
-  .sidebar[data-collapsed="true"] .logoutText {
-    display: none;
-  }
-}
+/* ------------------------------- Brand ------------------------------ */
 
-@media (max-width: 960px) {
-  :global(body):has(.mobileOpen) {
-    overflow: hidden;
-  }
-
-  .mobileBar {
-    display: flex;
-  }
-
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 45;
-    display: block;
-    background-color: color-mix(in srgb, var(--foreground) 45%, transparent);
-    animation: fade var(--transition-fast);
-  }
-
-  .sidebar,
-  .sidebar[data-collapsed="true"] {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 50;
-    width: min(22rem, 88vw);
-    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-    visibility: hidden;
-    transform: translateX(-100%);
-    transition: transform 0.3s ease, visibility 0s linear 0.3s;
-  }
-
-  .sidebar.mobileOpen {
-    visibility: visible;
-    transform: none;
-    transition: transform 0.3s ease;
-  }
-
-  .sidebar[data-collapsed="true"] .topRow {
-    flex-direction: row;
-  }
-
-  .collapseBtn {
-    display: none;
-  }
-
-  .closeBtn {
-    display: inline-flex;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .sidebar,
-  .sidebar.mobileOpen,
-  .sidebar[data-collapsed="true"],
-  .iconBtn,
-  .logoutBtn {
-    transition: none;
-  }
-
-  .backdrop {
-    animation: none;
-  }
-}
-
-/* Brand */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -208,9 +145,9 @@
   justify-content: center;
   width: 2.5rem;
   aspect-ratio: 1;
+  padding: 0.3rem;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: var(--background);
   box-shadow: 0 0 0 0.25rem var(--primary-soft);
   transition: transform var(--transition-fast);
 }
@@ -219,9 +156,10 @@
   transform: rotate(18deg) scale(1.06);
 }
 
-.brand:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .brandText {
@@ -244,13 +182,8 @@
   color: var(--text-muted);
 }
 
-@media (min-width: 961px) {
-  :global([data-collapsed="true"]) .brandText {
-    display: none;
-  }
-}
+/* ---------------------------- Navigation ---------------------------- */
 
-/* Navigation */
 .nav {
   display: flex;
   flex: 1;
@@ -264,22 +197,18 @@
 }
 
 .group {
-  animation: rise 0.4s ease backwards;
+  animation: rise 0.45s ease backwards;
 }
 
 .group:nth-child(2) {
-  animation-delay: 0.05s;
+  animation-delay: 0.06s;
 }
 
 .group:nth-child(3) {
-  animation-delay: 0.1s;
+  animation-delay: 0.12s;
 }
 
-.group:nth-child(4) {
-  animation-delay: 0.15s;
-}
-
-.groupLabel {
+.groupHeading {
   margin: 0 0 0.35rem;
   padding: 0 0.75rem;
   font-size: 0.7rem;
@@ -289,16 +218,14 @@
   color: var(--text-muted);
 }
 
-.list {
+.groupList {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -306,67 +233,78 @@
   padding: 0.45rem 0.6rem;
   border: 1px solid transparent;
   border-radius: calc(var(--radius-sm) * 2);
-  background: transparent;
+  background: none;
   font: inherit;
   color: var(--text-light);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast),
-    color var(--transition-fast), transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast),
+    transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .item:hover {
   border-color: var(--accent);
-  background-color: var(--primary-soft);
+  background-color: var(--glass-bg);
   color: var(--primary);
   transform: translateX(3px);
 }
 
-.item:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .item[aria-current="page"] {
-  background: linear-gradient(120deg, var(--primary), var(--secondary));
-  border-color: transparent;
+  border-color: var(--secondary);
+  background-image: linear-gradient(120deg, var(--primary), var(--secondary));
   color: var(--background);
-  box-shadow: 0 0.5rem 1.25rem color-mix(in srgb, var(--primary) 25%, transparent);
+  box-shadow: 0 0.5rem 1.25rem var(--primary-glow);
 }
 
-.icon {
+.item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: -0.5rem;
+  width: 0.25rem;
+  border-radius: 999px;
+  background-color: var(--accent);
+}
+
+.itemIcon {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 2.25rem;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background-color: var(--background);
   border: 1px solid var(--border);
+  border-radius: 50%;
+  background-color: var(--glass-bg);
   color: var(--primary);
   transition: transform var(--transition-fast), border-color var(--transition-fast);
 }
 
-.item:hover .icon {
+.item:hover .itemIcon {
   border-color: var(--accent);
-  transform: scale(1.08);
+  transform: scale(1.1) rotate(-6deg);
 }
 
-.text {
+.item[aria-current="page"] .itemIcon {
+  border-color: var(--accent);
+  background-color: var(--background);
+  color: var(--secondary);
+}
+
+.itemText {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
 }
 
-.label {
+.itemLabel {
   font-size: 0.93rem;
   font-weight: 600;
 }
 
-.hint {
+.itemHint {
   overflow: hidden;
   font-size: 0.73rem;
   color: var(--text-muted);
@@ -374,8 +312,8 @@
   white-space: nowrap;
 }
 
-.item[aria-current="page"] .hint {
-  color: var(--background);
+.item[aria-current="page"] .itemHint {
+  color: var(--glass-bg);
 }
 
 .chevron {
@@ -392,6 +330,265 @@
   transform: none;
 }
 
+.footer {
+  flex-shrink: 0;
+  padding-top: 0.75rem;
+}
+
+/* ------------------------------ Scenery ----------------------------- */
+
+.sky,
+.ground {
+  position: absolute;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.sky {
+  top: 0;
+  height: 100%;
+}
+
+.ground {
+  bottom: 0;
+  height: 15rem;
+}
+
+/* Sun */
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 5s ease-in-out infinite;
+}
+
+.sunCore {
+  fill: var(--sun);
+}
+
+.rays {
+  transform-origin: 214px 66px;
+  animation: spin 50s linear infinite;
+}
+
+.ray {
+  stroke: var(--sun);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Clouds, birds and falling leaves */
+.cloud {
+  fill: var(--cloud);
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.clouds>g {
+  opacity: 0.85;
+  animation: drift 80s linear infinite;
+}
+
+.clouds>g:nth-child(2) {
+  animation-duration: 110s;
+  animation-delay: -35s;
+}
+
+.clouds>g:nth-child(3) {
+  opacity: 0.55;
+  animation-duration: 140s;
+  animation-delay: -80s;
+}
+
+.clouds>g:nth-child(4) {
+  opacity: 0.6;
+  animation-duration: 120s;
+  animation-delay: -15s;
+}
+
+.bird {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  animation: fly 26s linear infinite;
+}
+
+.birds>g:nth-child(2) .bird {
+  animation-duration: 34s;
+  animation-delay: -12s;
+}
+
+.birds>g:nth-child(3) .bird {
+  animation-duration: 42s;
+  animation-delay: -28s;
+}
+
+.leaf {
+  fill: var(--primary);
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fall 24s linear infinite;
+}
+
+.leaves>.leaf:nth-child(2) {
+  animation-duration: 30s;
+  animation-delay: -8s;
+}
+
+.leaves>.leaf:nth-child(3) {
+  fill: var(--accent);
+  animation-duration: 21s;
+  animation-delay: -15s;
+}
+
+.leaves>.leaf:nth-child(4) {
+  animation-duration: 33s;
+  animation-delay: -4s;
+}
+
+.leaves>.leaf:nth-child(5) {
+  fill: var(--accent);
+  animation-duration: 27s;
+  animation-delay: -20s;
+}
+
+.leaves>.leaf:nth-child(6) {
+  animation-duration: 36s;
+  animation-delay: -11s;
+}
+
+/* Meditation scene */
+.hillBack {
+  fill: var(--primary);
+  opacity: 0.22;
+}
+
+.hillMid {
+  fill: var(--primary);
+  opacity: 0.4;
+}
+
+.hillFront {
+  fill: var(--secondary);
+  opacity: 0.55;
+}
+
+.trunk {
+  fill: var(--trunk);
+}
+
+.canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite;
+}
+
+.canopyDark {
+  fill: var(--secondary);
+}
+
+.canopyLight {
+  fill: var(--primary);
+}
+
+.pond {
+  fill: var(--water);
+  opacity: 0.55;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 4.5s ease-out infinite;
+}
+
+.rippleLate {
+  animation-delay: -2.25s;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.rockDark {
+  fill: var(--rock-dark);
+}
+
+.figure {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.aura {
+  fill: var(--accent-soft);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 6s ease-in-out infinite;
+}
+
+.lotus {
+  fill: var(--foam);
+  stroke: var(--primary);
+  stroke-width: 1;
+}
+
+.legs {
+  fill: var(--secondary);
+}
+
+.robe {
+  fill: var(--accent);
+}
+
+.arm {
+  fill: none;
+  stroke: var(--skin);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+.hair {
+  fill: var(--trunk);
+}
+
+.firefly {
+  fill: var(--accent);
+  animation: twinkle 3.5s ease-in-out infinite;
+}
+
+.fireflies>.firefly:nth-child(2) {
+  animation-delay: -0.8s;
+}
+
+.fireflies>.firefly:nth-child(3) {
+  animation-delay: -1.6s;
+}
+
+.fireflies>.firefly:nth-child(4) {
+  animation-delay: -2.2s;
+}
+
+.fireflies>.firefly:nth-child(5) {
+  animation-delay: -2.9s;
+}
+
+/* ----------------------------- Keyframes ---------------------------- */
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -399,81 +596,226 @@
   }
 }
 
-@media (min-width: 961px) {
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 
-  :global([data-collapsed="true"]) .text,
-  :global([data-collapsed="true"]) .chevron {
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-110px);
+  }
+
+  to {
+    transform: translateX(340px);
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-50px, 0);
+  }
+
+  to {
+    transform: translate(330px, -36px);
+  }
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, -20px) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(16px, 200px) rotate(90deg);
+  }
+
+  50% {
+    transform: translate(-12px, 410px) rotate(180deg);
+  }
+
+  75% {
+    transform: translate(14px, 620px) rotate(270deg);
+  }
+
+  100% {
+    transform: translate(0, 840px) rotate(360deg);
+  }
+}
+
+@keyframes sway {
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.035);
+  }
+}
+
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+}
+
+/* ------------------------------ Desktop ----------------------------- */
+
+@media (min-width: 961px) {
+  .sidebar[data-collapsed="true"] .topRow {
+    flex-direction: column;
+  }
+
+  .sidebar[data-collapsed="true"] .brandText,
+  .sidebar[data-collapsed="true"] .itemText,
+  .sidebar[data-collapsed="true"] .chevron,
+  .sidebar[data-collapsed="true"] .logoutText {
     display: none;
   }
 
-  :global([data-collapsed="true"]) .item {
+  .sidebar[data-collapsed="true"] .item {
     justify-content: center;
     padding-inline: 0;
   }
 
-  :global([data-collapsed="true"]) .item:hover {
+  .sidebar[data-collapsed="true"] .item:hover {
     transform: none;
   }
 
-  :global([data-collapsed="true"]) .groupLabel {
+  .sidebar[data-collapsed="true"] .groupHeading {
     height: 1px;
     margin: 0 0.75rem 0.5rem;
     padding: 0;
     overflow: hidden;
     background-color: var(--border);
-    color: transparent;
+    font-size: 0;
   }
 }
 
 /* Short laptop screens: drop the hints so every item fits */
 @media (min-width: 961px) and (max-height: 760px) {
-  .hint {
+  .itemHint {
     display: none;
   }
 
   .nav {
     gap: 0.7rem;
   }
+
+  .ground {
+    height: 11rem;
+  }
 }
 
+/* --------------------------- Tablet & mobile ------------------------- */
+
+@media (max-width: 960px) {
+  :global(body):has(.sidebar[data-open="true"]) {
+    overflow: hidden;
+  }
+
+  .mobileBar {
+    display: flex;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: block;
+    border: 0;
+    background-color: var(--foreground);
+    opacity: 0.45;
+    cursor: pointer;
+    animation: fade var(--transition-fast);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(22rem, 88vw);
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .sidebar[data-open="true"] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.3s ease;
+  }
+
+  .collapseBtn {
+    display: none;
+  }
+
+  .closeBtn {
+    display: inline-flex;
+  }
+}
+
+/* ---------------------------- Reduced motion ------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
-  .group {
+
+  .sky *,
+  .ground *,
+  .group,
+  .backdrop {
     animation: none;
   }
 
+  .sidebar,
   .item,
-  .icon,
-  .chevron {
+  .itemIcon,
+  .chevron,
+  .iconBtn,
+  .logoutBtn,
+  .mark {
     transition: none;
   }
-}
 
-/* Decorative art */
-.decor {
-  position: absolute;
-  right: -4rem;
-  bottom: -2rem;
-  z-index: -1;
-  width: 16rem;
-  height: 16rem;
-  color: var(--secondary);
-  opacity: 0.16;
-  pointer-events: none;
-}
-
-.orbit {
-  transform-origin: 100px 108px;
-  animation: orbit 60s linear infinite;
-}
-
-@keyframes orbit {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit {
-    animation: none;
+  .item:hover,
+  .iconBtn:hover,
+  .brand:hover .mark {
+    transform: none;
   }
 }
