@@ -6,11 +6,9 @@ import { ArrowRight, Loader2, Wind } from "lucide-react";
 import styles from "./courseDetail.module.css";
 
 export default function EnrollButton({
-  courseId,
   isEnrolled,
   courseSlug,
 }: {
-  courseId: string;
   isEnrolled: boolean;
   courseSlug: string;
 }) {
@@ -19,37 +17,10 @@ export default function EnrollButton({
   const router = useRouter();
   const dashboardHref = `/dashboard/courses/${courseSlug}`;
 
-  const handleEnroll = async () => {
+  const handleEnroll = () => {
     setLoading(true);
     setError("");
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId }),
-      });
-
-      if (res.status === 401) {
-        router.push(`/login?redirect=/courses/${courseSlug}`);
-        return;
-      }
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Unable to start checkout.");
-        setLoading(false);
-        return;
-      }
-
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        router.push(dashboardHref);
-      }
-    } catch {
-      setError("Something went wrong. Please try again.");
-      setLoading(false);
-    }
+    router.push(`/checkout/${courseSlug}`);
   };
 
   return (

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { stripe } from "@/lib/payment";
+import { createRazorpayOrder, getRazorpayConfig } from "@/lib/payment";
 import { getPublishedCourses } from "@/lib/course-utils";
+import { applyCourseCoupon, getCourseCoupon } from "@/lib/course-coupons";
 
 export async function POST(request: Request) {
   try {
@@ -11,7 +12,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { courseId, provider = "stripe" } = await request.json();
+    const { courseId, provider = "razorpay", couponCode } = await request.json();
+    if (provider !== "razorpay") {
+      return NextResponse.json({ error: "Unsupported payment provider." }, { status: 400 });
+    }
+    if (couponCode !== undefined && couponCode !== null && typeof couponCode !== "string") {
+      return NextResponse.json({ error: "Invalid coupon code." }, { status: 400 });
+    }
     const jsonCourse = getPublishedCourses().find(
       (c) => c.id === courseId || c.slug === courseId
     );
@@ -88,121 +95,88 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+    const courseUrl = `${siteUrl}/dashboard/courses/${dbCourse.slug}`;
+    const subtotalCents =
+      dbCourse.discountPriceUsd !== null && dbCourse.discountPriceUsd < dbCourse.priceUsd
+        ? dbCourse.discountPriceUsd
+        : dbCourse.priceUsd;
+    const coupon = couponCode ? getCourseCoupon(couponCode) : null;
+    if (couponCode && !coupon) {
+      return NextResponse.json({ error: "That coupon code is invalid or expired." }, { status: 400 });
+    }
+    const { totalCents: payableCents } = applyCourseCoupon(subtotalCents, coupon);
+
+    if (payableCents <= 0) {
+      const order = await prisma.order.create({
+        data: {
+          userId: session.userId,
+          courseId: dbCourse.id,
+          amountUsd: payableCents,
+          status: "PAID",
+        },
+      });
+      await prisma.enrollment.upsert({
+        where: {
+          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
+        },
+        update: {},
+        create: { userId: session.userId, courseId: dbCourse.id },
+      });
+      return NextResponse.json({ orderId: order.id, url: courseUrl });
+    }
+
+    const rzpConfig = getRazorpayConfig();
+    if (!rzpConfig.isConfigured) {
+      return NextResponse.json(
+        { error: "Razorpay payment gateway is not configured." },
+        { status: 503 }
+      );
+    }
 
     const order = await prisma.order.create({
       data: {
         userId: session.userId,
         courseId: dbCourse.id,
-        amountUsd: dbCourse.priceUsd,
-        status:
-          provider === "stripe" && stripe
-            ? "PENDING"
-            : provider === "razorpay" && process.env.RAZORPAY_KEY_ID
-              ? "PENDING"
-              : "PAID",
+        amountUsd: payableCents,
+        status: "PENDING",
       },
     });
 
-    if (dbCourse.priceUsd <= 0) {
-      await prisma.order.update({
-        where: { id: order.id },
-        data: { status: "PAID" },
+    try {
+      const rzpOrder = await createRazorpayOrder({
+        amountCents: payableCents,
+        currency: dbCourse.currency || "USD",
+        receipt: order.id,
       });
-      await prisma.enrollment.upsert({
-        where: {
-          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
-        },
-        update: {},
-        create: { userId: session.userId, courseId: dbCourse.id },
-      });
-      return NextResponse.json({
-        url: `${siteUrl}/dashboard/courses/${dbCourse.slug}`,
-      });
-    }
 
-    if (provider === "razorpay") {
-      if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-        await prisma.enrollment.upsert({
-          where: {
-            userId_courseId: { userId: session.userId, courseId: dbCourse.id },
-          },
-          update: {},
-          create: { userId: session.userId, courseId: dbCourse.id },
-        });
-        return NextResponse.json({
-          url: `${siteUrl}/dashboard/courses/${dbCourse.slug}`,
-        });
+      if (!rzpOrder) {
+        throw new Error("Razorpay order could not be created.");
       }
 
-      const auth = Buffer.from(
-        `${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`
-      ).toString("base64");
-      const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${auth}`,
-          "Content-Type": "application/json",
+      await prisma.payment.create({
+        data: {
+          orderId: order.id,
+          amountUsd: payableCents,
+          currency: (dbCourse.currency || "USD").toLowerCase(),
+          status: "PENDING",
+          provider: "razorpay",
+          providerTransactionId: rzpOrder.id,
         },
-        body: JSON.stringify({
-          amount: dbCourse.priceUsd,
-          currency: "USD",
-          receipt: order.id,
-        }),
       });
-      const rzpOrder = await rzpRes.json();
-      return NextResponse.json({
-        razorpayOrderId: rzpOrder.id,
-        amount: dbCourse.priceUsd,
-        currency: "USD",
-        keyId: process.env.RAZORPAY_KEY_ID,
-      });
-    }
 
-    if (!stripe) {
-      await prisma.enrollment.upsert({
-        where: {
-          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
-        },
-        update: {},
-        create: { userId: session.userId, courseId: dbCourse.id },
-      });
       return NextResponse.json({
-        url: `${siteUrl}/dashboard/courses/${dbCourse.slug}`,
-      });
-    }
-
-    const checkoutSession = await stripe.checkout.sessions.create({
-      mode: "payment",
-      customer_email: session.email,
-      line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name: dbCourse.title,
-              description: dbCourse.subtitle || undefined,
-            },
-            unit_amount: dbCourse.priceUsd,
-          },
-          quantity: 1,
-        },
-      ],
-      metadata: {
         orderId: order.id,
-        userId: session.userId,
-        courseId: dbCourse.id,
-      },
-      success_url: `${siteUrl}/dashboard/courses/${dbCourse.slug}?success=1`,
-      cancel_url: `${siteUrl}/courses/${dbCourse.slug}?canceled=1`,
-    });
-
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { stripeSessionId: checkoutSession.id },
-    });
-
-    return NextResponse.json({ url: checkoutSession.url });
+        razorpayOrderId: rzpOrder.id,
+        keyId: rzpConfig.keyId,
+        amountCents: rzpOrder.amount,
+        currency: rzpOrder.currency,
+        url: `${courseUrl}?success=1`,
+      });
+    } catch (error) {
+      await prisma.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+      throw error;
+    }
   } catch {
     return NextResponse.json(
       { error: "Unable to initiate checkout." },

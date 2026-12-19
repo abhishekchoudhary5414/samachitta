@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 import type { Course, CourseCategory } from "@/types/course";
 import {
   ArrowDown,
@@ -29,7 +30,6 @@ import MeditationCategoryPage from "@/components/courses/MeditationCategoryPage"
 import CourseCurriculum from "@/components/courses/CourseCurriculum";
 import CourseFAQ from "@/components/courses/CourseFAQ";
 import CourseCard from "@/components/courses/CourseCard";
-import Breadcrumb from "@/components/common/Breadcrumb";
 import EnrollButton, { BreathingGuide, CourseNav, CourseFloating } from "./EnrollButton";
 import { Forest, HeroLandscape, HeroSky, LotusEmblem } from "./CourseScenes";
 import styles from "./courseDetail.module.css";
@@ -247,6 +247,17 @@ export default async function CourseDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const session = await getSession();
+  const enrollment = session
+    ? await prisma.enrollment.findUnique({
+        where: {
+          userId_courseId: { userId: session.userId, courseId: dbCourse.id },
+        },
+        select: { id: true },
+      })
+    : null;
+  const isEnrolled = Boolean(enrollment);
+
   const course = mapDbCourse(dbCourse);
   const category = dbCourse.category ? mapDbCategory(dbCourse.category) : undefined;
   const dbRelated = await prisma.course.findMany({
@@ -313,15 +324,6 @@ export default async function CourseDetailPage({ params }: PageProps) {
       />
 
       <CourseFloating title={course.title} priceLabel={priceLabel} />
-
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Courses", href: "/courses" },
-          ...(category ? [{ label: category.name, href: `/courses/${category.slug}` }] : []),
-          { label: course.title },
-        ]}
-      />
 
       <section className={styles.hero}>
         <HeroSky />
@@ -403,7 +405,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   </s>
                 ) : null}
               </div>
-              <EnrollButton courseId={course.id} isEnrolled={false} courseSlug={course.slug} />
+              <EnrollButton isEnrolled={isEnrolled} courseSlug={course.slug} />
 
               <ul className={styles.assurances}>
                 <li>

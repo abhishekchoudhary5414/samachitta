@@ -54,6 +54,66 @@
   font-size: 0.94rem;
 }
 
+.coupon {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.coupon label {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.couponRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem;
+}
+
+.couponRow input {
+  min-width: 0;
+  padding: 0.78rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  font-size: 0.94rem;
+  text-transform: uppercase;
+}
+
+.couponRow button {
+  min-width: 5.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.couponRow button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.couponMessage,
+.couponSuccess {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.couponMessage {
+  color: var(--error);
+}
+
+.couponSuccess,
+.couponSavings {
+  color: #26734d;
+  font-weight: 700;
+}
+
 .legal {
   font-size: 0.82rem;
   color: var(--text-muted);

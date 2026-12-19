@@ -8,22 +8,65 @@ import { formatCoursePrice } from "@/lib/course-utils";
 import type { Course } from "@/types/course";
 import styles from "./checkout.module.css";
 
+type CheckoutCourse = Pick<
+  Course,
+  "id" | "slug" | "title" | "thumbnail" | "duration" | "accessType" | "pricing"
+>;
+
 export default function CheckoutClient({
   course,
   customerName,
   customerEmail,
 }: {
-  course: Course;
+  course: CheckoutCourse;
   customerName: string;
   customerEmail: string;
 }) {
   const [name, setName] = useState(customerName);
   const [email, setEmail] = useState(customerEmail);
-  const [state, setState] = useState("CA");
-  const [zip, setZip] = useState("");
-  const [provider, setProvider] = useState<"stripe" | "razorpay">("stripe");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponQuote, setCouponQuote] = useState<{
+    couponCode: string;
+    discountCents: number;
+    totalCents: number;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const subtotalCents = Math.round(course.pricing.amount * 100);
+  const totalCents = couponQuote?.totalCents ?? subtotalCents;
+  const totalLabel = formatCoursePrice(totalCents / 100);
+
+  const handleApplyCoupon = async () => {
+    setCouponMessage("");
+    setError("");
+    if (!couponCode.trim()) {
+      setCouponMessage("Enter a coupon code to apply it.");
+      setCouponQuote(null);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/checkout/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseSlug: course.slug, couponCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCouponQuote(null);
+        setCouponMessage(data.error || "That coupon code could not be applied.");
+        return;
+      }
+
+      setCouponQuote(data);
+      setCouponCode(data.couponCode);
+      setCouponMessage(`Coupon applied — ${data.discountPercent}% off.`);
+    } catch {
+      setCouponQuote(null);
+      setCouponMessage("Unable to validate the coupon. Please try again.");
+    }
+  };
 
   const handleCheckout = async (e: FormEvent) => {
     e.preventDefault();
@@ -34,7 +77,7 @@ export default function CheckoutClient({
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId: course.id, provider }),
+        body: JSON.stringify({ courseId: course.id, couponCode: couponQuote?.couponCode }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -42,11 +85,57 @@ export default function CheckoutClient({
         setLoading(false);
         return;
       }
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        window.location.href = `/payment/success?course=${course.slug}`;
+
+      if (data.razorpayOrderId && data.keyId) {
+        const win = window as unknown as {
+          Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+        };
+        if (!win.Razorpay) {
+          await new Promise<void>((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://checkout.razorpay.com/v1/checkout.js";
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error("Unable to load payment checkout."));
+            document.body.appendChild(script);
+          });
+        }
+
+        if (!win.Razorpay) throw new Error("Payment checkout is unavailable.");
+
+        const gateway = new win.Razorpay({
+          key: data.keyId,
+          amount: data.amountCents,
+          currency: data.currency || "USD",
+          name: "SamaChitta",
+          description: course.title,
+          order_id: data.razorpayOrderId,
+          prefill: { name, email },
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            try {
+              const verifyRes = await fetch("/api/checkout/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ orderId: data.orderId, ...response }),
+              });
+              if (!verifyRes.ok) throw new Error("Payment verification failed.");
+              window.location.href = data.url || `/dashboard/courses/${course.slug}`;
+            } catch {
+              setError("Payment could not be verified yet. Please contact support before trying again.");
+              setLoading(false);
+            }
+          },
+          modal: { ondismiss: () => setLoading(false) },
+        });
+        gateway.open();
+        return;
       }
+
+      if (data.url) window.location.href = data.url;
+      else throw new Error("Unable to open payment checkout.");
     } catch {
       setError("Something went wrong. Please try again.");
       setLoading(false);
@@ -62,7 +151,7 @@ export default function CheckoutClient({
     <section className="section">
       <div className={`container ${styles.grid}`}>
         <form onSubmit={handleCheckout} className={styles.billingCard}>
-          <h1>Billing Details</h1>
+          <h1>Checkout</h1>
           <p className={styles.sub}>
             Complete your enrollment for <strong>{course.title}</strong>.
           </p>
@@ -89,55 +178,33 @@ export default function CheckoutClient({
             />
           </div>
 
-          <div className={styles.row2}>
-            <div className={styles.field}>
-              <label htmlFor="bill-country">Country</label>
-              <input id="bill-country" type="text" value="United States" readOnly />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="bill-state">State</label>
+          <div className={styles.coupon}>
+            <label htmlFor="coupon-code">Coupon code</label>
+            <div className={styles.couponRow}>
               <input
-                id="bill-state"
+                id="coupon-code"
                 type="text"
-                required
-                value={state}
-                onChange={(e) => setState(e.target.value)}
-                placeholder="e.g. CA, NY, TX"
+                value={couponCode}
+                onChange={(event) => {
+                  setCouponCode(event.target.value);
+                  setCouponQuote(null);
+                  setCouponMessage("");
+                }}
+                placeholder="Enter coupon code"
+                autoComplete="off"
               />
+              <button type="button" onClick={handleApplyCoupon} disabled={loading}>
+                Apply
+              </button>
             </div>
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="bill-zip">ZIP Code</label>
-            <input
-              id="bill-zip"
-              type="text"
-              required
-              value={zip}
-              onChange={(e) => setZip(e.target.value)}
-              placeholder="e.g. 90210"
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="pay-provider">Payment Method</label>
-            <select
-              id="pay-provider"
-              value={provider}
-              onChange={(e) =>
-                setProvider(e.target.value as "stripe" | "razorpay")
-              }
-              style={{
-                padding: "0.78rem 1rem",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                backgroundColor: "var(--background)",
-                fontSize: "0.94rem",
-              }}
-            >
-              <option value="stripe">Stripe (Card / Apple Pay / Google Pay)</option>
-              <option value="razorpay">Razorpay</option>
-            </select>
+            {couponMessage && (
+              <p
+                className={couponQuote ? styles.couponSuccess : styles.couponMessage}
+                role="status"
+              >
+                {couponMessage}
+              </p>
+            )}
           </div>
 
           {error && <p className={styles.error}>{error}</p>}
@@ -148,7 +215,7 @@ export default function CheckoutClient({
             className="btnPrimary"
           >
             <Lock size={16} aria-hidden="true" />
-            {loading ? "Processing..." : `Pay ${priceLabel} Now`}
+            {loading ? "Processing..." : `Pay ${totalLabel} Now`}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
 
@@ -191,14 +258,22 @@ export default function CheckoutClient({
               </span>
             </div>
           )}
+          {couponQuote && (
+            <div className={styles.line}>
+              <span>Coupon ({couponQuote.couponCode})</span>
+              <span className={styles.couponSavings}>
+                −{formatCoursePrice(couponQuote.discountCents / 100)}
+              </span>
+            </div>
+          )}
           <div className={styles.totalRow}>
             <strong>Total (USD)</strong>
-            <strong>{priceLabel}</strong>
+            <strong>{totalLabel}</strong>
           </div>
 
           <div className={styles.trust}>
             <ShieldCheck size={16} aria-hidden="true" />
-            <span>Encrypted checkout powered by Stripe</span>
+            <span>Encrypted checkout powered by Razorpay</span>
           </div>
         </aside>
       </div>
