@@ -52,6 +52,7 @@ export default async function CoursePlayerPage({
   return (
     <CoursePlayerClient
       courseTitle={course.title}
+      courseSlug={course.slug}
       modules={course.modules}
       initialCompletedIds={progress.map((p) => p.lessonId)}
     />

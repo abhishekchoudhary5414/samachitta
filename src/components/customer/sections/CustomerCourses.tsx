@@ -8,6 +8,17 @@ export interface CustomerEnrollmentItem {
   courseSlug: string;
   durationLabel: string;
   progressPercent: number;
+  modules: Array<{
+    title: string;
+    lessons: Array<{
+      id: string;
+      title: string;
+      description: string | null;
+      videoUrl: string | null;
+      durationMinutes: number;
+    }>;
+  }>;
+  completedLessonIds: string[];
 }
 
 function getStage(progress: number) {
@@ -43,7 +54,7 @@ function LotusArt({ className }: { className: string }) {
   );
 }
 
-function CourseCard({ course }: { course: CustomerEnrollmentItem }) {
+function CourseCard({ course, onContinue }: { course: CustomerEnrollmentItem; onContinue: (courseSlug: string) => void }) {
   const progress = Math.round(Math.min(100, Math.max(0, course.progressPercent)));
   const { status, action } = getStage(progress);
   const StatusIcon = progress >= 100 ? CircleCheck : Sparkles;
@@ -76,14 +87,15 @@ function CourseCard({ course }: { course: CustomerEnrollmentItem }) {
           aria-label={`${course.courseTitle} progress`}
         />
 
-        <Link
-          href={`/dashboard/courses/${course.courseSlug}`}
+        <button
+          type="button"
+          onClick={() => onContinue(course.courseSlug)}
           className={`btnPrimary ${styles.cta}`}
           aria-label={`${action}: ${course.courseTitle}`}
         >
           {action}
           <ArrowRight size={16} className={styles.arrow} aria-hidden="true" />
-        </Link>
+        </button>
       </div>
     </article>
   );
@@ -91,8 +103,10 @@ function CourseCard({ course }: { course: CustomerEnrollmentItem }) {
 
 export default function CustomerCourses({
   enrollments,
+  onContinue,
 }: {
   enrollments: CustomerEnrollmentItem[];
+  onContinue: (courseSlug: string) => void;
 }) {
   return (
     <section className={styles.panel} aria-labelledby="my-courses-heading">
@@ -124,7 +138,7 @@ export default function CustomerCourses({
         <ul className={styles.grid}>
           {enrollments.map((course) => (
             <li key={course.id} className={styles.cell}>
-              <CourseCard course={course} />
+              <CourseCard course={course} onContinue={onContinue} />
             </li>
           ))}
         </ul>

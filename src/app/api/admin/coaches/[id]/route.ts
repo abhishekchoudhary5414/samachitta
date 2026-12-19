@@ -15,34 +15,69 @@ export async function PATCH(
     const { id } = await context.params;
     const body = await req.json();
 
-    const data: Record<string, unknown> = {};
-    if (body.designation !== undefined) data.designation = body.designation;
-    if (body.shortBio !== undefined) data.shortBio = body.shortBio;
-    if (body.biography !== undefined) data.biography = body.biography;
-    if (body.status !== undefined) data.status = body.status;
+    const coachData: Record<string, unknown> = {};
+    if (body.designation !== undefined)
+      coachData.designation = String(body.designation).trim();
+    if (body.shortBio !== undefined)
+      coachData.shortBio = String(body.shortBio).trim();
+    if (body.biography !== undefined)
+      coachData.biography = String(body.biography).trim();
+    if (body.status !== undefined) coachData.status = body.status;
     if (body.experienceYears !== undefined)
-      data.experienceYears = Number(body.experienceYears);
+      coachData.experienceYears = Number(body.experienceYears);
     if (body.specializations !== undefined)
-      data.specializations = body.specializations;
-    if (body.languages !== undefined) data.languages = body.languages;
+      coachData.specializations = body.specializations;
+    if (body.languages !== undefined) coachData.languages = body.languages;
 
-    const updated = await prisma.lifeCoach.update({
-      where: { id },
-      data,
-    });
+    const updated = await prisma.$transaction(async (tx) => {
+      const coach = await tx.lifeCoach.update({
+        where: { id },
+        data: coachData,
+      });
 
-    if (Array.isArray(body.courseIds)) {
-      await prisma.coachCourse.deleteMany({ where: { coachId: id } });
-      if (body.courseIds.length > 0) {
-        await prisma.coachCourse.createMany({
-          data: body.courseIds.map((courseId: string) => ({
+      const userData: Record<string, unknown> = {};
+      if (body.name !== undefined) userData.name = String(body.name).trim();
+      if (body.email !== undefined)
+        userData.email = String(body.email).trim().toLowerCase();
+      if (body.phone !== undefined) userData.phone = String(body.phone).trim();
+      if (body.countryCode !== undefined)
+        userData.countryCode = String(body.countryCode).trim().toUpperCase();
+      if (body.timezone !== undefined) userData.timezone = String(body.timezone).trim();
+      if (Object.keys(userData).length > 0) {
+        await tx.user.update({ where: { id: coach.userId }, data: userData });
+      }
+
+      if (Array.isArray(body.courseIds)) {
+        await tx.coachCourse.deleteMany({ where: { coachId: id } });
+        if (body.courseIds.length > 0) {
+          await tx.coachCourse.createMany({
+            data: body.courseIds.map((courseId: string) => ({ coachId: id, courseId })),
+            skipDuplicates: true,
+          });
+        }
+      }
+
+      if (body.availability && Array.isArray(body.availability.days)) {
+        const availability = body.availability;
+        await tx.coachWeeklyAvailability.deleteMany({ where: { coachId: id } });
+        await tx.coachWeeklyAvailability.createMany({
+          data: availability.days.map((dayOfWeek: number) => ({
             coachId: id,
-            courseId,
+            dayOfWeek,
+            startLocal: availability.startLocal,
+            endLocal: availability.endLocal,
+            breakStartLocal: availability.breakStartLocal || null,
+            breakEndLocal: availability.breakEndLocal || null,
+            sessionMinutes: availability.sessionMinutes,
+            timezone: body.timezone || "",
+            maxSessions: availability.maxSessionsPerDay,
+            isActive: true,
           })),
-          skipDuplicates: true,
         });
       }
-    }
+
+      return coach;
+    });
 
     return NextResponse.json({ coach: updated });
   } catch (error) {

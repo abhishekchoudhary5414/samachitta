@@ -79,12 +79,15 @@ export default function CoursesClient({
   courses,
   initialCategory = "ALL",
   showCategoryCards = true,
+  enrolledCourseIds = [],
 }: {
   categories: CourseCategory[];
   courses: Course[];
   initialCategory?: string;
   showCategoryCards?: boolean;
+  enrolledCourseIds?: string[];
 }) {
+  const enrolledSet = useMemo(() => new Set(enrolledCourseIds), [enrolledCourseIds]);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -317,7 +320,11 @@ export default function CoursesClient({
           ) : (
             <div className={styles.grid}>
               {visibleCourses.map((course) => (
-                <CourseCard key={course.id} course={course} />
+                <CourseCard
+                  key={course.id}
+                  course={course}
+                  isEnrolled={enrolledSet.has(course.id)}
+                />
               ))}
             </div>
           )}

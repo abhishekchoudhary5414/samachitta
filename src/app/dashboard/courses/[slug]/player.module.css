@@ -5,24 +5,43 @@
 }
 
 .sidebar {
-  background-color: var(--light-bg);
-  border-right: 1px solid var(--border);
-  padding: 1.75rem 1.25rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 1.25rem);
+  padding: 1.5rem 1.25rem;
+  box-shadow: 0 10px 30px -18px var(--primary-glow, rgba(36, 59, 45, 0.14));
+  align-self: start;
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.88rem;
+  gap: 0.45rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--primary);
+  background-color: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
   margin-bottom: 1.25rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.backLink:hover {
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+  transform: translateX(-2px);
 }
 
 .courseTitle {
-  font-size: 1.35rem;
-  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: var(--text-main);
+  margin-bottom: 1.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .moduleList {
@@ -32,16 +51,19 @@
 }
 
 .moduleTitle {
-  font-size: 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.65rem;
 }
 
 .lessonList {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .lessonBtn,
@@ -49,18 +71,27 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: none;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md, 0.75rem);
+  border: 1px solid transparent;
+  background: transparent;
   text-align: left;
   font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--text-main);
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.lessonBtn:hover {
+  background-color: var(--light-bg);
+  border-color: var(--border);
 }
 
 .lessonActive {
   background-color: var(--primary-soft);
+  border-color: var(--primary);
   color: var(--primary);
   font-weight: 600;
 }
@@ -81,10 +112,8 @@
 
 .videoWrap {
   width: 100%;
-  aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
-  overflow: hidden;
-  background-color: var(--foreground);
+  overflow: visible;
   margin-bottom: 1.75rem;
 }
 

@@ -51,7 +51,7 @@ export async function GET() {
       };
     };
 
-    const [blogImages, categoryImages] = await Promise.all([
+    const [blogImages, categoryImages, courseImages] = await Promise.all([
       prisma.blogImage.findMany({
         orderBy: { createdAt: "desc" },
         take: 24,
@@ -72,6 +72,18 @@ export async function GET() {
           createdAt: true,
         },
       }),
+      prisma.course.findMany({
+        where: { imageUrl: { not: "" } },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          imageUrl: true,
+          createdAt: true,
+        },
+      }),
     ]);
 
     const combinedImages = [
@@ -84,6 +96,7 @@ export async function GET() {
         createdAt: img.createdAt,
         blog: img.blog,
         categoryName: null as string | null,
+        courseTitle: null as string | null,
       })),
       ...categoryImages
         .map((cat) => {
@@ -98,6 +111,24 @@ export async function GET() {
             createdAt: cat.createdAt,
             blog: null,
             categoryName: cat.name,
+            courseTitle: null as string | null,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null),
+      ...courseImages
+        .map((course) => {
+          const driveId = extractDriveFileId(course.imageUrl);
+          if (!driveId || !course.imageUrl) return null;
+          return {
+            id: course.id,
+            source: "course" as const,
+            driveFileId: driveId,
+            imageUrl: course.imageUrl,
+            altText: course.title,
+            createdAt: course.createdAt,
+            blog: null,
+            categoryName: null as string | null,
+            courseTitle: course.title,
           };
         })
         .filter((item): item is NonNullable<typeof item> => item !== null),
@@ -189,6 +220,11 @@ export async function DELETE(req: Request) {
       await prisma.courseCategory.update({
         where: { id },
         data: { imageUrl: null },
+      });
+    } else if (source === "course") {
+      await prisma.course.update({
+        where: { id },
+        data: { imageUrl: "" },
       });
     } else {
       await prisma.blogImage.delete({ where: { id } });

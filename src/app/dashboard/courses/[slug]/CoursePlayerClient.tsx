@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import CourseLiveSessionPanel from "@/components/dashboard/CourseLiveSessionPanel";
 import {
@@ -22,19 +21,23 @@ interface Lesson {
 }
 
 interface Module {
-  id: string;
+  id?: string;
   title: string;
   lessons: Lesson[];
 }
 
 export default function CoursePlayerClient({
   courseTitle,
+  courseSlug,
   modules,
   initialCompletedIds,
+  onBack,
 }: {
   courseTitle: string;
+  courseSlug: string;
   modules: Module[];
   initialCompletedIds: string[];
+  onBack?: () => void;
 }) {
   const allLessons = modules.flatMap((m) => m.lessons);
   const [activeLessonId, setActiveLessonId] = useState(
@@ -73,14 +76,20 @@ export default function CoursePlayerClient({
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
-        <Link href="/dashboard" className={styles.backLink}>
-          <ArrowLeft size={16} /> Back to Dashboard
-        </Link>
+        {onBack ? (
+          <button type="button" onClick={onBack} className={styles.backLink}>
+            <ArrowLeft size={16} /> Back to Dashboard
+          </button>
+        ) : (
+          <Link href="/dashboard" className={styles.backLink}>
+            <ArrowLeft size={16} /> Back to Dashboard
+          </Link>
+        )}
         <h2 className={styles.courseTitle}>{courseTitle}</h2>
 
         <div className={styles.moduleList}>
-          {modules.map((mod) => (
-            <div key={mod.id} className={styles.moduleBlock}>
+          {modules.map((mod, modIdx) => (
+            <div key={mod.id || `mod-${modIdx}`} className={styles.moduleBlock}>
               <h3 className={styles.moduleTitle}>{mod.title}</h3>
               <ul className={styles.lessonList}>
                 {mod.lessons.map((lesson) => {
@@ -114,8 +123,11 @@ export default function CoursePlayerClient({
           <>
             <div className={styles.videoWrap}>
               <CourseLiveSessionPanel
-                courseSlug={String(useParams()?.slug || "")}
+                courseSlug={courseSlug}
                 lessonTitle={activeLesson.title}
+                durationMinutes={activeLesson.durationMinutes}
+                lessonIndex={allLessons.findIndex((l) => l.id === activeLesson.id)}
+                isCompleted={completedIds.includes(activeLesson.id)}
               />
             </div>
 

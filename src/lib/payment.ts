@@ -54,3 +54,10 @@ export function formatUsd(cents: number): string {
     currency: "USD",
   }).format(cents / 100);
 }
+
+export function getPaymentMinimumCents(currency: string): number {
+  // Razorpay minimum charge amounts are 100 minor units for INR and
+  // 50 minor units for USD/EUR/GBP; use those boundaries to avoid
+  // creating gateway orders that will always be rejected.
+  return currency === "INR" ? 100 : 50;
+}

@@ -17,6 +17,7 @@ export async function GET() {
           orderBy: { createdAt: "desc" },
           include: {
             user: { select: { id: true, name: true, email: true, status: true, phone: true, countryCode: true, timezone: true } },
+            weeklyAvailability: true,
             courses: {
               include: { course: { select: { id: true, title: true, slug: true } } },
             },

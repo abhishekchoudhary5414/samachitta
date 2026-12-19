@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { createRazorpayOrder, getRazorpayConfig } from "@/lib/payment";
+import { createRazorpayOrder, getPaymentMinimumCents, getRazorpayConfig } from "@/lib/payment";
 import { getPublishedCourses } from "@/lib/course-utils";
 import { applyCourseCoupon } from "@/lib/course-coupons";
 import { convertUsdCents, getUsdExchangeRate, isCurrencyCode } from "@/lib/currency";
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     const { totalCents: payableUsdCents } = applyCourseCoupon(subtotalCents, coupon);
     const payableCents = convertUsdCents(payableUsdCents, exchangeRate);
 
-    if (payableCents <= 0) {
+    if (payableCents < getPaymentMinimumCents(currency)) {
       const order = await prisma.$transaction(async (tx) => {
         if (coupon) {
           const reserved = await tx.coupon.updateMany({
@@ -269,6 +269,7 @@ export async function POST(request: Request) {
       throw error;
     }
   } catch (error) {
+    console.error("POST /api/checkout error:", error);
     if (error instanceof Error && error.message === "Coupon has no uses remaining.") {
       return NextResponse.json({ error: "That coupon has no uses remaining." }, { status: 409 });
     }

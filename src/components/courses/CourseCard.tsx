@@ -6,7 +6,13 @@ import type { Course } from "@/types/course";
 import CourseCheckoutLink from "./CourseCheckoutLink";
 import styles from "./CourseCard.module.css";
 
-export default function CourseCard({ course }: { course: Course }) {
+export default function CourseCard({
+  course,
+  isEnrolled = false,
+}: {
+  course: Course;
+  isEnrolled?: boolean;
+}) {
   const category = getCategoryById(course.category);
   const priceLabel = formatCoursePrice(course.pricing.amount, course.pricing.type);
 
@@ -80,9 +86,15 @@ export default function CourseCard({ course }: { course: Course }) {
           <Link href={`/courses/${course.slug}`} className="btnSecondary">
             View Course
           </Link>
-          <CourseCheckoutLink courseSlug={course.slug} className="btnPrimary">
-            Enroll Now
-          </CourseCheckoutLink>
+          {isEnrolled ? (
+            <Link href={`/dashboard/courses/${course.slug}`} className="btnPrimary">
+              Continue Learning
+            </Link>
+          ) : (
+            <CourseCheckoutLink courseSlug={course.slug} className="btnPrimary">
+              Enroll Now
+            </CourseCheckoutLink>
+          )}
         </div>
       </div>
     </article>

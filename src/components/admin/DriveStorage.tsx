@@ -17,7 +17,7 @@ interface DriveQuota {
 
 interface DriveImageItem {
   id: string;
-  source?: "blog" | "category";
+  source?: "blog" | "category" | "course";
   driveFileId: string;
   imageUrl: string;
   altText: string | null;
@@ -28,6 +28,7 @@ interface DriveImageItem {
   mimeType?: string | null;
   blog: { title: string; slug: string } | null;
   categoryName?: string | null;
+  courseTitle?: string | null;
 }
 
 function formatBytes(bytes: number): string {
@@ -197,9 +198,11 @@ export default function DriveStorage() {
                     />
                     <div className={styles.imageMeta}>
                       <span className={styles.imageTitle}>
-                        {img.categoryName
-                          ? `Category: ${img.categoryName}`
-                          : img.blog?.title || img.fileName || img.altText || "Drive Image"}
+                        {img.courseTitle
+                          ? `Course: ${img.courseTitle}`
+                          : img.categoryName
+                            ? `Category: ${img.categoryName}`
+                            : img.blog?.title || img.fileName || img.altText || "Drive Image"}
                       </span>
                       {img.fileName && (
                         <span className={styles.subText}>{img.fileName}</span>

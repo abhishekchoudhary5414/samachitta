@@ -4,26 +4,29 @@ import { getSession } from "@/lib/auth";
 import { ensureMeetingForBooking } from "@/lib/meetings/service";
 import { updateGoogleMeetEvent } from "@/lib/google/calendar";
 
-const ALL_SLOTS = [
-  "09:00 AM",
-  "10:30 AM",
-  "12:00 PM",
-  "02:00 PM",
-  "04:00 PM",
-  "06:00 PM",
-];
+const clockToMinutes = (value: string) => {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
+};
 
-export async function GET(
-  req: Request,
-  context: { params: Promise<{ slug: string }> }
-) {
+const minutesToClock = (minutes: number) => {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  const period = hours >= 12 ? "PM" : "AM";
+  const hour12 = hours % 12 || 12;
+  return `${String(hour12).padStart(2, "0")}:${String(mins).padStart(2, "0")} ${period}`;
+};
+
+const getDayOfWeek = (dateParam: string) =>
+  new Date(`${dateParam}T12:00:00Z`).getUTCDay();
+
+export async function GET(req: Request) {
   try {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { slug } = await context.params;
     const url = new URL(req.url);
     const dateParam =
       url.searchParams.get("date") || new Date().toISOString().slice(0, 10);
@@ -39,13 +42,13 @@ export async function GET(
       select: {
         id: true,
         designation: true,
-        user: { select: { name: true } },
+        user: { select: { name: true, timezone: true } },
       },
     });
 
     const activeCoachId = coachIdParam || coaches[0]?.id || "";
 
-    const [userBooking, bookedOnDate] = await Promise.all([
+    const [userBooking, bookedOnDate, coachAvailability] = await Promise.all([
       prisma.booking.findFirst({
         where: {
           OR: [{ userId: session.userId }, { guestEmail: session.email }],
@@ -64,10 +67,47 @@ export async function GET(
         },
         select: { scheduledTime: true },
       }),
+      prisma.coachWeeklyAvailability.findFirst({
+        where: {
+          coachId: activeCoachId,
+          dayOfWeek: getDayOfWeek(dateParam),
+          isActive: true,
+        },
+      }),
     ]);
 
     const taken = new Set(bookedOnDate.map((b) => b.scheduledTime));
-    const emptySlots = ALL_SLOTS.filter((s) => !taken.has(s));
+    const allSlots: string[] = [];
+
+    if (coachAvailability) {
+      const sessionMinutes = coachAvailability.sessionMinutes;
+      const breakStart = coachAvailability.breakStartLocal
+        ? clockToMinutes(coachAvailability.breakStartLocal)
+        : null;
+      const breakEnd = coachAvailability.breakEndLocal
+        ? clockToMinutes(coachAvailability.breakEndLocal)
+        : null;
+
+      let cursor = clockToMinutes(coachAvailability.startLocal);
+      const end = clockToMinutes(coachAvailability.endLocal);
+
+      while (cursor + sessionMinutes <= end) {
+        const inBreak = breakStart !== null && breakEnd !== null
+          && cursor >= breakStart
+          && cursor < breakEnd;
+
+        if (!inBreak) {
+          allSlots.push(minutesToClock(cursor));
+        }
+        cursor += sessionMinutes;
+      }
+
+      if (coachAvailability.maxSessions) {
+        allSlots.splice(coachAvailability.maxSessions);
+      }
+    }
+
+    const emptySlots = allSlots.filter((slot) => !taken.has(slot));
 
     return NextResponse.json({
       coaches,
@@ -79,8 +119,13 @@ export async function GET(
             scheduledTime: userBooking.scheduledTime,
             timezone: userBooking.timezone,
             durationMinutes:
-              userBooking.meeting?.durationMinutes ||
-              userBooking.sessionType.durationMinutes,
+              (userBooking.meeting?.durationMinutes && userBooking.meeting.durationMinutes > 0
+                ? userBooking.meeting.durationMinutes
+                : userBooking.sessionType.durationMinutes && userBooking.sessionType.durationMinutes > 0
+                  ? userBooking.sessionType.durationMinutes
+                  : coachAvailability?.sessionMinutes && coachAvailability.sessionMinutes > 0
+                    ? coachAvailability.sessionMinutes
+                    : null),
             meetingStatus: userBooking.meeting?.meetingStatus || "PENDING",
             googleMeetUrl:
               userBooking.meeting?.googleMeetUrl ||
@@ -155,6 +200,14 @@ export async function POST(
     });
 
     if (existingBooking) {
+      const meetingStatus = existingBooking.meeting?.meetingStatus?.toUpperCase();
+      if (meetingStatus === "COMPLETED" || meetingStatus === "CANCELLED") {
+        return NextResponse.json(
+          { error: "A completed or cancelled session cannot be rescheduled." },
+          { status: 409 }
+        );
+      }
+
       await prisma.booking.update({
         where: { id: existingBooking.id },
         data: {

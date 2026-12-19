@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 import type { CourseCategory, Course } from "@/types/course";
 import CoursesClient from "./CoursesClient";
 
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
 };
 
 export default async function CoursesPage() {
-  const [dbCategories, dbCourses] = await Promise.all([
+  const session = await getSession();
+  const [dbCategories, dbCourses, enrollments] = await Promise.all([
     prisma.courseCategory.findMany({
       where: { isPublished: true },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
@@ -32,7 +34,14 @@ export default async function CoursesPage() {
       include: { category: true },
       orderBy: { createdAt: "desc" },
     }),
+    session
+      ? prisma.enrollment.findMany({
+          where: { userId: session.userId },
+          select: { courseId: true },
+        })
+      : Promise.resolve([]),
   ]);
+  const enrolledCourseIds = enrollments.map((e) => e.courseId);
 
   const categories: CourseCategory[] = dbCategories.map((c) => ({
     id: c.slug,
@@ -106,5 +115,11 @@ export default async function CoursesPage() {
     };
   });
 
-  return <CoursesClient categories={categories} courses={courses} />;
+  return (
+    <CoursesClient
+      categories={categories}
+      courses={courses}
+      enrolledCourseIds={enrolledCourseIds}
+    />
+  );
 }

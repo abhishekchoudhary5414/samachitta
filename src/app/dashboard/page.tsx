@@ -116,6 +116,19 @@ export default async function DashboardPage() {
       courseSlug: e.course.slug,
       durationLabel: e.course.durationLabel,
       progressPercent: percent,
+      completedLessonIds: allLessons
+        .filter((lesson) => completedSet.has(lesson.id))
+        .map((lesson) => lesson.id),
+      modules: e.course.modules.map((module) => ({
+        title: module.title,
+        lessons: module.lessons.map((lesson) => ({
+          id: lesson.id,
+          title: lesson.title,
+          description: lesson.description,
+          videoUrl: lesson.videoUrl,
+          durationMinutes: lesson.durationMinutes,
+        })),
+      })),
     };
   });
 

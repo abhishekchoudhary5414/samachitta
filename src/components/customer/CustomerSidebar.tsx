@@ -68,12 +68,12 @@ export const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = 
 
 function SidebarBrand() {
   return (
-    <Link href="/" className={styles.brand} aria-label="Samachitta home">
+    <Link href="/" className={styles.brand} aria-label="SamaChitta home">
       <span className={styles.mark}>
-        <Sparkles size={18} aria-hidden="true" />
+        <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
       </span>
       <span className={styles.brandText}>
-        <span className={styles.name}>Samachitta</span>
+        <span className={styles.name}>SamaChitta</span>
         <span className={styles.tagline}>Meditate. Manifest. Grow.</span>
       </span>
     </Link>

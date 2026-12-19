@@ -26,6 +26,7 @@ import AssessmentRunner, {
   type RunnerOption,
   type RunnerQuestion,
 } from "@/components/assessment/AssessmentRunner";
+import CoursePlayerClient from "@/app/dashboard/courses/[slug]/CoursePlayerClient";
 import styles from "./dashboard.module.css";
 
 interface DashboardProps {
@@ -58,6 +59,7 @@ export default function DashboardClient({
   pendingAssessment,
 }: DashboardProps) {
   const [tab, setTab] = useState<CustomerTab>("overview");
+  const [activeCourseSlug, setActiveCourseSlug] = useState<string | null>(null);
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -65,6 +67,10 @@ export default function DashboardClient({
     router.push("/");
     router.refresh();
   };
+
+  const activeEnrollment = enrollments.find(
+    (enrollment) => enrollment.courseSlug === activeCourseSlug
+  );
 
   return (
     <div className={styles.layout}>
@@ -78,7 +84,15 @@ export default function DashboardClient({
         <CustomerHeader activeTab={tab} userName={user.name} />
 
         <main className={styles.main}>
-          {pendingAssessment ? (
+          {activeEnrollment ? (
+            <CoursePlayerClient
+              courseTitle={activeEnrollment.courseTitle}
+              courseSlug={activeEnrollment.courseSlug}
+              modules={activeEnrollment.modules}
+              initialCompletedIds={activeEnrollment.completedLessonIds}
+              onBack={() => setActiveCourseSlug(null)}
+            />
+          ) : pendingAssessment ? (
             <AssessmentRunner
               title={pendingAssessment.title}
               slug={pendingAssessment.slug}
@@ -93,42 +107,49 @@ export default function DashboardClient({
           ) : (
             <>
               {tab === "overview" && (
-            <CustomerOverview
-              enrollmentsCount={enrollments.length}
-              bookingsCount={bookings.length}
-              ordersCount={orders.length}
-            />
-          )}
+                <CustomerOverview
+                  enrollmentsCount={enrollments.length}
+                  bookingsCount={bookings.length}
+                  ordersCount={orders.length}
+                />
+              )}
 
-          {(tab === "overview" || tab === "courses") && (
-            <CustomerCourses enrollments={enrollments} />
-          )}
+              {(tab === "overview" || tab === "courses") && (
+                <CustomerCourses
+                  enrollments={enrollments}
+                  onContinue={setActiveCourseSlug}
+                />
+              )}
 
-          {tab === "overview" && (
-            <>
-              <MyAssessments loggedInUser={{ name: user.name, email: user.email }} />
-              <MySessionsMeetings />
-              <MyLifeCoaches />
-              <FindAndRequestCoach />
-            </>
-          )}
+              {tab === "overview" && (
+                <>
+                  <MyAssessments
+                    loggedInUser={{ name: user.name, email: user.email }}
+                  />
+                  <MySessionsMeetings />
+                  <MyLifeCoaches />
+                  <FindAndRequestCoach />
+                </>
+              )}
 
-          {tab === "assessments" && (
-            <MyAssessments loggedInUser={{ name: user.name, email: user.email }} />
-          )}
+              {tab === "assessments" && (
+                <MyAssessments
+                  loggedInUser={{ name: user.name, email: user.email }}
+                />
+              )}
 
-          {tab === "bookings" && (
-            <>
-              <CustomerBookings bookings={bookings} />
-              <MySessionsMeetings />
-            </>
-          )}
+              {tab === "bookings" && (
+                <>
+                  <CustomerBookings bookings={bookings} />
+                  <MySessionsMeetings />
+                </>
+              )}
 
-          {tab === "orders" && <CustomerOrders orders={orders} />}
+              {tab === "orders" && <CustomerOrders orders={orders} />}
 
-          {tab === "notifications" && <CustomerNotifications />}
+              {tab === "notifications" && <CustomerNotifications />}
 
-          {tab === "profile" && <CustomerProfile user={user} />}
+              {tab === "profile" && <CustomerProfile user={user} />}
             </>
           )}
         </main>

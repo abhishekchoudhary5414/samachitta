@@ -4,6 +4,7 @@ import { getPublishedCourses } from "@/lib/course-utils";
 import { applyCourseCoupon } from "@/lib/course-coupons";
 import { convertUsdCents, getUsdExchangeRate, isCurrencyCode } from "@/lib/currency";
 import { prisma } from "@/lib/prisma";
+import { getPaymentMinimumCents } from "@/lib/payment";
 
 export async function POST(request: Request) {
   try {
@@ -65,7 +66,8 @@ export async function POST(request: Request) {
     const exchangeRate = await getUsdExchangeRate(currency);
     const usdQuote = applyCourseCoupon(subtotalCents, coupon);
     const convertedSubtotal = convertUsdCents(subtotalCents, exchangeRate);
-    const convertedTotal = convertUsdCents(usdQuote.totalCents, exchangeRate);
+    const rawConvertedTotal = convertUsdCents(usdQuote.totalCents, exchangeRate);
+    const convertedTotal = rawConvertedTotal < getPaymentMinimumCents(currency) ? 0 : rawConvertedTotal;
     const quote = {
       subtotalCents: convertedSubtotal,
       totalCents: convertedTotal,
