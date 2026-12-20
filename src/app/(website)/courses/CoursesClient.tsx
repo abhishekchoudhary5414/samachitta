@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowDown,
   BookOpen,
@@ -88,7 +89,17 @@ export default function CoursesClient({
   enrolledCourseIds?: string[];
 }) {
   const enrolledSet = useMemo(() => new Set(enrolledCourseIds), [enrolledCourseIds]);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const searchParams = useSearchParams();
+  const urlCategory = searchParams.get("category");
+  const [selectedCategory, setSelectedCategory] = useState(
+    urlCategory || initialCategory
+  );
+
+  useEffect(() => {
+    if (urlCategory) {
+      setSelectedCategory(urlCategory);
+    }
+  }, [urlCategory]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [paused, setPaused] = useState(false);
@@ -318,8 +329,9 @@ export default function CoursesClient({
               </button>
             </div>
           ) : (
+            <>
             <div className={styles.grid}>
-              {visibleCourses.map((course) => (
+              {visibleCourses.slice(0, visibleCount).map((course) => (
                 <CourseCard
                   key={course.id}
                   course={course}
@@ -327,6 +339,18 @@ export default function CoursesClient({
                 />
               ))}
             </div>
+            {visibleCourses.length > visibleCount && (
+              <div style={{ display: "flex", justifyContent: "center", marginTop: "2rem" }}>
+                <button
+                  type="button"
+                  className="btnPrimary"
+                  onClick={() => setVisibleCount((c) => c + 9)}
+                >
+                  Show More ({visibleCourses.length - visibleCount} remaining)
+                </button>
+              </div>
+            )}
+            </>
           )}
 
           {visibleCount < filtered.length && (
