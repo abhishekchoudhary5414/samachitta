@@ -8,7 +8,7 @@ export const maxDuration = 300;
 const inputSchema = z.object({ fileName: z.string().trim().min(1).max(255), mimeType: z.string().max(120), totalBytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), kind: z.enum(["thumbnail", "file"]), resourceType: z.enum(["PDF", "VIDEO", "WORKBOOK", "WORKSHEET", "EBOOK"]) });
 
 function uploadOptions(kind: "thumbnail" | "file", resourceType: "PDF" | "VIDEO" | "WORKBOOK" | "WORKSHEET" | "EBOOK", mimeType: string): ResourceDriveFolder | null {
-  if (kind === "thumbnail") return mimeType === "image/webp" ? "Thumbnails" : null;
+  if (kind === "thumbnail") return ["image/png", "image/jpeg", "image/webp"].includes(mimeType) ? "Thumbnails" : null;
   if (resourceType === "PDF" && mimeType === "application/pdf") return "PDFs";
   if (resourceType === "VIDEO" && ["video/mp4", "video/webm", "video/quicktime"].includes(mimeType)) return "Videos";
   if (resourceType === "WORKBOOK" && mimeType === "application/pdf") return "Workbooks";

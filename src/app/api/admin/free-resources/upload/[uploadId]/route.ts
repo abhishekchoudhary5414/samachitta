@@ -7,7 +7,12 @@ export const maxDuration = 300;
 const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
 
 function fileSignatureMatches(buffer: Buffer, mimeType: string, folderName: string) {
-  if (folderName === "Thumbnails") return mimeType === "image/webp" && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
+  if (folderName === "Thumbnails") {
+    if (mimeType === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    if (mimeType === "image/jpeg") return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    if (mimeType === "image/webp") return buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
+    return false;
+  }
   if (mimeType === "application/pdf") return buffer.subarray(0, Math.min(buffer.byteLength, 1024)).toString("binary").includes("%PDF-");
   if (mimeType === "video/mp4" || mimeType === "video/quicktime") return buffer.toString("ascii", 4, 8) === "ftyp";
   if (mimeType === "video/webm") return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
