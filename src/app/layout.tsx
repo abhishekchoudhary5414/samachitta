@@ -25,7 +25,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SamaChitta | Online Meditation & Wellness Courses",
+    default: "SamaChitta | Manage Stress with Meditation & Mindfulness",
     template: "%s | SamaChitta",
   },
   description: SITE_DESCRIPTION,
@@ -44,11 +44,11 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "SamaChitta | Online Meditation & Wellness Courses",
+    title: "SamaChitta | Manage Stress with Calm Practices",
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: `${SITE_URL}/api/og?title=${encodeURIComponent("Online Meditation & Wellness Courses")}&subtitle=${encodeURIComponent(SITE_DESCRIPTION)}`,
+        url: `${SITE_URL}/api/og?title=${encodeURIComponent("Manage Stress with Calm, Practical Tools")}&subtitle=${encodeURIComponent("Find steadier thoughts, deeper breathing and simple mindfulness practices for everyday life")}`,
         width: 1200,
         height: 630,
         alt: "SamaChitta — Online Meditation & Manifestation Courses",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SamaChitta | Meditation & Wellness",
     description: SITE_DESCRIPTION,
-    images: [`${SITE_URL}/api/og?title=${encodeURIComponent("Online Meditation & Wellness Courses")}&subtitle=${encodeURIComponent(SITE_DESCRIPTION)}`],
+    images: [`${SITE_URL}/api/og?title=${encodeURIComponent("Manage Stress with Calm, Practical Tools")}&subtitle=${encodeURIComponent("Find steadier thoughts, deeper breathing and simple mindfulness practices for everyday life")}`],
   },
   robots: {
     index: true,
