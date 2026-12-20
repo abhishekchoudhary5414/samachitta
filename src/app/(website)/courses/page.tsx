@@ -87,6 +87,9 @@ export default async function CoursesPage() {
       pricing: {
         type: effectiveCents === 0 ? "free" : "one-time",
         amount: effectiveCents / 100,
+        ...(c.discountPriceUsd && c.discountPriceUsd < c.priceUsd
+          ? { originalAmount: c.priceUsd / 100 }
+          : {}),
         currency: "USD",
       },
       isFeatured: false,

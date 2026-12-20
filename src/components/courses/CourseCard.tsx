@@ -75,10 +75,24 @@ export default function CourseCard({
 
         <div className={styles.priceRow}>
           <strong className={styles.price}>{priceLabel}</strong>
-          {course.pricing.originalAmount ? (
-            <span className={styles.originalPrice}>
-              {formatCoursePrice(course.pricing.originalAmount)}
-            </span>
+          {course.pricing.originalAmount && course.pricing.originalAmount > course.pricing.amount ? (
+            <>
+              <span className={styles.originalPrice}>
+                {formatCoursePrice(course.pricing.originalAmount)}
+              </span>
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  padding: "0.15rem 0.5rem",
+                  borderRadius: "999px",
+                  background: "var(--primary-soft)",
+                  color: "var(--primary)",
+                }}
+              >
+                {Math.round((1 - course.pricing.amount / course.pricing.originalAmount) * 100)}% OFF
+              </span>
+            </>
           ) : null}
         </div>
 
