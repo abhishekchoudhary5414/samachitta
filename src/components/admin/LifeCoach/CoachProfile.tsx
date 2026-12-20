@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
+  Trash2,
   Award,
   BadgeCheck,
   BookOpen,
@@ -65,6 +66,7 @@ import {
   type CoachRow,
   type DaySlot,
 } from "./coach-shared";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 import shared from "../LifeCoachManagement.module.css";
 import styles from "./CoachProfile.module.css";
 
@@ -980,6 +982,8 @@ export default function CoachProfile({
 
   const [tab, setTab] = useState<TabId>("overview");
   const [drawer, setDrawer] = useState<DrawerType>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -1165,6 +1169,15 @@ export default function CoachProfile({
               <Pencil size={15} aria-hidden="true" />
               <span>Edit settings</span>
             </button>
+            <button
+              type="button"
+              className={shared.secondaryBtn}
+              onClick={() => setConfirmDelete(true)}
+              title="Delete Life Coach"
+            >
+              <Trash2 size={15} aria-hidden="true" />
+              <span>Delete</span>
+            </button>
           </div>
         </div>
 
@@ -1234,6 +1247,26 @@ export default function CoachProfile({
         <GroundScene />
       </footer>
 
+      <ConfirmModal
+        open={confirmDelete}
+        title="Delete Life Coach"
+        message={`Are you sure you want to permanently delete "${coach.user.name}"?`}
+        loading={deleting}
+        onConfirm={async () => {
+          setDeleting(true);
+          try {
+            const res = await fetch(`/api/admin/coaches/${coach.id}`, { method: "DELETE" });
+            if (res.ok) {
+              setConfirmDelete(false);
+              if (onBack) onBack();
+              else window.location.href = "/admin";
+            }
+          } finally {
+            setDeleting(false);
+          }
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      />
       {drawer === "edit" && <CoachFormDrawer coach={coach} courses={courses} onClose={closeDrawer} onSaved={handleSaved} />}
       {drawer === "assign" && (
         <AssignStudentsDrawer

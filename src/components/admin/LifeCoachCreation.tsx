@@ -48,6 +48,7 @@ import {
   type CourseOption,
 } from "./LifeCoach/coach-shared";
 import CountryDialCodeSelect from "@/components/common/CountryDialCodeSelect";
+import { compressImage } from "@/components/admin/compressImages";
 import styles from "./LifeCoachCreation.module.css";
 
 const STEPS: Array<{ label: string; hint: string; icon: LucideIcon }> = [
@@ -203,6 +204,7 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
   const titleId = useId();
   const [form, setForm] = useState<CoachForm>(() => (coach ? coachToForm(coach) : INITIAL_COACH_FORM));
   const [dialCode, setDialCode] = useState("+1");
+  const [avatarUrl, setAvatarUrl] = useState(coach?.avatarUrl || "");
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -273,7 +275,7 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
     const { ok, data } = await sendJson(
       coach ? `/api/admin/coaches/${coach.id}` : "/api/admin/coaches",
       coach ? "PATCH" : "POST",
-      buildCoachPayload(form, isEdit)
+      { ...buildCoachPayload(form, isEdit), avatarUrl: avatarUrl || null }
     );
 
     if (!ok) {
@@ -384,6 +386,59 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
                           required
                           className={styles.input}
                         />
+                      </Field>
+                      <Field label="Profile photo (optional)">
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                          {avatarUrl ? (
+                            <img
+                              src={avatarUrl}
+                              alt="Coach avatar"
+                              style={{ width: 56, height: 56, borderRadius: "999px", objectFit: "cover", border: "1px solid var(--border)" }}
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                width: 56,
+                                height: 56,
+                                borderRadius: "999px",
+                                background: "var(--primary-soft)",
+                                color: "var(--primary)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontWeight: 700,
+                              }}
+                            >
+                              {form.name ? form.name.slice(0, 2).toUpperCase() : "LC"}
+                            </div>
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const compressed = await compressImage(file);
+                              const fd = new FormData();
+                              fd.append("file", compressed);
+                              fd.append("folder", "LifeCoaches");
+                              const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
+                              if (res.ok) {
+                                const data = await res.json();
+                                if (data.imageUrl) setAvatarUrl(data.imageUrl);
+                              }
+                            }}
+                          />
+                          {avatarUrl && (
+                            <button
+                              type="button"
+                              className="btnSecondary"
+                              onClick={() => setAvatarUrl("")}
+                            >
+                              Remove Photo
+                            </button>
+                          )}
+                        </div>
                       </Field>
                       <Field label="Phone number" icon={Phone}>
                         <div style={{ display: "flex", gap: "0.5rem" }}>

@@ -88,3 +88,30 @@ export async function PATCH(
     );
   }
 }
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== "ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const { id } = await context.params;
+    const coach = await prisma.lifeCoach.findUnique({ where: { id } });
+    if (!coach) {
+      return NextResponse.json({ error: "Coach not found." }, { status: 404 });
+    }
+
+    await prisma.lifeCoach.delete({ where: { id } });
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    console.error("DELETE /api/admin/coaches/[id] error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete life coach." },
+      { status: 500 }
+    );
+  }
+}
