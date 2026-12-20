@@ -30,7 +30,22 @@ async function optimizeThumbnail(file: File): Promise<File> {
 }
 
 async function uploadFile(file: File, kind: string, type: string, onProgress: (progress: number) => void): Promise<Record<string, string | number | boolean>> {
-  const start = await fetch("/api/admin/free-resources/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fileName: file.name, mimeType: file.type, totalBytes: file.size, kind, resourceType: type }) });
+  if (kind === "file" && type !== "VIDEO") {
+    onProgress(5);
+    const form = new FormData();
+    form.set("file", file);
+    form.set("kind", "file");
+    form.set("resourceType", type);
+    const direct = await fetch("/api/admin/free-resources/upload-direct", { method: "POST", body: form });
+    const result = await direct.json() as Record<string, string | number | boolean> & { error?: string };
+    if (!direct.ok) throw new Error(String(result.error || "Could not upload the PDF."));
+    onProgress(100);
+    return result;
+  }
+  const inferredMimeType = file.name.toLowerCase().endsWith(".pdf")
+    ? "application/pdf"
+    : (file.type || (kind === "thumbnail" ? "image/webp" : "application/octet-stream"));
+  const start = await fetch("/api/admin/free-resources/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fileName: file.name, mimeType: inferredMimeType, totalBytes: file.size, kind, resourceType: type }) });
   const session = await start.json() as { uploadId?: string; chunkBytes?: number; error?: string };
   if (!start.ok || !session.uploadId) throw new Error(session.error || "Could not begin the Drive upload.");
   const chunkSize = session.chunkBytes || 8 * 1024 * 1024;
@@ -74,6 +89,7 @@ export default function AdminFreeResources() {
   const [total, setTotal] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<Resource | null>(null);
+  const [creating, setCreating] = useState(false);
   const [form, setForm] = useState(blankForm);
   const [categoryForm, setCategoryForm] = useState({ name: "", slug: "", description: "", displayOrder: "0" });
   const [saving, setSaving] = useState(false);
@@ -101,8 +117,8 @@ export default function AdminFreeResources() {
   useEffect(() => { const timer = window.setTimeout(() => { void Promise.all([loadResources(), loadCategories(), loadAnalytics()]).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load resources.")); }, 0); return () => window.clearTimeout(timer); }, [loadResources, loadCategories, loadAnalytics]);
 
   const update = <K extends keyof ResourceForm>(key: K, value: ResourceForm[K]) => setForm((current) => ({ ...current, [key]: value }));
-  const startCreate = () => { setEditing(null); setForm({ ...blankForm, categoryId: categories[0]?.id || "" }); setSection("resources"); setError(""); setNotice(""); };
-  const startEdit = async (item: Resource) => { setEditing(item); setForm(initial(item)); setSection("resources"); setError(""); setNotice(""); };
+  const startCreate = () => { setEditing(null); setCreating(true); setForm({ ...blankForm, categoryId: categories[0]?.id || "" }); setSection("resources"); setError(""); setNotice(""); };
+  const startEdit = async (item: Resource) => { setEditing(item); setCreating(false); setForm(initial(item)); setSection("resources"); setError(""); setNotice(""); };
 
   const upload = async (event: ChangeEvent<HTMLInputElement>, kind: "file" | "thumbnail") => {
     const source = event.target.files?.[0]; if (!source) return;
@@ -130,10 +146,15 @@ export default function AdminFreeResources() {
       imageAltText: form.imageAltText || null, ogTitle: form.ogTitle || null, ogDescription: form.ogDescription || null, canonicalUrl: form.canonicalUrl || null,
     };
     try {
+      if (form.resourceType !== "VIDEO" && !form.fileDriveId) {
+        setError("Upload the PDF/resource file before saving it.");
+        setSaving(false);
+        return;
+      }
       const response = await fetch(editing ? `/api/admin/free-resources/${editing.id}` : "/api/admin/free-resources", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || "Resource could not be saved.");
-      setNotice(editing ? "Resource updated." : "Resource created."); setEditing(null); setForm(blankForm); setSection("resources");
+      setNotice(editing ? "Resource updated." : "Resource created."); setEditing(null); setCreating(false); setForm(blankForm); setSection("resources");
       await Promise.all([loadResources(), loadAnalytics()]);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Resource could not be saved."); }
     finally { setSaving(false); }
@@ -172,7 +193,7 @@ export default function AdminFreeResources() {
   return <section className={styles.panel}>
     <header className={styles.header}><div><span className={styles.eyebrow}>Free library</span><h1>Free Resources</h1><p>Create, organize and review public learning resources.</p></div><div className={styles.headerActions}><button type="button" className={styles.secondary} onClick={() => { void Promise.all([loadResources(), loadAnalytics()]); }}><RefreshCw size={16} /> Refresh</button><button type="button" className={styles.primary} onClick={startCreate}><Plus size={18} /> Add resource</button></div></header>
     {notice && <p className={styles.success} role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss"><X size={15} /></button></p>}{error && <p className={styles.error} role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={15} /></button></p>}
-    <nav className={styles.tabs} aria-label="Free resource management">{([["overview", "Overview"], ["resources", "All resources"], ["categories", "Categories"]] as const).map(([id, label]) => <button type="button" key={id} onClick={() => { setSection(id); setEditing(null); }} aria-current={section === id ? "page" : undefined}>{label}</button>)}</nav>
+    <nav className={styles.tabs} aria-label="Free resource management">{([["overview", "Overview"], ["resources", "All resources"], ["categories", "Categories"]] as const).map(([id, label]) => <button type="button" key={id} onClick={() => { setSection(id); setEditing(null); setCreating(false); }} aria-current={section === id ? "page" : undefined}>{label}</button>)}</nav>
 
     {section === "overview" && <div className={styles.content}>
       <div className={styles.overviewTop}><div><h2>Engagement overview</h2><p>Engagement data from published free resource records.</p></div><label>Date range<select value={analyticsRange} onChange={(event) => setAnalyticsRange(event.target.value)}><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All time</option></select></label></div>
@@ -183,9 +204,9 @@ export default function AdminFreeResources() {
     </div>}
 
     {section === "resources" && <div className={styles.content}>
-      {editing ? <form className={styles.form} onSubmit={save}><div className={styles.formHeading}><div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Resource files are uploaded to private Google Drive folders. Only published resources are served publicly.</p></div><button type="button" className={styles.secondary} onClick={() => { setEditing(null); setForm(blankForm); }}>Cancel</button></div>
+      {(editing || creating) ? <form className={styles.form} onSubmit={save}><div className={styles.formHeading}><div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Resource files are uploaded to private Google Drive folders. Only published resources are served publicly.</p></div><button type="button" className={styles.secondary} onClick={() => { setEditing(null); setCreating(false); setForm(blankForm); }}>Cancel</button></div>
         <fieldset><legend>Basic information</legend><div className={styles.formGrid}><label>Title *<input required maxLength={180} value={form.title} onChange={(event) => { const title = event.target.value; setForm((current) => ({ ...current, title, ...(current.slug === "" || current.slug === slugify(current.title) ? { slug: slugify(title) } : {}) })); }} /></label><label>URL slug *<input required maxLength={120} value={form.slug} onChange={(event) => update("slug", slugify(event.target.value))} /></label><label>Category *<select required value={form.categoryId} onChange={(event) => update("categoryId", event.target.value)}><option value="">Choose a category</option>{categories.filter((category) => category.isActive).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label><label>Resource type *<select value={form.resourceType} onChange={(event) => update("resourceType", event.target.value)}>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label><label className={styles.full}>Short description *<textarea required maxLength={320} rows={2} value={form.shortDescription} onChange={(event) => update("shortDescription", event.target.value)} /></label><label className={styles.full}>Detailed description *<textarea required rows={5} value={form.detailedDescription} onChange={(event) => update("detailedDescription", event.target.value)} /></label><label>Author<input maxLength={120} value={form.author} onChange={(event) => update("author", event.target.value)} /></label><label>Tags, comma separated<input value={form.tags} onChange={(event) => update("tags", event.target.value)} /></label><label className={styles.full}>Benefits, one per line<textarea rows={3} value={form.benefits} onChange={(event) => update("benefits", event.target.value)} /></label><label className={styles.full}>Usage instructions<textarea rows={3} value={form.usageInstructions} onChange={(event) => update("usageInstructions", event.target.value)} /></label></div></fieldset>
-        <fieldset><legend>Files and media</legend><div className={styles.formGrid}><label>Thumbnail upload (WebP)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void upload(event, "thumbnail")} /></label><label>{form.resourceType === "VIDEO" ? "Video file upload" : "PDF / resource file upload"}<input type="file" accept={form.resourceType === "VIDEO" ? "video/mp4,video/webm,video/quicktime" : "application/pdf"} onChange={(event) => void upload(event, "file")} /></label>{uploading && <div className={styles.uploading}><Upload size={17} /> Uploading {uploading}: {uploadProgress}%</div>}{form.thumbnailUrl && <p className={styles.fileInfo}>Thumbnail uploaded.</p>}{form.originalFileName && <p className={styles.fileInfo}>File: {form.originalFileName} · {Math.max(1, Math.round(Number(form.fileSize) / 1048576))} MB</p>}
+        <fieldset><legend>Files and media</legend><div className={styles.formGrid}><label>Thumbnail upload (WebP)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void upload(event, "thumbnail")} /></label><label>{form.resourceType === "VIDEO" ? "Video file upload" : "PDF / resource file upload"}<input type="file" accept={form.resourceType === "VIDEO" ? "video/mp4,video/webm,video/quicktime" : ".pdf,application/pdf"} onChange={(event) => void upload(event, "file")} /></label>{uploading && <div className={styles.uploading}><Upload size={17} /> Uploading {uploading}: {uploadProgress}%</div>}{form.thumbnailUrl && <p className={styles.fileInfo}>Thumbnail uploaded.</p>}{form.originalFileName && <p className={styles.fileInfo}>File: {form.originalFileName} · {Math.max(1, Math.round(Number(form.fileSize) / 1048576))} MB</p>}
           {form.resourceType === "VIDEO" && <><label>Video source<select value={form.videoSource} onChange={(event) => update("videoSource", event.target.value)}><option value="DRIVE">Google Drive upload</option><option value="YOUTUBE">YouTube video</option></select></label>{form.videoSource === "YOUTUBE" && <label>YouTube URL<input type="url" value={form.videoUrl} onChange={(event) => update("videoUrl", event.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>}<label>Duration (seconds)<input type="number" min="0" value={form.durationSeconds} onChange={(event) => update("durationSeconds", event.target.value)} /></label></>}
           {form.resourceType !== "VIDEO" && <><label>PDF page count<input type="number" min="0" value={form.pageCount} onChange={(event) => update("pageCount", event.target.value)} /></label><label className={styles.check}><input type="checkbox" checked={form.isDownloadable} onChange={(event) => update("isDownloadable", event.target.checked)} /> Allow free downloads (enabled by default)</label></>}
         </div></fieldset>

@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { cancelResourceDriveUpload, sendResourceDriveChunk } from "@/lib/google/resource-drive";
+import { cancelResourceDriveUpload, getResourceDriveUploadStatus, sendResourceDriveChunk } from "@/lib/google/resource-drive";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -8,7 +8,7 @@ const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
 
 function fileSignatureMatches(buffer: Buffer, mimeType: string, folderName: string) {
   if (folderName === "Thumbnails") return mimeType === "image/webp" && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
-  if (mimeType === "application/pdf") return buffer.toString("ascii", 0, 5) === "%PDF-";
+  if (mimeType === "application/pdf") return buffer.subarray(0, Math.min(buffer.byteLength, 1024)).toString("binary").includes("%PDF-");
   if (mimeType === "video/mp4" || mimeType === "video/quicktime") return buffer.toString("ascii", 4, 8) === "ftyp";
   if (mimeType === "video/webm") return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
   return false;
@@ -29,7 +29,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ uploa
   const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(header);
   if (!range) return Response.json({ error: "A valid Content-Range header is required." }, { status: 400 });
   const start = Number(range[1]); const end = Number(range[2]); const total = Number(range[3]);
-  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || !Number.isSafeInteger(total) || BigInt(total) !== upload.totalBytes || start !== Number(upload.nextOffset) || end < start || end - start + 1 > MAX_CHUNK_BYTES || end >= total) return Response.json({ error: "Chunk range is invalid or out of sequence." }, { status: 416, headers: { "Upload-Offset": upload.nextOffset.toString() } });
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || !Number.isSafeInteger(total) || BigInt(total) !== upload.totalBytes || start !== Number(upload.nextOffset) || end < start || end >= total || end - start + 1 > MAX_CHUNK_BYTES) {
+    return Response.json({ error: "Chunk range is invalid or out of sequence." }, { status: 416, headers: { "Upload-Offset": upload.nextOffset.toString() } });
+  }
   const declaredLength = Number(request.headers.get("content-length"));
   if (declaredLength && declaredLength !== end - start + 1) return Response.json({ error: "Chunk size does not match Content-Range." }, { status: 400 });
   const bytes = Buffer.from(await request.arrayBuffer());
@@ -48,6 +50,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ uploa
       const nextOffset = googleRange ? Number(googleRange[1]) + 1 : end + 1;
       if (!Number.isSafeInteger(nextOffset) || nextOffset <= start || nextOffset > total) throw new Error("Google Drive returned an invalid upload offset.");
       await prisma.resourceUploadSession.update({ where: { id: upload.id }, data: { nextOffset: BigInt(nextOffset) } });
+      if (nextOffset >= total) {
+        const status = await getResourceDriveUploadStatus(upload.sessionUrl, total);
+        if (status.status === 200 || status.status === 201) {
+          if (!status.file?.id) throw new Error("Drive completed upload without a file ID.");
+          await prisma.resourceUploadSession.delete({ where: { id: upload.id } });
+          return Response.json({ complete: true, driveFileId: status.file.id, fileName: status.file.name || upload.fileName, mimeType: status.file.mimeType || upload.mimeType, fileSize: status.file.size || upload.totalBytes.toString(), ...(upload.folderName === "Thumbnails" ? { url: `/api/free-resources/assets/${status.file.id}` } : {}) });
+        }
+      }
       return Response.json({ complete: false, uploadedBytes: nextOffset }, { headers: { "Upload-Offset": String(nextOffset) } });
     }
     if (result.status === 404 || result.status === 410) {

@@ -53,7 +53,10 @@ export async function beginResourceDriveUpload(params: { fileName: string; mimeT
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": params.mimeType, "X-Upload-Content-Length": String(params.totalBytes) },
     body: JSON.stringify({ name: params.fileName, parents: [folderId], mimeType: params.mimeType }),
   });
-  if (!response.ok) throw new Error(`Google Drive upload initialization failed (${response.status}).`);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Google Drive upload initialization failed (${response.status})${detail ? `: ${detail.slice(0, 500)}` : ""}`);
+  }
   const sessionUrl = response.headers.get("location");
   if (!sessionUrl) throw new Error("Google Drive did not return a resumable upload URL.");
   return sessionUrl;
@@ -93,4 +96,16 @@ export async function getDriveFileMetadata(fileId: string) {
   });
   if (!response.ok) throw new Error(`Google Drive metadata request failed (${response.status}).`);
   return await response.json() as { id: string; name?: string; mimeType?: string; size?: string };
+}
+
+export async function getResourceDriveUploadStatus(sessionUrl: string, total: number) {
+  const response = await fetch(sessionUrl, {
+    method: "PUT",
+    headers: { "Content-Length": "0", "Content-Range": `bytes */${total}` },
+    cache: "no-store",
+  });
+  if (response.status === 200 || response.status === 201) {
+    return { status: response.status, file: await response.json() as { id: string; name?: string; mimeType?: string; size?: string } };
+  }
+  return { status: response.status, file: null };
 }

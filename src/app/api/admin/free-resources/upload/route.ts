@@ -23,15 +23,20 @@ export async function POST(request: Request) {
   const parsed = inputSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid upload details." }, { status: 400 });
   const input = parsed.data;
-  const folder = uploadOptions(input.kind, input.resourceType, input.mimeType);
+  const normalizedMimeType = input.fileName.toLowerCase().endsWith(".pdf")
+    ? "application/pdf"
+    : (!input.mimeType || input.mimeType === "application/octet-stream"
+      ? "application/octet-stream"
+      : input.mimeType);
+  const folder = uploadOptions(input.kind, input.resourceType, normalizedMimeType);
   if (!folder) return Response.json({ error: "This file type is not supported for the selected resource type." }, { status: 415 });
   const maxBytes = Math.max(1, Number(process.env.FREE_RESOURCE_MAX_UPLOAD_BYTES) || 2 * 1024 * 1024 * 1024);
   if (input.totalBytes > maxBytes) return Response.json({ error: `Maximum upload size is ${Math.floor(maxBytes / 1024 / 1024)} MB.` }, { status: 413 });
   const fileName = input.fileName.replace(/[^\w.() -]/g, "_").slice(-180) || `resource-${Date.now()}`;
   let sessionUrl: string | null = null;
   try {
-    sessionUrl = await beginResourceDriveUpload({ fileName, mimeType: input.mimeType, totalBytes: input.totalBytes, folder });
-    const stored = await prisma.resourceUploadSession.create({ data: { adminId: session.userId, sessionUrl, fileName, mimeType: input.mimeType, totalBytes: BigInt(input.totalBytes), folderName: folder, expiresAt: new Date(Date.now() + 60 * 60 * 1000) }, select: { id: true } });
+    sessionUrl = await beginResourceDriveUpload({ fileName, mimeType: normalizedMimeType, totalBytes: input.totalBytes, folder });
+    const stored = await prisma.resourceUploadSession.create({ data: { adminId: session.userId, sessionUrl, fileName, mimeType: normalizedMimeType, totalBytes: BigInt(input.totalBytes), folderName: folder, expiresAt: new Date(Date.now() + 60 * 60 * 1000) }, select: { id: true } });
     return Response.json({ uploadId: stored.id, fileName, chunkBytes: 8 * 1024 * 1024 }, { status: 201 });
   } catch (error) {
     if (sessionUrl) await cancelResourceDriveUpload(sessionUrl);
