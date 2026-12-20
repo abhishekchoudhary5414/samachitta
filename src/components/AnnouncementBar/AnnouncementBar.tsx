@@ -74,23 +74,23 @@ export default function AnnouncementBar() {
           >
             <ChevronRight size={16} />
           </button>
-          <button
+          {/* <button
             type="button"
             onClick={() => setPaused((p) => !p)}
             className={styles.pauseBtn}
             aria-label={paused ? "Play announcements" : "Pause announcements"}
           >
             {paused ? <Play size={13} /> : <Pause size={13} />}
-          </button>
+          </button> */}
         </div>
       </div>
 
-      <div className={styles.progressTrack} aria-hidden="true">
+      {/* <div className={styles.progressTrack} aria-hidden="true">
         <div
           key={`${index}-${paused}`}
           className={paused ? styles.progressPaused : styles.progressFill}
         />
-      </div>
+      </div> */}
     </div>
   );
 }
