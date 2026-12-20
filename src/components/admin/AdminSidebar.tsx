@@ -23,6 +23,7 @@ import {
   Menu,
   X,
   SearchCheck,
+  FileStack,
 } from "lucide-react";
 import styles from "./AdminSidebar.module.css";
 
@@ -47,7 +48,8 @@ export type AdminTab =
   | "create_course"
   | "categories"
   | "coupons"
-  | "seo";
+  | "seo"
+  | "free_resources";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -61,6 +63,7 @@ const NAV_GROUPS: Array<{
       { id: "drive", label: "Drive Storage", icon: Sparkles },
       { id: "analytics", label: "Analytics", icon: LayoutDashboard },
       { id: "seo", label: "SEO, AEO & GEO", icon: SearchCheck },
+      { id: "free_resources", label: "Free Resources", icon: FileStack },
     ],
   },
   {

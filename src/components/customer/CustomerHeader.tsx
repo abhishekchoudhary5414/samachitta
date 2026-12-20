@@ -178,6 +178,10 @@ const TAB_CONTENT: Record<CustomerTab, { title: string; intro: string }> = {
     title: "Wellness Checkup",
     intro: "View your assessment scores, download PDFs, or take a new checkup.",
   },
+  free_resources: {
+    title: "Free Resources",
+    intro: "Save guides, revisit practices, and continue watching helpful videos.",
+  },
   bookings: {
     title: "My Bookings",
     intro: "Protect this time for calm and personal growth.",

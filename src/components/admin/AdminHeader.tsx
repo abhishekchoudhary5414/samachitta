@@ -27,6 +27,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   categories: "Course Categories",
   coupons: "Coupons & Discounts",
   seo: "SEO, AEO & GEO",
+  free_resources: "Free Resources",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");

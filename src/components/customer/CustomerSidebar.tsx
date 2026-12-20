@@ -14,6 +14,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Sparkles,
+  Bookmark,
   User,
   X,
   type LucideIcon,
@@ -24,6 +25,7 @@ export type CustomerTab =
   | "overview"
   | "courses"
   | "assessments"
+  | "free_resources"
   | "bookings"
   | "orders"
   | "notifications"
@@ -46,6 +48,7 @@ export const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = 
     items: [
       { id: "courses", label: "My Courses", hint: "Meditation & manifestation", icon: BookOpen },
       { id: "assessments", label: "Wellness Checkup", hint: "Scores, PDFs & checkups", icon: HeartPulse },
+      { id: "free_resources", label: "Free Resources", hint: "Guides, videos & saved ideas", icon: Bookmark },
     ],
   },
   {

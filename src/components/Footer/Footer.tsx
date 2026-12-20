@@ -19,6 +19,7 @@ const EXPLORE = [
   { label: "About", href: "/about" },
   { label: "All Courses", href: "/courses" },
   { label: "Guided Meditations", href: "/meditations" },
+  { label: "Free Resources", href: "/free-resources" },
   { label: "Book a Session", href: "/book-session" },
   { label: "Contact", href: "/contact" },
 ];

@@ -21,6 +21,7 @@ import CustomerProfile from "@/components/customer/sections/CustomerProfile";
 import MyAssessments from "@/components/dashboard/MyAssessments";
 import MySessionsMeetings from "@/components/dashboard/MySessionsMeetings";
 import MyLifeCoaches from "@/components/dashboard/MyLifeCoaches";
+import StudentFreeResources from "@/components/dashboard/StudentFreeResources";
 import FindAndRequestCoach from "@/components/dashboard/FindAndRequestCoach";
 import AssessmentRunner, {
   type RunnerOption,
@@ -137,6 +138,8 @@ export default function DashboardClient({
                   loggedInUser={{ name: user.name, email: user.email }}
                 />
               )}
+
+              {tab === "free_resources" && <StudentFreeResources />}
 
               {tab === "bookings" && (
                 <>

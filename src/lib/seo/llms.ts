@@ -22,9 +22,10 @@ const publicFaqs = [
 ] as const;
 
 export async function buildLlmsIndex(): Promise<string> {
-  const [courses, blogs] = await Promise.all([
+  const [courses, blogs, resources] = await Promise.all([
     prisma.course.findMany({ where: { isPublished: true, isArchived: false, noIndex: false }, select: { title: true, slug: true }, orderBy: { title: "asc" } }),
     prisma.blog.findMany({ where: { status: "PUBLISHED" }, select: { title: true, slug: true }, orderBy: { publishedAt: "desc" }, take: 100 }),
+    prisma.freeResource.findMany({ where: { status: "PUBLISHED", isIndexable: true, category: { isActive: true } }, select: { title: true, slug: true, shortDescription: true }, orderBy: { publishedAt: "desc" }, take: 150 }),
   ]);
   return [
     "# SamaChitta",
@@ -42,9 +43,11 @@ export async function buildLlmsIndex(): Promise<string> {
     "",
     "## Educational resources",
     `- [Guided meditations](${SITE_URL}/meditations)`,
+    `- [Free resources library](${SITE_URL}/free-resources)`,
     `- [Mental wellness self-reflection](${SITE_URL}/assessment/mental-wellness)`,
     `- [SamaChitta articles](${SITE_URL}/blog)`,
     ...blogs.map((blog) => `- [${blog.title}](${SITE_URL}/blog/${encodeURIComponent(blog.slug)})`),
+    ...resources.map((resource) => `- [${resource.title}](${SITE_URL}/free-resources/${encodeURIComponent(resource.slug)}) — ${resource.shortDescription}`),
     "",
     "## Frequently asked questions",
     ...publicFaqs.flatMap(([question, answer]) => [`### ${question}`, answer, ""]),
@@ -61,13 +64,14 @@ export async function buildLlmsIndex(): Promise<string> {
 }
 
 export async function buildLlmsFull(): Promise<string> {
-  const [courses, blogs] = await Promise.all([
+  const [courses, blogs, resources] = await Promise.all([
     prisma.course.findMany({
       where: { isPublished: true, isArchived: false, noIndex: false },
       include: { category: { select: { name: true, slug: true } }, modules: { select: { title: true }, orderBy: { sortOrder: "asc" } } },
       orderBy: { title: "asc" },
     }),
     prisma.blog.findMany({ where: { status: "PUBLISHED" }, include: { category: { select: { name: true } }, author: { select: { name: true } } }, orderBy: { publishedAt: "desc" }, take: 100 }),
+    prisma.freeResource.findMany({ where: { status: "PUBLISHED", isIndexable: true, category: { isActive: true } }, include: { category: { select: { name: true } } }, orderBy: { publishedAt: "desc" }, take: 150 }),
   ]);
   const sections = [
     "# SamaChitta — Public information",
@@ -106,6 +110,19 @@ export async function buildLlmsFull(): Promise<string> {
       `Category: ${blog.category?.name || "General"}. Author: ${blog.author.name}. Published: ${blog.publishedAt?.toISOString().slice(0, 10) || "Date not listed"}. Updated: ${blog.updatedAt.toISOString().slice(0, 10)}.`,
       `Summary: ${blog.excerpt}`,
       `Article text: ${stripHtml(blog.content).slice(0, 12000)}`,
+      "",
+    );
+  }
+  sections.push("## Public free resources", "");
+  for (const resource of resources) {
+    sections.push(
+      `### ${resource.title}`,
+      `Canonical page: ${resource.canonicalUrl || `${SITE_URL}/free-resources/${encodeURIComponent(resource.slug)}`}`,
+      `Type: ${resource.resourceType}. Category: ${resource.category.name}. Published: ${resource.publishedAt?.toISOString().slice(0, 10) || "Date not listed"}. Updated: ${resource.updatedAt.toISOString().slice(0, 10)}.`,
+      `Summary: ${resource.shortDescription}`,
+      `Description: ${stripHtml(resource.detailedDescription).slice(0, 4000)}`,
+      resource.benefits.length ? `Benefits listed: ${resource.benefits.join("; ")}` : "",
+      `Source: ${SITE_URL}/free-resources/${encodeURIComponent(resource.slug)}`,
       "",
     );
   }

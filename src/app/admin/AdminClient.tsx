@@ -41,6 +41,7 @@ import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
 import AdminCategoryManager from "@/components/admin/AdminCategoryManager";
 import CouponManagement from "@/components/admin/CouponManagement";
 import SeoManagement from "@/components/admin/SeoManagement";
+import AdminFreeResources from "@/components/admin/AdminFreeResources";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -182,6 +183,8 @@ export default function AdminClient({
         {tab === "analytics" && <AdminAnalytics />}
 
         {tab === "seo" && <SeoManagement onViewCourses={() => setTab("courses")} onViewBlogs={() => setTab("blogs")} />}
+
+        {tab === "free_resources" && <AdminFreeResources />}
 
         {tab === "create_course" && (
           <AdminCourseCreator

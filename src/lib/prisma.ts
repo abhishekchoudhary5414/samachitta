@@ -24,7 +24,10 @@ const cachedPrisma =
   "lifeCoach" in globalForPrisma.prisma &&
   "coachAssignmentRequest" in globalForPrisma.prisma &&
   "blog" in globalForPrisma.prisma &&
-  "adminNotificationRead" in globalForPrisma.prisma
+  "adminNotificationRead" in globalForPrisma.prisma &&
+  "freeResource" in globalForPrisma.prisma &&
+  "resourceCategory" in globalForPrisma.prisma &&
+  "resourceLike" in globalForPrisma.prisma
     ? globalForPrisma.prisma
     : undefined;
 
