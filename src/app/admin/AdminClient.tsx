@@ -30,6 +30,7 @@ import SessionMeetingManagement from "@/components/admin/SessionMeetingManagemen
 import AdminEnrollments from "@/components/admin/AdminEnrollments";
 import LifeCoachManagement from "@/components/admin/LifeCoachManagement";
 import BlogManagement from "@/components/admin/BlogManagement";
+import AdminSocialMedia from "@/components/admin/AdminSocialMedia";
 import DriveStorage from "@/components/admin/DriveStorage";
 import AdminAnalytics from "@/components/admin/AdminAnalytics";
 import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
@@ -149,6 +150,8 @@ export default function AdminClient({
           {tab === "coaches" && <LifeCoachManagement />}
 
           {tab === "blogs" && <BlogManagement />}
+
+        {tab === "social_media" && <AdminSocialMedia />}
 
           {tab === "drive" && <DriveStorage />}
 

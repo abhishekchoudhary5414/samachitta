@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import {
-  BookMarked, BookOpen, BookOpenCheck, ClipboardList, Compass, FileText,
-  LayoutGrid, Play, Search, SearchX, ChevronLeft, ChevronRight,
+  BookMarked, BookOpen, BookOpenCheck, ChevronLeft, ChevronRight, ClipboardList, FileText,
+  Gift, LayoutGrid, Library, Play, Search, SearchX, Sparkles,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -130,15 +130,9 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
       <section className={styles.hero}>
         <HeroScene />
         <div className={styles.heroInner}>
-          <div className={styles.heroText}>
-            <span className={styles.eyebrow}><BookOpenCheck size={16} /> SamaChitta Free Library</span>
-            <h1>Free Resources for a Balanced Life</h1>
-            <p>Explore free meditation guides, mindfulness exercises, manifestation workbooks, and guided videos designed to support your personal wellness journey.</p>
-            <div className={styles.heroActions}>
-              <a href="#resource-library" className={styles.primaryButton}><Compass size={17} /> Explore resources</a>
-              <span className={styles.count}>{totalResources} free {plural(totalResources)} available</span>
-            </div>
-          </div>
+          <span className={styles.eyebrow}><BookOpenCheck size={16} /> SamaChitta Free Library</span>
+          <h1>Free Resources for a Balanced Life</h1>
+          <p className={styles.heroLead}>Explore free meditation guides, mindfulness exercises, manifestation workbooks, and guided videos designed to support your personal wellness journey.</p>
 
           <form className={styles.search} action="/free-resources" method="get" role="search">
             <Search size={20} aria-hidden="true" />
@@ -146,38 +140,43 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
             <input id="resource-search" name="q" defaultValue={query} placeholder="What would you like to explore?" />
             {type && <input type="hidden" name="type" value={type} />}
             {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
-            <button type="submit">Search</button>
+            <button type="submit"><Search size={16} aria-hidden="true" /><span>Search</span></button>
           </form>
+
+          <div className={styles.stats}>
+            <span><Library size={16} aria-hidden="true" /> {totalResources} free {plural(totalResources)}</span>
+            <span><Sparkles size={16} aria-hidden="true" /> {FILTERS.length - 1} formats</span>
+            <span><Gift size={16} aria-hidden="true" /> 100% free</span>
+          </div>
         </div>
       </section>
 
       <section className={styles.library} id="resource-library">
-        <div className={styles.libraryHeader}>
-          <div>
-            <span className={styles.eyebrow}>Explore and practice</span>
-            <h2>Find your next step</h2>
-            <p>{matchingCount} {plural(matchingCount)}{query ? ` matching “${query}”` : " to support your practice"}.</p>
-          </div>
-          <SortSelect sort={sort} params={baseParams} />
-        </div>
-
-        <div className={styles.filterBlock}>
-          <nav className={styles.typeFilters} aria-label="Filter by resource type">
+        <div className={styles.toolbar}>
+          <nav className={styles.tabs} aria-label="Filter by resource type">
             {FILTERS.map(({ value, label, Icon }) => (
               <Link key={value} href={queryLink({ type: value || undefined, page: undefined })} aria-current={activeType === value ? "page" : undefined}>
                 <Icon size={15} aria-hidden="true" /> {label}
               </Link>
             ))}
           </nav>
-          <nav className={styles.categoryFilters} aria-label="Filter by category">
-            <span>Categories</span>
-            <Link href={queryLink({ category: undefined, page: undefined })} aria-current={!categorySlug ? "page" : undefined}>All topics</Link>
-            {categories.map((category) => (
-              <Link key={category.slug} href={queryLink({ category: category.slug, page: undefined })} aria-current={categorySlug === category.slug ? "page" : undefined}>
-                {category.name}
-              </Link>
-            ))}
-          </nav>
+          <SortSelect sort={sort} params={baseParams} />
+        </div>
+
+        <nav className={styles.topics} aria-label="Filter by category">
+          <span>Topics</span>
+          <Link href={queryLink({ category: undefined, page: undefined })} aria-current={!categorySlug ? "page" : undefined}>All topics</Link>
+          {categories.map((category) => (
+            <Link key={category.slug} href={queryLink({ category: category.slug, page: undefined })} aria-current={categorySlug === category.slug ? "page" : undefined}>
+              {category.name}
+            </Link>
+          ))}
+        </nav>
+
+        <div className={styles.resultsHead}>
+          <span className={styles.eyebrow}>Explore and practice</span>
+          <h2>Find your next step</h2>
+          <p>{matchingCount} {plural(matchingCount)}{query ? ` matching “${query}”` : " to support your practice"}.</p>
         </div>
 
         {cards.length ? (

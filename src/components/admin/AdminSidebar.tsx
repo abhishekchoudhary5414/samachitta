@@ -46,6 +46,7 @@ export type AdminTab =
   | "create_course"
   | "categories"
   | "coupons"
+  | "social_media"
   | "seo"
   | "free_resources";
 
@@ -70,6 +71,7 @@ const NAV_GROUPS: Array<{
       { id: "courses", label: "Course Management", icon: BookOpen },
       { id: "categories", label: "Categories Management", icon: BookOpen },
       { id: "blogs", label: "Blog Management", icon: BookOpen },
+      { id: "social_media", label: "Social Media", icon: Sparkles },
       { id: "meetings", label: "Session & Meeting Management", icon: Video },
       { id: "coaches", label: "Life Coach Management", icon: Users },
     ],

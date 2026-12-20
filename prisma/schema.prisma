@@ -1211,3 +1211,65 @@ model AdminNotificationRead {
   notificationId String   @unique
   readAt         DateTime @default(now())
 }
+
+// ============================================================
+// Social Media Management System (YouTube & Instagram)
+// ============================================================
+
+model SocialMediaPost {
+  id                     String    @id @default(cuid())
+  platform               String    // "youtube" | "instagram"
+  title                  String
+  description            String?
+  postUrl                String    @unique
+  externalPostId         String?
+  postType               String    @default("video") // video, short, reel, image, carousel
+  embedUrl               String?
+  thumbnailUrl           String?
+  thumbnailDriveFileId   String?
+  thumbnailSource        String    @default("automatic") // automatic, generated, manual
+  isFeatured             Boolean   @default(false)
+  showOnHomepage         Boolean   @default(true)
+  status                 String    @default("PUBLISHED") // DRAFT | PUBLISHED
+  displayOrder           Int       @default(0)
+  clickCount             Int       @default(0)
+  publishedAt            DateTime? @default(now())
+  createdBy              String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  analytics              SocialMediaAnalytics[]
+
+  @@index([platform, status])
+  @@index([showOnHomepage, displayOrder])
+}
+
+model SocialMediaSettings {
+  id                  String   @id @default("default")
+  youtubeChannelUrl   String?
+  instagramProfileUrl String?
+  sectionHeading      String   @default("Stay Connected. Stay Inspired.")
+  sectionDescription  String   @default("Explore our latest videos, helpful insights and inspiring moments. Connect with us beyond our website.")
+  maxPosts            Int      @default(8)
+  defaultFilter       String   @default("all") // all, youtube, instagram
+  isSectionEnabled    Boolean  @default(true)
+  isYoutubeEnabled    Boolean  @default(true)
+  isInstagramEnabled  Boolean  @default(true)
+  isAutoplayEnabled   Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model SocialMediaAnalytics {
+  id        String   @id @default(cuid())
+  postId    String
+  visitorId String?
+  eventType String   // impression, click, play, outbound
+  pagePath  String?
+  createdAt DateTime @default(now())
+
+  post      SocialMediaPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, eventType])
+  @@index([createdAt])
+}

@@ -14,6 +14,7 @@ import Testimonials, {
 } from "@/components/Testimonials/Testimonials";
 import Newsletter from "@/components/Newsletter/Newsletter";
 import ContactSection from "@/components/ContactSection/ContactSection";
+import SocialMediaSection from "@/components/SocialMedia/SocialMediaSection";
 import FinalCta from "@/components/FinalCta/FinalCta";
 import MeetLifeCoaches from "@/components/LifeCoaches/MeetLifeCoaches";
 
@@ -51,6 +52,7 @@ export default async function HomePage() {
       <PractitionerIntro />
       <Testimonials testimonials={testimonials} />
       <Newsletter />
+      <SocialMediaSection />
       <ContactSection />
       <FinalCta />
     </>

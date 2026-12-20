@@ -25,6 +25,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   create_course: "Add Course",
   categories: "Course Categories",
   coupons: "Coupons & Discounts",
+  social_media: "Social Media Management",
   seo: "SEO, AEO & GEO",
   free_resources: "Free Resources",
 };

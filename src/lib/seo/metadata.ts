@@ -12,7 +12,9 @@ export function pageMetadata(path: string, overrides: Partial<{ title: string; d
   const title = overrides.title ?? defaults.title;
   const description = overrides.description ?? defaults.description;
   const canonical = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
-  const image = ogImageUrl(title, description, overrides.image);
+  const image = overrides.image
+    ? ogImageUrl(title, description, overrides.image)
+    : `${SITE_URL}/images/og-image.png`;
   return {
     title: { absolute: title },
     description,

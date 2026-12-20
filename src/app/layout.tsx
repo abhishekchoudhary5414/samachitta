@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: `${SITE_URL}/api/og?title=${encodeURIComponent("Manage Stress with Calm, Practical Tools")}&subtitle=${encodeURIComponent("Find steadier thoughts, deeper breathing and simple mindfulness practices for everyday life")}`,
+        url: `${SITE_URL}/images/og-image.png`,
         width: 1200,
         height: 630,
         alt: "SamaChitta — Online Meditation & Manifestation Courses",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SamaChitta | Meditation & Wellness",
     description: SITE_DESCRIPTION,
-    images: [`${SITE_URL}/api/og?title=${encodeURIComponent("Manage Stress with Calm, Practical Tools")}&subtitle=${encodeURIComponent("Find steadier thoughts, deeper breathing and simple mindfulness practices for everyday life")}`],
+    images: [`${SITE_URL}/images/og-image.png`],
   },
   robots: {
     index: true,
