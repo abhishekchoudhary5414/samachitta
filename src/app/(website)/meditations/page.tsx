@@ -28,10 +28,7 @@ export default async function MeditationsPage() {
 
   return (
     <>
-      <Breadcrumb
-        items={[{ label: "Home", href: "/" }, { label: "Guided Meditations" }]}
-      />
-      <MeditationsClient meditations={meditations} />
+         <MeditationsClient meditations={meditations} />
     </>
   );
 }
