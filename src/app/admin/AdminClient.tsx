@@ -229,7 +229,6 @@ export default function AdminClient({
           {tab === "overview" && (
             <>
               <AdminOverview stats={stats} courses={courses} />
-              <AssessmentManagement />
             </>
           )}
 
