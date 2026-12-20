@@ -480,9 +480,7 @@ export default function WhyChooseUs() {
               Explore Courses
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="/book-session" className={styles.ctaGhost}>
-              Book a Session
-            </Link>
+          
           </div>
         </header>
 
