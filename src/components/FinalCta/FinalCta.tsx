@@ -18,7 +18,7 @@ export default function FinalCta() {
             Explore Courses
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Link href="/book-session" className={styles.secondaryOutline}>
+          <Link href="/contact" className={styles.secondaryOutline}>
             <Calendar size={18} aria-hidden="true" />
             Book a Session
           </Link>
