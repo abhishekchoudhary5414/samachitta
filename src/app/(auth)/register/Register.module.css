@@ -1,4 +1,6 @@
 /*
+  Register page styles (complete file): form, layout and the nature background scenes.
+
   Uses only global.css tokens (--background, --foreground, --primary, --secondary,
   --accent, --light-bg, --border, --text-light, --text-muted, --primary-soft,
   --primary-glow, --accent-soft, --glass-bg, --glass-border, --cloud, --trunk).
@@ -7,63 +9,36 @@
 */
 
 .page {
-    --scene-height: clamp(11rem, 26vw, 22rem);
+    --scene-height: clamp(10rem, 22vw, 18rem);
     --brand-gradient: linear-gradient(135deg, var(--secondary), color-mix(in srgb, var(--secondary) 55%, var(--primary)));
+    --card-bg: color-mix(in srgb, var(--background) 95%, transparent);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --ring: 0 0 0 4px var(--primary-glow);
 
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    /* clip sideways only, so the form is never cut off vertically */
+    overflow-x: clip;
     min-height: 100vh;
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 5rem 1rem calc(var(--scene-height) * 0.55 + 1.5rem);
+    padding: 5.5rem 1rem calc(var(--scene-height) * 0.5 + 1.5rem);
     color: var(--foreground);
     background: linear-gradient(180deg, var(--cloud) 0%, var(--background) 45%, var(--light-bg) 100%);
 }
 
-/* ---------- Top bar + back to website ---------- */
+/* ---------- Top bar ---------- */
 
 .topbar {
     position: absolute;
-    inset: 1.25rem 1.25rem auto;
+    inset: 1rem 1rem auto;
     z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
 }
-
-.siteLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.5rem;
-    padding: 0 1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--secondary);
-    text-decoration: none;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 9999px;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
-}
-
-.siteLink:hover {
-    background: var(--background);
-    border-color: var(--primary);
-    transform: translateY(-1px);
-}
-
-.siteLink:focus-visible {
-    outline: none;
-    box-shadow: var(--ring);
-}
-
-/* ---------- Brand ---------- */
 
 .brand {
     display: inline-flex;
@@ -89,11 +64,43 @@
     outline-offset: 4px;
 }
 
-/* ---------- Card ---------- */
+.siteLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--secondary);
+    text-decoration: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
+}
+
+.siteLink:hover {
+    background: var(--background);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.siteLink:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+/* The label collapses to an icon on very small phones */
+.siteLinkText {
+    display: none;
+}
+
+/* ---------- Layout + card ---------- */
 
 .main {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: grid;
     gap: 2.5rem;
     align-items: center;
@@ -108,14 +115,14 @@
 
 .card {
     position: relative;
-    overflow: hidden;
+    /* no overflow:hidden here, so dropdowns in the form can open past the card edge */
     width: 100%;
     max-width: 32rem;
-    padding: 1.75rem 1.25rem 1.5rem;
-    background: var(--glass-bg);
+    padding: 1.75rem 1.1rem 1.5rem;
+    background: var(--card-bg);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
     border-radius: 1.75rem;
     box-shadow: 0 28px 60px -28px var(--primary-glow);
     animation: cardIn 600ms var(--ease) both;
@@ -124,8 +131,9 @@
 .card::before {
     content: "";
     position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
+    inset: -1px -1px auto;
+    height: 4px;
+    border-radius: 1.75rem 1.75rem 0 0;
     background: linear-gradient(90deg, var(--accent), var(--primary), var(--secondary));
 }
 
@@ -145,7 +153,7 @@
     margin: 0;
     text-align: center;
     font-family: var(--font-display, Georgia, "Times New Roman", serif);
-    font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.5rem);
+    font-size: clamp(1.8rem, 1.5rem + 1.5vw, 2.4rem);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.01em;
@@ -223,6 +231,10 @@
     transition: color 250ms var(--ease);
 }
 
+.tab[data-done="true"] {
+    color: var(--secondary);
+}
+
 .tab:hover:not(:disabled):not([aria-selected="true"]) {
     color: var(--primary);
 }
@@ -255,6 +267,7 @@
     margin: 0 0 0.25rem;
     font-size: 0.8125rem;
     font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--primary);
 }
 
@@ -282,16 +295,18 @@
 .field {
     display: grid;
     gap: 0.4375rem;
+    min-width: 0;
 }
 
 .field label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-light);
+    color: var(--foreground);
 }
 
 .control {
     position: relative;
+    min-width: 0;
 }
 
 .icon {
@@ -308,8 +323,7 @@
     color: var(--primary);
 }
 
-.control input,
-.control select {
+.control input {
     width: 100%;
     min-height: 3.25rem;
     padding: 0 2.9rem;
@@ -325,46 +339,30 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.control select {
-    appearance: none;
-    cursor: pointer;
-}
-
 .control input::placeholder {
     color: var(--text-muted);
 }
 
-.control input:hover,
-.control select:hover {
+.control input:hover {
     border-color: var(--primary);
 }
 
-.control input:focus,
-.control select:focus {
+.control input:focus {
     border-color: var(--secondary);
     box-shadow: var(--ring);
 }
 
-.control input[aria-invalid="true"],
-.control select[aria-invalid="true"] {
+.control input[aria-invalid="true"] {
     border-color: var(--trunk);
 }
 
-.chevron,
 .ok {
     position: absolute;
     top: 50%;
     right: 1rem;
     translate: 0 -50%;
-    pointer-events: none;
-}
-
-.chevron {
-    color: var(--text-muted);
-}
-
-.ok {
     color: var(--primary);
+    pointer-events: none;
 }
 
 .toggle {
@@ -414,6 +412,130 @@
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--secondary);
+}
+
+/* ---------- Phone: dial code + number ---------- */
+
+.withPrefix {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 8.5rem) minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+.dialWrap {
+    min-width: 0;
+}
+
+.dialWrap select,
+.dial {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0 0.6rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    outline: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dialWrap select:hover,
+.dial:hover {
+    border-color: var(--primary);
+}
+
+.dialWrap select:focus,
+.dial:focus {
+    border-color: var(--secondary);
+    box-shadow: var(--ring);
+}
+
+/* ---------- Gender choices ---------- */
+
+.choiceSet {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.legend {
+    padding: 0;
+    margin-bottom: 0.4375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0 0.85rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-light);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* The real radio stays in the DOM for keyboard and screen readers, hidden visually */
+.choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.choiceMark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--text-muted);
+    border-radius: 50%;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.choice:hover {
+    border-color: var(--primary);
+}
+
+.choice[data-checked="true"] {
+    color: var(--secondary);
+    font-weight: 600;
+    background: var(--primary-soft);
+    border-color: var(--secondary);
+}
+
+.choice[data-checked="true"] .choiceMark {
+    color: var(--background);
+    background: var(--secondary);
+}
+
+.choice:has(input:focus-visible) {
+    box-shadow: var(--ring);
 }
 
 /* ---------- Password strength + rules ---------- */
@@ -505,23 +627,75 @@
     border: 0;
 }
 
-/* ---------- Location step ---------- */
+/* ---------- Location step + review ---------- */
 
 .zones {
+    position: relative;
+    /* lifts the country and time zone dropdowns above the buttons below */
+    z-index: 2;
     display: grid;
-    gap: 0.75rem;
+    gap: 1rem;
     min-width: 0;
 }
 
-.summary {
+.review {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    gap: 0.5rem;
     margin: 0;
-    padding: 0.75rem 0.9rem;
+    padding: 0.9rem 1rem;
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+}
+
+.reviewRow {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--text-light);
-    background: var(--primary-soft);
-    border-radius: 0.75rem;
+}
+
+.reviewRow dt {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.reviewRow dd {
+    margin: 0;
+    font-weight: 500;
+    color: var(--foreground);
     overflow-wrap: anywhere;
+}
+
+.edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-self: start;
+    min-height: 2.25rem;
+    padding: 0 0.6rem;
+    margin-top: 0.25rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--secondary);
+    background: transparent;
+    border: 0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.edit:hover {
+    background: var(--background);
+}
+
+.edit:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 /* ---------- Error + actions ---------- */
@@ -742,6 +916,12 @@
 
 /* ---------- Keyframes ---------- */
 
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @keyframes cardIn {
     from {
         opacity: 0;
@@ -784,7 +964,7 @@
 
 /* ---------- Responsive ---------- */
 
-/* Very narrow phones: only the active tab keeps its label */
+/* Very narrow phones: only the active tab keeps its label, gender choices stack */
 @media (max-width: 479px) {
     .tabLabel {
         display: none;
@@ -795,15 +975,37 @@
     }
 }
 
+@media (max-width: 399px) {
+    .choices {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .withPrefix {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (min-width: 480px) {
     .rules {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card {
+        padding: 2rem 1.75rem 1.75rem;
+    }
+
+    .siteLinkText {
+        display: inline;
+    }
+
+    .siteLink {
+        padding: 0 1rem;
     }
 }
 
 @media (min-width: 640px) {
     .page {
-        padding: 6rem 1.5rem calc(var(--scene-height) * 0.55 + 2rem);
+        padding: 6rem 1.5rem calc(var(--scene-height) * 0.5 + 2rem);
     }
 
     .topbar {
@@ -862,7 +1064,9 @@
     .next::after,
     .next svg,
     .control input,
-    .control select,
+    .choice,
+    .choiceMark,
+    .dial,
     .icon,
     .toggle,
     .tab,
@@ -877,12 +1081,13 @@
     }
 }
 
-/* ===== Nature scenes ===== */
+/* ===== Nature scenes: sunrise mandala sky + lotus lake =====
+   Also uses --sun, --water, --water-deep, --foam, --cloud-shade. --scene-height is set on .page above. */
 
-/* Scene containers ---------------------------------------------------- */
+/* ---------- Containers ---------- */
 
 .sky,
-.meadow {
+.lake {
     position: absolute;
     left: 0;
     width: 100%;
@@ -896,28 +1101,26 @@
     height: clamp(14rem, 30vw, 26rem);
 }
 
-.meadow {
+.lake {
     bottom: 0;
-    height: var(--scene-height, clamp(11rem, 26vw, 22rem));
+    height: var(--scene-height, clamp(10rem, 22vw, 18rem));
 }
 
-.sunHalo,
-.rays,
-.cloud,
-.bird,
-.leaf,
-.canopy,
-.blade,
-.flower,
-.ripple,
-.glide,
-.neckBob,
-.wingL,
-.wingR {
+/* Every animated SVG part rotates and scales around its own centre */
+.halo,
+.breath,
+.mandala,
+.streak,
+.petalFall,
+.mist,
+.lotus,
+.reed,
+.firefly,
+.shimmer {
     transform-box: fill-box;
 }
 
-/* Gradient stops ------------------------------------------------------ */
+/* ---------- Gradient stops ---------- */
 
 .stopSun {
     stop-color: var(--sun);
@@ -931,385 +1134,326 @@
 
 .stopWater {
     stop-color: var(--water);
-    stop-opacity: 0.55;
+    stop-opacity: 0.6;
 }
 
 .stopDeep {
     stop-color: var(--water-deep);
-    stop-opacity: 0.8;
+    stop-opacity: 0.85;
 }
 
-/* Sky ----------------------------------------------------------------- */
+/* ---------- Sky ---------- */
 
-.sunHalo {
+.halo {
     transform-origin: center;
-    animation: halo 7s ease-in-out infinite;
+    animation: halo 8s ease-in-out infinite;
 }
 
 .sunCore {
     fill: var(--sun);
 }
 
-.ray {
+.sunInner {
+    fill: var(--background);
+    fill-opacity: 0.35;
+}
+
+/* Rings expand and fade, like a slow breath */
+.breath {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2;
+    transform-origin: center;
+    animation: breathe 9s ease-out infinite;
+    opacity: 0;
+}
+
+.breathB {
+    animation-delay: -3s;
+}
+
+.breathC {
+    animation-delay: -6s;
+}
+
+.mandala {
+    transform-origin: center;
+    animation: turn 120s linear infinite;
+}
+
+.mandalaPetal {
+    fill: var(--sun);
+    fill-opacity: 0.28;
     stroke: var(--sun);
     stroke-opacity: 0.55;
-    stroke-width: 4;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+}
+
+.streakLine,
+.streakThin {
+    fill: none;
+    stroke: var(--cloud);
     stroke-linecap: round;
 }
 
-.rays {
-    transform-origin: center;
-    animation: spin 90s linear infinite;
+.streakLine {
+    stroke-width: 14;
+    stroke-opacity: 0.85;
 }
 
-.cloudBody {
-    fill: var(--cloud);
+.streakThin {
+    stroke-width: 8;
+    stroke-opacity: 0.6;
 }
 
-.cloudShade {
-    fill: var(--cloud-shade);
-}
-
-.cloud {
-    animation: drift 26s ease-in-out infinite alternate;
+.streak {
+    animation: drift 30s ease-in-out infinite alternate;
 }
 
 .driftA {
-    animation-duration: 26s;
+    animation-duration: 28s;
 }
 
 .driftB {
-    animation-duration: 34s;
+    animation-duration: 38s;
     animation-direction: alternate-reverse;
 }
 
 .driftC {
-    animation-duration: 42s;
+    animation-duration: 46s;
 }
 
-.bird {
-    animation: fly 24s linear infinite;
+.petalBody {
+    fill: var(--accent);
+    fill-opacity: 0.75;
 }
 
-.flyA {
-    animation-duration: 24s;
-}
-
-.flyB {
-    animation-delay: -6s;
-    animation-duration: 30s;
-}
-
-.flyC {
-    animation-delay: -13s;
-    animation-duration: 36s;
-}
-
-.birdWing {
-    fill: none;
-    stroke: var(--secondary);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.leafBody {
-    fill: var(--primary);
-    fill-opacity: 0.7;
-}
-
-.leafVein {
-    fill: none;
-    stroke: var(--secondary);
-    stroke-opacity: 0.6;
-    stroke-width: 1.2;
-}
-
-.leaf {
+.petalFall {
     transform-origin: center;
-    animation: leaf-fall 18s linear infinite;
+    animation: petal-fall 20s linear infinite;
     opacity: 0;
 }
 
-.leaves>g:nth-child(2) .leaf {
+.petals>g:nth-child(2) .petalFall {
     animation-delay: -4s;
-    animation-duration: 22s;
-}
-
-.leaves>g:nth-child(3) .leaf {
-    animation-delay: -9s;
-    animation-duration: 16s;
-}
-
-.leaves>g:nth-child(4) .leaf {
-    animation-delay: -2s;
     animation-duration: 24s;
 }
 
-.leaves>g:nth-child(5) .leaf {
-    animation-delay: -12s;
-    animation-duration: 20s;
+.petals>g:nth-child(3) .petalFall {
+    animation-delay: -9s;
+    animation-duration: 18s;
 }
 
-.leaves>g:nth-child(6) .leaf {
-    animation-delay: -7s;
+.petals>g:nth-child(4) .petalFall {
+    animation-delay: -2s;
     animation-duration: 26s;
 }
 
-/* Meadow -------------------------------------------------------------- */
-
-.hillFar {
-    fill: var(--primary);
-    fill-opacity: 0.22;
+.petals>g:nth-child(5) .petalFall {
+    animation-delay: -12s;
+    animation-duration: 22s;
 }
 
-.hillMid {
-    fill: var(--primary);
-    fill-opacity: 0.42;
+.petals>g:nth-child(6) .petalFall {
+    animation-delay: -7s;
+    animation-duration: 28s;
 }
 
-.hillFront {
+/* ---------- Mountains + mist ---------- */
+
+.mtFar {
+    fill: var(--primary);
+    fill-opacity: 0.2;
+}
+
+.mtMid {
+    fill: var(--primary);
+    fill-opacity: 0.38;
+}
+
+.hillNear {
     fill: var(--secondary);
-    fill-opacity: 0.9;
+    fill-opacity: 0.5;
 }
 
-.pond {
-    fill: url(#nb-pond);
+.mist {
+    fill: var(--cloud);
+    fill-opacity: 0.6;
+    transform-origin: center;
+    animation: mist 22s ease-in-out infinite alternate;
 }
+
+.mistA {
+    animation-duration: 24s;
+}
+
+.mistB {
+    animation-duration: 30s;
+    animation-direction: alternate-reverse;
+}
+
+.mistC {
+    animation-duration: 36s;
+}
+
+/* ---------- Lake ---------- */
+
+.water {
+    fill: url(#ns-lake);
+}
+
+.shimmer {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform-origin: center;
+    animation: shimmer 5s ease-in-out infinite;
+    opacity: 0;
+}
+
+.shimmers>path:nth-child(2n) {
+    animation-delay: -1.7s;
+}
+
+.shimmers>path:nth-child(3n) {
+    animation-delay: -3.1s;
+}
+
+.shimmers>path:nth-child(4n) {
+    animation-duration: 6.5s;
+}
+
+.shore {
+    fill: var(--secondary);
+    fill-opacity: 0.92;
+}
+
+/* ---------- Lotus ---------- */
 
 .pad {
     fill: var(--primary);
 }
 
-.stream {
-    fill: var(--water);
-    fill-opacity: 0.8;
+.padLight {
+    fill: var(--accent);
+    fill-opacity: 0.25;
 }
 
-.eye {
-    fill: var(--foreground);
-}
-
-/* Swan */
-
-.swanBody {
-    fill: var(--background);
-    stroke: var(--cloud-shade);
-    stroke-width: 1.2;
+.petalBack {
+    fill: var(--accent);
+    stroke: var(--secondary);
+    stroke-opacity: 0.35;
+    stroke-width: 0.8;
     stroke-linejoin: round;
 }
 
-.swanWing {
-    fill: var(--cloud);
-    stroke: var(--cloud-shade);
-    stroke-width: 1;
-}
-
-.swanNeckEdge {
-    fill: none;
-    stroke: var(--cloud-shade);
-    stroke-width: 8;
-    stroke-linecap: round;
-}
-
-.swanNeck {
-    fill: none;
-    stroke: var(--background);
-    stroke-width: 6;
-    stroke-linecap: round;
-}
-
-.swanBeak {
-    fill: var(--accent);
-}
-
-.swanShadow {
-    fill: var(--water-deep);
-    fill-opacity: 0.3;
-}
-
-.glide {
-    animation: glide 14s ease-in-out infinite alternate;
-}
-
-.neckBob {
-    transform-origin: 0% 100%;
-    animation: neckBob 5s ease-in-out infinite;
-}
-
-/* Wildflowers */
-
-.stem {
-    fill: none;
-    stroke: var(--primary);
-    stroke-width: 2;
-    stroke-linecap: round;
-}
-
-.petalA {
+.petalFront {
     fill: var(--background);
+    stroke: var(--accent);
+    stroke-width: 1;
+    stroke-linejoin: round;
 }
 
-.petalB {
-    fill: var(--accent);
-}
-
-.petalC {
+.lotusHeart {
     fill: var(--sun);
 }
 
-.bloomHeart {
+.lotus {
+    transform-origin: 50% 100%;
+    animation: bob 6s ease-in-out infinite;
+}
+
+.bobB {
+    animation-duration: 7.5s;
+    animation-delay: -2s;
+}
+
+.bobC {
+    animation-duration: 8.5s;
+    animation-delay: -4s;
+}
+
+/* ---------- Stones ---------- */
+
+.stoneShadow {
+    fill: var(--water-deep);
+    fill-opacity: 0.35;
+}
+
+.stoneA {
+    fill: var(--text-light);
+}
+
+.stoneB {
+    fill: var(--text-muted);
+}
+
+/* ---------- Reeds ---------- */
+
+.stemA,
+.stemB {
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.stemA {
+    stroke: var(--secondary);
+}
+
+.stemB {
+    stroke: var(--primary);
+}
+
+.cattail {
     fill: var(--trunk);
 }
 
-.flower {
+.reed {
     transform-origin: 50% 100%;
     animation: sway 4.5s ease-in-out infinite alternate;
 }
 
-.flowers>g:nth-child(3n) {
-    animation-delay: -1.6s;
+.reeds>g:nth-child(3n) {
+    animation-delay: -1.4s;
 }
 
-.flowers>g:nth-child(3n + 1) {
-    animation-delay: -2.8s;
+.reeds>g:nth-child(3n + 1) {
+    animation-delay: -2.6s;
 }
 
-.flowers>g:nth-child(4n) {
-    animation-duration: 5.5s;
+.reeds>g:nth-child(4n) {
+    animation-duration: 5.6s;
 }
 
-/* Broadleaf trees */
+/* ---------- Fireflies ---------- */
 
-.trunk {
-    fill: var(--trunk);
-}
-
-.trunkShade {
-    fill: var(--foreground);
-    fill-opacity: 0.2;
-}
-
-.branch {
-    fill: none;
-    stroke: var(--trunk);
-    stroke-width: 7;
-    stroke-linecap: round;
-}
-
-.leafDark {
-    fill: var(--secondary);
-}
-
-.leafMid {
-    fill: var(--primary);
-}
-
-.leafLight {
-    fill: var(--accent);
-    fill-opacity: 0.3;
-}
-
-.canopy {
-    transform-origin: 50% 100%;
-    animation: sway 7s ease-in-out infinite alternate;
-}
-
-.swayB {
-    animation-delay: -3s;
-    animation-duration: 9s;
-}
-
-.ripple {
-    fill: none;
-    stroke: var(--foam);
-    stroke-width: 2;
+.firefly {
+    fill: var(--sun);
     transform-origin: center;
-    animation: ripple 6s ease-out infinite;
+    animation: firefly 9s ease-in-out infinite;
     opacity: 0;
 }
 
-.rippleB {
-    animation-delay: -3s;
+.fireflies>circle:nth-child(2n) {
+    animation-delay: -2.5s;
+    animation-duration: 11s;
 }
 
-/* Butterflies */
-
-.butterfly {
-    animation: flutter 14s ease-in-out infinite;
+.fireflies>circle:nth-child(3n) {
+    animation-delay: -5s;
 }
 
-.flutterB {
-    animation-duration: 18s;
-    animation-delay: -6s;
+.fireflies>circle:nth-child(5n) {
+    animation-delay: -7s;
+    animation-duration: 13s;
 }
 
-.flutterC {
-    animation-duration: 16s;
-    animation-delay: -10s;
-}
+/* ---------- Keyframes ---------- */
 
-.wingFill {
-    fill: var(--accent);
-    stroke: var(--secondary);
-    stroke-width: 0.8;
-}
-
-.wingSpot {
-    fill: var(--sun);
-}
-
-.wingL {
-    transform-origin: 100% 50%;
-    animation: flap 0.5s ease-in-out infinite alternate;
-}
-
-.wingR {
-    transform-origin: 0% 50%;
-    animation: flap 0.5s ease-in-out infinite alternate;
-}
-
-.butterflyBody {
-    stroke: var(--foreground);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-}
-
-/* Grass */
-
-.grassA {
-    fill: var(--secondary);
-}
-
-.grassB {
-    fill: var(--primary);
-}
-
-.grassC {
-    fill: var(--secondary);
-    fill-opacity: 0.7;
-}
-
-.blade {
-    transform-origin: 50% 100%;
-    animation: sway 4s ease-in-out infinite alternate;
-}
-
-.grass>g:nth-child(3n) {
-    animation-delay: -1.3s;
-}
-
-.grass>g:nth-child(3n + 1) {
-    animation-delay: -2.1s;
-}
-
-.grass>g:nth-child(4n) {
-    animation-duration: 5s;
-}
-
-/* Keyframes ----------------------------------------------------------- */
-
-@keyframes spin {
+@keyframes turn {
     to {
         transform: rotate(360deg);
     }
@@ -1329,6 +1473,18 @@
     }
 }
 
+@keyframes breathe {
+    0% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: scale(2.8);
+        opacity: 0;
+    }
+}
+
 @keyframes drift {
     from {
         transform: translateX(-40px);
@@ -1339,31 +1495,7 @@
     }
 }
 
-@keyframes fly {
-    from {
-        transform: translate(120px, 0);
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 1;
-    }
-
-    50% {
-        transform: translate(-360px, -36px);
-    }
-
-    90% {
-        opacity: 1;
-    }
-
-    to {
-        transform: translate(-800px, 14px);
-        opacity: 0;
-    }
-}
-
-@keyframes leaf-fall {
+@keyframes petal-fall {
     0% {
         transform: translate(0, 0) rotate(0deg);
         opacity: 0;
@@ -1387,101 +1519,98 @@
     }
 }
 
+@keyframes mist {
+    from {
+        transform: translateX(-60px);
+    }
+
+    to {
+        transform: translateX(80px);
+    }
+}
+
+@keyframes shimmer {
+
+    0%,
+    100% {
+        transform: scaleX(0.4);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scaleX(1);
+        opacity: 0.7;
+    }
+}
+
+@keyframes bob {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(-1.5deg);
+    }
+
+    50% {
+        transform: translateY(-2px) rotate(1.5deg);
+    }
+}
+
 @keyframes sway {
     from {
         transform: rotate(-2deg);
     }
 
     to {
-        transform: rotate(2.5deg);
+        transform: rotate(3deg);
     }
 }
 
-@keyframes ripple {
+@keyframes firefly {
     0% {
-        transform: scale(0.55);
-        opacity: 0.7;
+        transform: translate(0, 0);
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: translate(24px, -26px);
+        opacity: 0.3;
+    }
+
+    75% {
+        opacity: 1;
     }
 
     100% {
-        transform: scale(1.35);
+        transform: translate(-10px, -52px);
         opacity: 0;
     }
 }
 
-@keyframes glide {
-    from {
-        transform: translateX(-26px);
-    }
-
-    to {
-        transform: translateX(26px);
-    }
-}
-
-@keyframes neckBob {
-
-    0%,
-    100% {
-        transform: rotate(-2deg);
-    }
-
-    50% {
-        transform: rotate(4deg);
-    }
-}
-
-@keyframes flutter {
-
-    0%,
-    100% {
-        transform: translate(0, 0);
-    }
-
-    25% {
-        transform: translate(34px, -16px);
-    }
-
-    50% {
-        transform: translate(70px, 6px);
-    }
-
-    75% {
-        transform: translate(28px, -22px);
-    }
-}
-
-@keyframes flap {
-    from {
-        transform: scaleX(1);
-    }
-
-    to {
-        transform: scaleX(0.25);
-    }
-}
+/* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .sunHalo,
-    .rays,
-    .cloud,
-    .bird,
-    .leaf,
-    .canopy,
-    .blade,
-    .flower,
-    .ripple,
-    .glide,
-    .neckBob,
-    .butterfly,
-    .wingL,
-    .wingR {
+    .halo,
+    .breath,
+    .mandala,
+    .streak,
+    .petalFall,
+    .mist,
+    .shimmer,
+    .lotus,
+    .reed,
+    .firefly {
         animation: none;
     }
 
-    .leaf,
-    .ripple {
+    .petalFall,
+    .breath,
+    .shimmer,
+    .firefly {
         opacity: 0;
     }
 }

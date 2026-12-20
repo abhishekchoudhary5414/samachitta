@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Calendar,
   Check,
-  ChevronDown,
   Circle,
   Clock,
   Eye,
@@ -20,13 +19,15 @@ import {
   ListChecks,
   Lock,
   Mail,
+  Pencil,
   Phone,
   Sprout,
   User,
   type LucideIcon,
 } from "lucide-react";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
-import { MeadowScene, SkyScene } from "./NatureScenes";
+import { LakeScene, SkyScene } from "./NatureScenes";
+import CountryDialCodeSelect from "@/components/common/CountryDialCodeSelect";
 import styles from "./Register.module.css";
 
 type FieldName = "name" | "email" | "phone" | "dob" | "gender" | "password" | "confirm";
@@ -40,6 +41,8 @@ const STEPS: { id: string; label: string; Icon: LucideIcon; title: string; text:
 ];
 
 const STEP_FIELDS: FieldName[][] = [["name", "email", "phone"], ["dob", "gender"], ["password", "confirm"], []];
+
+const GENDERS = ["Female", "Male", "Non-binary", "Prefer not to say"];
 
 const PERKS: { Icon: LucideIcon; text: string }[] = [
   { Icon: Sprout, text: "Guided meditation and manifestation practice" },
@@ -92,9 +95,10 @@ interface FieldProps {
   max?: string;
   toggle?: boolean;
   describedBy?: string;
+  prefix?: ReactNode;
 }
 
-function Field({ id, label, Icon, value, onChange, onBlur, error, valid, type = "text", autoComplete, placeholder, inputMode, max, toggle, describedBy }: FieldProps) {
+function Field({ id, label, Icon, value, onChange, onBlur, error, valid, type = "text", autoComplete, placeholder, inputMode, max, toggle, describedBy, prefix }: FieldProps) {
   const [visible, setVisible] = useState(false);
   const errorId = `${id}-error`;
   const described = [describedBy, error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
@@ -102,34 +106,37 @@ function Field({ id, label, Icon, value, onChange, onBlur, error, valid, type = 
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
-      <div className={styles.control}>
-        <Icon size={18} className={styles.icon} aria-hidden="true" />
-        <input
-          id={id}
-          type={toggle ? (visible ? "text" : "password") : type}
-          inputMode={inputMode}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          max={max}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
-          required
-          aria-invalid={error ? true : undefined}
-          aria-describedby={described}
-        />
-        {toggle && (
-          <button
-            type="button"
-            className={styles.toggle}
-            onClick={() => setVisible((v) => !v)}
-            aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-            aria-pressed={visible}
-          >
-            {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-          </button>
-        )}
-        {valid && !toggle && <Check size={18} className={styles.ok} aria-hidden="true" />}
+      <div className={prefix ? styles.withPrefix : undefined}>
+        {prefix}
+        <div className={styles.control}>
+          <Icon size={18} className={styles.icon} aria-hidden="true" />
+          <input
+            id={id}
+            type={toggle ? (visible ? "text" : "password") : type}
+            inputMode={inputMode}
+            autoComplete={autoComplete}
+            placeholder={placeholder}
+            max={max}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={onBlur}
+            required
+            aria-invalid={error ? true : undefined}
+            aria-describedby={described}
+          />
+          {toggle && (
+            <button
+              type="button"
+              className={styles.toggle}
+              onClick={() => setVisible((v) => !v)}
+              aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+              aria-pressed={visible}
+            >
+              {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          )}
+          {valid && !toggle && <Check size={18} className={styles.ok} aria-hidden="true" />}
+        </div>
       </div>
       {error && (
         <p id={errorId} className={styles.fieldError} role="alert">
@@ -138,6 +145,38 @@ function Field({ id, label, Icon, value, onChange, onBlur, error, valid, type = 
         </p>
       )}
     </div>
+  );
+}
+
+interface GenderPickerProps {
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  error?: string;
+}
+
+function GenderPicker({ value, onChange, onBlur, error }: GenderPickerProps) {
+  return (
+    <fieldset className={styles.choiceSet} aria-describedby={error ? "gender-error" : undefined}>
+      <legend className={styles.legend}>Gender</legend>
+      <div className={styles.choices}>
+        {GENDERS.map((g) => (
+          <label key={g} className={styles.choice} data-checked={value === g}>
+            <input type="radio" name="gender" value={g} checked={value === g} onChange={() => onChange(g)} onBlur={onBlur} required />
+            <span className={styles.choiceMark} aria-hidden="true">
+              {value === g ? <Check size={14} /> : <Circle size={14} />}
+            </span>
+            {g}
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id="gender-error" className={styles.fieldError} role="alert">
+          <AlertCircle size={14} aria-hidden="true" />
+          {error}
+        </p>
+      )}
+    </fieldset>
   );
 }
 
@@ -175,6 +214,7 @@ function PasswordChecklist({ id, password }: { id: string; password: string }) {
 
 export default function RegisterPage() {
   const [values, setValues] = useState<Values>({ name: "", email: "", phone: "", dob: "", gender: "", password: "", confirm: "" });
+  const [dialCode, setDialCode] = useState("+1");
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [countryCode, setCountryCode] = useState("");
   const [timezone, setTimezone] = useState("");
@@ -184,6 +224,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const router = useRouter();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRef = useRef<HTMLElement | null>(null);
   const mounted = useRef(false);
 
   const errors = validate(values);
@@ -198,13 +239,15 @@ export default function RegisterPage() {
   const markTouched = (fields: FieldName[]) =>
     setTouched((t) => ({ ...t, ...Object.fromEntries(fields.map((f) => [f, true])) }));
 
-  /* Move focus into the new step's first field (skipped on first render) */
+  /* On a step change: bring the card back into view if it scrolled off, then focus the first field (skipped on first render) */
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
-    document.querySelector<HTMLElement>(`#panel-${step} input`)?.focus();
+    const card = cardRef.current;
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
+    document.querySelector<HTMLElement>(`#panel-${step} input`)?.focus({ preventScroll: true });
   }, [step]);
 
   const goTo = (i: number) => {
@@ -265,7 +308,7 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: values.name.trim(),
           email: values.email.trim(),
-          phone: values.phone.trim(),
+          phone: `${dialCode} ${values.phone.trim()}`,
           dob: values.dob,
           gender: values.gender,
           password: values.password,
@@ -290,6 +333,12 @@ export default function RegisterPage() {
     }
   };
 
+  const review: { label: string; value: string }[] = [
+    { label: "Name", value: values.name.trim() },
+    { label: "Email", value: values.email.trim() },
+    { label: "Phone", value: `${dialCode} ${values.phone.trim()}` },
+  ];
+
   return (
     <div className={styles.page}>
       <SkyScene />
@@ -301,7 +350,7 @@ export default function RegisterPage() {
         </Link>
         <Link href="/" className={styles.siteLink}>
           <Home size={16} aria-hidden="true" />
-          Back to website
+          <span className={styles.siteLinkText}>Back to website</span>
         </Link>
       </header>
 
@@ -321,7 +370,7 @@ export default function RegisterPage() {
           </ul>
         </aside>
 
-        <section className={styles.card} aria-labelledby="register-title">
+        <section ref={cardRef} className={styles.card} aria-labelledby="register-title">
           <span className={styles.ornament} aria-hidden="true">
             <Sprout size={24} />
           </span>
@@ -345,6 +394,7 @@ export default function RegisterPage() {
                     type="button"
                     role="tab"
                     className={styles.tab}
+                    data-done={done}
                     aria-selected={i === step}
                     aria-controls={`panel-${i}`}
                     tabIndex={i === step ? 0 : -1}
@@ -370,42 +420,32 @@ export default function RegisterPage() {
                   <div className={styles.fields}>
                     <Field id="name" label="Full name" Icon={User} value={values.name} onChange={setField("name")} onBlur={blur("name")} error={fieldError("name")} valid={fieldValid("name")} autoComplete="name" placeholder="Your full name" />
                     <Field id="email" label="Email address" Icon={Mail} type="email" inputMode="email" value={values.email} onChange={setField("email")} onBlur={blur("email")} error={fieldError("email")} valid={fieldValid("email")} autoComplete="email" placeholder="you@example.com" />
-                    <Field id="phone" label="Phone number" Icon={Phone} type="tel" inputMode="tel" value={values.phone} onChange={setField("phone")} onBlur={blur("phone")} error={fieldError("phone")} valid={fieldValid("phone")} autoComplete="tel" placeholder="Include country code if possible" />
+                    <Field
+                      id="phone"
+                      label="Phone number"
+                      Icon={Phone}
+                      type="tel"
+                      inputMode="tel"
+                      value={values.phone}
+                      onChange={setField("phone")}
+                      onBlur={blur("phone")}
+                      error={fieldError("phone")}
+                      valid={fieldValid("phone")}
+                      autoComplete="tel-national"
+                      placeholder="Phone number"
+                      prefix={
+                        <div className={styles.dialWrap} role="group" aria-label="Country dial code">
+                          <CountryDialCodeSelect value={dialCode} onChange={setDialCode} className={styles.dial} />
+                        </div>
+                      }
+                    />
                   </div>
                 )}
 
                 {i === 1 && (
                   <div className={styles.fields}>
                     <Field id="dob" label="Date of birth" Icon={Calendar} type="date" max={TODAY} value={values.dob} onChange={setField("dob")} onBlur={blur("dob")} error={fieldError("dob")} autoComplete="bday" />
-
-                    <div className={styles.field}>
-                      <label htmlFor="gender">Gender</label>
-                      <div className={styles.control}>
-                        <User className={styles.icon} size={18} aria-hidden="true" />
-                        <select
-                          id="gender"
-                          value={values.gender}
-                          onChange={(e) => setField("gender")(e.target.value)}
-                          onBlur={blur("gender")}
-                          required
-                          aria-invalid={fieldError("gender") ? true : undefined}
-                          aria-describedby={fieldError("gender") ? "gender-error" : undefined}
-                        >
-                          <option value="">Select gender</option>
-                          <option value="Female">Female</option>
-                          <option value="Male">Male</option>
-                          <option value="Non-binary">Non-binary</option>
-                          <option value="Prefer not to say">Prefer not to say</option>
-                        </select>
-                        <ChevronDown className={styles.chevron} size={18} aria-hidden="true" />
-                      </div>
-                      {fieldError("gender") && (
-                        <p id="gender-error" className={styles.fieldError} role="alert">
-                          <AlertCircle size={14} aria-hidden="true" />
-                          {fieldError("gender")}
-                        </p>
-                      )}
-                    </div>
+                    <GenderPicker value={values.gender} onChange={setField("gender")} onBlur={blur("gender")} error={fieldError("gender")} />
                   </div>
                 )}
 
@@ -435,10 +475,18 @@ export default function RegisterPage() {
                         setError("");
                       }}
                     />
-                    <p className={styles.summary}>
-                      Creating an account for <strong>{values.name.trim() || "you"}</strong>
-                      {values.email.trim() && <> ({values.email.trim()})</>}.
-                    </p>
+                    <dl className={styles.review}>
+                      {review.map(({ label, value }) => (
+                        <div key={label} className={styles.reviewRow}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                      <button type="button" className={styles.edit} onClick={() => goTo(0)}>
+                        <Pencil size={14} aria-hidden="true" />
+                        Edit details
+                      </button>
+                    </dl>
                   </div>
                 )}
               </div>
@@ -486,7 +534,7 @@ export default function RegisterPage() {
         </section>
       </main>
 
-      <MeadowScene />
+      <LakeScene />
     </div>
   );
 }
