@@ -22,7 +22,10 @@ export const PUBLIC_ROUTES = [
 ] as const;
 
 export const PAGE_SEO: Record<string, { title: string; description: string }> = {
-  "/": { title: "Online Meditation & Mindfulness Courses", description: "Explore online meditation, mindfulness, manifestation and breathwork courses, plus guided sessions with SamaChitta." },
+"/": {
+  title: "Meditation, Mindfulness & Manifestation | SamaChitta",
+  description: "Discover inner peace through meditation, mindfulness, manifestation, self-awareness and better sleep. Reduce stress, restore balance and enhance your well-being."
+},
   "/about": { title: "About SamaChitta | Online Wellness Education", description: "Learn about SamaChitta’s practical, beginner-friendly approach to meditation, mindfulness, manifestation and online wellness education." },
   "/courses": { title: "Online Meditation & Wellness Courses", description: "Compare online meditation, mindfulness, manifestation and breathwork courses, with clear course details and pricing." },
   "/meditations": { title: "Guided Meditation Practices Online", description: "Explore guided meditation practices designed to support a consistent, mindful routine at home or on the go." },
