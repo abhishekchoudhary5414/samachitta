@@ -23,13 +23,17 @@ const steps: readonly Step[] = [
     points: ["Name what you want more of", "Spot what gets in the way", "Set one clear intention"],
   },
   {
-    number: "02",
-    icon: BookOpenCheck,
-    title: "Choose Your Program",
-    description:
-      "Pick a self-paced online meditation course or book a 1-on-1 coaching session in your U.S. time zone.",
-    points: ["Self-paced online courses", "1-on-1 coaching sessions", "Beginner-friendly options"],
-  },
+  number: "02",
+  icon: BookOpenCheck,
+  title: "Choose Your Wellness Journey",
+  description:
+    "Explore self-paced wellness programs or connect with a life coach through personalized 1-on-1 sessions, wherever you are in the world.",
+  points: [
+    "Learn at your own pace",
+    "Personalized 1-on-1 coaching",
+    "Flexible scheduling across time zones",
+  ],
+},
   {
     number: "03",
     icon: Sprout,

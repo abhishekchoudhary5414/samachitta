@@ -103,7 +103,7 @@ const SERVICES: { label: string; Icon: LucideIcon }[] = [
 
 const STEPS: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: Send, title: "Send your note", text: "Tell us what you are looking for." },
-  { Icon: Clock, title: "We reply", text: "Within 1–2 business days (US Eastern Time)." },
+  { Icon: Clock, title: "We reply", text: "Within 24 hours." },
   { Icon: Sprout, title: "Begin your practice", text: "Choose a course or book a 1-on-1 session." },
 ];
 
@@ -520,7 +520,7 @@ export default function ContactSection() {
                 <span className={styles.infoIcon}>
                   <MapPin size={18} aria-hidden="true" />
                 </span>
-                <span>Online Across the United States</span>
+                <span>Online Across the World</span>
               </div>
             </div>
 
