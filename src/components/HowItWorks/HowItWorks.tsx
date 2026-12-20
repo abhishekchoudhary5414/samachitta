@@ -314,9 +314,6 @@ export default function HowItWorks() {
             Explore Courses
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Link href="/book-session" className="btnSecondary">
-            Book a 1-on-1 Session
-          </Link>
         </div>
       </div>
 
