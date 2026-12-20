@@ -24,7 +24,7 @@ export default function FloatingActions() {
   return (
     <div className={styles.container} aria-label="Quick contact actions">
       <a
-        href="https://wa.me/15551234567"
+        href={`https://wa.me/${siteContact.whatsapp.replace(/\D/g, "")}`}
         target="_blank"
         rel="noreferrer"
         onClick={() => track("WHATSAPP")}

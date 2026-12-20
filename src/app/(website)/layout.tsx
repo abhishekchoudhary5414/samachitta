@@ -7,13 +7,22 @@ import FloatingAssessmentButton from "@/components/assessment/FloatingAssessment
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import PageBreadcrumb from "@/components/PageBreadcrumb/PageBreadcrumb";
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export default async function WebsiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const [session, categories] = await Promise.all([
+    getSession(),
+    prisma.courseCategory.findMany({
+      where: { isPublished: true },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      take: 6,
+      select: { name: true, slug: true },
+    }).catch(() => []),
+  ]);
 
   return (
     <>
@@ -24,7 +33,7 @@ export default async function WebsiteLayout({
       />
       <PageBreadcrumb />
       <main>{children}</main>
-      <Footer />
+      <Footer categories={categories} />
       <LeadMagnetPopup />
       <FloatingActions />
       <FloatingAssessmentButton />

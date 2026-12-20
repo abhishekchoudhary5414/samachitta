@@ -1,18 +1,6 @@
 import Link from "next/link";
-import {
-  Camera,
-  Leaf,
-  ThumbsUp,
-  Video,
-  type LucideIcon,
-} from "lucide-react";
+import { Leaf } from "lucide-react";
 import styles from "./Footer.module.css";
-
-const SOCIALS: Array<{ label: string; href: string; Icon: LucideIcon }> = [
-  { label: "Instagram", href: "https://instagram.com", Icon: Camera },
-  { label: "YouTube", href: "https://youtube.com", Icon: Video },
-  { label: "Facebook", href: "https://facebook.com", Icon: ThumbsUp },
-];
 
 const EXPLORE = [
   { label: "Home", href: "/" },
@@ -24,14 +12,6 @@ const EXPLORE = [
   { label: "Contact", href: "/contact" },
 ];
 
-const CATEGORIES = [
-  { label: "Meditation & Mindfulness", href: "/courses/meditation-mindfulness" },
-  { label: "Manifestation & Abundance", href: "/courses/manifestation-abundance" },
-  { label: "Personal Growth & Self-Love", href: "/courses/personal-growth" },
-  { label: "Breathwork for Calm & Focus", href: "/courses/breathwork-calm-focus" },
-  { label: "Manifestation Mastery (Live)", href: "/courses/manifestation-mastery" },
-];
-
 const LEGAL = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms" },
@@ -41,7 +21,6 @@ const LEGAL = [
 
 const LINK_COLUMNS = [
   { title: "Explore", label: "Explore", links: EXPLORE },
-  { title: "Course Categories", label: "Course categories", links: CATEGORIES },
   { title: "Policies & Legal", label: "Policies and legal", links: LEGAL },
 ];
 
@@ -175,7 +154,24 @@ function BottomScene() {
   );
 }
 
-export default function Footer() {
+export default function Footer({
+  categories = [],
+}: {
+  categories?: Array<{ name: string; slug: string }>;
+}) {
+  const categoryLinks = categories.map((category) => ({
+    label: category.name,
+    href: `/courses?category=${encodeURIComponent(category.slug)}`,
+  }));
+
+  const linkColumns = [
+    { title: "Explore", label: "Explore", links: EXPLORE },
+    ...(categoryLinks.length
+      ? [{ title: "Course Categories", label: "Course categories", links: categoryLinks }]
+      : []),
+    { title: "Policies & Legal", label: "Policies and legal", links: LEGAL },
+  ];
+
   return (
     <footer className={styles.footer}>
       <BottomScene />
@@ -193,23 +189,9 @@ export default function Footer() {
             mindful presence, and intentional living through online courses,
             guided meditations, and 1-on-1 coaching.
           </p>
-          <div className={styles.socials}>
-            {SOCIALS.map(({ label, href, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                className={styles.socialLink}
-              >
-                <Icon size={18} aria-hidden="true" />
-              </a>
-            ))}
-          </div>
         </div>
 
-        {LINK_COLUMNS.map(({ title, label, links }) => (
+        {linkColumns.map(({ title, label, links }) => (
           <nav key={title} aria-label={label}>
             <h3 className={styles.colTitle}>{title}</h3>
             <ul className={styles.linkList}>

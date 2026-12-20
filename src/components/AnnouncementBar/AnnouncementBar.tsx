@@ -18,11 +18,11 @@ const SLIDES = [
   },
   {
     message: "New 6-Week Live Cohort: Manifestation Mastery (24 Live Classes)",
-    href: "/courses/manifestation-mastery",
+    href: "/courses?category=manifestation-abundance",
   },
   {
     message: "Free Mini-Course: Breathwork for Calm & Focus",
-    href: "/courses/breathwork-calm-focus",
+    href: "/courses?category=breathwork-calm-focus",
   },
   {
     message: "1-on-1 Meditation & Manifestation Coaching Available Across the US",
