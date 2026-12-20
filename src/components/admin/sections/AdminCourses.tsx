@@ -192,6 +192,7 @@ export default function AdminCourses({
 }) {
   const router = useRouter();
   const [deleteTarget, setDeleteTarget] = useState<AdminCourseRow | null>(null);
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -246,6 +247,7 @@ export default function AdminCourses({
     try {
       const res = await fetch(`/api/admin/courses/${deleteTarget.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
+      setDeletedIds((prev) => new Set(prev).add(deleteTarget.id));
       setDeleteTarget(null);
       router.refresh();
     } catch {

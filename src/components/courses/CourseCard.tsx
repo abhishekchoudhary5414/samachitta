@@ -29,7 +29,7 @@ export default function CourseCard({
         <div className={styles.coverOverlay} />
         <div className={styles.coverTop}>
           <span className={styles.categoryBadge}>
-            {category?.name || "Mindfulness"}
+            {category?.name || course.category}
           </span>
           {course.pricing.discount ? (
             <span className={styles.discountBadge}>
