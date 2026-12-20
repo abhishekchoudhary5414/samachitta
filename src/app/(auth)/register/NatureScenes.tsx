@@ -1,5 +1,7 @@
 import styles from "./Register.module.css";
 
+const f = (n: number) => +n.toFixed(1);
+
 const SUN = { x: 1190, y: 120 };
 
 const RAYS = Array.from({ length: 14 }, (_, i) => {
@@ -14,15 +16,6 @@ const RAYS = Array.from({ length: 14 }, (_, i) => {
   };
 });
 
-/** Sine-like wave strip, twice the viewBox width so it can scroll seamlessly. */
-function wavePath(y: number, amp: number, len: number) {
-  const segments = Math.ceil(2880 / (len / 2));
-  return `M0 ${y} q ${len / 4} ${-amp} ${len / 2} 0${` t ${len / 2} 0`.repeat(segments - 1)} V360 H0 Z`;
-}
-
-const WAVE_BACK = wavePath(284, 7, 240);
-const WAVE_FRONT = wavePath(318, 9, 320);
-
 /** Deterministic grass blades so server and client markup match. */
 function blades(start: number, count: number, step: number, tall: number) {
   return Array.from({ length: count }, (_, i) => {
@@ -35,11 +28,6 @@ function blades(start: number, count: number, step: number, tall: number) {
     };
   });
 }
-
-const GRASS_LEFT = blades(-6, 22, 9, 34);
-const GRASS_RIGHT = blades(1234, 22, 10, 34);
-
-/* ---------- small building blocks ---------- */
 
 function Cloud({ x, y, scale, variant }: { x: number; y: number; scale: number; variant: string }) {
   return (
@@ -76,8 +64,6 @@ function Bird({ x, y, scale, variant }: { x: number; y: number; scale: number; v
   );
 }
 
-const f = (n: number) => +n.toFixed(1);
-
 const CANOPY: [number, number, number][] = [
   [-50, -122, 32],
   [-22, -152, 38],
@@ -88,17 +74,6 @@ const CANOPY: [number, number, number][] = [
   [34, -100, 28],
   [0, -178, 28],
 ];
-
-/** Peacock train: alternating long/short feathers fanned over 168 degrees. */
-const FAN = Array.from({ length: 15 }, (_, i) => {
-  const L = i % 2 === 0 ? 136 : 118;
-  return {
-    angle: -84 + i * 12,
-    eyeY: f(-L * 0.84),
-    d: `M0 0 C-9 ${f(-L * 0.3)} -12 ${f(-L * 0.72)} 0 ${-L} C12 ${f(-L * 0.72)} 9 ${f(-L * 0.3)} 0 0 Z`,
-    shaft: `M0 0 V${-L}`,
-  };
-});
 
 function Tree({ x, y, scale, variant = "" }: { x: number; y: number; scale: number; variant?: string }) {
   return (
@@ -123,91 +98,6 @@ function Tree({ x, y, scale, variant = "" }: { x: number; y: number; scale: numb
   );
 }
 
-function Deer({ x, y, scale }: { x: number; y: number; scale: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      {/* far legs */}
-      <path className={styles.deerDark} d="M-18 -44 L-16 -20 L-18 -2 L-13 -2 L-9 -22 L-4 -44 Z" />
-      <path className={styles.deerDark} d="M24 -44 L26 -20 L24 -2 L29 -2 L32 -22 L36 -44 Z" />
-      {/* near legs */}
-      <path className={styles.deerBody} d="M-28 -44 L-26 -20 L-28 -2 L-23 -2 L-19 -22 L-14 -44 Z" />
-      <path className={styles.deerBody} d="M14 -44 L16 -20 L14 -2 L19 -2 L22 -22 L26 -44 Z" />
-      {/* body */}
-      <ellipse className={styles.deerBody} cx="0" cy="-50" rx="34" ry="16" />
-      <ellipse className={styles.deerBelly} cx="0" cy="-42" rx="28" ry="8" />
-      <ellipse className={styles.deerRump} cx="-30" cy="-52" rx="6" ry="8" />
-      {/* neck */}
-      <path className={styles.deerBody} d="M18 -60 C26 -76 34 -90 40 -100 L52 -94 C46 -82 40 -66 32 -50 Z" />
-      {/* head + antlers */}
-      <g className={styles.headNod}>
-        <path className={styles.antler} d="M48 -110 C44 -128 40 -140 44 -154 M44 -134 C52 -140 56 -146 58 -156 M44 -144 C36 -146 30 -150 28 -158" />
-        <path className={styles.antler} d="M54 -110 C56 -126 60 -138 68 -150 M58 -132 C66 -132 72 -136 76 -144" />
-        <ellipse className={styles.deerBody} cx="52" cy="-102" rx="13" ry="8" transform="rotate(25 52 -102)" />
-        <ellipse className={styles.deerBody} cx="63" cy="-97" rx="6" ry="5" />
-        <circle className={styles.deerNose} cx="67" cy="-96" r="2.4" />
-        <circle className={styles.eye} cx="55" cy="-105" r="1.8" />
-        <g className={styles.earFlick}>
-          <path className={styles.deerBody} d="M44 -108 L36 -124 L51 -113 Z" />
-          <path className={styles.earInner} d="M44 -110 L40 -119 L48 -113 Z" />
-        </g>
-      </g>
-    </g>
-  );
-}
-
-function Rabbit({ x, y, scale }: { x: number; y: number; scale: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <g className={styles.hop}>
-        <circle className={styles.rabbitTail} cx="-22" cy="-16" r="6" />
-        <ellipse className={styles.rabbitBody} cx="0" cy="-16" rx="20" ry="13" />
-        <circle className={styles.rabbitHaunch} cx="-8" cy="-14" r="12" />
-        <ellipse className={styles.rabbitHaunch} cx="-12" cy="-2" rx="11" ry="3.5" />
-        <ellipse className={styles.rabbitBody} cx="14" cy="-3" rx="6" ry="3" />
-        <circle className={styles.rabbitBody} cx="20" cy="-26" r="10" />
-        <g className={styles.earTwitch}>
-          <ellipse className={styles.rabbitBody} cx="18" cy="-46" rx="3.6" ry="12" transform="rotate(-8 18 -46)" />
-          <ellipse className={styles.rabbitBody} cx="25" cy="-45" rx="3.4" ry="11" transform="rotate(12 25 -45)" />
-          <ellipse className={styles.earInner} cx="18" cy="-46" rx="1.6" ry="8" transform="rotate(-8 18 -46)" />
-        </g>
-        <circle className={styles.eye} cx="23" cy="-28" r="1.8" />
-        <circle className={styles.rabbitNose} cx="29" cy="-25" r="1.8" />
-      </g>
-    </g>
-  );
-}
-
-function Heron({ x, y, scale }: { x: number; y: number; scale: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${-scale} ${scale})`}>
-      <path className={styles.heronLeg} d="M-2 -50 L-2 0 M6 -48 L8 0" />
-      <path className={styles.heronBody} d="M-26 -70 C-20 -92 14 -94 30 -78 C34 -66 20 -52 -4 -50 C-18 -52 -28 -60 -26 -70 Z" />
-      <path className={styles.heronBody} d="M-26 -70 L-46 -62 L-28 -62 Z" />
-      <path className={styles.heronWing} d="M-18 -76 C-4 -86 14 -84 24 -76 C10 -66 -6 -62 -18 -76 Z" />
-      <g className={styles.neckSway}>
-        <path className={styles.heronNeck} d="M24 -80 C40 -96 24 -112 34 -128" />
-        <ellipse className={styles.heronHead} cx="38" cy="-132" rx="8" ry="5" />
-        <path className={styles.heronStripe} d="M34 -136 C26 -140 20 -138 14 -134" />
-        <path className={styles.heronBeak} d="M45 -133 L74 -126 L45 -128 Z" />
-        <circle className={styles.eye} cx="40" cy="-133" r="1.4" />
-      </g>
-    </g>
-  );
-}
-
-function Fish({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g className={styles.fishJump}>
-        <path className={styles.fishBody} d="M0 0 C8 -8 20 -8 28 0 C20 8 8 8 0 0 Z" />
-        <path className={styles.fishTail} d="M28 0 L38 -7 L36 0 L38 7 Z" />
-        <circle className={styles.eye} cx="6" cy="-1" r="1.3" />
-      </g>
-      <ellipse className={styles.splash} cx="56" cy="2" rx="22" ry="4" />
-    </g>
-  );
-}
-
 function Butterfly({ x, y, variant = "" }: { x: number; y: number; variant?: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -222,40 +112,6 @@ function Butterfly({ x, y, variant = "" }: { x: number; y: number; variant?: str
         </g>
         <path className={styles.butterflyBody} d="M0 -5 V6" />
       </g>
-    </g>
-  );
-}
-
-function Peacock({ x, y, scale }: { x: number; y: number; scale: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <g transform="translate(-4 -54)">
-        <g className={styles.fan}>
-          {FAN.map((p, i) => (
-            <g key={i} transform={`rotate(${p.angle})`}>
-              <path className={styles.peaFeather} d={p.d} />
-              <path className={styles.peaShaft} d={p.shaft} />
-              <ellipse className={styles.peaEyeGold} cx="0" cy={p.eyeY} rx="9.5" ry="13" />
-              <ellipse className={styles.peaEyeTeal} cx="0" cy={p.eyeY} rx="6" ry="8.6" />
-              <ellipse className={styles.peaEyeBlue} cx="0" cy={p.eyeY - 1} rx="2.8" ry="4.4" />
-            </g>
-          ))}
-        </g>
-      </g>
-
-      <path className={styles.peaLeg} d="M-4 -34 L-6 0 M-6 0 L-12 2 M-6 0 L0 2 M6 -34 L10 0 M10 0 L4 2 M10 0 L16 2" />
-      <ellipse className={styles.peaBody} cx="0" cy="-50" rx="30" ry="18" />
-      <path className={styles.peaWing} d="M-20 -56 C-4 -68 18 -64 26 -52 C10 -44 -10 -44 -20 -56 Z" />
-      <ellipse className={styles.peaNeck} cx="24" cy="-58" rx="12" ry="14" />
-      <path className={styles.peaNeck} d="M20 -62 C30 -78 34 -92 36 -104 L44 -102 C44 -88 42 -72 34 -56 Z" />
-      <circle className={styles.peaNeck} cx="41" cy="-106" r="6" />
-      <ellipse className={styles.peaFace} cx="43" cy="-106" rx="3" ry="2" />
-      <path className={styles.peaBeak} d="M46 -106 L55 -104 L46 -102 Z" />
-      <circle className={styles.peaEye} cx="43" cy="-107" r="1.1" />
-      <path className={styles.peaCrest} d="M38 -111 L33 -124 M40 -112 L39 -127 M42 -111 L45 -124" />
-      <circle className={styles.peaCrestTip} cx="33" cy="-125" r="2.2" />
-      <circle className={styles.peaCrestTip} cx="39" cy="-128" r="2.2" />
-      <circle className={styles.peaCrestTip} cx="45" cy="-125" r="2.2" />
     </g>
   );
 }
@@ -312,103 +168,116 @@ export function SkyScene() {
   );
 }
 
-/** Mountains, lake and shore with broadleaf trees, a stag, rabbit, heron, leaping fish, butterflies and a peacock. */
-export function LandscapeScene() {
+const FLOWERS = Array.from({ length: 36 }, (_, i) => ({
+  x: 20 + i * 40 + ((i * 17) % 14),
+  y: 348 - ((i * 29) % 16),
+  h: 22 + ((i * 13) % 22),
+  tone: i % 3,
+})).filter((p) => p.x < 870 || p.x > 1010);
+
+const BLADES = blades(0, 80, 18, 26);
+
+function Swan({ x, y, scale }: { x: number; y: number; scale: number }) {
+  const neck = "M16 -4 C28 -6 30 -22 20 -28 C14 -32 22 -40 30 -36";
+  return (
+    <g transform={`translate(${x} ${y}) scale(${-scale} ${scale})`}>
+      <ellipse className={styles.swanShadow} cx="0" cy="8" rx="28" ry="4" />
+      <g className={styles.glide}>
+        <path className={styles.swanBody} d="M-26 0 C-22 -12 8 -14 22 -4 C26 0 16 8 -6 8 C-18 8 -28 6 -26 0 Z" />
+        <path className={styles.swanBody} d="M-26 0 L-34 -12 L-20 -6 Z" />
+        <path className={styles.swanWing} d="M-14 -4 C-4 -12 10 -10 16 -3 C6 0 -6 2 -14 -4 Z" />
+        <g className={styles.neckBob}>
+          <path className={styles.swanNeckEdge} d={neck} />
+          <path className={styles.swanNeck} d={neck} />
+          <ellipse className={styles.swanBody} cx="31" cy="-36" rx="5" ry="3.6" />
+          <path className={styles.swanBeak} d="M35 -36 L43 -34 L35 -33 Z" />
+          <circle className={styles.eye} cx="31" cy="-37" r="0.9" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** Rolling meadow with a pond and swan, broadleaf trees, wildflowers and butterflies. */
+export function MeadowScene() {
   return (
     <svg
-      className={styles.landscape}
+      className={styles.meadow}
       viewBox="0 0 1440 360"
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
       focusable="false"
     >
       <defs>
-        <linearGradient id="nb-lake" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="nb-pond" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className={styles.stopWater} />
           <stop offset="1" className={styles.stopDeep} />
         </linearGradient>
       </defs>
 
-      {/* distant mountains */}
+      {/* far hills + distant trees */}
       <path
-        className={styles.mountainFar}
-        d="M0 230 L110 150 L200 205 L340 80 L470 200 L590 140 L720 220 L870 110 L1010 205 L1130 150 L1270 215 L1360 160 L1440 215 V360 H0 Z"
+        className={styles.hillFar}
+        d="M0 210 C180 170 360 190 560 215 C760 240 900 190 1100 180 C1260 172 1360 195 1440 190 V360 H0 Z"
       />
-      <path
-        className={styles.snow}
-        d="M340 80 L312 122 L330 114 L342 130 L356 112 L372 122 Z M870 110 L846 146 L862 140 L874 152 L888 138 L902 146 Z"
-      />
-      <path
-        className={styles.mountainNear}
-        d="M0 250 L90 190 L190 240 L310 160 L430 245 L560 200 L690 255 L1000 245 L1130 185 L1260 250 L1360 205 L1440 245 V360 H0 Z"
-      />
+      <Tree x={600} y={224} scale={0.42} />
+      <Tree x={1010} y={202} scale={0.38} variant={styles.swayB} />
+      <Tree x={1150} y={198} scale={0.48} />
 
-      <g className={styles.mist}>
-        <ellipse className={styles.mistBody} cx="260" cy="238" rx="260" ry="16" />
-        <ellipse className={styles.mistBody} cx="1120" cy="232" rx="300" ry="14" />
-      </g>
-
+      {/* middle hills */}
       <path
-        className={styles.hill}
-        d="M0 252 C160 214 330 222 500 246 C680 270 820 226 1010 218 C1200 210 1330 240 1440 226 V360 H0 Z"
+        className={styles.hillMid}
+        d="M0 250 C200 215 380 235 600 255 C820 275 1000 225 1200 220 C1320 217 1400 232 1440 230 V360 H0 Z"
       />
 
-      {/* lake */}
-      <rect className={styles.lake} x="0" y="262" width="1440" height="98" fill="url(#nb-lake)" />
-      <g className={styles.shimmer}>
-        <path className={styles.shimmerLine} d="M520 278 H600 M640 286 H700 M780 280 H860 M960 290 H1040 M1060 282 H1110" />
+      {/* pond */}
+      <path
+        className={styles.pond}
+        d="M800 296 C840 270 1010 268 1070 292 C1104 306 1050 326 940 330 C850 330 770 314 800 296 Z"
+      />
+      <g transform="translate(935 300)">
+        <ellipse className={styles.ripple} cx="0" cy="0" rx="40" ry="6" />
+        <ellipse className={`${styles.ripple} ${styles.rippleB}`} cx="0" cy="0" rx="40" ry="6" />
       </g>
-      <g className={styles.waveBack}>
-        <path className={styles.waveFill} d={WAVE_BACK} />
-      </g>
+      <ellipse className={styles.pad} cx="850" cy="305" rx="16" ry="4" />
+      <ellipse className={styles.pad} cx="1020" cy="296" rx="12" ry="3.4" />
+      <ellipse className={styles.pad} cx="1000" cy="316" rx="14" ry="3.8" />
+      <Swan x={935} y={302} scale={0.9} />
 
-      {/* water life */}
-      <g transform="translate(870 304)">
-        <ellipse className={styles.ripple} cx="0" cy="0" rx="26" ry="4" />
-        <ellipse className={`${styles.ripple} ${styles.rippleB}`} cx="0" cy="0" rx="26" ry="4" />
-      </g>
-      <Heron x={870} y={304} scale={0.85} />
-      <Fish x={560} y={306} />
+      {/* trees on the hills */}
+      <Tree x={130} y={272} scale={1.2} />
+      <Tree x={330} y={266} scale={0.7} variant={styles.swayB} />
+      <Tree x={1330} y={252} scale={1.05} variant={styles.swayB} />
+      <Tree x={1215} y={244} scale={0.62} />
 
-      <g className={styles.waveFront}>
-        <path className={styles.waveFillFront} d={WAVE_FRONT} />
-      </g>
+      {/* foreground hill + stream */}
+      <path
+        className={styles.hillFront}
+        d="M0 300 C240 275 460 305 720 310 C980 315 1200 280 1440 296 V360 H0 Z"
+      />
+      <path className={styles.stream} d="M930 316 C918 334 950 344 922 360 H986 C1004 344 978 332 990 316 Z" />
 
-      {/* shores */}
-      <path className={styles.bank} d="M0 252 C110 252 210 268 280 292 C320 306 322 328 270 360 H0 Z" />
-      <path className={styles.bankEdge} d="M0 252 C110 252 210 268 280 292 C320 306 322 328 270 360" />
-      <path className={styles.bank} d="M1440 252 C1330 252 1236 268 1170 292 C1130 306 1128 328 1180 360 H1440 Z" />
-      <path className={styles.bankEdge} d="M1440 252 C1330 252 1236 268 1170 292 C1130 306 1128 328 1180 360" />
-
-      {/* broadleaf trees */}
-      <Tree x={40} y={300} scale={1.25} />
-      <Tree x={128} y={294} scale={0.85} variant={styles.swayB} />
-      <Tree x={1410} y={300} scale={1.2} variant={styles.swayB} />
-      <Tree x={1345} y={294} scale={0.8} />
-
-      {/* land animals */}
-      <Deer x={255} y={306} scale={0.75} />
-      <Rabbit x={205} y={328} scale={0.8} />
-      <Peacock x={1215} y={308} scale={0.7} />
-
-      {/* butterflies */}
-      <Butterfly x={470} y={226} />
-      <Butterfly x={1000} y={236} variant={styles.flutterB} />
-      <Butterfly x={330} y={250} variant={styles.flutterC} />
-
-      {/* foreground grass */}
       <g className={styles.grass}>
-        {GRASS_LEFT.map((b, i) => (
-          <g key={`l${i}`} className={styles.blade}>
-            <path className={[styles.grassA, styles.grassB, styles.grassC][b.tone]} d={b.d} />
-          </g>
-        ))}
-        {GRASS_RIGHT.map((b, i) => (
-          <g key={`r${i}`} className={styles.blade}>
+        {BLADES.map((b, i) => (
+          <g key={i} className={styles.blade}>
             <path className={[styles.grassA, styles.grassB, styles.grassC][b.tone]} d={b.d} />
           </g>
         ))}
       </g>
+
+      <g className={styles.flowers}>
+        {FLOWERS.map(({ x, y, h, tone }) => (
+          <g key={x} className={styles.flower}>
+            <path className={styles.stem} d={`M${x} ${y} Q${x + 4} ${f(y - h / 2)} ${x} ${y - h}`} />
+            <circle className={[styles.petalA, styles.petalB, styles.petalC][tone]} cx={x} cy={y - h} r="5.4" />
+            <circle className={styles.bloomHeart} cx={x} cy={y - h} r="2.1" />
+          </g>
+        ))}
+      </g>
+
+      <Butterfly x={420} y={228} />
+      <Butterfly x={760} y={246} variant={styles.flutterB} />
+      <Butterfly x={1180} y={270} variant={styles.flutterC} />
     </svg>
   );
 }

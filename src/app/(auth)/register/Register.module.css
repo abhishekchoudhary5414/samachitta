@@ -24,13 +24,48 @@
     background: linear-gradient(180deg, var(--cloud) 0%, var(--background) 45%, var(--light-bg) 100%);
 }
 
+/* ---------- Top bar + back to website ---------- */
+
+.topbar {
+    position: absolute;
+    inset: 1.25rem 1.25rem auto;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.siteLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--secondary);
+    text-decoration: none;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
+}
+
+.siteLink:hover {
+    background: var(--background);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.siteLink:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
 /* ---------- Brand ---------- */
 
 .brand {
-    position: absolute;
-    top: 1.25rem;
-    left: 1.25rem;
-    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -59,9 +94,16 @@
 .main {
     position: relative;
     z-index: 1;
-    width: 100%;
     display: grid;
+    gap: 2.5rem;
+    align-items: center;
     justify-items: center;
+    width: 100%;
+    max-width: 70rem;
+}
+
+.welcome {
+    display: none;
 }
 
 .card {
@@ -130,7 +172,7 @@
 .tabs {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0.3rem;
     background: var(--light-bg);
     border: 1px solid var(--border);
@@ -142,7 +184,7 @@
     top: 0.3rem;
     bottom: 0.3rem;
     left: 0.3rem;
-    width: calc((100% - 0.6rem) / 3);
+    width: calc((100% - 0.6rem) / 4);
     border-radius: 9999px;
     background: var(--brand-gradient);
     box-shadow: 0 8px 18px -8px var(--primary-glow);
@@ -155,6 +197,10 @@
 
 .tabs[data-step="2"] .indicator {
     translate: 200% 0;
+}
+
+.tabs[data-step="3"] .indicator {
+    translate: 300% 0;
 }
 
 .tab {
@@ -617,6 +663,83 @@
     outline-offset: 3px;
 }
 
+/* ---------- Welcome panel (desktop) ---------- */
+
+.welcomeTitle {
+    margin: 0;
+    font-family: var(--font-display, Georgia, "Times New Roman", serif);
+    font-size: clamp(2rem, 1.2rem + 2.2vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--foreground);
+}
+
+.welcomeText {
+    max-width: 34ch;
+    margin: 0.9rem 0 1.75rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-light);
+}
+
+.perks {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.perk {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.975rem;
+    font-weight: 500;
+    color: var(--text-light);
+}
+
+.perkIcon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--primary);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+}
+
+.explore {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.explore a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--secondary);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    border-radius: 0.25rem;
+    transition: text-decoration-color 0.2s ease;
+}
+
+.explore a:hover {
+    text-decoration-color: currentColor;
+}
+
+.explore a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
 /* ---------- Keyframes ---------- */
 
 @keyframes cardIn {
@@ -662,7 +785,7 @@
 /* ---------- Responsive ---------- */
 
 /* Very narrow phones: only the active tab keeps its label */
-@media (max-width: 399px) {
+@media (max-width: 479px) {
     .tabLabel {
         display: none;
     }
@@ -683,9 +806,8 @@
         padding: 6rem 1.5rem calc(var(--scene-height) * 0.55 + 2rem);
     }
 
-    .brand {
-        top: 1.75rem;
-        left: 2rem;
+    .topbar {
+        inset: 1.75rem 2rem auto;
     }
 
     .card {
@@ -698,9 +820,22 @@
 }
 
 @media (min-width: 1024px) {
-    .brand {
-        top: 2.25rem;
-        left: 3rem;
+    .main {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+        justify-items: stretch;
+    }
+
+    .welcome {
+        display: block;
+        padding-right: 1rem;
+    }
+
+    .card {
+        justify-self: end;
+    }
+
+    .topbar {
+        inset: 2.25rem 3rem auto;
     }
 }
 
@@ -731,7 +866,9 @@
     .icon,
     .toggle,
     .tab,
-    .signin a {
+    .signin a,
+    .siteLink,
+    .explore a {
         transition: none;
     }
 
@@ -740,12 +877,12 @@
     }
 }
 
-/* ===== Nature scenes (sky + landscape) ===== */
+/* ===== Nature scenes ===== */
 
 /* Scene containers ---------------------------------------------------- */
 
 .sky,
-.landscape {
+.meadow {
     position: absolute;
     left: 0;
     width: 100%;
@@ -759,7 +896,7 @@
     height: clamp(14rem, 30vw, 26rem);
 }
 
-.landscape {
+.meadow {
     bottom: 0;
     height: var(--scene-height, clamp(11rem, 26vw, 22rem));
 }
@@ -771,20 +908,12 @@
 .leaf,
 .canopy,
 .blade,
-.mist,
-.waveBack,
-.waveFront,
-.shimmer,
+.flower,
 .ripple,
-.headNod,
-.earFlick,
-.earTwitch,
-.neckSway,
-.fishJump,
-.splash,
+.glide,
+.neckBob,
 .wingL,
-.wingR,
-.fan {
+.wingR {
     transform-box: fill-box;
 }
 
@@ -802,12 +931,12 @@
 
 .stopWater {
     stop-color: var(--water);
-    stop-opacity: 0.5;
+    stop-opacity: 0.55;
 }
 
 .stopDeep {
     stop-color: var(--water-deep);
-    stop-opacity: 0.75;
+    stop-opacity: 0.8;
 }
 
 /* Sky ----------------------------------------------------------------- */
@@ -927,94 +1056,127 @@
     animation-duration: 26s;
 }
 
-/* Landscape ----------------------------------------------------------- */
+/* Meadow -------------------------------------------------------------- */
 
-.mountainFar {
+.hillFar {
+    fill: var(--primary);
+    fill-opacity: 0.22;
+}
+
+.hillMid {
+    fill: var(--primary);
+    fill-opacity: 0.42;
+}
+
+.hillFront {
     fill: var(--secondary);
-    fill-opacity: 0.16;
+    fill-opacity: 0.9;
 }
 
-.mountainNear {
+.pond {
+    fill: url(#nb-pond);
+}
+
+.pad {
     fill: var(--primary);
-    fill-opacity: 0.26;
 }
 
-.snow {
+.stream {
+    fill: var(--water);
+    fill-opacity: 0.8;
+}
+
+.eye {
+    fill: var(--foreground);
+}
+
+/* Swan */
+
+.swanBody {
     fill: var(--background);
-    fill-opacity: 0.85;
+    stroke: var(--cloud-shade);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
 }
 
-.hill {
-    fill: var(--primary);
-    fill-opacity: 0.4;
-}
-
-.mistBody {
+.swanWing {
     fill: var(--cloud);
-    fill-opacity: 0.6;
+    stroke: var(--cloud-shade);
+    stroke-width: 1;
 }
 
-.mist {
-    animation: drift 30s ease-in-out infinite alternate;
-}
-
-.lake {
-    stroke: none;
-}
-
-.shimmerLine {
+.swanNeckEdge {
     fill: none;
-    stroke: var(--foam);
-    stroke-width: 2;
+    stroke: var(--cloud-shade);
+    stroke-width: 8;
     stroke-linecap: round;
-    stroke-opacity: 0.8;
 }
 
-.shimmer {
-    animation: shimmer 5s ease-in-out infinite;
+.swanNeck {
+    fill: none;
+    stroke: var(--background);
+    stroke-width: 6;
+    stroke-linecap: round;
 }
 
-.waveFill {
-    fill: var(--foam);
-    fill-opacity: 0.28;
+.swanBeak {
+    fill: var(--accent);
 }
 
-.waveFillFront {
+.swanShadow {
     fill: var(--water-deep);
-    fill-opacity: 0.35;
+    fill-opacity: 0.3;
 }
 
-.waveBack {
-    animation: wave 22s linear infinite;
+.glide {
+    animation: glide 14s ease-in-out infinite alternate;
 }
 
-.waveFront {
-    animation: wave 14s linear infinite reverse;
+.neckBob {
+    transform-origin: 0% 100%;
+    animation: neckBob 5s ease-in-out infinite;
 }
 
-.ripple {
+/* Wildflowers */
+
+.stem {
     fill: none;
-    stroke: var(--foam);
+    stroke: var(--primary);
     stroke-width: 2;
-    transform-origin: center;
-    animation: ripple 6s ease-out infinite;
-    opacity: 0;
-}
-
-.rippleB {
-    animation-delay: -3s;
-}
-
-.bank {
-    fill: var(--primary);
-}
-
-.bankEdge {
-    fill: none;
-    stroke: var(--accent);
-    stroke-opacity: 0.5;
-    stroke-width: 3;
     stroke-linecap: round;
+}
+
+.petalA {
+    fill: var(--background);
+}
+
+.petalB {
+    fill: var(--accent);
+}
+
+.petalC {
+    fill: var(--sun);
+}
+
+.bloomHeart {
+    fill: var(--trunk);
+}
+
+.flower {
+    transform-origin: 50% 100%;
+    animation: sway 4.5s ease-in-out infinite alternate;
+}
+
+.flowers>g:nth-child(3n) {
+    animation-delay: -1.6s;
+}
+
+.flowers>g:nth-child(3n + 1) {
+    animation-delay: -2.8s;
+}
+
+.flowers>g:nth-child(4n) {
+    animation-duration: 5.5s;
 }
 
 /* Broadleaf trees */
@@ -1058,153 +1220,17 @@
     animation-duration: 9s;
 }
 
-/* Deer */
-
-.deerBody {
-    fill: var(--trunk);
-}
-
-.deerDark {
-    fill: var(--trunk);
-    filter: brightness(0.75);
-}
-
-.deerBelly {
-    fill: var(--accent);
-    fill-opacity: 0.45;
-}
-
-.deerRump {
-    fill: var(--background);
-    fill-opacity: 0.85;
-}
-
-.deerNose {
-    fill: var(--foreground);
-}
-
-.earInner {
-    fill: var(--skin);
-}
-
-.antler {
-    fill: none;
-    stroke: var(--rock-dark);
-    stroke-width: 3.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.headNod {
-    transform-origin: 30% 100%;
-    animation: headNod 6s ease-in-out infinite;
-}
-
-.earFlick {
-    transform-origin: 50% 100%;
-    animation: earFlick 5s ease-in-out infinite;
-}
-
-/* Rabbit */
-
-.rabbitBody {
-    fill: var(--rock);
-}
-
-.rabbitHaunch {
-    fill: var(--rock-dark);
-}
-
-.rabbitTail {
-    fill: var(--background);
-    stroke: var(--cloud-shade);
-    stroke-width: 1;
-}
-
-.rabbitNose {
-    fill: var(--skin);
-}
-
-.hop {
-    animation: hop 5.5s ease-in-out infinite;
-}
-
-.earTwitch {
-    transform-origin: 50% 100%;
-    animation: earTwitch 4s ease-in-out infinite;
-}
-
-/* Heron */
-
-.heronBody {
-    fill: var(--cloud-shade);
-}
-
-.heronWing {
-    fill: var(--rock);
-    fill-opacity: 0.55;
-}
-
-.heronNeck {
-    fill: none;
-    stroke: var(--cloud);
-    stroke-width: 7;
-    stroke-linecap: round;
-}
-
-.heronHead {
-    fill: var(--cloud);
-}
-
-.heronStripe {
-    fill: none;
-    stroke: var(--foreground);
-    stroke-width: 2.6;
-    stroke-linecap: round;
-}
-
-.heronBeak {
-    fill: var(--accent);
-}
-
-.heronLeg {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-}
-
-.eye {
-    fill: var(--foreground);
-}
-
-.neckSway {
-    transform-origin: 15% 100%;
-    animation: neckSway 7s ease-in-out infinite;
-}
-
-/* Fish */
-
-.fishBody {
-    fill: var(--accent);
-}
-
-.fishTail {
-    fill: var(--sun);
-}
-
-.fishJump {
-    opacity: 0;
-    animation: fishJump 9s ease-in-out infinite;
-}
-
-.splash {
+.ripple {
     fill: none;
     stroke: var(--foam);
     stroke-width: 2;
     transform-origin: center;
+    animation: ripple 6s ease-out infinite;
     opacity: 0;
-    animation: splash 9s ease-out infinite;
+}
+
+.rippleB {
+    animation-delay: -3s;
 }
 
 /* Butterflies */
@@ -1247,79 +1273,6 @@
     stroke: var(--foreground);
     stroke-width: 1.6;
     stroke-linecap: round;
-}
-
-/* Peacock: the only element that uses fixed colors (true-to-life plumage) */
-
-.fan {
-    transform-origin: 50% 100%;
-    animation: fan 6s ease-in-out infinite;
-}
-
-.peaFeather {
-    fill: #2e8b57;
-}
-
-.peaShaft {
-    fill: none;
-    stroke: #c9a227;
-    stroke-width: 1.2;
-}
-
-.peaEyeGold {
-    fill: #c9a227;
-}
-
-.peaEyeTeal {
-    fill: #0f8b8d;
-}
-
-.peaEyeBlue {
-    fill: #0b3d91;
-}
-
-.peaBody {
-    fill: #1b6ca8;
-}
-
-.peaWing {
-    fill: #4b8f3a;
-    stroke: #c9a227;
-    stroke-width: 1.4;
-}
-
-.peaNeck {
-    fill: #0b5ea8;
-}
-
-.peaFace {
-    fill: #f2f2f2;
-}
-
-.peaBeak {
-    fill: #d9b36c;
-}
-
-.peaLeg {
-    fill: none;
-    stroke: #8a6a4a;
-    stroke-width: 3;
-    stroke-linecap: round;
-}
-
-.peaCrest {
-    fill: none;
-    stroke: #0f8b8d;
-    stroke-width: 1.3;
-    stroke-linecap: round;
-}
-
-.peaCrestTip {
-    fill: #1b6ca8;
-}
-
-.peaEye {
-    fill: #111111;
 }
 
 /* Grass */
@@ -1444,24 +1397,6 @@
     }
 }
 
-@keyframes wave {
-    to {
-        transform: translateX(-1440px);
-    }
-}
-
-@keyframes shimmer {
-
-    0%,
-    100% {
-        opacity: 0.25;
-    }
-
-    50% {
-        opacity: 0.9;
-    }
-}
-
 @keyframes ripple {
     0% {
         transform: scale(0.55);
@@ -1474,78 +1409,17 @@
     }
 }
 
-@keyframes headNod {
-
-    0%,
-    100% {
-        transform: rotate(0deg);
+@keyframes glide {
+    from {
+        transform: translateX(-26px);
     }
 
-    40% {
-        transform: rotate(5deg);
-    }
-
-    70% {
-        transform: rotate(-4deg);
+    to {
+        transform: translateX(26px);
     }
 }
 
-@keyframes earFlick {
-
-    0%,
-    86%,
-    100% {
-        transform: rotate(0deg);
-    }
-
-    91% {
-        transform: rotate(-14deg);
-    }
-
-    96% {
-        transform: rotate(4deg);
-    }
-}
-
-@keyframes earTwitch {
-
-    0%,
-    80%,
-    100% {
-        transform: rotate(0deg);
-    }
-
-    86% {
-        transform: rotate(-10deg);
-    }
-
-    92% {
-        transform: rotate(6deg);
-    }
-}
-
-@keyframes hop {
-
-    0%,
-    70%,
-    100% {
-        transform: translateY(0);
-    }
-
-    76% {
-        transform: translateY(-14px);
-    }
-
-    84% {
-        transform: translateY(0);
-    }
-
-    90% {
-        transform: translateY(-8px);
-    }
-}
-
-@keyframes neckSway {
+@keyframes neckBob {
 
     0%,
     100% {
@@ -1553,56 +1427,7 @@
     }
 
     50% {
-        transform: rotate(3deg);
-    }
-}
-
-@keyframes fishJump {
-
-    0%,
-    68% {
-        opacity: 0;
-        transform: translate(0, 10px) rotate(-70deg);
-    }
-
-    70% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(-60deg);
-    }
-
-    80% {
-        opacity: 1;
-        transform: translate(26px, -40px) rotate(-5deg);
-    }
-
-    90% {
-        opacity: 1;
-        transform: translate(52px, -4px) rotate(55deg);
-    }
-
-    92%,
-    100% {
-        opacity: 0;
-        transform: translate(56px, 8px) rotate(70deg);
-    }
-}
-
-@keyframes splash {
-
-    0%,
-    88% {
-        opacity: 0;
-        transform: scale(0.4);
-    }
-
-    90% {
-        opacity: 0.85;
-        transform: scale(0.5);
-    }
-
-    100% {
-        opacity: 0;
-        transform: scale(1.6);
+        transform: rotate(4deg);
     }
 }
 
@@ -1636,18 +1461,6 @@
     }
 }
 
-@keyframes fan {
-
-    0%,
-    100% {
-        transform: scale(0.97) rotate(-1.2deg);
-    }
-
-    50% {
-        transform: scale(1.03) rotate(1.2deg);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
 
     .sunHalo,
@@ -1657,29 +1470,18 @@
     .leaf,
     .canopy,
     .blade,
-    .mist,
-    .waveBack,
-    .waveFront,
-    .shimmer,
+    .flower,
     .ripple,
-    .headNod,
-    .earFlick,
-    .earTwitch,
-    .hop,
-    .neckSway,
-    .fishJump,
-    .splash,
+    .glide,
+    .neckBob,
     .butterfly,
     .wingL,
-    .wingR,
-    .fan {
+    .wingR {
         animation: none;
     }
 
     .leaf,
-    .ripple,
-    .fishJump,
-    .splash {
+    .ripple {
         opacity: 0;
     }
 }

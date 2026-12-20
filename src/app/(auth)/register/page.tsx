@@ -11,10 +11,13 @@ import {
   Check,
   ChevronDown,
   Circle,
+  Clock,
   Eye,
   EyeOff,
   Globe,
+  Home,
   Loader2,
+  ListChecks,
   Lock,
   Mail,
   Phone,
@@ -23,7 +26,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
-import { LandscapeScene, SkyScene } from "./NatureScenes";
+import { MeadowScene, SkyScene } from "./NatureScenes";
 import styles from "./Register.module.css";
 
 type FieldName = "name" | "email" | "phone" | "dob" | "gender" | "password" | "confirm";
@@ -31,11 +34,18 @@ type Values = Record<FieldName, string>;
 
 const STEPS: { id: string; label: string; Icon: LucideIcon; title: string; text: string }[] = [
   { id: "account", label: "Account", Icon: User, title: "Let's get to know you", text: "Tell us who's joining the journey." },
+  { id: "profile", label: "Profile", Icon: Calendar, title: "A little about you", text: "This helps us personalise your practice." },
   { id: "security", label: "Security", Icon: Lock, title: "Secure your account", text: "Choose a strong password you'll remember." },
   { id: "schedule", label: "Location", Icon: Globe, title: "Set your country and time zone", text: "We use your local time zone for sessions and reminders." },
 ];
 
-const STEP_FIELDS: FieldName[][] = [["name", "email", "phone", "dob", "gender"], ["password", "confirm"], []];
+const STEP_FIELDS: FieldName[][] = [["name", "email", "phone"], ["dob", "gender"], ["password", "confirm"], []];
+
+const PERKS: { Icon: LucideIcon; text: string }[] = [
+  { Icon: Sprout, text: "Guided meditation and manifestation practice" },
+  { Icon: Clock, text: "Sessions and reminders in your own time zone" },
+  { Icon: ListChecks, text: "Four short steps, about two minutes" },
+];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -284,12 +294,33 @@ export default function RegisterPage() {
     <div className={styles.page}>
       <SkyScene />
 
-      <Link href="/" className={styles.brand}>
-        <img src="/logo/logo.svg" alt="" className={styles.logo} />
-        SamaChitta
-      </Link>
+      <header className={styles.topbar}>
+        <Link href="/" className={styles.brand}>
+          <img src="/logo/logo.svg" alt="" className={styles.logo} />
+          SamaChitta
+        </Link>
+        <Link href="/" className={styles.siteLink}>
+          <Home size={16} aria-hidden="true" />
+          Back to website
+        </Link>
+      </header>
 
       <main className={styles.main}>
+        <aside className={styles.welcome}>
+          <h2 className={styles.welcomeTitle}>Begin your journey inward</h2>
+          <p className={styles.welcomeText}>Create your account to start your meditation and manifestation practice.</p>
+          <ul className={styles.perks}>
+            {PERKS.map(({ Icon, text }) => (
+              <li key={text} className={styles.perk}>
+                <span className={styles.perkIcon}>
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </aside>
+
         <section className={styles.card} aria-labelledby="register-title">
           <span className={styles.ornament} aria-hidden="true">
             <Sprout size={24} />
@@ -297,7 +328,7 @@ export default function RegisterPage() {
           <h1 id="register-title" className={styles.title}>
             Create your account
           </h1>
-          <p className={styles.subtitle}>Start your meditation and manifestation journey in three quick steps.</p>
+          <p className={styles.subtitle}>Start your meditation and manifestation journey in four quick steps.</p>
 
           <form onSubmit={handleSubmit} className={styles.form} noValidate>
             <div className={styles.tabs} role="tablist" aria-label="Registration steps" data-step={step} onKeyDown={handleTabKeys}>
@@ -340,6 +371,11 @@ export default function RegisterPage() {
                     <Field id="name" label="Full name" Icon={User} value={values.name} onChange={setField("name")} onBlur={blur("name")} error={fieldError("name")} valid={fieldValid("name")} autoComplete="name" placeholder="Your full name" />
                     <Field id="email" label="Email address" Icon={Mail} type="email" inputMode="email" value={values.email} onChange={setField("email")} onBlur={blur("email")} error={fieldError("email")} valid={fieldValid("email")} autoComplete="email" placeholder="you@example.com" />
                     <Field id="phone" label="Phone number" Icon={Phone} type="tel" inputMode="tel" value={values.phone} onChange={setField("phone")} onBlur={blur("phone")} error={fieldError("phone")} valid={fieldValid("phone")} autoComplete="tel" placeholder="Include country code if possible" />
+                  </div>
+                )}
+
+                {i === 1 && (
+                  <div className={styles.fields}>
                     <Field id="dob" label="Date of birth" Icon={Calendar} type="date" max={TODAY} value={values.dob} onChange={setField("dob")} onBlur={blur("dob")} error={fieldError("dob")} autoComplete="bday" />
 
                     <div className={styles.field}>
@@ -373,7 +409,7 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                {i === 1 && (
+                {i === 2 && (
                   <div className={styles.fields}>
                     <Field id="password" label="Password" Icon={Lock} toggle value={values.password} onChange={setField("password")} onBlur={blur("password")} error={fieldError("password")} autoComplete="new-password" placeholder="Create a strong password" describedBy="password-rules" />
                     <PasswordChecklist id="password-rules" password={values.password} />
@@ -387,7 +423,7 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                {i === 2 && (
+                {i === 3 && (
                   <div className={styles.zones}>
                     <CountryTimezoneSelector
                       countryCode={countryCode}
@@ -441,10 +477,16 @@ export default function RegisterPage() {
           <p className={styles.signin}>
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
+          <p className={styles.explore}>
+            <Link href="/">
+              <Home size={14} aria-hidden="true" />
+              Not ready yet? Explore the website
+            </Link>
+          </p>
         </section>
       </main>
 
-      <LandscapeScene />
+      <MeadowScene />
     </div>
   );
 }

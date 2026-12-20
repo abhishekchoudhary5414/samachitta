@@ -505,6 +505,17 @@ export default function ContactSection() {
                 </span>
                 <span>{CONTACT_EMAIL}</span>
               </a>
+              <a
+                href="https://wa.me/447440007332"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.infoItem}
+              >
+                <span className={styles.infoIcon}>
+                  <Phone size={18} aria-hidden="true" />
+                </span>
+                <span>+44 7440007332 (WhatsApp)</span>
+              </a>
               <div className={styles.infoItem}>
                 <span className={styles.infoIcon}>
                   <MapPin size={18} aria-hidden="true" />
