@@ -1,12 +1,14 @@
+import { SITE_NAME as BRAND_NAME, SITE_URL as CANONICAL_SITE_URL } from "@/lib/seo/config";
+
 /**
  * Course SEO helpers: auto-generation, audit and JSON-LD.
  * Pure functions, so you can reuse them on the server (API route / sitemap)
  * to guarantee every saved course has valid SEO, even if the admin skips it.
  */
 
-export const SITE_NAME = "YourBrand"; // TODO: set your real brand name
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
-export const COURSE_PATH = "/courses"; // TODO: match your public route
+export const SITE_NAME = BRAND_NAME;
+export const SITE_URL = CANONICAL_SITE_URL;
+export const COURSE_PATH = "/courses";
 
 export const LIMITS = {
   title: { min: 30, max: 60 },

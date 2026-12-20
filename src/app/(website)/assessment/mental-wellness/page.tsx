@@ -1,6 +1,6 @@
 import React from "react";
-import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/seo/metadata";
 import {
   DEFAULT_ANSWER_OPTIONS,
   MENTAL_WELLNESS_SLUG,
@@ -10,11 +10,7 @@ import AssessmentRunner from "@/components/assessment/AssessmentRunner";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Mental Wellness Assessment | SamaChitta",
-  description:
-    "Take a moment to understand your emotional well-being, thoughts, and overall mental wellness through our 10-question self-reflection assessment.",
-};
+export const metadata = pageMetadata("/assessment/mental-wellness");
 
 export default async function MentalWellnessAssessmentPage() {
   const assessment = await prisma.assessment.findUnique({

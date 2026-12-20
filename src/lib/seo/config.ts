@@ -1,0 +1,37 @@
+export const SITE_NAME = "SamaChitta";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.samachitta.com").replace(/\/$/, "");
+export const SITE_DESCRIPTION =
+  "SamaChitta is an online wellness education platform offering meditation, mindfulness, manifestation, breathwork, and guided sessions.";
+export const SITE_LOGO = `${SITE_URL}/logo/logo.png`;
+
+export const PUBLIC_ROUTES = [
+  "/",
+  "/about",
+  "/courses",
+  "/meditations",
+  "/assessment/mental-wellness",
+  "/blog",
+  "/book-session",
+  "/contact",
+  "/faq",
+  "/privacy-policy",
+  "/terms",
+  "/refund-policy",
+  "/disclaimer",
+] as const;
+
+export const PAGE_SEO: Record<string, { title: string; description: string }> = {
+  "/": { title: "Online Meditation & Mindfulness Courses", description: "Explore online meditation, mindfulness, manifestation and breathwork courses, plus guided sessions with SamaChitta." },
+  "/about": { title: "About SamaChitta | Online Wellness Education", description: "Learn about SamaChitta’s practical, beginner-friendly approach to meditation, mindfulness, manifestation and online wellness education." },
+  "/courses": { title: "Online Meditation & Wellness Courses", description: "Compare online meditation, mindfulness, manifestation and breathwork courses, with clear course details and pricing." },
+  "/meditations": { title: "Guided Meditation Practices Online", description: "Explore guided meditation practices designed to support a consistent, mindful routine at home or on the go." },
+  "/assessment/mental-wellness": { title: "Mental Wellness Self-Reflection", description: "Use SamaChitta’s self-reflection assessment to explore your current wellness priorities. It is educational and not a clinical diagnosis." },
+  "/blog": { title: "Meditation & Mindfulness Articles", description: "Read practical articles on meditation, mindfulness, breathwork, manifestation and building a steady wellness routine." },
+  "/book-session": { title: "Book an Online Guided Session", description: "Explore online guided sessions with SamaChitta and choose a time that works with your schedule and timezone." },
+  "/contact": { title: "Contact SamaChitta", description: "Contact SamaChitta with questions about online courses, guided sessions, bookings or support." },
+  "/faq": { title: "Frequently Asked Questions | SamaChitta", description: "Find answers about SamaChitta courses, online sessions, scheduling, pricing and getting started with meditation." },
+  "/privacy-policy": { title: "Privacy Policy | SamaChitta", description: "Review how SamaChitta handles information when you use our website and online wellness services." },
+  "/terms": { title: "Terms and Conditions | SamaChitta", description: "Read the terms that apply to SamaChitta’s website, online courses and services." },
+  "/refund-policy": { title: "Refund Policy | SamaChitta", description: "Review SamaChitta’s refund terms for applicable purchases and services." },
+  "/disclaimer": { title: "Wellness Disclaimer | SamaChitta", description: "Understand the educational scope of SamaChitta content and why it does not replace professional healthcare." },
+};

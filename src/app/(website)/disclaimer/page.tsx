@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import DisclaimerPageLayout, {
   type DisclaimerSection,
 } from "./DisclaimerPageLayout";
 
-export const metadata: Metadata = {
-  title: "Disclaimer | SamaChitta",
-  description:
-    "Important wellness and non-clinical disclaimer for SamaChitta courses, Life Coaching, and self-assessments.",
-};
+export const metadata = pageMetadata("/disclaimer");
 
 const SECTIONS: DisclaimerSection[] = [
   {

@@ -22,6 +22,7 @@ import {
   PanelLeftOpen,
   Menu,
   X,
+  SearchCheck,
 } from "lucide-react";
 import styles from "./AdminSidebar.module.css";
 
@@ -45,7 +46,8 @@ export type AdminTab =
   | "analytics"
   | "create_course"
   | "categories"
-  | "coupons";
+  | "coupons"
+  | "seo";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -58,6 +60,7 @@ const NAV_GROUPS: Array<{
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
       { id: "drive", label: "Drive Storage", icon: Sparkles },
       { id: "analytics", label: "Analytics", icon: LayoutDashboard },
+      { id: "seo", label: "SEO, AEO & GEO", icon: SearchCheck },
     ],
   },
   {

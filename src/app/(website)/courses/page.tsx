@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import type { CourseCategory, Course } from "@/types/course";
@@ -6,21 +6,7 @@ import CoursesClient from "./CoursesClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Online Meditation & Manifestation Courses",
-  description:
-    "Explore self-paced online meditation courses, manifestation programs, breathwork, and personal growth classes priced in USD for US learners.",
-  keywords: [
-    "Online Meditation Courses",
-    "Manifestation Courses Online",
-    "Law of Attraction Course",
-    "Guided Meditation Classes",
-    "Mindfulness Courses",
-    "Abundance Mindset Course",
-    "Personal Growth Programs",
-    "Online Spiritual Wellness Courses",
-  ],
-};
+export const metadata = pageMetadata("/courses");
 
 export default async function CoursesPage() {
   const session = await getSession();

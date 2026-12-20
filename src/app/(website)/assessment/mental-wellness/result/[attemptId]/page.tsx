@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: "Your Mental Wellness Result | SamaChitta",
   description:
     "View your personalized Mental Wellness Assessment score, breakdown, and supportive wellness recommendations.",
+  robots: { index: false, follow: false, noarchive: true },
 };
 
 export default async function MentalWellnessResultPage({

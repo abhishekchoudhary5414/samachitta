@@ -1,10 +1,25 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/seo/config";
+import { ogImageUrl } from "@/lib/seo/metadata";
+import JsonLd from "@/components/seo/JsonLd";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import styles from "./CoachProfile.module.css";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const coach = await prisma.lifeCoach.findUnique({ where: { id }, include: { user: { select: { name: true } } } });
+  if (!coach || coach.status !== "ACTIVE") return { title: "Coach profile unavailable", robots: { index: false, follow: false } };
+  const title = `${coach.user.name} | SamaChitta Life Coach`;
+  const description = coach.shortBio.slice(0, 155);
+  const canonical = `${SITE_URL}/coaches/${encodeURIComponent(id)}`;
+  const image = ogImageUrl(title, coach.designation, coach.profileImage);
+  return { title: { absolute: title }, description, alternates: { canonical }, openGraph: { type: "profile", url: canonical, title, description, images: [{ url: image, width: 1200, height: 630, alt: `${coach.user.name} profile` }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
+}
 
 export default async function CoachProfilePage({
   params,
@@ -37,8 +52,26 @@ export default async function CoachProfilePage({
     notFound();
   }
 
+  const profileJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: `${SITE_URL}/coaches/${encodeURIComponent(id)}`,
+    mainEntity: {
+      "@type": "Person",
+      name: coach.user.name,
+      jobTitle: coach.designation,
+      description: coach.shortBio,
+      image: coach.profileImage || undefined,
+      knowsAbout: coach.specializations,
+      knowsLanguage: coach.languages,
+      ...(coach.qualifications ? { hasCredential: coach.qualifications } : {}),
+      ...(coach.certifications ? { award: coach.certifications } : {}),
+    },
+  };
+
   return (
     <main className={styles.wrapper}>
+      <JsonLd data={profileJsonLd} />
       <Link href="/#life-coaches" className={styles.backLink}>
         <ArrowBackIcon fontSize="small" />
         <span>Back to Life Coaches</span>

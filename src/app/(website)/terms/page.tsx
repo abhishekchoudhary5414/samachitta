@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import TermsPageLayout, { type TermsSection } from "./TermPageLayout";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | SamaChitta",
-  description:
-    "Terms and conditions governing your use of SamaChitta courses, Life Coach sessions, and wellness tools.",
-};
+export const metadata = pageMetadata("/terms");
 
 const SECTIONS: TermsSection[] = [
   {

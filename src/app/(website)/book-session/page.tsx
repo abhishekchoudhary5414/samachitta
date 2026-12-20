@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import BookingClient from "./BookingClient";
 
-export const metadata: Metadata = {
-  title: "Book a 1-on-1 Session",
-  description:
-    "Schedule a personalized meditation or manifestation coaching session in your US timezone.",
-};
+export const metadata = pageMetadata("/book-session");
 
 
 export default async function BookSessionPage() {

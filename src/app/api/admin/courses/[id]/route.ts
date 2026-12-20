@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { CourseLevel } from "@prisma/client";
+import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
 export async function GET(
   _req: Request,
@@ -52,6 +53,8 @@ export async function PATCH(
 
     const { id } = await context.params;
     const body = await req.json();
+    const previous = await prisma.course.findUnique({ where: { id }, select: { slug: true } });
+    const seo = body.seo && typeof body.seo === "object" ? body.seo as Record<string, unknown> : {};
 
     const updated = await prisma.course.update({
       where: { id },
@@ -104,14 +107,15 @@ export async function PATCH(
         ...(body.isArchived !== undefined
           ? { isArchived: Boolean(body.isArchived) }
           : {}),
-        ...(body.metaTitle !== undefined ? { metaTitle: body.metaTitle } : {}),
-        ...(body.metaDescription !== undefined
-          ? { metaDescription: body.metaDescription }
-          : {}),
-        ...(body.ogImage !== undefined ? { ogImage: body.ogImage } : {}),
+        ...(body.metaTitle !== undefined || seo.title !== undefined ? { metaTitle: body.metaTitle ?? seo.title } : {}),
+        ...(body.metaDescription !== undefined || seo.description !== undefined ? { metaDescription: body.metaDescription ?? seo.description } : {}),
+        ...(body.canonicalUrl !== undefined || seo.canonicalPath !== undefined ? { canonicalUrl: body.canonicalUrl ?? seo.canonicalPath } : {}),
+        ...(body.ogImage !== undefined || seo.ogImage !== undefined ? { ogImage: body.ogImage ?? seo.ogImage } : {}),
+        ...(body.noIndex !== undefined || seo.noIndex !== undefined ? { noIndex: Boolean(body.noIndex ?? seo.noIndex) } : {}),
       },
     });
 
+    revalidatePublicSeo([`/courses/${updated.slug}`, ...(previous && previous.slug !== updated.slug ? [`/courses/${previous.slug}`] : [])]);
     return NextResponse.json({ course: updated });
   } catch (error) {
     console.error("PATCH /api/admin/courses/[id] error:", error);
@@ -133,6 +137,7 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
+    const course = await prisma.course.findUnique({ where: { id }, select: { slug: true } });
     const enrollmentCount = await prisma.enrollment.count({
       where: { courseId: id },
     });
@@ -142,10 +147,12 @@ export async function DELETE(
         where: { id },
         data: { isArchived: true, isPublished: false },
       });
+      revalidatePublicSeo(course ? [`/courses/${course.slug}`] : []);
       return NextResponse.json({ archived: true });
     }
 
     await prisma.course.delete({ where: { id } });
+    revalidatePublicSeo(course ? [`/courses/${course.slug}`] : []);
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("DELETE /api/admin/courses/[id] error:", error);

@@ -12,6 +12,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/seo/config";
+import { ogImageUrl } from "@/lib/seo/metadata";
 import { NatureScene, LotusHorizon } from "../BlogScenery";
 import ShareButton from "./ShareButton"
 import styles from "./blogDetail.module.css";
@@ -48,22 +50,24 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     };
   }
 
-  const title = blog.metaTitle || `${blog.title} | SamaChitta`;
+  const title = blog.metaTitle || blog.title;
   const description = blog.metaDescription || blog.excerpt;
-  const images = blog.featuredImage ? [blog.featuredImage] : [];
+  const image = ogImageUrl(title, description, blog.featuredImage);
+  const canonical = blog.canonicalUrl || `${SITE_URL}/blog/${blog.slug}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
-    alternates: { canonical: blog.canonicalUrl || `/blog/${blog.slug}` },
+    alternates: { canonical },
+    robots: { index: true, follow: true },
     openGraph: {
       type: "article",
       title,
       description,
-      url: `/blog/${blog.slug}`,
-      images: images.map((url) => ({ url })),
+      url: canonical,
+      images: [{ url: image, width: 1200, height: 630, alt: blog.title }],
     },
-    twitter: { card: "summary_large_image", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
@@ -82,7 +86,7 @@ export default async function BlogDetailPage({ params }: { params: Params }) {
     select: { id: true, title: true, slug: true, excerpt: true },
   });
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://samachitta.com";
+  const siteUrl = SITE_URL;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,6 +94,7 @@ export default async function BlogDetailPage({ params }: { params: Params }) {
     headline: blog.title,
     description: blog.metaDescription || blog.excerpt,
     image: blog.featuredImage || undefined,
+    mainEntityOfPage: `${SITE_URL}/blog/${blog.slug}`,
     datePublished: blog.publishedAt?.toISOString(),
     dateModified: blog.updatedAt.toISOString(),
     author: { "@type": "Person", name: blog.author.name },

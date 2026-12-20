@@ -26,6 +26,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   create_course: "Add Course",
   categories: "Course Categories",
   coupons: "Coupons & Discounts",
+  seo: "SEO, AEO & GEO",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");
@@ -57,6 +58,7 @@ export default function AdminHeader({
 }: {
   activeTab: AdminTab;
   subscribersCount: number;
+  messagesCount?: number;
   onOpenNotifications?: () => void;
 }) {
   const [notifCount, setNotifCount] = useState<number>(0);

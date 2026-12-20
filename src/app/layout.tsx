@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/config";
+import JsonLd from "@/components/seo/JsonLd";
 import "./global.css";
 
 
@@ -19,16 +21,13 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "SamaChitta | Online Meditation & Manifestation Courses USA",
+    default: "SamaChitta | Online Meditation & Wellness Courses",
     template: "%s | SamaChitta",
   },
-  description:
-    "Transform your inner world with online meditation courses, guided mindfulness programs, and 1-on-1 manifestation coaching for clients across the United States.",
+  description: SITE_DESCRIPTION,
   keywords: [
     "Online Meditation Courses",
     "Manifestation Courses",
@@ -42,14 +41,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteUrl,
-    siteName: "SamaChitta",
-    title: "SamaChitta | Online Meditation & Manifestation Courses USA",
-    description:
-      "Explore self-paced meditation courses, guided practices, and 1-on-1 coaching for daily calm and clarity.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "SamaChitta | Online Meditation & Wellness Courses",
+    description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/opengraph-image",
+        url: `${SITE_URL}/api/og?title=${encodeURIComponent("Online Meditation & Wellness Courses")}&subtitle=${encodeURIComponent(SITE_DESCRIPTION)}`,
         width: 1200,
         height: 630,
         alt: "SamaChitta — Online Meditation & Manifestation Courses",
@@ -58,10 +56,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SamaChitta | Meditation & Manifestation",
-    description:
-      "Online meditation courses, guided audio practices, and manifestation coaching across the United States.",
-    images: ["/opengraph-image"],
+    title: "SamaChitta | Meditation & Wellness",
+    description: SITE_DESCRIPTION,
+    images: [`${SITE_URL}/api/og?title=${encodeURIComponent("Online Meditation & Wellness Courses")}&subtitle=${encodeURIComponent(SITE_DESCRIPTION)}`],
   },
   robots: {
     index: true,
@@ -76,7 +73,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-US" className={`${playfair.variable} ${jakarta.variable}`}>
-      <body>{children}</body>
+      <body>
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo.png` }, areaServed: { "@type": "Country", name: "United States" }, knowsAbout: ["Meditation", "Mindfulness", "Manifestation", "Breathwork", "Online wellness education"] },
+            { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-US" },
+          ],
+        }} />
+        {children}
+      </body>
     </html>
   );
 }

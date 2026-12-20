@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Payment Confirmation", robots: { index: false, follow: false, noarchive: true } };
 import Link from "next/link";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 

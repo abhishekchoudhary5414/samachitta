@@ -27,6 +27,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { formatCoursePrice } from "@/lib/course-utils";
+import { SITE_URL } from "@/lib/seo/config";
+import { ogImageUrl } from "@/lib/seo/metadata";
 import MeditationCategoryPage from "@/components/courses/MeditationCategoryPage";
 import CourseCard from "@/components/courses/CourseCard";
 import CourseCheckoutLink from "@/components/courses/CourseCheckoutLink";
@@ -159,34 +161,33 @@ function mapDbCourse(c: {
   };
 }
 
-function buildMetadata(title: string, description: string, url: string): Metadata {
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website" },
-  };
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const dbCat = await prisma.courseCategory.findUnique({ where: { slug } });
   if (dbCat) {
-    return buildMetadata(
-      dbCat.name,
-      dbCat.shortDescription || dbCat.description || "",
-      `/courses/${dbCat.slug}`
-    );
+    if (!dbCat.isPublished) return { title: "Course category unavailable", robots: { index: false, follow: false } };
+    const title = dbCat.seoTitle || dbCat.name;
+    const description = dbCat.seoDescription || dbCat.shortDescription || dbCat.description || `Explore ${dbCat.name} courses from SamaChitta.`;
+    const canonical = `${SITE_URL}/courses/${dbCat.slug}`;
+    const image = ogImageUrl(title, description, dbCat.imageUrl);
+    return { title, description, alternates: { canonical }, openGraph: { type: "website", url: canonical, title, description, images: [{ url: image, width: 1200, height: 630, alt: title }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
   }
-  const dbCourse = await prisma.course.findUnique({ where: { slug } });
-  if (!dbCourse) {
-    return { title: "Course Not Found" };
+  const dbCourse = await prisma.course.findUnique({ where: { slug }, include: { category: { select: { name: true } } } });
+  if (!dbCourse || !dbCourse.isPublished || dbCourse.isArchived) {
+    return { title: "Course unavailable", robots: { index: false, follow: false } };
   }
-  return buildMetadata(
-    dbCourse.title,
-    dbCourse.subtitle || dbCourse.description || "",
-    `/courses/${dbCourse.slug}`
-  );
+  const title = dbCourse.metaTitle || dbCourse.title;
+  const description = dbCourse.metaDescription || dbCourse.subtitle || dbCourse.description.slice(0, 155);
+  const canonical = dbCourse.canonicalUrl || `${SITE_URL}/courses/${dbCourse.slug}`;
+  const image = ogImageUrl(title, `${dbCourse.category.name} · ${dbCourse.durationLabel}`, dbCourse.ogImage || dbCourse.imageUrl);
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical },
+    robots: dbCourse.noIndex ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: { type: "website", url: canonical, title, description, images: [{ url: image, width: 1200, height: 630, alt: `${title} course` }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 
 /** A titled list: ruled rows with check marks, or pill chips. */
@@ -225,6 +226,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   const dbCat = await prisma.courseCategory.findUnique({ where: { slug } });
 
   if (dbCat) {
+    if (!dbCat.isPublished) notFound();
     const catCourses = await prisma.course.findMany({
       where: { categoryId: dbCat.id, isPublished: true },
       include: { category: true },
@@ -249,7 +251,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
     },
   });
 
-  if (!dbCourse || !dbCourse.isPublished) {
+  if (!dbCourse || !dbCourse.isPublished || dbCourse.isArchived) {
     notFound();
   }
 
@@ -307,9 +309,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
     "@type": "Course",
     name: course.title,
     description: course.description,
-    provider: { "@type": "Organization", name: "SamaChitta" },
-    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online" },
-    offers: { "@type": "Offer", price: amount.toFixed(2), priceCurrency: "USD" },
+    url: `${SITE_URL}/courses/${course.slug}`,
+    image: course.thumbnail,
+    provider: { "@type": "Organization", name: "SamaChitta", url: SITE_URL },
+    offers: { "@type": "Offer", url: `${SITE_URL}/courses/${course.slug}`, price: amount.toFixed(2), priceCurrency: "USD", availability: dbCourse.enrollmentOpen ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
+    educationalLevel: course.level,
+    teaches: course.learningOutcomes,
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: course.duration, instructor: { "@type": "Organization", name: "SamaChitta" } },
+    coursePrerequisites: course.requirements.length ? course.requirements.join("; ") : undefined,
   };
 
   return (

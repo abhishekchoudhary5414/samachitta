@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import {
   ArrowRight, BookOpen, Briefcase, ChevronDown, CircleCheck, Compass, Eye, Flower2, Heart,
@@ -7,20 +7,12 @@ import {
 import styles from "./About.module.css";
 import BreathOrb from "./BreathOrb";
 
-// TODO: replace with your real domain.
-const SITE_URL = "https://www.samachitta.com";
+import { SITE_URL } from "@/lib/seo/config";
 const PAGE_URL = `${SITE_URL}/about`;
-const TITLE = "About SamaChitta | Meditation & Manifestation Courses";
-const DESCRIPTION =
-  "SamaChitta offers beginner-friendly meditation and manifestation courses and 1-on-1 sessions online for people across the United States.";
+const TITLE = "About SamaChitta | Online Wellness Education";
+const DESCRIPTION = "Learn about SamaChitta’s practical, beginner-friendly approach to meditation, mindfulness, manifestation and online wellness education.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/about" },
-  openGraph: { type: "website", url: "/about", siteName: "SamaChitta", locale: "en_US", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+export const metadata = pageMetadata("/about");
 
 interface Item { Icon: LucideIcon; title: string; text: string }
 

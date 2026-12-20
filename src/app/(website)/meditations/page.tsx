@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { prisma } from "@/lib/prisma";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import MeditationsClient from "./MeditationsClient";
 
-export const metadata: Metadata = {
-  title: "Guided Meditations Library",
-  description:
-    "Listen to guided audio meditations for morning intention, mindfulness, manifestation, and restful sleep.",
-};
+export const metadata = pageMetadata("/meditations");
 
 
 export default async function MeditationsPage() {

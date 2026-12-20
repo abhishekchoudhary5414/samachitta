@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { CourseLevel } from "@prisma/client";
+import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     requirements = [],
     faqs = [],
     modules = [],
+    seo = {},
   } = body;
 
   if (!title || !slug || !categoryId || !description) {
@@ -72,6 +74,11 @@ export async function POST(request: Request) {
       level: level as CourseLevel,
       imageUrl: String(imageUrl).trim(),
       isPublished: Boolean(isPublished),
+      metaTitle: seo.title ? String(seo.title).trim() : null,
+      metaDescription: seo.description ? String(seo.description).trim() : null,
+      canonicalUrl: seo.canonicalPath ? String(seo.canonicalPath).trim() : null,
+      ogImage: seo.ogImage ? String(seo.ogImage).trim() : String(imageUrl).trim(),
+      noIndex: Boolean(seo.noIndex),
       ...(Array.isArray(modules) && modules.length > 0
         ? {
             modules: {
@@ -109,6 +116,7 @@ export async function POST(request: Request) {
     },
   });
 
+  revalidatePublicSeo([`/courses/${course.slug}`]);
   return NextResponse.json({ course }, { status: 201 });
 }
 
@@ -124,6 +132,7 @@ export async function PATCH(request: Request) {
     data: { isPublished: Boolean(isPublished) },
   });
 
+  revalidatePublicSeo([`/courses/${updated.slug}`]);
   return NextResponse.json({ course: updated });
 }
 
@@ -134,7 +143,9 @@ export async function DELETE(request: Request) {
   }
 
   const { courseId } = await request.json();
+  const course = await prisma.course.findUnique({ where: { id: courseId }, select: { slug: true } });
   await prisma.course.delete({ where: { id: courseId } });
 
+  revalidatePublicSeo(course ? [`/courses/${course.slug}`] : []);
   return NextResponse.json({ ok: true });
 }

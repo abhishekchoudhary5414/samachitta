@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Payment Not Completed", robots: { index: false, follow: false, noarchive: true } };
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 

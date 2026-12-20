@@ -503,6 +503,11 @@ export default function AdminCourseCreator({
             }))
           );
         }
+        setSeoOverrides({
+          ...(c.metaTitle ? { title: c.metaTitle } : {}),
+          ...(c.metaDescription ? { description: c.metaDescription } : {}),
+        });
+        setNoIndex(Boolean(c.noIndex));
         if (Array.isArray(c.modules) && c.modules.length > 0) {
           setChapters(
             c.modules.map(

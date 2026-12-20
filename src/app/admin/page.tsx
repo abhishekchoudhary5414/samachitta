@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import AdminClient from "./AdminClient";
 
+export const metadata: Metadata = { title: "Admin Dashboard", robots: { index: false, follow: false, noarchive: true } };
 
 export default async function AdminPage() {
   const session = await getSession();

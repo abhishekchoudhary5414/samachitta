@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import LegalPageLayout, { type LegalSection } from "./LegalPageLayout";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | SamaChitta",
-  description:
-    "Learn how SamaChitta collects, protects, and respects your personal and wellness data.",
-};
+export const metadata = pageMetadata("/privacy-policy");
 
 const SECTIONS: LegalSection[] = [
   {

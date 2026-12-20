@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { getSession } from "@/lib/auth";
@@ -6,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import type { CoursePricing } from "@/types/course";
 import CheckoutClient from "./CheckoutClient";
 
+export const metadata: Metadata = { title: "Secure Checkout", robots: { index: false, follow: false, noarchive: true } };
 export default async function CheckoutPage() {
   const cookieStore = await cookies();
   const courseSlug = cookieStore.get("checkout-course")?.value;

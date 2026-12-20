@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Payment Cancelled", robots: { index: false, follow: false, noarchive: true } };
 import Link from "next/link";
 import { XCircle } from "lucide-react";
 

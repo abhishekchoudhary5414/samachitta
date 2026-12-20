@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, Leaf, Search, SearchX, X } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -7,12 +7,7 @@ import styles from "./blog.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Blog — Meditation, Mindfulness & Manifestation | SamaChitta",
-  description:
-    "Read calming guides on meditation, breathwork, mindfulness, and intentional living from SamaChitta.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata = pageMetadata("/blog");
 
 const PAGE_SIZE = 8;
 const MAX_LIMIT = 200;

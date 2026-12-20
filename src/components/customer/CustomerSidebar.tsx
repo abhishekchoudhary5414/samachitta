@@ -50,7 +50,7 @@ export const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = 
   },
   {
     heading: "Your Schedule",
-    items: [{ id: "bookings", label: "My Bookings", hint: "Make time for stillness", icon: Calendar }],
+    items: [{ id: "bookings", label: "My Sessions", hint: "Make time for stillness", icon: Calendar }],
   },
   {
     heading: "My Account",

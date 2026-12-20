@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { BlogStatus } from "@prisma/client";
+import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
 export async function GET() {
   try {
@@ -100,6 +101,7 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidatePublicSeo([`/blog/${blog.slug}`]);
     return NextResponse.json({ blog }, { status: 201 });
   } catch (error) {
     console.error("POST /api/admin/blogs error:", error);

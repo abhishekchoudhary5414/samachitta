@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Hero from "@/components/Hero/Hero";
 import Introduction from "@/components/Introduction/Introduction";
 import FeaturedCourses from "@/components/FeaturedCourses/FeaturedCourses";
@@ -16,6 +17,7 @@ import ContactSection from "@/components/ContactSection/ContactSection";
 import FinalCta from "@/components/FinalCta/FinalCta";
 import MeetLifeCoaches from "@/components/LifeCoaches/MeetLifeCoaches";
 
+export const metadata = pageMetadata("/");
 
 export default async function HomePage() {
   let meditations: MeditationItem[] = [];
@@ -37,21 +39,8 @@ export default async function HomePage() {
     // Graceful fallback if database is not yet migrated/seeded
   }
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "SamaChitta",
-    description:
-      "Online meditation courses, guided mindfulness programs, and manifestation coaching for clients in the United States.",
-    areaServed: "US",
-  };
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       <Hero />
       <Introduction />
       <FeaturedCourses />

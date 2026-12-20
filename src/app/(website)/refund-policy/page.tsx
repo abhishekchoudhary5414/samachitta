@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import RefundPageLayout, {
   type RefundHighlight,
   type RefundSection,
 } from "./RefundPageLayout";
 
-export const metadata: Metadata = {
-  title: "Refund Policy | SamaChitta",
-  description:
-    "SamaChitta's refund and rescheduling policy for meditation courses and 1-on-1 Life Coach sessions.",
-};
+export const metadata = pageMetadata("/refund-policy");
 
 const HIGHLIGHTS: RefundHighlight[] = [
   { icon: "window", value: "7 days", label: "Course refund window" },
