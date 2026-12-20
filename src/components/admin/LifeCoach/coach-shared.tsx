@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2, Pencil, Search, UserPlus, X } from "lucide-react";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
 import { getCountryOptions } from "@/lib/country-timezone";
-import styles from "../LifeCoach.module.css";
+import styles from "../LifeCoachManagement.module.css";
 
 /* ===== Types & constants ===== */
 /* Shared types and constants for the life coach pages. */
