@@ -1,27 +1,16 @@
 /*
-  Core tokens from global.css:
-    --background --foreground --primary --secondary --accent
-    --light-bg --border --text-light --text-muted
-
-  Optional soft / glow / glass tokens: the names below (--primary-soft,
-  --primary-glow, --glass-bg, --glass-border, --font-display) are assumed.
-  Each one falls back to a value derived from the core tokens, so nothing
-  breaks if your names differ. Rename them to match global.css.
-
+  Uses only global.css tokens (--background, --foreground, --primary, --secondary,
+  --accent, --light-bg, --border, --text-light, --text-muted, --primary-soft,
+  --primary-glow, --accent-soft, --glass-bg, --glass-border, --cloud, --trunk).
+  Errors use --trunk (earthy brown) because the palette has no red.
   Breakpoints (mobile-first): 400 | 480 | 640 | 1024 | 1600
 */
 
 .page {
-    --soft: var(--primary-soft, color-mix(in srgb, var(--primary) 8%, var(--background)));
-    --glow: var(--primary-glow, color-mix(in srgb, var(--accent) 45%, transparent));
-    --glass-edge: var(--glass-border, color-mix(in srgb, var(--accent) 40%, var(--border)));
-    --shadow: color-mix(in srgb, var(--foreground) 40%, transparent);
-    --on-primary: var(--background);
-    --on-primary-edge: color-mix(in srgb, var(--background) 22%, transparent);
+    --scene-height: clamp(11rem, 26vw, 22rem);
+    --brand-gradient: linear-gradient(135deg, var(--secondary), color-mix(in srgb, var(--secondary) 55%, var(--primary)));
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --ring: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
-    --px: 0;
-    --py: 0;
+    --ring: 0 0 0 4px var(--primary-glow);
 
     position: relative;
     isolation: isolate;
@@ -30,91 +19,9 @@
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 5.25rem 1rem 2.5rem;
+    padding: 5rem 1rem calc(var(--scene-height) * 0.55 + 1.5rem);
     color: var(--foreground);
-    background:
-        radial-gradient(34rem circle at var(--mx, 50%) var(--my, 30%), var(--glow), transparent 60%),
-        linear-gradient(160deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 55%, var(--foreground)) 100%);
-}
-
-/* ---------- Background art ---------- */
-
-.backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-.layerFar,
-.layerMid,
-.layerNear {
-    transition: transform 700ms var(--ease);
-}
-
-.layerFar {
-    transform: translate(calc(var(--px) * -8px), calc(var(--py) * -8px));
-}
-
-.layerMid {
-    transform: translate(calc(var(--px) * -16px), calc(var(--py) * -16px));
-}
-
-.layerNear {
-    transform: translate(calc(var(--px) * 12px), calc(var(--py) * 12px));
-}
-
-.line,
-.soft {
-    fill: none;
-    stroke-linecap: round;
-}
-
-.line {
-    stroke: var(--accent);
-    stroke-width: 1.25;
-    opacity: 0.55;
-}
-
-.soft {
-    stroke: var(--on-primary-edge);
-    stroke-width: 1.25;
-}
-
-.dashed {
-    stroke-dasharray: 2 9;
-}
-
-.draw {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: draw 3s ease-out 0.2s forwards;
-}
-
-.wave {
-    animation: draw 3s ease-out 0.2s forwards, drift 14s ease-in-out 3.2s infinite alternate;
-}
-
-.star {
-    fill: var(--accent);
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: twinkle 3.2s ease-in-out infinite;
-}
-
-.d1 {
-    animation-delay: 1s;
-}
-
-.d2 {
-    animation-delay: 2s;
-}
-
-.turn {
-    transform-origin: 720px 450px;
-    animation: turn 200s linear infinite;
+    background: linear-gradient(180deg, var(--cloud) 0%, var(--background) 45%, var(--light-bg) 100%);
 }
 
 /* ---------- Brand ---------- */
@@ -131,23 +38,27 @@
     font-size: 1.3rem;
     font-weight: 600;
     letter-spacing: 0.01em;
-    color: var(--on-primary);
+    color: var(--foreground);
     text-decoration: none;
     border-radius: 0.5rem;
 }
 
-.brand svg {
-    color: var(--accent);
+.logo {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
 }
 
 .brand:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--primary);
     outline-offset: 4px;
 }
 
 /* ---------- Card ---------- */
 
 .main {
+    position: relative;
+    z-index: 1;
     width: 100%;
     display: grid;
     justify-items: center;
@@ -159,12 +70,12 @@
     width: 100%;
     max-width: 32rem;
     padding: 1.75rem 1.25rem 1.5rem;
-    background: color-mix(in srgb, var(--background) 94%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    border: 1px solid var(--glass-edge);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
     border-radius: 1.75rem;
-    box-shadow: 0 32px 80px -24px var(--shadow);
+    box-shadow: 0 28px 60px -28px var(--primary-glow);
     animation: cardIn 600ms var(--ease) both;
 }
 
@@ -173,18 +84,30 @@
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--secondary), var(--primary));
+    background: linear-gradient(90deg, var(--accent), var(--primary), var(--secondary));
+}
+
+.ornament {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto 0.9rem;
+    border-radius: 50%;
+    color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 0.4rem var(--accent-soft);
 }
 
 .title {
     margin: 0;
     text-align: center;
     font-family: var(--font-display, Georgia, "Times New Roman", serif);
-    font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+    font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.5rem);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.01em;
-    color: var(--primary);
+    color: var(--foreground);
 }
 
 .subtitle {
@@ -193,7 +116,7 @@
     text-align: center;
     font-size: 0.9375rem;
     line-height: 1.6;
-    color: var(--text-muted);
+    color: var(--text-light);
 }
 
 .form {
@@ -221,8 +144,8 @@
     left: 0.3rem;
     width: calc((100% - 0.6rem) / 3);
     border-radius: 9999px;
-    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--secondary)));
-    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--primary) 70%, transparent);
+    background: var(--brand-gradient);
+    box-shadow: 0 8px 18px -8px var(--primary-glow);
     transition: translate 400ms var(--ease);
 }
 
@@ -243,7 +166,7 @@
     gap: 0.4rem;
     min-height: 2.75rem;
     padding: 0.4rem 0.25rem;
-    color: var(--text-muted);
+    color: var(--text-light);
     font: inherit;
     font-size: 0.8125rem;
     font-weight: 600;
@@ -259,7 +182,7 @@
 }
 
 .tab[aria-selected="true"] {
-    color: var(--on-primary);
+    color: var(--background);
 }
 
 .tab:disabled {
@@ -282,6 +205,13 @@
     display: none;
 }
 
+.stepCount {
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+
 .panelTitle {
     margin: 0;
     font-family: var(--font-display, Georgia, "Times New Roman", serif);
@@ -295,7 +225,7 @@
     margin: 0.3rem 0 1.25rem;
     font-size: 0.9rem;
     line-height: 1.55;
-    color: var(--text-muted);
+    color: var(--text-light);
 }
 
 .fields {
@@ -308,8 +238,7 @@
     gap: 0.4375rem;
 }
 
-.field label,
-.zones legend {
+.field label {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--text-light);
@@ -337,7 +266,7 @@
 .control select {
     width: 100%;
     min-height: 3.25rem;
-    padding: 0 1rem 0 2.9rem;
+    padding: 0 2.9rem;
     font: inherit;
     font-size: 1rem;
     /* 16px prevents iOS zoom on focus */
@@ -350,26 +279,46 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.control select {
+    appearance: none;
+    cursor: pointer;
+}
+
 .control input::placeholder {
     color: var(--text-muted);
-    opacity: 0.7;
 }
 
-.control input:hover {
-    border-color: var(--accent);
-}
-
-.control input:focus {
+.control input:hover,
+.control select:hover {
     border-color: var(--primary);
+}
+
+.control input:focus,
+.control select:focus {
+    border-color: var(--secondary);
     box-shadow: var(--ring);
 }
 
-.control input[aria-invalid="true"] {
-    border-color: var(--error, var(--primary));
+.control input[aria-invalid="true"],
+.control select[aria-invalid="true"] {
+    border-color: var(--trunk);
 }
 
-.hasToggle input {
-    padding-right: 3.25rem;
+.chevron,
+.ok {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    translate: 0 -50%;
+    pointer-events: none;
+}
+
+.chevron {
+    color: var(--text-muted);
+}
+
+.ok {
+    color: var(--primary);
 }
 
 .toggle {
@@ -392,7 +341,7 @@
 
 .toggle:hover {
     color: var(--primary);
-    background: var(--soft);
+    background: var(--primary-soft);
 }
 
 .toggle:focus-visible {
@@ -401,9 +350,13 @@
 }
 
 .fieldError {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
     margin: 0;
     font-size: 0.8125rem;
-    color: var(--error, var(--primary));
+    font-weight: 500;
+    color: var(--trunk);
     animation: shake 400ms var(--ease);
 }
 
@@ -414,14 +367,14 @@
     margin: -0.5rem 0 0;
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--success, var(--secondary));
+    color: var(--secondary);
 }
 
 /* ---------- Password strength + rules ---------- */
 
 .rulesBox {
     padding: 0.9rem 1rem;
-    background: color-mix(in srgb, var(--accent) 8%, var(--background));
+    background: var(--light-bg);
     border: 1px solid var(--border);
     border-radius: 0.9rem;
 }
@@ -448,11 +401,15 @@
 }
 
 .meterBar[data-on="true"] {
-    background: var(--secondary);
+    background: var(--accent);
+}
+
+.meter[data-level="3"] .meterBar[data-on="true"] {
+    background: var(--primary);
 }
 
 .meter[data-level="4"] .meterBar[data-on="true"] {
-    background: var(--primary);
+    background: var(--secondary);
 }
 
 .meterLabel {
@@ -482,7 +439,7 @@
 }
 
 .rule[data-met="true"] {
-    color: var(--primary);
+    color: var(--secondary);
     font-weight: 500;
 }
 
@@ -502,97 +459,21 @@
     border: 0;
 }
 
-/* ---------- Time zone chips ---------- */
+/* ---------- Location step ---------- */
 
 .zones {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.75rem;
     min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.zones legend {
-    padding: 0;
-    margin-bottom: 0.5rem;
-}
-
-.zoneGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-}
-
-.zone {
-    position: relative;
-    display: block;
-}
-
-.radio {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.chip {
-    display: grid;
-    place-items: center;
-    gap: 0.1rem;
-    min-height: 3.75rem;
-    padding: 0.5rem;
-    color: var(--text-light);
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 0.9rem;
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease,
-        transform 0.2s var(--ease), box-shadow 0.2s ease;
-}
-
-.chip strong {
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-.chip small {
-    font-size: 0.75rem;
-    line-height: 1.2;
-    color: var(--text-muted);
-    transition: color 0.2s ease;
-}
-
-.zone:hover .chip {
-    border-color: var(--accent);
-    transform: translateY(-1px);
-}
-
-.radio:checked+.chip {
-    color: var(--primary);
-    background: var(--soft);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 1px var(--primary);
-}
-
-.radio:checked+.chip small {
-    color: var(--primary);
-}
-
-.radio:focus-visible+.chip {
-    box-shadow: var(--ring);
 }
 
 .summary {
-    margin: 0.75rem 0 0;
+    margin: 0;
     padding: 0.75rem 0.9rem;
     font-size: 0.875rem;
     line-height: 1.5;
     color: var(--text-light);
-    background: var(--soft);
+    background: var(--primary-soft);
     border-radius: 0.75rem;
     overflow-wrap: anywhere;
 }
@@ -607,9 +488,9 @@
     padding: 0.75rem 0.875rem;
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--error, var(--primary));
-    background: var(--soft);
-    border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    color: var(--trunk);
+    background: var(--accent-soft);
+    border: 1px solid var(--trunk);
     border-radius: 0.75rem;
     animation: shake 400ms var(--ease);
 }
@@ -641,14 +522,14 @@
 .back {
     flex: none;
     padding: 0 1.25rem;
-    color: var(--primary);
-    background: transparent;
+    color: var(--secondary);
+    background: var(--background);
     border: 1px solid var(--border);
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .back:hover {
-    background: var(--soft);
+    background: var(--primary-soft);
     border-color: var(--primary);
 }
 
@@ -663,10 +544,10 @@
     overflow: hidden;
     flex: 1;
     padding: 0.85rem 1.5rem;
-    color: var(--on-primary);
+    color: var(--background);
     border: 0;
-    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--secondary)));
-    box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--primary) 70%, transparent);
+    background: var(--brand-gradient);
+    box-shadow: 0 14px 28px -14px var(--primary-glow);
     transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
@@ -675,7 +556,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--background) 28%, transparent) 50%, transparent 65%);
+    background: linear-gradient(105deg, transparent 35%, var(--glass-border) 50%, transparent 65%);
     translate: -120% 0;
     transition: translate 700ms var(--ease);
     pointer-events: none;
@@ -688,7 +569,7 @@
 
 .next:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 20px 36px -14px color-mix(in srgb, var(--primary) 80%, transparent);
+    box-shadow: 0 20px 36px -14px var(--primary-glow);
 }
 
 .next:hover:not(:disabled)::after {
@@ -713,13 +594,13 @@
     padding-top: 1.25rem;
     text-align: center;
     font-size: 0.9375rem;
-    color: var(--text-muted);
+    color: var(--text-light);
     border-top: 1px solid var(--border);
 }
 
 .signin a {
     font-weight: 600;
-    color: var(--primary);
+    color: var(--secondary);
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 3px;
@@ -762,42 +643,6 @@
     }
 }
 
-@keyframes draw {
-    to {
-        stroke-dashoffset: 0;
-    }
-}
-
-@keyframes drift {
-    from {
-        translate: -24px 0;
-    }
-
-    to {
-        translate: 24px 0;
-    }
-}
-
-@keyframes turn {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@keyframes twinkle {
-
-    0%,
-    100% {
-        opacity: 0.3;
-        transform: scale(0.8);
-    }
-
-    50% {
-        opacity: 1;
-        transform: scale(1.15);
-    }
-}
-
 @keyframes shake {
 
     0%,
@@ -811,12 +656,6 @@
 
     75% {
         transform: translateX(4px);
-    }
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
     }
 }
 
@@ -834,10 +673,6 @@
 }
 
 @media (min-width: 480px) {
-    .zoneGrid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
     .rules {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -845,7 +680,7 @@
 
 @media (min-width: 640px) {
     .page {
-        padding: 6rem 1.5rem 3rem;
+        padding: 6rem 1.5rem calc(var(--scene-height) * 0.55 + 2rem);
     }
 
     .brand {
@@ -879,9 +714,6 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .turn,
-    .star,
-    .wave,
     .card,
     .panel,
     .error,
@@ -890,24 +722,12 @@
         animation: none;
     }
 
-    .draw {
-        animation: none;
-        stroke-dashoffset: 0;
-    }
-
-    .layerFar,
-    .layerMid,
-    .layerNear {
-        transform: none;
-        transition: none;
-    }
-
     .indicator,
     .next,
     .next::after,
     .next svg,
-    .chip,
     .control input,
+    .control select,
     .icon,
     .toggle,
     .tab,
@@ -915,8 +735,951 @@
         transition: none;
     }
 
-    .zone:hover .chip,
     .next:hover:not(:disabled) {
         transform: none;
+    }
+}
+
+/* ===== Nature scenes (sky + landscape) ===== */
+
+/* Scene containers ---------------------------------------------------- */
+
+.sky,
+.landscape {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+}
+
+.sky {
+    top: 0;
+    height: clamp(14rem, 30vw, 26rem);
+}
+
+.landscape {
+    bottom: 0;
+    height: var(--scene-height, clamp(11rem, 26vw, 22rem));
+}
+
+.sunHalo,
+.rays,
+.cloud,
+.bird,
+.leaf,
+.canopy,
+.blade,
+.mist,
+.waveBack,
+.waveFront,
+.shimmer,
+.ripple,
+.headNod,
+.earFlick,
+.earTwitch,
+.neckSway,
+.fishJump,
+.splash,
+.wingL,
+.wingR,
+.fan {
+    transform-box: fill-box;
+}
+
+/* Gradient stops ------------------------------------------------------ */
+
+.stopSun {
+    stop-color: var(--sun);
+    stop-opacity: 0.55;
+}
+
+.stopSunFade {
+    stop-color: var(--sun);
+    stop-opacity: 0;
+}
+
+.stopWater {
+    stop-color: var(--water);
+    stop-opacity: 0.5;
+}
+
+.stopDeep {
+    stop-color: var(--water-deep);
+    stop-opacity: 0.75;
+}
+
+/* Sky ----------------------------------------------------------------- */
+
+.sunHalo {
+    transform-origin: center;
+    animation: halo 7s ease-in-out infinite;
+}
+
+.sunCore {
+    fill: var(--sun);
+}
+
+.ray {
+    stroke: var(--sun);
+    stroke-opacity: 0.55;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.rays {
+    transform-origin: center;
+    animation: spin 90s linear infinite;
+}
+
+.cloudBody {
+    fill: var(--cloud);
+}
+
+.cloudShade {
+    fill: var(--cloud-shade);
+}
+
+.cloud {
+    animation: drift 26s ease-in-out infinite alternate;
+}
+
+.driftA {
+    animation-duration: 26s;
+}
+
+.driftB {
+    animation-duration: 34s;
+    animation-direction: alternate-reverse;
+}
+
+.driftC {
+    animation-duration: 42s;
+}
+
+.bird {
+    animation: fly 24s linear infinite;
+}
+
+.flyA {
+    animation-duration: 24s;
+}
+
+.flyB {
+    animation-delay: -6s;
+    animation-duration: 30s;
+}
+
+.flyC {
+    animation-delay: -13s;
+    animation-duration: 36s;
+}
+
+.birdWing {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.leafBody {
+    fill: var(--primary);
+    fill-opacity: 0.7;
+}
+
+.leafVein {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-opacity: 0.6;
+    stroke-width: 1.2;
+}
+
+.leaf {
+    transform-origin: center;
+    animation: leaf-fall 18s linear infinite;
+    opacity: 0;
+}
+
+.leaves>g:nth-child(2) .leaf {
+    animation-delay: -4s;
+    animation-duration: 22s;
+}
+
+.leaves>g:nth-child(3) .leaf {
+    animation-delay: -9s;
+    animation-duration: 16s;
+}
+
+.leaves>g:nth-child(4) .leaf {
+    animation-delay: -2s;
+    animation-duration: 24s;
+}
+
+.leaves>g:nth-child(5) .leaf {
+    animation-delay: -12s;
+    animation-duration: 20s;
+}
+
+.leaves>g:nth-child(6) .leaf {
+    animation-delay: -7s;
+    animation-duration: 26s;
+}
+
+/* Landscape ----------------------------------------------------------- */
+
+.mountainFar {
+    fill: var(--secondary);
+    fill-opacity: 0.16;
+}
+
+.mountainNear {
+    fill: var(--primary);
+    fill-opacity: 0.26;
+}
+
+.snow {
+    fill: var(--background);
+    fill-opacity: 0.85;
+}
+
+.hill {
+    fill: var(--primary);
+    fill-opacity: 0.4;
+}
+
+.mistBody {
+    fill: var(--cloud);
+    fill-opacity: 0.6;
+}
+
+.mist {
+    animation: drift 30s ease-in-out infinite alternate;
+}
+
+.lake {
+    stroke: none;
+}
+
+.shimmerLine {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-opacity: 0.8;
+}
+
+.shimmer {
+    animation: shimmer 5s ease-in-out infinite;
+}
+
+.waveFill {
+    fill: var(--foam);
+    fill-opacity: 0.28;
+}
+
+.waveFillFront {
+    fill: var(--water-deep);
+    fill-opacity: 0.35;
+}
+
+.waveBack {
+    animation: wave 22s linear infinite;
+}
+
+.waveFront {
+    animation: wave 14s linear infinite reverse;
+}
+
+.ripple {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    transform-origin: center;
+    animation: ripple 6s ease-out infinite;
+    opacity: 0;
+}
+
+.rippleB {
+    animation-delay: -3s;
+}
+
+.bank {
+    fill: var(--primary);
+}
+
+.bankEdge {
+    fill: none;
+    stroke: var(--accent);
+    stroke-opacity: 0.5;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+/* Broadleaf trees */
+
+.trunk {
+    fill: var(--trunk);
+}
+
+.trunkShade {
+    fill: var(--foreground);
+    fill-opacity: 0.2;
+}
+
+.branch {
+    fill: none;
+    stroke: var(--trunk);
+    stroke-width: 7;
+    stroke-linecap: round;
+}
+
+.leafDark {
+    fill: var(--secondary);
+}
+
+.leafMid {
+    fill: var(--primary);
+}
+
+.leafLight {
+    fill: var(--accent);
+    fill-opacity: 0.3;
+}
+
+.canopy {
+    transform-origin: 50% 100%;
+    animation: sway 7s ease-in-out infinite alternate;
+}
+
+.swayB {
+    animation-delay: -3s;
+    animation-duration: 9s;
+}
+
+/* Deer */
+
+.deerBody {
+    fill: var(--trunk);
+}
+
+.deerDark {
+    fill: var(--trunk);
+    filter: brightness(0.75);
+}
+
+.deerBelly {
+    fill: var(--accent);
+    fill-opacity: 0.45;
+}
+
+.deerRump {
+    fill: var(--background);
+    fill-opacity: 0.85;
+}
+
+.deerNose {
+    fill: var(--foreground);
+}
+
+.earInner {
+    fill: var(--skin);
+}
+
+.antler {
+    fill: none;
+    stroke: var(--rock-dark);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.headNod {
+    transform-origin: 30% 100%;
+    animation: headNod 6s ease-in-out infinite;
+}
+
+.earFlick {
+    transform-origin: 50% 100%;
+    animation: earFlick 5s ease-in-out infinite;
+}
+
+/* Rabbit */
+
+.rabbitBody {
+    fill: var(--rock);
+}
+
+.rabbitHaunch {
+    fill: var(--rock-dark);
+}
+
+.rabbitTail {
+    fill: var(--background);
+    stroke: var(--cloud-shade);
+    stroke-width: 1;
+}
+
+.rabbitNose {
+    fill: var(--skin);
+}
+
+.hop {
+    animation: hop 5.5s ease-in-out infinite;
+}
+
+.earTwitch {
+    transform-origin: 50% 100%;
+    animation: earTwitch 4s ease-in-out infinite;
+}
+
+/* Heron */
+
+.heronBody {
+    fill: var(--cloud-shade);
+}
+
+.heronWing {
+    fill: var(--rock);
+    fill-opacity: 0.55;
+}
+
+.heronNeck {
+    fill: none;
+    stroke: var(--cloud);
+    stroke-width: 7;
+    stroke-linecap: round;
+}
+
+.heronHead {
+    fill: var(--cloud);
+}
+
+.heronStripe {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+}
+
+.heronBeak {
+    fill: var(--accent);
+}
+
+.heronLeg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.eye {
+    fill: var(--foreground);
+}
+
+.neckSway {
+    transform-origin: 15% 100%;
+    animation: neckSway 7s ease-in-out infinite;
+}
+
+/* Fish */
+
+.fishBody {
+    fill: var(--accent);
+}
+
+.fishTail {
+    fill: var(--sun);
+}
+
+.fishJump {
+    opacity: 0;
+    animation: fishJump 9s ease-in-out infinite;
+}
+
+.splash {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    transform-origin: center;
+    opacity: 0;
+    animation: splash 9s ease-out infinite;
+}
+
+/* Butterflies */
+
+.butterfly {
+    animation: flutter 14s ease-in-out infinite;
+}
+
+.flutterB {
+    animation-duration: 18s;
+    animation-delay: -6s;
+}
+
+.flutterC {
+    animation-duration: 16s;
+    animation-delay: -10s;
+}
+
+.wingFill {
+    fill: var(--accent);
+    stroke: var(--secondary);
+    stroke-width: 0.8;
+}
+
+.wingSpot {
+    fill: var(--sun);
+}
+
+.wingL {
+    transform-origin: 100% 50%;
+    animation: flap 0.5s ease-in-out infinite alternate;
+}
+
+.wingR {
+    transform-origin: 0% 50%;
+    animation: flap 0.5s ease-in-out infinite alternate;
+}
+
+.butterflyBody {
+    stroke: var(--foreground);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+/* Peacock: the only element that uses fixed colors (true-to-life plumage) */
+
+.fan {
+    transform-origin: 50% 100%;
+    animation: fan 6s ease-in-out infinite;
+}
+
+.peaFeather {
+    fill: #2e8b57;
+}
+
+.peaShaft {
+    fill: none;
+    stroke: #c9a227;
+    stroke-width: 1.2;
+}
+
+.peaEyeGold {
+    fill: #c9a227;
+}
+
+.peaEyeTeal {
+    fill: #0f8b8d;
+}
+
+.peaEyeBlue {
+    fill: #0b3d91;
+}
+
+.peaBody {
+    fill: #1b6ca8;
+}
+
+.peaWing {
+    fill: #4b8f3a;
+    stroke: #c9a227;
+    stroke-width: 1.4;
+}
+
+.peaNeck {
+    fill: #0b5ea8;
+}
+
+.peaFace {
+    fill: #f2f2f2;
+}
+
+.peaBeak {
+    fill: #d9b36c;
+}
+
+.peaLeg {
+    fill: none;
+    stroke: #8a6a4a;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.peaCrest {
+    fill: none;
+    stroke: #0f8b8d;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+}
+
+.peaCrestTip {
+    fill: #1b6ca8;
+}
+
+.peaEye {
+    fill: #111111;
+}
+
+/* Grass */
+
+.grassA {
+    fill: var(--secondary);
+}
+
+.grassB {
+    fill: var(--primary);
+}
+
+.grassC {
+    fill: var(--secondary);
+    fill-opacity: 0.7;
+}
+
+.blade {
+    transform-origin: 50% 100%;
+    animation: sway 4s ease-in-out infinite alternate;
+}
+
+.grass>g:nth-child(3n) {
+    animation-delay: -1.3s;
+}
+
+.grass>g:nth-child(3n + 1) {
+    animation-delay: -2.1s;
+}
+
+.grass>g:nth-child(4n) {
+    animation-duration: 5s;
+}
+
+/* Keyframes ----------------------------------------------------------- */
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes halo {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+
+    50% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-40px);
+    }
+
+    to {
+        transform: translateX(70px);
+    }
+}
+
+@keyframes fly {
+    from {
+        transform: translate(120px, 0);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    50% {
+        transform: translate(-360px, -36px);
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-800px, 14px);
+        opacity: 0;
+    }
+}
+
+@keyframes leaf-fall {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: translate(60px, 210px) rotate(160deg);
+    }
+
+    90% {
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: translate(-30px, 430px) rotate(320deg);
+        opacity: 0;
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-2deg);
+    }
+
+    to {
+        transform: rotate(2.5deg);
+    }
+}
+
+@keyframes wave {
+    to {
+        transform: translateX(-1440px);
+    }
+}
+
+@keyframes shimmer {
+
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+
+    50% {
+        opacity: 0.9;
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(0.55);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1.35);
+        opacity: 0;
+    }
+}
+
+@keyframes headNod {
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    40% {
+        transform: rotate(5deg);
+    }
+
+    70% {
+        transform: rotate(-4deg);
+    }
+}
+
+@keyframes earFlick {
+
+    0%,
+    86%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    91% {
+        transform: rotate(-14deg);
+    }
+
+    96% {
+        transform: rotate(4deg);
+    }
+}
+
+@keyframes earTwitch {
+
+    0%,
+    80%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    86% {
+        transform: rotate(-10deg);
+    }
+
+    92% {
+        transform: rotate(6deg);
+    }
+}
+
+@keyframes hop {
+
+    0%,
+    70%,
+    100% {
+        transform: translateY(0);
+    }
+
+    76% {
+        transform: translateY(-14px);
+    }
+
+    84% {
+        transform: translateY(0);
+    }
+
+    90% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes neckSway {
+
+    0%,
+    100% {
+        transform: rotate(-2deg);
+    }
+
+    50% {
+        transform: rotate(3deg);
+    }
+}
+
+@keyframes fishJump {
+
+    0%,
+    68% {
+        opacity: 0;
+        transform: translate(0, 10px) rotate(-70deg);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(-60deg);
+    }
+
+    80% {
+        opacity: 1;
+        transform: translate(26px, -40px) rotate(-5deg);
+    }
+
+    90% {
+        opacity: 1;
+        transform: translate(52px, -4px) rotate(55deg);
+    }
+
+    92%,
+    100% {
+        opacity: 0;
+        transform: translate(56px, 8px) rotate(70deg);
+    }
+}
+
+@keyframes splash {
+
+    0%,
+    88% {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+
+    90% {
+        opacity: 0.85;
+        transform: scale(0.5);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+
+@keyframes flutter {
+
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    25% {
+        transform: translate(34px, -16px);
+    }
+
+    50% {
+        transform: translate(70px, 6px);
+    }
+
+    75% {
+        transform: translate(28px, -22px);
+    }
+}
+
+@keyframes flap {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0.25);
+    }
+}
+
+@keyframes fan {
+
+    0%,
+    100% {
+        transform: scale(0.97) rotate(-1.2deg);
+    }
+
+    50% {
+        transform: scale(1.03) rotate(1.2deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sunHalo,
+    .rays,
+    .cloud,
+    .bird,
+    .leaf,
+    .canopy,
+    .blade,
+    .mist,
+    .waveBack,
+    .waveFront,
+    .shimmer,
+    .ripple,
+    .headNod,
+    .earFlick,
+    .earTwitch,
+    .hop,
+    .neckSway,
+    .fishJump,
+    .splash,
+    .butterfly,
+    .wingL,
+    .wingR,
+    .fan {
+        animation: none;
+    }
+
+    .leaf,
+    .ripple,
+    .fishJump,
+    .splash {
+        opacity: 0;
     }
 }

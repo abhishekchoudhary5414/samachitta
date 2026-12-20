@@ -142,7 +142,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
             </button>
           </div>
         </div>
-        <div className={styles.mobileBottomBar} aria-label="Mobile account actions">
+        {/* <div className={styles.mobileBottomBar} aria-label="Mobile account actions">
         {isAuthenticated ? (
           <Link href={accountHref} className={`btnPrimary ${styles.bottomFullBtn}`}>
             <User size={16} aria-hidden="true" />
@@ -158,7 +158,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
             </Link>
           </div>
         )}
-      </div>
+      </div> */}
     </header>
 
       {/* Rendered beside the header (not inside it) so its backdrop-filter can't

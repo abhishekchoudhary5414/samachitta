@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  ChevronDown,
   Circle,
   Eye,
   EyeOff,
@@ -17,12 +18,13 @@ import {
   Lock,
   Mail,
   Phone,
-  Sparkles,
+  Sprout,
   User,
   type LucideIcon,
 } from "lucide-react";
-import styles from "./Register.module.css";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
+import { LandscapeScene, SkyScene } from "./NatureScenes";
+import styles from "./Register.module.css";
 
 type FieldName = "name" | "email" | "phone" | "dob" | "gender" | "password" | "confirm";
 type Values = Record<FieldName, string>;
@@ -36,6 +38,7 @@ const STEPS: { id: string; label: string; Icon: LucideIcon; title: string; text:
 const STEP_FIELDS: FieldName[][] = [["name", "email", "phone", "dob", "gender"], ["password", "confirm"], []];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TODAY = new Date().toISOString().slice(0, 10);
 
 /* One list of password rules drives the checklist, the meter, and validation. The server should enforce the same rules. */
 const RULES = [
@@ -49,79 +52,17 @@ const RULES = [
 const STRENGTH = ["", "Weak", "Weak", "Fair", "Good", "Strong"];
 const isStrongPassword = (p: string) => RULES.every((r) => r.test(p));
 
+const phoneDigits = (p: string) => p.replace(/\D/g, "").length;
+
 const validate = (v: Values): Record<FieldName, string> => ({
   name: v.name.trim().length < 2 ? "Please enter your full name." : "",
   email: EMAIL_RE.test(v.email.trim()) ? "" : "Please enter a valid email address.",
-  phone: v.phone.trim().length >= 5 ? "" : "Please enter a valid phone number.",
-  dob: !v.dob ? "Please select your date of birth." : "",
+  phone: phoneDigits(v.phone) >= 7 && phoneDigits(v.phone) <= 15 ? "" : "Please enter a valid phone number (7 to 15 digits).",
+  dob: !v.dob ? "Please select your date of birth." : v.dob > TODAY || v.dob < "1900-01-01" ? "Please enter a valid date of birth." : "",
   gender: !v.gender ? "Please select your gender." : "",
   password: isStrongPassword(v.password) ? "" : "Please meet every password requirement.",
   confirm: !v.confirm ? "Please confirm your password." : v.confirm !== v.password ? "Passwords do not match." : "",
 });
-
-/* ---------- Background art ---------- */
-
-const MANDALA_RAYS = Array.from({ length: 16 }, (_, i) => i * 22.5);
-const LOTUS = [-60, -30, 0, 30, 60];
-const STARS = [[180, 140], [360, 90], [540, 200], [980, 110], [1180, 220], [1300, 90], [250, 420], [1230, 520], [120, 640], [1340, 700]];
-
-/* Full-bleed line art behind the form. Three layers drift against the pointer for depth. */
-function Backdrop() {
-  return (
-    <svg className={styles.backdrop} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <g className={styles.layerFar}>
-        <path d="M180 140L360 90L540 200M980 110L1180 220L1300 90" pathLength={1} className={`${styles.line} ${styles.draw}`} />
-        {STARS.map(([x, y], i) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r={i % 3 === 0 ? 3.5 : 2.5} className={`${styles.star} ${styles[`d${i % 3}`]}`} />
-        ))}
-        <path d="M1290 90a34 34 0 1 0 46 46a27 27 0 1 1-46-46Z" pathLength={1} className={`${styles.line} ${styles.draw}`} />
-      </g>
-
-      <g className={styles.layerMid}>
-        <g className={styles.turn}>
-          <g transform="translate(720 450)">
-            <circle r="210" className={styles.soft} />
-            <circle r="310" className={`${styles.soft} ${styles.dashed}`} />
-            <circle r="430" className={styles.soft} />
-            {MANDALA_RAYS.map((a) => (
-              <path
-                key={a}
-                d="M0 -210C40 -270 40 -350 0 -430C-40 -350 -40 -270 0 -210Z"
-                className={styles.line}
-                transform={`rotate(${a})`}
-              />
-            ))}
-          </g>
-        </g>
-      </g>
-
-      <g className={styles.layerNear}>
-        {[0, 26, 52].map((dy) => (
-          <path
-            key={dy}
-            d="M-60 790C200 740 420 840 720 790S1220 740 1500 790"
-            pathLength={1}
-            className={`${styles.soft} ${styles.wave} ${styles.draw}`}
-            transform={`translate(0 ${dy})`}
-          />
-        ))}
-        {[160, 1280].map((x) => (
-          <g key={x} transform={`translate(${x} 860) scale(1.25)`}>
-            {LOTUS.map((a) => (
-              <path
-                key={a}
-                d="M0 0C-26 -34 -26 -72 0 -108C26 -72 26 -34 0 0Z"
-                pathLength={1}
-                className={`${styles.line} ${styles.draw}`}
-                transform={`rotate(${a})`}
-              />
-            ))}
-          </g>
-        ))}
-      </g>
-    </svg>
-  );
-}
 
 /* ---------- Form pieces ---------- */
 
@@ -133,15 +74,17 @@ interface FieldProps {
   onChange: (value: string) => void;
   onBlur: () => void;
   error?: string;
+  valid?: boolean;
   type?: string;
   autoComplete?: string;
   placeholder?: string;
-  inputMode?: "email" | "text";
+  inputMode?: "email" | "text" | "tel";
+  max?: string;
   toggle?: boolean;
   describedBy?: string;
 }
 
-function Field({ id, label, Icon, value, onChange, onBlur, error, type = "text", autoComplete, placeholder, inputMode, toggle, describedBy }: FieldProps) {
+function Field({ id, label, Icon, value, onChange, onBlur, error, valid, type = "text", autoComplete, placeholder, inputMode, max, toggle, describedBy }: FieldProps) {
   const [visible, setVisible] = useState(false);
   const errorId = `${id}-error`;
   const described = [describedBy, error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
@@ -149,7 +92,7 @@ function Field({ id, label, Icon, value, onChange, onBlur, error, type = "text",
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
-      <div className={`${styles.control} ${toggle ? styles.hasToggle : ""}`}>
+      <div className={styles.control}>
         <Icon size={18} className={styles.icon} aria-hidden="true" />
         <input
           id={id}
@@ -157,6 +100,7 @@ function Field({ id, label, Icon, value, onChange, onBlur, error, type = "text",
           inputMode={inputMode}
           autoComplete={autoComplete}
           placeholder={placeholder}
+          max={max}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
@@ -175,9 +119,11 @@ function Field({ id, label, Icon, value, onChange, onBlur, error, type = "text",
             {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
           </button>
         )}
+        {valid && !toggle && <Check size={18} className={styles.ok} aria-hidden="true" />}
       </div>
       {error && (
         <p id={errorId} className={styles.fieldError} role="alert">
+          <AlertCircle size={14} aria-hidden="true" />
           {error}
         </p>
       )}
@@ -233,6 +179,7 @@ export default function RegisterPage() {
   const errors = validate(values);
   const last = STEPS.length - 1;
   const fieldError = (f: FieldName) => (touched[f] ? errors[f] : "");
+  const fieldValid = (f: FieldName) => Boolean(touched[f] && values[f] && !errors[f]);
   const stepHasError = (i: number) => STEP_FIELDS[i].some((f) => errors[f]);
   const passwordsMatch = values.confirm.length > 0 && values.confirm === values.password;
 
@@ -241,29 +188,14 @@ export default function RegisterPage() {
   const markTouched = (fields: FieldName[]) =>
     setTouched((t) => ({ ...t, ...Object.fromEntries(fields.map((f) => [f, true])) }));
 
-  /* Move focus into the new tab's first field (skipped on first render) */
+  /* Move focus into the new step's first field (skipped on first render) */
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
-    document
-      .querySelector<HTMLElement>(`#panel-${step} input:not([type="radio"]), #panel-${step} input[type="radio"]:checked`)
-      ?.focus();
+    document.querySelector<HTMLElement>(`#panel-${step} input`)?.focus();
   }, [step]);
-
-  /* Pointer position goes straight to CSS vars, so the glow and parallax never re-render React */
-  const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    el.style.setProperty("--mx", `${x}px`);
-    el.style.setProperty("--my", `${y}px`);
-    el.style.setProperty("--px", `${(x / r.width - 0.5) * 2}`);
-    el.style.setProperty("--py", `${(y / r.height - 0.5) * 2}`);
-  };
 
   const goTo = (i: number) => {
     setError("");
@@ -276,10 +208,6 @@ export default function RegisterPage() {
     const firstBad = fields.find((f) => errors[f]);
     if (firstBad) {
       document.getElementById(firstBad)?.focus();
-      return;
-    }
-    if (step === last && (!countryCode || !timezone)) {
-      setError("Select your country and time zone to continue.");
       return;
     }
     const next = Math.min(step + 1, last);
@@ -306,15 +234,15 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!countryCode || !timezone) {
-      setError("Select your country and time zone to create your account.");
-      return;
-    }
-
     const badStep = STEP_FIELDS.findIndex((fields) => fields.some((f) => errors[f]));
     if (badStep !== -1) {
       markTouched(STEP_FIELDS[badStep]);
       goTo(badStep);
+      return;
+    }
+
+    if (!countryCode || !timezone) {
+      setError("Select your country and time zone to create your account.");
       return;
     }
 
@@ -343,8 +271,7 @@ export default function RegisterPage() {
       }
 
       const redirect = new URLSearchParams(window.location.search).get("redirect");
-      const safeRedirect =
-        redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard";
+      const safeRedirect = redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard";
       router.push(safeRedirect);
       router.refresh();
     } catch {
@@ -354,31 +281,26 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className={styles.page} onPointerMove={handlePointerMove}>
-      <Backdrop />
+    <div className={styles.page}>
+      <SkyScene />
 
       <Link href="/" className={styles.brand}>
-        <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "24px", height: "24px", objectFit: "contain" }} />
+        <img src="/logo/logo.svg" alt="" className={styles.logo} />
         SamaChitta
       </Link>
 
       <main className={styles.main}>
         <section className={styles.card} aria-labelledby="register-title">
+          <span className={styles.ornament} aria-hidden="true">
+            <Sprout size={24} />
+          </span>
           <h1 id="register-title" className={styles.title}>
             Create your account
           </h1>
-          <p className={styles.subtitle}>
-            Start your meditation and manifestation journey in three quick steps.
-          </p>
+          <p className={styles.subtitle}>Start your meditation and manifestation journey in three quick steps.</p>
 
           <form onSubmit={handleSubmit} className={styles.form} noValidate>
-            <div
-              className={styles.tabs}
-              role="tablist"
-              aria-label="Registration steps"
-              data-step={step}
-              onKeyDown={handleTabKeys}
-            >
+            <div className={styles.tabs} role="tablist" aria-label="Registration steps" data-step={step} onKeyDown={handleTabKeys}>
               <span className={styles.indicator} aria-hidden="true" />
               {STEPS.map(({ id, label, Icon }, i) => {
                 const done = i < unlocked && i !== step && !stepHasError(i);
@@ -406,65 +328,20 @@ export default function RegisterPage() {
             </div>
 
             {STEPS.map(({ id, title, text }, i) => (
-              <div
-                key={id}
-                id={`panel-${i}`}
-                role="tabpanel"
-                aria-labelledby={`tab-${id}`}
-                className={styles.panel}
-                hidden={i !== step}
-              >
+              <div key={id} id={`panel-${i}`} role="tabpanel" aria-labelledby={`tab-${id}`} className={styles.panel} hidden={i !== step}>
+                <p className={styles.stepCount}>
+                  Step {i + 1} of {STEPS.length}
+                </p>
                 <h2 className={styles.panelTitle}>{title}</h2>
                 <p className={styles.panelText}>{text}</p>
 
                 {i === 0 && (
                   <div className={styles.fields}>
-                    <Field
-                      id="name"
-                      label="Full name"
-                      Icon={User}
-                      value={values.name}
-                      onChange={setField("name")}
-                      onBlur={blur("name")}
-                      error={fieldError("name")}
-                      autoComplete="name"
-                      placeholder="Your full name"
-                    />
-                    <Field
-                      id="email"
-                      label="Email address"
-                      Icon={Mail}
-                      type="email"
-                      inputMode="email"
-                      value={values.email}
-                      onChange={setField("email")}
-                      onBlur={blur("email")}
-                      error={fieldError("email")}
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                    />
-                    <Field
-                      id="phone"
-                      label="Phone number"
-                      Icon={Phone}
-                      type="tel"
-                      value={values.phone}
-                      onChange={setField("phone")}
-                      onBlur={blur("phone")}
-                      error={fieldError("phone")}
-                      autoComplete="tel"
-                      placeholder="Include country code if possible"
-                    />
-                    <Field
-                      id="dob"
-                      label="Date of birth"
-                      Icon={Calendar}
-                      type="date"
-                      value={values.dob}
-                      onChange={setField("dob")}
-                      onBlur={blur("dob")}
-                      error={fieldError("dob")}
-                    />
+                    <Field id="name" label="Full name" Icon={User} value={values.name} onChange={setField("name")} onBlur={blur("name")} error={fieldError("name")} valid={fieldValid("name")} autoComplete="name" placeholder="Your full name" />
+                    <Field id="email" label="Email address" Icon={Mail} type="email" inputMode="email" value={values.email} onChange={setField("email")} onBlur={blur("email")} error={fieldError("email")} valid={fieldValid("email")} autoComplete="email" placeholder="you@example.com" />
+                    <Field id="phone" label="Phone number" Icon={Phone} type="tel" inputMode="tel" value={values.phone} onChange={setField("phone")} onBlur={blur("phone")} error={fieldError("phone")} valid={fieldValid("phone")} autoComplete="tel" placeholder="Include country code if possible" />
+                    <Field id="dob" label="Date of birth" Icon={Calendar} type="date" max={TODAY} value={values.dob} onChange={setField("dob")} onBlur={blur("dob")} error={fieldError("dob")} autoComplete="bday" />
+
                     <div className={styles.field}>
                       <label htmlFor="gender">Gender</label>
                       <div className={styles.control}>
@@ -474,7 +351,9 @@ export default function RegisterPage() {
                           value={values.gender}
                           onChange={(e) => setField("gender")(e.target.value)}
                           onBlur={blur("gender")}
-                          aria-invalid={Boolean(fieldError("gender"))}
+                          required
+                          aria-invalid={fieldError("gender") ? true : undefined}
+                          aria-describedby={fieldError("gender") ? "gender-error" : undefined}
                         >
                           <option value="">Select gender</option>
                           <option value="Female">Female</option>
@@ -482,9 +361,11 @@ export default function RegisterPage() {
                           <option value="Non-binary">Non-binary</option>
                           <option value="Prefer not to say">Prefer not to say</option>
                         </select>
+                        <ChevronDown className={styles.chevron} size={18} aria-hidden="true" />
                       </div>
                       {fieldError("gender") && (
-                        <p className={styles.fieldError} role="alert">
+                        <p id="gender-error" className={styles.fieldError} role="alert">
+                          <AlertCircle size={14} aria-hidden="true" />
                           {fieldError("gender")}
                         </p>
                       )}
@@ -494,32 +375,9 @@ export default function RegisterPage() {
 
                 {i === 1 && (
                   <div className={styles.fields}>
-                    <Field
-                      id="password"
-                      label="Password"
-                      Icon={Lock}
-                      toggle
-                      value={values.password}
-                      onChange={setField("password")}
-                      onBlur={blur("password")}
-                      error={fieldError("password")}
-                      autoComplete="new-password"
-                      placeholder="Create a strong password"
-                      describedBy="password-rules"
-                    />
+                    <Field id="password" label="Password" Icon={Lock} toggle value={values.password} onChange={setField("password")} onBlur={blur("password")} error={fieldError("password")} autoComplete="new-password" placeholder="Create a strong password" describedBy="password-rules" />
                     <PasswordChecklist id="password-rules" password={values.password} />
-                    <Field
-                      id="confirm"
-                      label="Confirm password"
-                      Icon={Lock}
-                      toggle
-                      value={values.confirm}
-                      onChange={setField("confirm")}
-                      onBlur={blur("confirm")}
-                      error={fieldError("confirm")}
-                      autoComplete="new-password"
-                      placeholder="Re-enter your password"
-                    />
+                    <Field id="confirm" label="Confirm password" Icon={Lock} toggle value={values.confirm} onChange={setField("confirm")} onBlur={blur("confirm")} error={fieldError("confirm")} autoComplete="new-password" placeholder="Re-enter your password" />
                     {passwordsMatch && (
                       <p className={styles.match} role="status">
                         <Check size={14} aria-hidden="true" />
@@ -570,14 +428,9 @@ export default function RegisterPage() {
                     <Loader2 size={18} className={styles.spin} aria-hidden="true" />
                     Creating your account…
                   </>
-                ) : step < last ? (
-                  <>
-                    Continue
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </>
                 ) : (
                   <>
-                    Create my account
+                    {step < last ? "Continue" : "Create my account"}
                     <ArrowRight size={18} aria-hidden="true" />
                   </>
                 )}
@@ -590,6 +443,8 @@ export default function RegisterPage() {
           </p>
         </section>
       </main>
+
+      <LandscapeScene />
     </div>
   );
 }
