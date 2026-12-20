@@ -348,12 +348,17 @@ export default function FeaturedCourses() {
 
       <div className="container">
         <div className="sectionHeader">
-          <span className="sectionEyebrow">Online Academy</span>
-          <h2 className="sectionTitle">Online Meditation &amp; Manifestation Courses</h2>
-          <p className="sectionSubtitle">
-            Explore our three core learning paths, with lessons you can take at your own pace and
-            simple pricing in USD.
-          </p>
+        <span className="sectionEyebrow">Your Journey to Inner Wellness</span>
+
+<h2 className="sectionTitle">
+  Meditation, Mindfulness &amp; Manifestation
+</h2>
+
+<p className="sectionSubtitle">
+  Discover guided meditation, mindfulness practices and manifestation
+  techniques to reduce stress, enhance self-awareness, improve sleep
+  and cultivate a balanced, peaceful and fulfilling life.
+</p>
         </div>
 
         <ul className={styles.features}>

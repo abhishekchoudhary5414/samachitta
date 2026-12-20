@@ -1,6 +1,4 @@
 .loader {
-    --px: 0;
-    --py: 0;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -45,7 +43,7 @@
 
 .sceneBottom {
     bottom: 0;
-    height: 32%;
+    height: auto;
 }
 
 .sceneTop *,
@@ -80,13 +78,11 @@
 .hillFar {
     fill: var(--primary);
     opacity: 0.16;
-    animation: drift 18s ease-in-out infinite alternate;
 }
 
 .hillMid {
     fill: var(--primary);
     opacity: 0.3;
-    animation: drift 14s ease-in-out infinite alternate-reverse;
 }
 
 .hillNear {
@@ -141,33 +137,13 @@
     animation-duration: 8s;
 }
 
-/* ---------- Tap ripples ---------- */
-.ripples {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.ripple {
-    position: absolute;
-    width: 5rem;
-    height: 5rem;
-    margin: -2.5rem 0 0 -2.5rem;
-    border: 2px solid var(--accent);
-    border-radius: 50%;
-    opacity: 0;
-    animation: ripple 1.4s ease-out forwards;
-}
-
 /* ---------- Center ---------- */
 .content {
     position: relative;
     z-index: 1;
     display: grid;
     justify-items: center;
-    gap: 1.25rem;
+    gap: 1.5rem;
     padding: 1.5rem 1.25rem;
     padding-bottom: clamp(2rem, 9vh, 5rem);
     text-align: center;
@@ -177,93 +153,112 @@
     padding-bottom: 1.5rem;
 }
 
-.lotusWrap {
+/* ---------- Logo stage ---------- */
+.stage {
     position: relative;
     display: grid;
     place-items: center;
-    width: clamp(9.5rem, 32vmin, 14rem);
+    width: clamp(10rem, 34vmin, 15rem);
     aspect-ratio: 1;
-    transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0);
-    transition: transform 0.35s ease-out, scale 0.5s ease;
+    transition: scale 0.4s ease;
     scale: 1;
 }
 
-.loader[data-hold="true"] .lotusWrap {
-    scale: 1.14;
+.loader[data-hold="true"] .stage {
+    scale: 1.1;
 }
 
 .glow {
     position: absolute;
-    inset: -12%;
+    inset: -18%;
+    border-radius: 50%;
     background: radial-gradient(closest-side, var(--primary-glow), transparent 72%);
     animation: halo 8s ease-in-out infinite;
-    transition: opacity 0.4s ease;
 }
 
 .loader[data-hold="true"] .glow {
-    opacity: 1;
-    filter: brightness(1.25);
+    filter: brightness(1.3);
 }
 
-.lotus {
+.dashRing {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    overflow: visible;
+    animation: spin 30s linear infinite reverse;
 }
 
-.lotus g,
-.lotus path,
-.lotus rect {
-    transform-box: view-box;
-    transform-origin: 100px 100px;
-}
-
-.layerOuter {
-    animation: bloomOuter 8s ease-in-out infinite;
-}
-
-.layerInner {
-    animation: bloomInner 8s ease-in-out infinite;
-}
-
-.petalOuter {
-    stroke: var(--glass-border);
-    stroke-width: 1;
-    opacity: 0.88;
-}
-
-.petalInner {
-    stroke: var(--glass-border);
-    stroke-width: 1;
-    opacity: 0.95;
-}
-
-.seed {
-    fill: var(--accent);
-    stroke: var(--background);
-    stroke-width: 2;
+.dashRing circle {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.2;
+    stroke-dasharray: 2 9;
+    stroke-linecap: round;
+    opacity: 0.7;
 }
 
 .orbit {
-    animation: spin 26s linear infinite;
+    position: absolute;
+    inset: 0;
+    animation: spin 12s linear infinite;
 }
 
-.sparkle {
-    fill: var(--accent);
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: twinkle 3s ease-in-out infinite;
+.orbit+.orbit {
+    animation-delay: -4s;
 }
 
-.icon {
+.orbit+.orbit+.orbit {
+    animation-delay: -8s;
+}
+
+.dot {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: -0.275rem 0 0 -0.275rem;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 0.9rem var(--sun-glow);
+}
+
+.burst {
+    position: absolute;
+    inset: 8%;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: burst 1s ease-out forwards;
+}
+
+.logoBreath {
     position: relative;
-    color: var(--foreground);
-    animation: iconPulse 8s ease-in-out infinite;
+    width: 200%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: 0 0.8rem 2rem var(--primary-glow);
+    animation: breathe 8s ease-in-out infinite;
 }
 
-/* ---------- Caption card (always readable) ---------- */
+.logoSpin {
+    width: 100%;
+    height: 100%;
+    animation: spin 14s linear infinite;
+}
+
+.loader[data-hold="true"] .logoSpin {
+    animation-duration: 2.4s;
+}
+
+.logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ---------- Caption card ---------- */
 .caption {
     position: relative;
     display: grid;
@@ -289,7 +284,6 @@
 }
 
 .hint {
-    position: relative;
     display: grid;
     height: 1.2rem;
     margin: 0;
@@ -338,60 +332,22 @@
     letter-spacing: 0.04em;
 }
 
-/* ---------- Keyframes (transform and opacity only) ---------- */
+/* ---------- Keyframes ---------- */
 @keyframes spin {
     to {
         transform: rotate(360deg);
     }
 }
 
-@keyframes bloomOuter {
+@keyframes breathe {
 
     0%,
     100% {
-        transform: scale(0.74) rotate(0deg);
+        transform: scale(0.9);
     }
 
     50% {
-        transform: scale(1.04) rotate(12deg);
-    }
-}
-
-@keyframes bloomInner {
-
-    0%,
-    100% {
-        transform: scale(0.6) rotate(0deg);
-    }
-
-    50% {
-        transform: scale(1) rotate(-16deg);
-    }
-}
-
-@keyframes iconPulse {
-
-    0%,
-    100% {
-        transform: scale(0.85);
-    }
-
-    50% {
-        transform: scale(1.15);
-    }
-}
-
-@keyframes twinkle {
-
-    0%,
-    100% {
-        transform: scale(0.4);
-        opacity: 0.25;
-    }
-
-    50% {
-        transform: scale(1.2);
-        opacity: 1;
+        transform: scale(1.05);
     }
 }
 
@@ -409,8 +365,19 @@
     }
 }
 
-@keyframes phaseIn {
+@keyframes burst {
+    0% {
+        transform: scale(0.8);
+        opacity: 0.9;
+    }
 
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
+}
+
+@keyframes phaseIn {
     0% {
         opacity: 0;
     }
@@ -452,18 +419,6 @@
 
     50% {
         transform: scaleX(1);
-    }
-}
-
-@keyframes ripple {
-    0% {
-        transform: scale(0.2);
-        opacity: 0.9;
-    }
-
-    100% {
-        transform: scale(4.5);
-        opacity: 0;
     }
 }
 
@@ -510,10 +465,6 @@
     .compact {
         min-height: 20rem;
     }
-
-    .sceneBottom {
-        height: 28%;
-    }
 }
 
 @media (max-height: 520px) {
@@ -534,20 +485,8 @@
         animation: none !important;
     }
 
-    .lotusWrap {
-        transform: none;
-    }
-
-    .ripples {
-        display: none;
-    }
-
     .inhale {
         opacity: 1;
-    }
-
-    .exhale {
-        opacity: 0;
     }
 
     .barFill {

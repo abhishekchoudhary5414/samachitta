@@ -8,10 +8,10 @@ import {
   Infinity as InfinityIcon,
   Laptop,
   Leaf,
-  MapPin,
   Smile,
   UserRound,
   Video,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 import styles from "./WhyChooseUs.module.css";
@@ -39,7 +39,7 @@ const reasons: readonly Item[] = [
     icon: Laptop,
     title: "Flexible Online Learning",
     description:
-      "Stream video lessons and guided audio on your phone, tablet, or laptop, anytime, anywhere in the U.S.",
+      "Stream video lessons and guided audio on your phone, tablet, or laptop, anytime, anywhere in the world.",
   },
   {
     icon: Feather,
@@ -65,7 +65,7 @@ const assurances: readonly Item[] = [
   { icon: Video, title: "Video & audio lessons", description: "Learn on any device" },
   { icon: UserRound, title: "1-on-1 coaching", description: "Book a live session" },
   { icon: InfinityIcon, title: "Lifetime access", description: "To programs you enroll in" },
-  { icon: MapPin, title: "Built for the U.S.", description: "Sessions in U.S. time zones" },
+{ icon: Globe, title: "Wellness Without Boundaries", description: "Connect from anywhere in the world" },
 ];
 
 /* ---------- Scene data ---------- */
