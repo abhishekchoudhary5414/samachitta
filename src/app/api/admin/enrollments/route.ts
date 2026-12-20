@@ -11,11 +11,11 @@ export async function GET() {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const [enrollments, assignments, bookings] = await Promise.all([
+    const [enrollments, assignments, bookings, coaches] = await Promise.all([
       prisma.enrollment.findMany({
         orderBy: { enrolledAt: "desc" },
         include: {
-          user: { select: { id: true, name: true, email: true, dob: true, gender: true } },
+          user: { select: { id: true, name: true, email: true, phone: true, dob: true, gender: true } },
           course: {
             select: {
               id: true,
@@ -39,15 +39,32 @@ export async function GET() {
         orderBy: { createdAt: "desc" },
         include: { meeting: true },
       }),
+      prisma.lifeCoach.findMany({
+        where: { status: "ACTIVE" },
+        orderBy: { createdAt: "desc" },
+        include: { user: { select: { name: true } } },
+      }),
     ]);
 
     const paidOrders = await prisma.order.findMany({
       where: { status: "PAID" },
       orderBy: { createdAt: "desc" },
-      select: { userId: true, courseId: true, amountUsd: true, currency: true },
+      select: {
+        userId: true,
+        courseId: true,
+        amountUsd: true,
+        currency: true,
+        payments: {
+          where: { status: "PAID" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { amountUsd: true, currency: true },
+        },
+      },
     });
 
     return NextResponse.json({
+      coaches: coaches.map((coach) => ({ id: coach.id, name: coach.user.name })),
       enrollments: enrollments.map((e) => {
         const assignment =
           assignments.find(
@@ -64,14 +81,18 @@ export async function GET() {
           (o) => o.userId === e.user.id && o.courseId === e.course.id
         );
 
+        const paidPayment = paidOrder?.payments[0];
+
         return {
           id: e.id,
           userId: e.user.id,
-          purchasedPriceUsd: paidOrder?.amountUsd ?? null,
-          purchasedCurrency: paidOrder?.currency ?? "USD",
+          courseId: e.course.id,
+          purchasedPriceUsd: paidPayment?.amountUsd ?? paidOrder?.amountUsd ?? null,
+          purchasedCurrency: (paidPayment?.currency || paidOrder?.currency || "USD").toUpperCase(),
           discountPriceUsd: e.course.discountPriceUsd ?? null,
           studentName: e.user.name,
           studentEmail: e.user.email,
+          studentPhone: e.user.phone || null,
           studentDob: e.user.dob ? e.user.dob.toISOString() : null,
           studentGender: e.user.gender || null,
           courseTitle: e.course.title,
@@ -79,6 +100,7 @@ export async function GET() {
           durationLabel: e.course.durationLabel,
           priceUsd: e.course.priceUsd,
           enrolledAt: e.enrolledAt.toISOString(),
+          coachId: assignment?.coachId || null,
           coachName: assignment?.coach.user.name || "Unassigned",
           bookingId: booking?.id || null,
           scheduledDate: booking?.scheduledDate?.toISOString() || null,
@@ -102,7 +124,68 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { userId, courseSlug, bookingId, date, time } = await req.json();
+    const { action, coachId, courseId, userId, courseSlug, bookingId, date, time } = await req.json();
+
+    if (action === "assign_coach") {
+      if (!coachId || !userId) {
+        return NextResponse.json({ error: "Coach and student are required." }, { status: 400 });
+      }
+
+      const [coach, student] = await Promise.all([
+        prisma.lifeCoach.findUnique({ where: { id: coachId } }),
+        prisma.user.findUnique({ where: { id: userId }, select: { id: true } }),
+      ]);
+
+      if (!coach || coach.status !== "ACTIVE") {
+        return NextResponse.json({ error: "Select a valid active Life Coach." }, { status: 400 });
+      }
+      if (!student) {
+        return NextResponse.json({ error: "Student not found." }, { status: 404 });
+      }
+
+      const result = await prisma.$transaction(async (tx) => {
+        const existing = courseId
+          ? await tx.coachStudentAssignment.findFirst({
+              where: { studentId: userId, courseId, assignmentStatus: "ACTIVE" },
+              orderBy: { updatedAt: "desc" },
+            })
+          : await tx.coachStudentAssignment.findFirst({
+              where: { studentId: userId, assignmentStatus: "ACTIVE" },
+              orderBy: { updatedAt: "desc" },
+            });
+
+        const assignment = existing
+          ? await tx.coachStudentAssignment.update({
+              where: { id: existing.id },
+              data: { coachId, courseId: courseId || null, assignmentStatus: "ACTIVE", assignedBy: session.userId },
+            })
+          : await tx.coachStudentAssignment.create({
+              data: {
+                coachId,
+                studentId: userId,
+                courseId: courseId || null,
+                assignedBy: session.userId,
+                assignmentStatus: "ACTIVE",
+                startDate: new Date(),
+              },
+            });
+
+        await tx.coachAssignmentHistory.create({
+          data: {
+            assignmentId: assignment.id,
+            previousCoachId: existing?.coachId || null,
+            newCoachId: coachId,
+            changedBy: session.userId,
+            changeReason: existing?.coachId === coachId ? "Coach assignment confirmed" : "Student assigned from enrolled courses",
+          },
+        });
+
+        return assignment;
+      });
+
+      return NextResponse.json({ assigned: true, assignmentId: result.id });
+    }
+
     if (!date || !time) {
       return NextResponse.json(
         { error: "Date and time are required." },

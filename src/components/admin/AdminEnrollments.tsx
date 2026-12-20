@@ -17,11 +17,16 @@ import {
 } from "lucide-react";
 import styles from "./AdminEnrollments.module.css";
 
+interface CoachOption { id: string; name: string }
+
 interface AdminEnrollmentRow {
   id: string;
   userId: string;
+  courseId: string;
+  coachId: string | null;
   studentName: string;
   studentEmail: string;
+  studentPhone: string | null;
   studentDob: string | null;
   studentGender: string | null;
   courseTitle: string;
@@ -187,6 +192,8 @@ function GroundScene() {
 
 export default function AdminEnrollments() {
   const [rows, setRows] = useState<AdminEnrollmentRow[]>([]);
+  const [coaches, setCoaches] = useState<CoachOption[]>([]);
+  const [assigningId, setAssigningId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [detailRow, setDetailRow] = useState<AdminEnrollmentRow | null>(null);
   const [error, setError] = useState(false);
@@ -204,6 +211,7 @@ export default function AdminEnrollments() {
       if (!res.ok) throw new Error("Request failed");
       const data = await res.json();
       setRows(data.enrollments || []);
+      setCoaches(data.coaches || []);
     } catch {
       setError(true);
     } finally {
@@ -245,6 +253,32 @@ export default function AdminEnrollments() {
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleCoachAssign = async (row: AdminEnrollmentRow, coachId: string | null) => {
+    if (!coachId || coachId === row.coachId) return;
+    setAssigningId(row.id);
+    setError(false);
+    try {
+      const res = await fetch("/api/admin/enrollments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assign_coach",
+          userId: row.userId,
+          courseId: row.courseId,
+          coachId,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Could not assign coach.");
+      await loadEnrollments();
+    } catch (assignError) {
+      setError(true);
+      window.alert(assignError instanceof Error ? assignError.message : "Could not assign coach.");
+    } finally {
+      setAssigningId(null);
     }
   };
 
@@ -341,6 +375,50 @@ export default function AdminEnrollments() {
         <button
           type="button"
           onClick={() => setEditingId(null)}
+          className={styles.cancelBtn}
+        >
+          <X size={14} aria-hidden="true" />
+          Cancel
+        </button>
+      </div>
+    );
+  };
+
+  const renderCoachSelect = (row: AdminEnrollmentRow) => {
+    if (assigningId !== row.id) {
+      return (
+        <div className={styles.coachCell}>
+          <span className={styles.coachName}>{row.coachName || "Unassigned"}</span>
+          <button
+            type="button"
+            onClick={() => setAssigningId(row.id)}
+            className={styles.assignBtn}
+          >
+            <Pencil size={13} aria-hidden="true" />
+            Assign coach
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className={styles.coachEditRow}>
+        <select
+          value={row.coachId || ""}
+          onChange={(e) => handleCoachAssign(row, e.target.value || null)}
+          className={styles.coachSelect}
+          aria-label="Assign coach"
+        >
+          <option value="">Unassign coach</option>
+          {coaches.map((coach) => (
+            <option key={coach.id} value={coach.id}>
+              {coach.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setAssigningId(null)}
           className={styles.cancelBtn}
         >
           <X size={14} aria-hidden="true" />
@@ -470,7 +548,23 @@ export default function AdminEnrollments() {
                       </span>
                     </td>
                     <td data-label="Life coach">
-                      <span className={styles.badge}>{row.coachName}</span>
+                      <div className={styles.coachControl}>
+                        {assigningId === row.id ? (
+                          <span className={styles.assigning}><Loader2 size={14} className={styles.spin} /> Assigning…</span>
+                        ) : (
+                          <select
+                            value={row.coachId || ""}
+                            onChange={(event) => void handleCoachAssign(row, event.target.value)}
+                            className={styles.coachSelect}
+                            aria-label={`Assign life coach to ${row.studentName}`}
+                          >
+                            <option value="">Unassigned</option>
+                            {coaches.map((coach) => (
+                              <option key={coach.id} value={coach.id}>{coach.name}</option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
                     </td>
                     <td data-label="Session time">{renderTime(row)}</td>
                     <td data-label="Tuition">
@@ -501,96 +595,69 @@ export default function AdminEnrollments() {
 
       <GroundScene />
       {detailRow && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Enrollment Details"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 60,
-            background: "rgba(0, 0, 0, 0.45)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-          }}
-          onClick={() => setDetailRow(null)}
-        >
+        <div className={styles.detailOverlay} role="presentation" onClick={() => setDetailRow(null)}>
           <div
-            style={{
-              background: "var(--card-bg, var(--background, #ffffff))",
-              border: "1px solid var(--border)",
-              borderRadius: "1rem",
-              padding: "1.5rem",
-              maxWidth: "480px",
-              width: "100%",
-              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.18)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.65rem",
-              fontSize: "0.9rem",
-            }}
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="enrollment-detail-title"
+            className={styles.detailModal}
+            onClick={(event) => event.stopPropagation()}
           >
-            <h3 style={{ margin: 0 }}>{detailRow.courseTitle}</h3>
-            <p style={{ margin: 0, color: "var(--text-muted)" }}>
-              Duration: {detailRow.durationLabel} • Enrolled on{" "}
-              {new Date(detailRow.enrolledAt).toLocaleDateString()}
-            </p>
-            <hr style={{ border: "none", borderTop: "1px solid var(--border)", width: "100%" }} />
-            <div>
-              <strong>Student:</strong> {detailRow.studentName} ({detailRow.studentEmail})
-            </div>
-            {(detailRow.studentGender || detailRow.studentDob) && (
+            <header className={styles.detailHeader}>
               <div>
-                <strong>Profile:</strong>{" "}
-                {[
-                  detailRow.studentGender,
-                  detailRow.studentDob
-                    ? `DOB: ${new Date(detailRow.studentDob).toLocaleDateString()}`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" • ")}
+                <span className={styles.detailEyebrow}>Enrollment details</span>
+                <h3 id="enrollment-detail-title">{detailRow.courseTitle}</h3>
               </div>
-            )}
-            <div>
-              <strong>Life Coach:</strong> {detailRow.coachName || "Unassigned"}
+              <button type="button" className={styles.detailClose} onClick={() => setDetailRow(null)} aria-label="Close enrollment details"><X size={18} /></button>
+            </header>
+
+            <div className={styles.detailBody}>
+              <section className={styles.detailSection}>
+                <h4>Student</h4>
+                <div className={styles.detailGrid}>
+                  <div><span>Name</span><strong>{detailRow.studentName}</strong></div>
+                  <div><span>Email</span><strong>{detailRow.studentEmail}</strong></div>
+                  {detailRow.studentPhone && <div><span>Phone</span><strong>{detailRow.studentPhone}</strong></div>}
+                  {(detailRow.studentGender || detailRow.studentDob) && (
+                    <div><span>Profile</span><strong>{[detailRow.studentGender, detailRow.studentDob ? `DOB: ${formatDate(detailRow.studentDob)}` : null].filter(Boolean).join(" • ")}</strong></div>
+                  )}
+                </div>
+              </section>
+
+              <section className={styles.detailSection}>
+                <h4>Course &amp; coach</h4>
+                <div className={styles.detailGrid}>
+                  <div><span>Duration</span><strong>{detailRow.durationLabel}</strong></div>
+                  <div><span>Life coach</span><strong>{detailRow.coachName || "Unassigned"}</strong></div>
+                  <div><span>Enrolled on</span><strong>{formatDate(detailRow.enrolledAt)}</strong></div>
+                  {detailRow.scheduledDate && <div><span>Session</span><strong>{formatDate(detailRow.scheduledDate)} • {detailRow.scheduledTime || "TBD"}</strong></div>}
+                </div>
+              </section>
+
+              <section className={styles.detailSection}>
+                <h4>Payment</h4>
+                <div className={styles.paymentSummary}>
+                  <div><span>Regular price</span><strong>{formatMoney(detailRow.priceUsd, "USD")}</strong></div>
+                  {detailRow.discountPriceUsd != null && detailRow.discountPriceUsd < detailRow.priceUsd && (
+                    <div><span>Discount price</span><strong>{formatMoney(detailRow.discountPriceUsd, "USD")}</strong></div>
+                  )}
+                  <div className={styles.paidAmount}>
+                    <span>Actual amount paid</span>
+                    <strong>
+                      {detailRow.purchasedPriceUsd != null
+                        ? formatMoney(detailRow.purchasedPriceUsd, detailRow.purchasedCurrency)
+                        : detailRow.priceUsd <= 0
+                          ? "Free"
+                          : "Pending / Not recorded"}
+                    </strong>
+                  </div>
+                </div>
+              </section>
             </div>
-            {detailRow.scheduledDate && (
-              <div>
-                <strong>Session:</strong>{" "}
-                {new Date(detailRow.scheduledDate).toLocaleDateString()} •{" "}
-                {detailRow.scheduledTime || "TBD"}
-              </div>
-            )}
-            <div>
-              <strong>Regular Price:</strong> ${(detailRow.priceUsd / 100).toFixed(2)}
-              {detailRow.discountPriceUsd && detailRow.discountPriceUsd < detailRow.priceUsd
-                ? ` • Discount Price: $${(detailRow.discountPriceUsd / 100).toFixed(2)}`
-                : ""}
-            </div>
-            <div>
-              <strong>Actual Purchased Price:</strong>{" "}
-              {detailRow.purchasedPriceUsd !== null && detailRow.purchasedPriceUsd !== undefined
-                ? new Intl.NumberFormat("en-US", {
-                    style: "currency",
-                    currency: detailRow.purchasedCurrency || "USD",
-                  }).format(detailRow.purchasedPriceUsd / 100)
-                : detailRow.priceUsd <= 0
-                  ? "Free"
-                  : "Pending / Not recorded"}
-            </div>
-            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.5rem" }}>
-              <button
-                type="button"
-                className="btnSecondary"
-                onClick={() => setDetailRow(null)}
-              >
-                Close
-              </button>
-            </div>
+
+            <footer className={styles.detailFooter}>
+              <button type="button" className={styles.cancelBtn} onClick={() => setDetailRow(null)}>Close</button>
+            </footer>
           </div>
         </div>
       )}

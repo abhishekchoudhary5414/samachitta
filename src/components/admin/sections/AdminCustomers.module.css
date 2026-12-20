@@ -1,0 +1,519 @@
+.panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 38%, var(--background) 100%);
+    color: var(--foreground);
+}
+
+.content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 20px;
+    padding: 20px 16px 150px;
+}
+
+/* ---------- Scenes ---------- */
+.sky,
+.ground {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.sky {
+    top: 0;
+    height: 360px;
+    z-index: 0;
+}
+
+.ground {
+    bottom: 0;
+    height: 200px;
+}
+
+.skySvg,
+.hillsSvg,
+.sceneSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sun {
+    fill: var(--sun);
+}
+
+.sunGlow {
+    fill: var(--sun-glow);
+    animation: pulse 5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ray {
+    stroke: var(--sun);
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.7;
+}
+
+.rays {
+    animation: spin 40s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.mandalaOuter {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 10;
+    opacity: 0.45;
+    animation: spin 60s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.mandalaInner {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 14 8;
+    opacity: 0.7;
+    animation: spinReverse 45s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.mandalaDot {
+    fill: var(--accent);
+}
+
+.cloud {
+    fill: var(--cloud);
+}
+
+.cloudShade {
+    fill: var(--cloud-shade);
+}
+
+.cloudSlow {
+    animation: drift 28s ease-in-out infinite alternate;
+}
+
+.cloudFast {
+    animation: drift 20s ease-in-out infinite alternate-reverse;
+}
+
+.sparkle,
+.sparkleLate {
+    fill: var(--accent);
+    animation: twinkle 3s ease-in-out infinite;
+}
+
+.sparkleLate {
+    animation-delay: 1.4s;
+}
+
+.hillBack {
+    fill: var(--primary-glow);
+}
+
+.hillFront {
+    fill: var(--primary);
+    opacity: 0.55;
+}
+
+.water {
+    fill: var(--water);
+    opacity: 0.6;
+}
+
+.wave {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: ripple 6s ease-in-out infinite;
+}
+
+.trunk {
+    fill: var(--trunk);
+}
+
+.canopyDark {
+    fill: var(--secondary);
+}
+
+.canopyLight {
+    fill: var(--primary);
+}
+
+.sway {
+    animation: sway 6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.swayReverse {
+    animation: sway 7s ease-in-out infinite reverse;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.rock {
+    fill: var(--rock);
+}
+
+.rockDark {
+    fill: var(--rock-dark);
+}
+
+.pond {
+    fill: var(--water-deep);
+    opacity: 0.35;
+}
+
+.pad {
+    fill: var(--secondary);
+    opacity: 0.7;
+}
+
+.petal {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.petalCenter {
+    fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.lotus {
+    animation: bloom 5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+/* ---------- Header ---------- */
+.header {
+    display: grid;
+    gap: 10px;
+    max-width: 560px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    color: var(--secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* ---------- Stats ---------- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(8px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.stat:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 28px var(--primary-glow);
+}
+
+.statIcon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--primary-soft);
+    color: var(--secondary);
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.stat:hover .statIcon {
+    background: var(--primary);
+    color: var(--background);
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.statBody {
+    display: grid;
+    min-width: 0;
+}
+
+.statValue {
+    font-size: 1.4rem;
+    line-height: 1.1;
+    color: var(--foreground);
+}
+
+.statLabel {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+/* ---------- Table ---------- */
+.tableCard {
+    min-width: 0;
+    padding: 12px;
+    overflow-x: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px var(--primary-soft);
+}
+
+.person {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.personName {
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.email,
+.count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-light);
+}
+
+.email svg,
+.count svg {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badgeActive {
+    background: var(--primary-soft);
+    color: var(--secondary);
+}
+
+.badgeActive .dot {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.badgeIdle {
+    background: var(--accent-soft);
+    color: var(--text-light);
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .content {
+        padding: 28px 24px 170px;
+    }
+
+    .ground {
+        height: 230px;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .content {
+        gap: 24px;
+        padding: 36px 36px 200px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .stat {
+        padding: 18px;
+    }
+
+    .tableCard {
+        padding: 18px;
+    }
+
+    .ground {
+        height: 260px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .content {
+        padding-inline: 48px;
+    }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes spinReverse {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.12);
+        opacity: 0.7;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-30px);
+    }
+
+    to {
+        transform: translateX(40px);
+    }
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        opacity: 0.2;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes sway {
+
+    0%,
+    100% {
+        transform: rotate(-2deg);
+    }
+
+    50% {
+        transform: rotate(2deg);
+    }
+}
+
+@keyframes ripple {
+
+    0%,
+    100% {
+        transform: translateX(-12px);
+    }
+
+    50% {
+        transform: translateX(12px);
+    }
+}
+
+@keyframes bloom {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .panel *,
+    .panel *::before,
+    .panel *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

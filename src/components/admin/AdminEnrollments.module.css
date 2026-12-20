@@ -787,3 +787,131 @@
     animation: none;
   }
 }
+
+.coachControl { min-width: 11rem; }
+.coachSelect {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.42rem 2rem 0.42rem 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.coachSelect:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.assigning {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.detailOverlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--foreground) 55%, transparent);
+  backdrop-filter: blur(5px);
+}
+.detailModal {
+  display: grid;
+  width: min(42rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 24px 60px var(--primary-glow);
+}
+.detailHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--light-bg);
+}
+.detailHeader h3 { margin: 0.15rem 0 0; }
+.detailEyebrow {
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.detailClose {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  color: var(--secondary);
+  cursor: pointer;
+}
+.detailBody { display: grid; gap: 0.75rem; padding: 1.25rem; }
+.detailSection {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--light-bg);
+}
+.detailSection h4 { font-size: 0.95rem; }
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.detailGrid div,
+.paymentSummary div {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.detailGrid span,
+.paymentSummary span { color: var(--text-muted); font-size: 0.78rem; }
+.detailGrid strong { overflow-wrap: anywhere; font-size: 0.86rem; }
+.paymentSummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.paidAmount {
+  grid-column: 1 / -1;
+  padding: 0.8rem;
+  border: 1px solid var(--primary-glow);
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+}
+.paidAmount strong { color: var(--secondary); font-size: 1.25rem; }
+.detailFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .detailOverlay { align-items: end; padding: 0; }
+  .detailModal { width: 100%; max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .detailGrid,
+  .paymentSummary { grid-template-columns: 1fr; }
+  .coachControl { min-width: 9.5rem; }
+}

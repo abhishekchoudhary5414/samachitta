@@ -17,7 +17,6 @@ export default async function AdminPage() {
     courses,
     enrollmentsCount,
     orders,
-    bookings,
     customers,
     subscribers,
     messages,
@@ -33,12 +32,6 @@ export default async function AdminPage() {
     prisma.order.findMany({
       include: { user: true, course: true, payments: true },
       orderBy: { createdAt: "desc" },
-      take: 25,
-    }),
-    prisma.booking.findMany({
-      include: { sessionType: true },
-      orderBy: { scheduledDate: "desc" },
-      take: 25,
     }),
     prisma.user.findMany({
       where: { role: "CUSTOMER" },
@@ -88,25 +81,16 @@ export default async function AdminPage() {
         isPublished: c.isPublished,
         categoryName: c.category?.name || "Uncategorized",
       }))}
-      bookings={bookings.map((b) => ({
-        id: b.id,
-        guestName: b.guestName,
-        guestEmail: b.guestEmail,
-        sessionName: b.sessionType.name,
-        scheduledDate: b.scheduledDate.toISOString().split("T")[0],
-        scheduledTime: b.scheduledTime,
-        timezone: b.timezone,
-        meetingUrl: b.meetingUrl || "",
-        status: b.status,
-      }))}
-      orders={orders.map((o) => ({
+      orders={orders.map((o, index) => ({
         id: o.id,
+        serialNumber: index + 1,
         customerEmail: o.user.email,
+        customerPhone: o.user.phone || "",
         courseTitle: o.course?.title || "Order",
         amountUsd: o.payments.find((payment) => payment.status === "PAID")?.amountUsd ?? o.payments[0]?.amountUsd ?? o.amountUsd,
         currency: (o.payments.find((payment) => payment.status === "PAID")?.currency ?? o.payments[0]?.currency ?? o.currency).toUpperCase(),
         status: o.status,
-        createdAt: o.createdAt.toISOString().split("T")[0],
+        createdAt: o.createdAt.toISOString(),
       }))}
       customers={customers.map((u) => ({
         id: u.id,

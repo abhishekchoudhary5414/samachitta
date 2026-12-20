@@ -8,7 +8,6 @@ import styles from "./AdminHeader.module.css";
 const TAB_TITLES: Record<AdminTab, string> = {
   overview: "Dashboard",
   courses: "All courses",
-  bookings: "Bookings",
   orders: "Orders & payments",
   customers: "Customers",
   leads: "Lead Magnet Data",

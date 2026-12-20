@@ -75,7 +75,7 @@ export default function RefundPolicyPage() {
       title="Refund Policy"
       subtitle="Fair, transparent guidelines for course refunds and 1-on-1 session rescheduling."
       lastUpdated="December 2026"
-      contactEmail="hello@serenapath.com"
+      contactEmail="contact@samachitta.com"
       highlights={HIGHLIGHTS}
       sections={SECTIONS}
     />

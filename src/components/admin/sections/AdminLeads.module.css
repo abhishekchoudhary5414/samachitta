@@ -1,0 +1,634 @@
+.panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 36%, var(--background) 100%);
+    color: var(--foreground);
+}
+
+.content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 20px;
+    padding: 20px 16px 150px;
+}
+
+/* ---------- Scenes ---------- */
+.sky,
+.ground {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+}
+
+.sky {
+    top: 0;
+    height: 320px;
+    z-index: 0;
+}
+
+.ground {
+    bottom: 0;
+    height: 200px;
+    z-index: 1;
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sun {
+    fill: var(--sun);
+}
+
+.sunGlow {
+    fill: var(--sun-glow);
+    animation: pulse 5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.mountainFar {
+    fill: var(--primary-glow);
+}
+
+.mountainNear {
+    fill: var(--primary-soft);
+}
+
+.cloud {
+    fill: var(--cloud);
+}
+
+.cloudShade {
+    fill: var(--cloud-shade);
+}
+
+.cloudSlow {
+    animation: drift 30s ease-in-out infinite alternate;
+}
+
+.cloudFast {
+    animation: drift 22s ease-in-out infinite alternate-reverse;
+}
+
+.bird {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    animation: glide 14s ease-in-out infinite alternate;
+}
+
+.birdDelay0 {
+    animation-delay: 0s;
+}
+
+.birdDelay1 {
+    animation-delay: -4s;
+}
+
+.birdDelay2 {
+    animation-delay: -8s;
+}
+
+.leaf {
+    fill: var(--primary);
+    opacity: 0.55;
+    animation: fall 12s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.leafDelay0 {
+    animation-delay: 0s;
+}
+
+.leafDelay1 {
+    animation-delay: -3s;
+}
+
+.leafDelay2 {
+    animation-delay: -6s;
+}
+
+.leafDelay3 {
+    animation-delay: -9s;
+}
+
+.hillBack {
+    fill: var(--primary-glow);
+}
+
+.hillFront {
+    fill: var(--primary);
+    opacity: 0.55;
+}
+
+.water {
+    fill: var(--water);
+    opacity: 0.6;
+}
+
+.wave {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: ripple 6s ease-in-out infinite;
+}
+
+.reed {
+    fill: var(--secondary);
+}
+
+.reedHead {
+    fill: var(--trunk);
+}
+
+.sway {
+    animation: sway 5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.swayReverse {
+    animation: sway 6s ease-in-out infinite reverse;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.rock {
+    fill: var(--rock);
+}
+
+.rockDark {
+    fill: var(--rock-dark);
+}
+
+.pond {
+    fill: var(--water-deep);
+    opacity: 0.35;
+}
+
+.pad {
+    fill: var(--secondary);
+    opacity: 0.7;
+}
+
+.petal {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.petalCenter {
+    fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.lotus {
+    animation: bloom 5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+.firefly,
+.fireflyLate {
+    fill: var(--accent);
+    animation: twinkle 3s ease-in-out infinite;
+}
+
+.fireflyLate {
+    animation-delay: 1.3s;
+}
+
+/* ---------- Header ---------- */
+.header {
+    display: grid;
+    gap: 10px;
+    max-width: 560px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    color: var(--secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* ---------- Filter tiles ---------- */
+.filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(8px);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.filter:first-child {
+    grid-column: 1 / -1;
+}
+
+.filter:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 28px var(--primary-glow);
+}
+
+.filter:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.filterActive {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 10px 26px var(--primary-glow);
+}
+
+.filterIcon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--primary-soft);
+    color: var(--secondary);
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.filter:hover .filterIcon,
+.filterActive .filterIcon {
+    background: var(--primary);
+    color: var(--background);
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.filterBody {
+    display: grid;
+    min-width: 0;
+}
+
+.filterCount {
+    font-size: 1.35rem;
+    line-height: 1.1;
+    color: var(--foreground);
+}
+
+.filterLabel {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+/* tones shared by tiles and status select */
+.toneAll {
+    --tone-bg: var(--primary-soft);
+    --tone-fg: var(--secondary);
+}
+
+.toneNew {
+    --tone-bg: var(--accent-soft);
+    --tone-fg: var(--text-light);
+}
+
+.toneContacted {
+    --tone-bg: var(--cloud);
+    --tone-fg: var(--water-deep);
+}
+
+.toneConverted {
+    --tone-bg: var(--primary-glow);
+    --tone-fg: var(--secondary);
+}
+
+.toneArchived {
+    --tone-bg: var(--light-bg);
+    --tone-fg: var(--text-muted);
+}
+
+.filter .filterIcon {
+    background: var(--tone-bg);
+    color: var(--tone-fg);
+}
+
+/* ---------- Table card ---------- */
+.tableCard {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 12px;
+    overflow-x: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px var(--primary-soft);
+}
+
+.searchWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 14px;
+    color: var(--primary);
+    pointer-events: none;
+}
+
+.search {
+    width: 100%;
+    padding: 12px 42px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.92rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search::placeholder {
+    color: var(--text-muted);
+}
+
+.search:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.clear {
+    position: absolute;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--secondary);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.clear:hover {
+    background: var(--primary);
+    color: var(--background);
+}
+
+.name {
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.statusSelect {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--tone-bg, var(--light-bg));
+    color: var(--tone-fg, var(--text-light));
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.statusSelect:hover,
+.statusSelect:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--background);
+    color: var(--secondary);
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action:hover,
+.action:focus-visible {
+    outline: none;
+    transform: translateY(-2px);
+    background: var(--primary);
+    color: var(--background);
+    box-shadow: 0 6px 14px var(--primary-glow);
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .content {
+        padding: 28px 24px 170px;
+    }
+
+    .ground {
+        height: 230px;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+    }
+
+    .filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .filter:first-child {
+        grid-column: auto;
+    }
+
+    .searchWrap {
+        max-width: 460px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .content {
+        gap: 24px;
+        padding: 36px 36px 200px;
+    }
+
+    .filters {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .filter {
+        padding: 16px;
+    }
+
+    .tableCard {
+        padding: 18px;
+    }
+
+    .ground {
+        height: 260px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .content {
+        padding-inline: 48px;
+    }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.12);
+        opacity: 0.7;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-30px);
+    }
+
+    to {
+        transform: translateX(40px);
+    }
+}
+
+@keyframes glide {
+    from {
+        transform: translateX(-40px);
+    }
+
+    to {
+        transform: translateX(60px);
+    }
+}
+
+@keyframes fall {
+
+    0%,
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+
+    50% {
+        transform: translate(24px, 38px) rotate(70deg);
+    }
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        opacity: 0.15;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes sway {
+
+    0%,
+    100% {
+        transform: rotate(-3deg);
+    }
+
+    50% {
+        transform: rotate(3deg);
+    }
+}
+
+@keyframes ripple {
+
+    0%,
+    100% {
+        transform: translateX(-12px);
+    }
+
+    50% {
+        transform: translateX(12px);
+    }
+}
+
+@keyframes bloom {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .panel *,
+    .panel *::before,
+    .panel *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

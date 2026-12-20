@@ -33,7 +33,6 @@ export interface AdminNotificationItem {
 interface AdminNotificationsProps {
   leadsCount: number;
   contactsCount: number;
-  bookingsCount: number;
   ordersCount: number;
 }
 
@@ -199,7 +198,6 @@ function GroundScene() {
 export default function AdminNotifications({
   leadsCount,
   contactsCount,
-  bookingsCount,
   ordersCount,
 }: AdminNotificationsProps) {
   const [items, setItems] = useState<AdminNotificationItem[]>([]);
@@ -281,7 +279,6 @@ export default function AdminNotifications({
   };
 
   const summary = [
-    { label: "bookings", value: bookingsCount },
     { label: "orders", value: ordersCount },
     { label: "enquiries", value: contactsCount },
     { label: "leads", value: leadsCount },

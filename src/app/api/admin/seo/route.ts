@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { PAGE_SEO } from "@/lib/seo/config";
+import { PAGE_SEO, PUBLIC_ROUTES, SITE_URL } from "@/lib/seo/config";
 import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
 export const dynamic = "force-dynamic";
@@ -19,46 +19,101 @@ export async function GET() {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const [courses, categories, blogs, coaches] = await Promise.all([
-    prisma.course.findMany({ select: { title: true, slug: true, subtitle: true, description: true, metaTitle: true, metaDescription: true, canonicalUrl: true, ogImage: true, imageUrl: true, noIndex: true, isPublished: true, isArchived: true } }),
-    prisma.courseCategory.findMany({ select: { name: true, slug: true, shortDescription: true, description: true, seoTitle: true, seoDescription: true, isPublished: true } }),
-    prisma.blog.findMany({ select: { title: true, slug: true, excerpt: true, metaTitle: true, metaDescription: true, canonicalUrl: true, featuredImage: true, status: true } }),
-    prisma.lifeCoach.count({ where: { status: "ACTIVE" } }),
+  const [courses, categories, blogs, coaches, resources] = await Promise.all([
+    prisma.course.findMany({ select: { title: true, slug: true, subtitle: true, description: true, metaTitle: true, metaDescription: true, canonicalUrl: true, ogImage: true, imageUrl: true, noIndex: true, isPublished: true, isArchived: true, updatedAt: true } }),
+    prisma.courseCategory.findMany({ select: { name: true, slug: true, shortDescription: true, description: true, seoTitle: true, seoDescription: true, isPublished: true, updatedAt: true } }),
+    prisma.blog.findMany({ select: { title: true, slug: true, excerpt: true, metaTitle: true, metaDescription: true, canonicalUrl: true, featuredImage: true, status: true, updatedAt: true } }),
+    prisma.lifeCoach.findMany({ where: { status: "ACTIVE" }, select: { id: true, user: { select: { name: true } }, updatedAt: true } }),
+    prisma.freeResource.findMany({ select: { id: true, title: true, slug: true, shortDescription: true, metaTitle: true, metaDescription: true, canonicalUrl: true, thumbnailUrl: true, isIndexable: true, status: true, updatedAt: true } }),
   ]);
+
   const publicCourses = courses.filter((course) => course.isPublished && !course.isArchived && !course.noIndex);
   const publicCategories = categories.filter((category) => category.isPublished);
   const publicBlogs = blogs.filter((blog) => blog.status === "PUBLISHED");
+  const publicResources = resources.filter((resource) => resource.status === "PUBLISHED" && resource.isIndexable);
+
+  const staticPages: AnalyzedPage[] = PUBLIC_ROUTES.map((path) => {
+    const page = PAGE_SEO[path];
+    const url = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+    return { title: page?.title || "SamaChitta", path, url, type: "Static", metaTitle: page?.title || "", metaDescription: page?.description || "", canonicalUrl: url, hasOgImage: true, indexable: true, status: "Published", updatedAt: null as string | null };
+  });
+
+  const categoryPages = publicCategories.map((category) => {
+    const title = category.seoTitle || category.name;
+    const url = `${SITE_URL}/courses/${encodeURIComponent(category.slug)}`;
+    return { title, path: `/courses/${category.slug}`, url, type: "Course category", metaTitle: title, metaDescription: category.seoDescription || category.shortDescription || category.description || "", canonicalUrl: url, hasOgImage: true, indexable: true, status: "Published", updatedAt: category.updatedAt.toISOString() };
+  });
+
+  const coursePages = publicCourses.map((course) => {
+    const title = course.metaTitle || course.title;
+    const url = course.canonicalUrl || `${SITE_URL}/courses/${encodeURIComponent(course.slug)}`;
+    return { title, path: `/courses/${course.slug}`, url, type: "Course", metaTitle: title, metaDescription: course.metaDescription || course.subtitle || course.description.slice(0, 155), canonicalUrl: url, hasOgImage: Boolean(course.ogImage || course.imageUrl), indexable: true, status: "Published", updatedAt: course.updatedAt.toISOString() };
+  });
+
+  const blogPages = publicBlogs.map((blog) => {
+    const title = blog.metaTitle || blog.title;
+    const url = blog.canonicalUrl || `${SITE_URL}/blog/${encodeURIComponent(blog.slug)}`;
+    return { title, path: `/blog/${blog.slug}`, url, type: "Blog", metaTitle: title, metaDescription: blog.metaDescription || blog.excerpt, canonicalUrl: url, hasOgImage: Boolean(blog.featuredImage), indexable: true, status: "Published", updatedAt: blog.updatedAt.toISOString() };
+  });
+
+  const coachPages = coaches.map((coach) => {
+    const title = `${coach.user.name} | SamaChitta Life Coach`;
+    const url = `${SITE_URL}/coaches/${encodeURIComponent(coach.id)}`;
+    return { title, path: `/coaches/${coach.id}`, url, type: "Coach profile", metaTitle: title, metaDescription: "SamaChitta public life coach profile", canonicalUrl: url, hasOgImage: true, indexable: true, status: "Published", updatedAt: coach.updatedAt.toISOString() };
+  });
+
+  const resourcePages = publicResources.map((resource) => {
+    const title = resource.metaTitle || resource.title;
+    const url = resource.canonicalUrl || `${SITE_URL}/free-resources/${encodeURIComponent(resource.slug)}`;
+    return { title, path: `/free-resources/${resource.slug}`, url, type: "Free resource", metaTitle: title, metaDescription: resource.metaDescription || resource.shortDescription, canonicalUrl: url, hasOgImage: Boolean(resource.thumbnailUrl), indexable: true, status: "Published", updatedAt: resource.updatedAt.toISOString() };
+  });
+
+  const pageMap = new Map<string, AnalyzedPage>();
+  for (const page of [...staticPages, ...categoryPages, ...coursePages, ...blogPages, ...coachPages, ...resourcePages]) {
+    pageMap.set(page.url, page);
+  }
+  const pages = [...pageMap.values()].sort((a, b) => a.url.localeCompare(b.url));
+
   const titles = [
     ...Object.values(PAGE_SEO).map((page) => page.title),
     ...publicCourses.map((course) => course.metaTitle || course.title),
     ...publicCategories.map((category) => category.seoTitle || category.name),
     ...publicBlogs.map((blog) => blog.metaTitle || blog.title),
+    ...publicResources.map((resource) => resource.metaTitle || resource.title),
   ];
   const descriptions = [
     ...Object.values(PAGE_SEO).map((page) => page.description),
     ...publicCourses.map((course) => course.metaDescription || course.subtitle || course.description.slice(0, 155)),
     ...publicCategories.map((category) => category.seoDescription || category.shortDescription || category.description || ""),
     ...publicBlogs.map((blog) => blog.metaDescription || blog.excerpt),
+    ...publicResources.map((resource) => resource.metaDescription || resource.shortDescription),
   ];
-  const publicPages = Object.keys(PAGE_SEO).length + publicCourses.length + publicCategories.length + publicBlogs.length + coaches;
   const metadataMissing = [
     ...publicCourses.filter((course) => !course.title || !(course.metaDescription || course.subtitle || course.description)),
     ...publicCategories.filter((category) => !category.name || !(category.seoDescription || category.shortDescription || category.description)),
     ...publicBlogs.filter((blog) => !blog.title || !(blog.metaDescription || blog.excerpt)),
+    ...publicResources.filter((resource) => !resource.title || !(resource.metaDescription || resource.shortDescription)),
   ].length;
 
   return NextResponse.json({
     metrics: {
-      totalPublicPages: publicPages,
-      indexablePages: publicPages,
+      totalPublicPages: pages.length,
+      indexablePages: pages.filter((page) => page.indexable).length,
+      staticPages: staticPages.length,
+      dynamicPages: pages.length - staticPages.length,
+      coursePages: categoryPages.length + coursePages.length,
+      blogPages: blogPages.length,
+      freeResourcePages: resourcePages.length,
+      coachPages: coachPages.length,
       pagesWithMissingMetadata: metadataMissing,
       duplicateMetaTitles: duplicates(titles),
       duplicateMetaDescriptions: duplicates(descriptions),
-      missingCanonicalUrls: 0,
-      missingOgImages: 0,
-      structuredDataRecords: 2 + publicCourses.length + publicBlogs.length + coaches,
+      missingCanonicalUrls: pages.filter((page) => !page.canonicalUrl).length,
+      missingOgImages: pages.filter((page) => !page.hasOgImage).length,
+      structuredDataRecords: 2 + publicCourses.length + publicBlogs.length + publicResources.length + coachPages.length,
     },
     items: {
+      pages,
       courses: courses.map(({ title, slug, metaTitle, metaDescription, canonicalUrl, noIndex, isPublished, isArchived, imageUrl, ogImage }) => ({ title, slug, metaTitle, metaDescription, canonicalUrl, noIndex, isPublished, isArchived, hasOgImage: Boolean(ogImage || imageUrl) })),
       blogs: blogs.map(({ title, slug, metaTitle, metaDescription, canonicalUrl, featuredImage, status }) => ({ title, slug, metaTitle, metaDescription, canonicalUrl, hasOgImage: Boolean(featuredImage), status })),
     },
@@ -71,3 +126,17 @@ export async function POST() {
   revalidatePublicSeo();
   return NextResponse.json({ ok: true, revalidatedAt: new Date().toISOString() });
 }
+
+type AnalyzedPage = {
+  title: string;
+  path: string;
+  url: string;
+  type: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonicalUrl: string;
+  hasOgImage: boolean;
+  indexable: boolean;
+  status: string;
+  updatedAt: string | null;
+};

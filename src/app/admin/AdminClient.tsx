@@ -4,13 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
-import AdminOverview from "@/components/admin/sections/AdminOverview";
 import AdminCourses, {
   type AdminCourseRow,
 } from "@/components/admin/sections/AdminCourses";
-import AdminBookings, {
-  type AdminBookingRow,
-} from "@/components/admin/sections/AdminBookings";
 import AdminOrders, {
   type AdminOrderRow,
 } from "@/components/admin/sections/AdminOrders";
@@ -30,7 +26,6 @@ import AdminNotifications from "@/components/admin/sections/AdminNotifications";
 import AdminEmail, {
   type EmailLogRow,
 } from "@/components/admin/sections/AdminEmail";
-import AssessmentManagement from "@/components/admin/AssessmentManagement";
 import SessionMeetingManagement from "@/components/admin/SessionMeetingManagement";
 import AdminEnrollments from "@/components/admin/AdminEnrollments";
 import LifeCoachManagement from "@/components/admin/LifeCoachManagement";
@@ -42,6 +37,8 @@ import AdminCategoryManager from "@/components/admin/AdminCategoryManager";
 import CouponManagement from "@/components/admin/CouponManagement";
 import SeoManagement from "@/components/admin/SeoManagement";
 import AdminFreeResources from "@/components/admin/AdminFreeResources";
+import AssessmentManagement from "@/components/admin/AssessmentManagement";
+import AdminOverview from "@/components/admin/sections/AdminOverview";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -52,7 +49,6 @@ interface AdminProps {
     totalEnrollments: number;
   };
   courses: AdminCourseRow[];
-  bookings: AdminBookingRow[];
   orders: AdminOrderRow[];
   customers: AdminCustomerRow[];
   subscribersCount: number;
@@ -66,7 +62,6 @@ interface AdminProps {
 export default function AdminClient({
   stats,
   courses: initialCourses,
-  bookings: initialBookings,
   orders,
   customers,
   subscribersCount,
@@ -77,9 +72,9 @@ export default function AdminClient({
   emailLogs,
 }: AdminProps) {
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [courseEditorPreviousTab, setCourseEditorPreviousTab] = useState<AdminTab>("courses");
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [courses, setCourses] = useState(initialCourses);
-  const [bookings, setBookings] = useState(initialBookings);
   const [leads, setLeads] = useState(initialLeads);
   const [contacts, setContacts] = useState(initialContacts);
   const router = useRouter();
@@ -101,19 +96,6 @@ export default function AdminClient({
         prev.map((c) =>
           c.id === courseId ? { ...c, isPublished: !current } : c
         )
-      );
-    }
-  };
-
-  const updateBookingStatus = async (bookingId: string, status: string) => {
-    const res = await fetch("/api/admin/bookings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bookingId, status }),
-    });
-    if (res.ok) {
-      setBookings((prev) =>
-        prev.map((b) => (b.id === bookingId ? { ...b, status } : b))
       );
     }
   };
@@ -160,96 +142,98 @@ export default function AdminClient({
           onOpenNotifications={() => setTab("notifications")}
         />
         <main className={styles.main}>
+          {tab === "meetings" && <SessionMeetingManagement />}
 
-        {tab === "overview" && (
-          <>
-            <AdminOverview stats={stats} courses={courses} />
-            <AssessmentManagement />
-          </>
-        )}
+          {tab === "enrollments" && <AdminEnrollments />}
 
-        {tab === "assessments" && <AssessmentManagement />}
+          {tab === "coaches" && <LifeCoachManagement />}
 
-        {tab === "meetings" && <SessionMeetingManagement />}
+          {tab === "blogs" && <BlogManagement />}
 
-        {tab === "enrollments" && <AdminEnrollments />}
+          {tab === "drive" && <DriveStorage />}
 
-        {tab === "coaches" && <LifeCoachManagement />}
+          {tab === "analytics" && <AdminAnalytics />}
 
-        {tab === "blogs" && <BlogManagement />}
+          {tab === "seo" && (
+            <SeoManagement
+              onViewCourses={() => setTab("courses")}
+              onViewBlogs={() => setTab("blogs")}
+            />
+          )}
 
-        {tab === "drive" && <DriveStorage />}
+          {tab === "free_resources" && <AdminFreeResources />}
 
-        {tab === "analytics" && <AdminAnalytics />}
+          {tab === "create_course" && (
+            <AdminCourseCreator
+              courseId={editingCourseId}
+              onCreated={() => {
+                setEditingCourseId(null);
+                router.refresh();
+                setTab("courses");
+              }}
+              onBack={() => {
+                setEditingCourseId(null);
+                setTab(courseEditorPreviousTab);
+              }}
+            />
+          )}
 
-        {tab === "seo" && <SeoManagement onViewCourses={() => setTab("courses")} onViewBlogs={() => setTab("blogs")} />}
+          {tab === "categories" && <AdminCategoryManager />}
 
-        {tab === "free_resources" && <AdminFreeResources />}
+          {tab === "coupons" && <CouponManagement />}
 
-        {tab === "create_course" && (
-          <AdminCourseCreator
-            courseId={editingCourseId}
-            onCreated={() => {
-              setEditingCourseId(null);
-              router.refresh();
-              setTab("courses");
-            }}
-          />
-        )}
+          {(tab === "overview" || tab === "courses") && (
+            <AdminCourses
+              courses={courses}
+              onTogglePublish={toggleCoursePublish}
+              onAddCourse={() => {
+                setCourseEditorPreviousTab(tab);
+                setEditingCourseId(null);
+                setTab("create_course");
+              }}
+              onEditCourse={(id) => {
+                setCourseEditorPreviousTab(tab);
+                setEditingCourseId(id);
+                setTab("create_course");
+              }}
+            />
+          )}
 
-        {tab === "categories" && <AdminCategoryManager />}
+          {tab === "orders" && <AdminOrders orders={orders} />}
 
-        {tab === "coupons" && <CouponManagement />}
+          {tab === "customers" && <AdminCustomers customers={customers} />}
 
-        {(tab === "overview" || tab === "courses") && (
-          <AdminCourses
-            courses={courses}
-            onTogglePublish={toggleCoursePublish}
-            onAddCourse={() => {
-              setEditingCourseId(null);
-              setTab("create_course");
-            }}
-            onEditCourse={(id) => {
-              setEditingCourseId(id);
-              setTab("create_course");
-            }}
-          />
-        )}
+          {tab === "leads" && (
+            <AdminLeads leads={leads} onUpdateStatus={updateLeadStatus} />
+          )}
 
-        {tab === "bookings" && (
-          <AdminBookings
-            bookings={bookings}
-            onUpdateStatus={updateBookingStatus}
-          />
-        )}
+          {tab === "contacts" && (
+            <AdminContacts
+              contacts={contacts}
+              onUpdateStatus={updateContactStatus}
+            />
+          )}
 
-        {tab === "orders" && <AdminOrders orders={orders} />}
+          {tab === "clicks" && <AdminClickLogs clickLogs={clickLogs} />}
 
-        {tab === "customers" && <AdminCustomers customers={customers} />}
+          {tab === "notifications" && (
+            <AdminNotifications
+              leadsCount={leads.length}
+              contactsCount={contacts.length}
+              ordersCount={orders.length}
+            />
+          )}
 
-        {tab === "leads" && (
-          <AdminLeads leads={leads} onUpdateStatus={updateLeadStatus} />
-        )}
+          {tab === "email" && <AdminEmail emailLogs={emailLogs} />}
 
-        {tab === "contacts" && (
-          <AdminContacts
-            contacts={contacts}
-            onUpdateStatus={updateContactStatus}
-          />
-        )}
+          {tab === "overview" && (
+            <>
+              <AdminOverview stats={stats} courses={courses} />
+              <AssessmentManagement />
+            </>
+          )}
 
-        {tab === "clicks" && <AdminClickLogs clickLogs={clickLogs} />}
-
-        {tab === "notifications" && (
-          <AdminNotifications
-            leadsCount={leads.length}
-            contactsCount={contacts.length}
-            bookingsCount={bookings.length}
-            ordersCount={orders.length}
-          />
-        )}
-
-        {tab === "email" && <AdminEmail emailLogs={emailLogs} />}
+          {tab === "assessments" && <AssessmentManagement />}
         </main>
       </div>
     </div>

@@ -143,7 +143,7 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@serenapath.com"
+                placeholder="admin@samachitta.com"
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "admin-login-error" : undefined}
               />

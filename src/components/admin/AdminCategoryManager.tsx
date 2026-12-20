@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -10,34 +9,35 @@ import {
   CircleCheck,
   Eye,
   EyeOff,
+  Flower2,
   FolderPlus,
   Globe,
   ImageIcon,
-  Layers,
+  Leaf,
   Loader2,
   Pencil,
   Plus,
   Search,
   Share2,
   Sparkles,
+  Sprout,
   Star,
   Trash2,
   UploadCloud,
   X,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
-import Breadcrumb from "@/components/common/Breadcrumb";
 import styles from "./AdminCategoryManager.module.css";
 
 /* ---------- Constants & helpers ---------- */
 
-const SITE_DOMAIN = "samachitta.com";
+const SITE_DOMAIN = "www.samachitta.com";
 const BRAND = "SamaChitta";
 const TITLE_RANGE = [15, 60] as const;
 const DESC_RANGE = [70, 155] as const;
 const DESC_MAX = 155;
 const PAGE_SIZE = 9;
-const SKELETON_COUNT = 6;
+const SKELETONS = Array.from({ length: 6 }, (_, i) => i);
 
 async function compressImage(file: File): Promise<File> {
   return new Promise((resolve) => {
@@ -119,6 +119,170 @@ type Mode = "list" | "form";
 type Filter = "all" | "published" | "draft";
 type PreviewTab = "search" | "social";
 
+/* ---------- Nature scene (animated SVG background) ---------- */
+
+/* Repeating wave line. Shifting it by a multiple of `len` loops seamlessly. */
+const wave = (y: number, amp: number, len: number, width: number) => {
+  let d = `M0 ${y}`;
+  for (let x = 0; x < width; x += len) d += ` q${len / 4} ${-amp} ${len / 2} 0 t${len / 2} 0`;
+  return d;
+};
+
+const WAVE_BACK = wave(226, 5, 360, 2160);
+const WAVE_FRONT = wave(240, 4, 240, 2160);
+const POND = "M470 215 C560 200 880 200 970 215 C1000 235 900 256 720 256 C540 256 440 235 470 215Z";
+const CLOUD_BODY = "M0 40 C0 24 14 16 28 20 C34 4 62 0 74 16 C94 8 112 22 108 40Z";
+const CLOUD_SHADE = "M0 40 L108 40 C106 47 100 49 92 49 L16 49 C6 49 1 46 0 40Z";
+
+const CLOUDS = [
+  { y: 22, scale: 1.3, drift: styles.driftSlow },
+  { y: 70, scale: 0.9, drift: styles.driftMid },
+  { y: 8, scale: 0.7, drift: styles.driftFast },
+];
+
+const FIREFLIES = [
+  [380, 170],
+  [520, 150],
+  [660, 118],
+  [800, 112],
+  [940, 160],
+  [1080, 140],
+];
+
+function Cloud({ y, scale, drift }: { y: number; scale: number; drift: string }) {
+  return (
+    <g className={`${styles.drift} ${drift}`}>
+      <g transform={`translate(0 ${y}) scale(${scale})`}>
+        <path d={CLOUD_SHADE} className={styles.cloudShade} />
+        <path d={CLOUD_BODY} className={styles.cloud} />
+      </g>
+    </g>
+  );
+}
+
+function Lotus({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.bob}>
+        <ellipse cx="0" cy="2" rx="22" ry="5" className={styles.pad} />
+        {[-50, -25, 0, 25, 50].map((r) => (
+          <path
+            key={r}
+            d="M0 0 C-9 -8 -8 -20 0 -26 C8 -20 9 -8 0 0Z"
+            transform={`rotate(${r})`}
+            className={styles.petal}
+          />
+        ))}
+        <circle cx="0" cy="-6" r="3" className={styles.lotusCore} />
+      </g>
+    </g>
+  );
+}
+
+function NatureScene() {
+  return (
+    <>
+      {/* Sky: sun, clouds and birds */}
+      <svg
+        className={`${styles.scene} ${styles.sceneTop}`}
+        viewBox="0 0 1440 200"
+        preserveAspectRatio="xMidYMin slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="1220" cy="86" r="74" className={`${styles.sunGlow} ${styles.pulse}`} />
+        <circle cx="1220" cy="86" r="34" className={styles.sun} />
+        {CLOUDS.map((c) => (
+          <Cloud key={c.drift} {...c} />
+        ))}
+        <g className={`${styles.drift} ${styles.driftBird}`}>
+          <path d="M0 60 q8 -8 16 0 q8 -8 16 0" className={styles.bird} />
+          <path d="M44 78 q6 -6 12 0 q6 -6 12 0" className={styles.bird} />
+        </g>
+      </svg>
+
+      {/* Ground: hills, pond, trees, lotus and a meditating figure */}
+      <svg
+        className={`${styles.scene} ${styles.sceneBottom}`}
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <clipPath id="pond-clip">
+            <path d={POND} />
+          </clipPath>
+        </defs>
+
+        <path
+          d="M0 150 C180 90 360 110 540 140 C720 170 900 90 1100 110 C1260 125 1360 100 1440 120 L1440 260 L0 260Z"
+          className={styles.hillBack}
+        />
+        <path
+          d="M0 190 C200 140 400 170 600 185 C800 200 1000 150 1200 165 C1320 175 1400 160 1440 170 L1440 260 L0 260Z"
+          className={styles.hillMid}
+        />
+
+        <g className={styles.sway}>
+          <rect x="252" y="130" width="16" height="112" rx="6" className={styles.trunk} />
+          <circle cx="260" cy="112" r="40" className={styles.leafDark} />
+          <circle cx="230" cy="142" r="27" className={styles.leaf} />
+          <circle cx="292" cy="142" r="29" className={styles.leaf} />
+        </g>
+        <g className={`${styles.sway} ${styles.swayAlt}`}>
+          <rect x="1174" y="160" width="12" height="82" rx="5" className={styles.trunk} />
+          <circle cx="1180" cy="146" r="30" className={styles.leafDark} />
+          <circle cx="1156" cy="168" r="20" className={styles.leaf} />
+          <circle cx="1206" cy="168" r="22" className={styles.leaf} />
+        </g>
+
+        <path d={POND} className={styles.water} />
+        <g clipPath="url(#pond-clip)">
+          <path d={WAVE_BACK} className={`${styles.waveLine} ${styles.waveSlow}`} />
+          <path d={WAVE_FRONT} className={`${styles.waveLine} ${styles.waveFast}`} />
+          <ellipse cx="720" cy="238" rx="64" ry="8" className={styles.ripple} />
+          <ellipse cx="720" cy="238" rx="64" ry="8" className={`${styles.ripple} ${styles.rippleLate}`} />
+        </g>
+
+        <path
+          d="M0 226 C150 210 300 226 440 238 C470 245 480 256 480 260 L0 260Z"
+          className={styles.hillFront}
+        />
+        <path
+          d="M1440 226 C1290 210 1140 226 1000 238 C970 245 960 256 960 260 L1440 260Z"
+          className={styles.hillFront}
+        />
+
+        <ellipse cx="486" cy="244" rx="20" ry="9" className={styles.rock} />
+        <ellipse cx="956" cy="244" rx="24" ry="10" className={styles.rock} />
+
+        <Lotus x={590} y={232} />
+        <Lotus x={866} y={238} />
+
+        <path d="M650 234 C660 205 780 205 790 234 C800 252 640 252 650 234Z" className={styles.rock} />
+        <path d="M660 238 C700 246 750 246 780 238 C780 252 660 252 660 238Z" className={styles.rockDark} />
+        <circle cx="720" cy="172" r="46" className={`${styles.aura} ${styles.breathe}`} />
+        <circle cx="720" cy="172" r="58" className={`${styles.auraRing} ${styles.breatheSlow}`} />
+        <g>
+          <ellipse cx="720" cy="207" rx="36" ry="9" className={styles.robe} />
+          <path d="M702 207 C702 172 706 161 720 161 C734 161 738 172 738 207Z" className={styles.robe} />
+          <circle cx="697" cy="204" r="4" className={styles.skin} />
+          <circle cx="743" cy="204" r="4" className={styles.skin} />
+          <circle cx="720" cy="149" r="9" className={styles.skin} />
+          <path d="M711 147 C711 136 729 136 729 147 C726 142 714 142 711 147Z" className={styles.hair} />
+        </g>
+
+        <g>
+          {FIREFLIES.map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.5" className={styles.firefly} />
+          ))}
+        </g>
+      </svg>
+    </>
+  );
+}
+
 /* ---------- Small components ---------- */
 
 function Counter({ value, max }: { value: number; max: number }) {
@@ -169,6 +333,20 @@ function Switch({
   );
 }
 
+function PanelHead({ icon, title, hint }: { icon: React.ReactNode; title: string; hint: string }) {
+  return (
+    <div className={styles.panelHead}>
+      <span className={styles.panelIcon} aria-hidden="true">
+        {icon}
+      </span>
+      <div>
+        <h3 className={styles.panelTitle}>{title}</h3>
+        <p className={styles.hint}>{hint}</p>
+      </div>
+    </div>
+  );
+}
+
 function CategorySkeleton() {
   return (
     <li className={styles.cat} aria-hidden="true">
@@ -187,11 +365,84 @@ function CategorySkeleton() {
   );
 }
 
+const CategoryCard = memo(function CategoryCard({
+  cat,
+  onEdit,
+  onDelete,
+}: {
+  cat: CategoryRow;
+  onEdit: (cat: CategoryRow) => void;
+  onDelete: (cat: CategoryRow) => void;
+}) {
+  const count = cat._count?.courses || 0;
+  return (
+    <li className={styles.cat}>
+      <div className={styles.catMedia}>
+        {cat.imageUrl ? (
+          <img
+            src={cat.imageUrl}
+            alt={cat.imageAlt || cat.name}
+            width={400}
+            height={225}
+            loading="lazy"
+            decoding="async"
+            className={styles.catImg}
+          />
+        ) : (
+          <span className={styles.catPlaceholder} aria-hidden="true">
+            <Leaf size={30} />
+          </span>
+        )}
+        <span className={`${styles.badge} ${cat.isPublished ? "" : styles.badgeDraft}`}>
+          {cat.isPublished ? (
+            <Eye size={12} aria-hidden="true" />
+          ) : (
+            <EyeOff size={12} aria-hidden="true" />
+          )}
+          {cat.isPublished ? "Published" : "Draft"}
+        </span>
+        {cat.isFeatured && (
+          <span className={styles.featuredBadge} role="img" aria-label="Featured">
+            <Star size={13} />
+          </span>
+        )}
+      </div>
+
+      <div className={styles.catBody}>
+        <h3 className={styles.catTitle}>{cat.name}</h3>
+        <span className={styles.catSlug}>/{cat.slug}</span>
+        {cat.shortDescription && <p className={styles.catDesc}>{cat.shortDescription}</p>}
+        <div className={styles.catFooter}>
+          <span className={styles.catCount}>
+            {count} {count === 1 ? "course" : "courses"}
+          </span>
+          <div className={styles.catActions}>
+            <button
+              type="button"
+              onClick={() => onEdit(cat)}
+              className={styles.iconBtn}
+              aria-label={`Edit ${cat.name}`}
+            >
+              <Pencil size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(cat)}
+              className={`${styles.iconBtn} ${styles.deleteBtn}`}
+              aria-label={`Delete ${cat.name}`}
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+});
+
 /* ---------- Main component ---------- */
 
 export default function AdminCategoryManager() {
-  const router = useRouter();
-
   const [mode, setMode] = useState<Mode>("list");
   const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -255,21 +506,12 @@ export default function AdminCategoryManager() {
   }, [categories, query, filter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
 
   const visible = useMemo(
-    () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    [filtered, page]
+    () => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [filtered, currentPage]
   );
-
-  // Back to page 1 when the search or filter changes
-  useEffect(() => {
-    setPage(1);
-  }, [query, filter]);
-
-  // Keep the page valid after deleting the last item on a page
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
 
   const seo = useMemo(() => {
     const name = form.name.trim();
@@ -330,34 +572,30 @@ export default function AdminCategoryManager() {
 
   /* ----- Navigation ----- */
 
-  const openCreate = () => {
-    setEditingId(null);
-    setForm(INITIAL_FORM);
+  const openForm = useCallback((cat?: CategoryRow) => {
+    setEditingId(cat?.id ?? null);
+    setForm(
+      cat
+        ? {
+            name: cat.name,
+            shortDescription: cat.shortDescription || "",
+            description: cat.description || "",
+            imageUrl: cat.imageUrl || "",
+            imageAlt: cat.imageAlt || "",
+            displayOrder: cat.displayOrder || 0,
+            isPublished: cat.isPublished,
+            isFeatured: Boolean(cat.isFeatured),
+          }
+        : INITIAL_FORM
+    );
     setUploadMsg(null);
     setPreviewTab("search");
     setErr(null);
     setMode("form");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  }, []);
 
-  const openEdit = (cat: CategoryRow) => {
-    setEditingId(cat.id);
-    setForm({
-      name: cat.name,
-      shortDescription: cat.shortDescription || "",
-      description: cat.description || "",
-      imageUrl: cat.imageUrl || "",
-      imageAlt: cat.imageAlt || "",
-      displayOrder: cat.displayOrder || 0,
-      isPublished: cat.isPublished,
-      isFeatured: Boolean(cat.isFeatured),
-    });
-    setUploadMsg(null);
-    setPreviewTab("search");
-    setErr(null);
-    setMode("form");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const openCreate = useCallback(() => openForm(), [openForm]);
 
   const closeForm = () => {
     setMode("list");
@@ -369,12 +607,6 @@ export default function AdminCategoryManager() {
 
   const isForm = mode === "form";
   const pageTitle = isForm ? (editingId ? "Edit category" : "Add category") : "Course categories";
-
-  const crumbs = [
-    { label: "Admin", href: "/admin" },
-    { label: "Categories", href: "/admin/dashboard" },
-    ...(isForm ? [{ label: editingId ? "Edit category" : "Add category" }] : []),
-  ];
 
   /* ----- Handlers ----- */
 
@@ -404,11 +636,6 @@ export default function AdminCategoryManager() {
     } finally {
       setUploading(false);
     }
-  };
-
-  const handleRemoveImage = () => {
-    update("imageUrl", "");
-    setUploadMsg(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -471,558 +698,503 @@ export default function AdminCategoryManager() {
   /* ---------- Render ---------- */
 
   return (
-    <section className={styles.section} aria-labelledby="cat-mgmt-heading">   
+    <section className={styles.section} aria-labelledby="cat-mgmt-heading">
+      <NatureScene />
 
-      {/* Page header with primary action on the right */}
-      <header className={styles.pageHead}>
-        <div className={styles.headText}>
-          <span className={styles.headIcon} aria-hidden="true">
-            {isForm ? <FolderPlus size={22} /> : <Layers size={22} />}
-          </span>
-          <div>
-            <h2 id="cat-mgmt-heading" className={styles.headTitle}>
-              {pageTitle}
-            </h2>
-            <p className={styles.headIntro}>
-              {isForm
-                ? "The name becomes the page title and the web address."
-                : "Group your meditation courses so students can find the right practice faster."}
-            </p>
+      <div className={styles.content}>
+        <header className={styles.pageHead}>
+          {isForm && (
+            <button type="button" className={styles.backBtn} onClick={closeForm}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Back to categories</span>
+            </button>
+          )}
+          <div className={styles.headText}>
+            <span className={styles.headIcon} aria-hidden="true">
+              {isForm ? <FolderPlus size={22} /> : <Flower2 size={22} />}
+            </span>
+            <div>
+              <h2 id="cat-mgmt-heading" className={styles.headTitle}>
+                {pageTitle}
+              </h2>
+              <p className={styles.headIntro}>
+                {isForm
+                  ? "The name becomes the page title and the web address."
+                  : "Group your meditation courses so students can find the right practice faster."}
+              </p>
+            </div>
           </div>
-        </div>
 
-        {!isForm && (
-          <button type="button" className={styles.addBtn} onClick={openCreate}>
-            <Plus size={18} aria-hidden="true" />
-            <span>Add category</span>
-          </button>
+          {!isForm && (
+            <button type="button" className={styles.addBtn} onClick={openCreate}>
+              <Plus size={18} aria-hidden="true" />
+              <span>Add category</span>
+            </button>
+          )}
+        </header>
+
+        {err && (
+          <div className={styles.alert} role="alert">
+            <CircleAlert size={18} aria-hidden="true" />
+            <span className={styles.alertText}>{err}</span>
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={() => setErr(null)}
+              aria-label="Dismiss error"
+            >
+              <X size={16} />
+            </button>
+          </div>
         )}
-      </header>
 
-      {err && (
-        <div className={styles.alert} role="alert">
-          <CircleAlert size={18} aria-hidden="true" />
-          <span className={styles.alertText}>{err}</span>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setErr(null)}
-            aria-label="Dismiss error"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
-
-      {isForm ? (
-        /* ================= Form view ================= */
-        <div className={styles.builder}>
-          <form onSubmit={handleSubmit} className={styles.form}>
-            <div className={styles.panel}>
-              <div className={styles.panelHead}>
-                <span className={styles.panelIcon} aria-hidden="true">
-                  <FolderPlus size={18} />
-                </span>
-                <div>
-                  <h3 className={styles.panelTitle}>Details</h3>
-                  <p className={styles.hint}>What students see on cards and in search.</p>
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="cat-name" className={styles.label}>
-                  Name
-                </label>
-                <input
-                  id="cat-name"
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => update("name", e.target.value)}
-                  placeholder="Meditation and mindfulness"
-                  required
-                  maxLength={60}
-                  autoFocus
-                  className={styles.input}
+        {isForm ? (
+          /* ================= Form view ================= */
+          <div className={styles.builder}>
+            <form onSubmit={handleSubmit} className={styles.form}>
+              <div className={styles.panel}>
+                <PanelHead
+                  icon={<FolderPlus size={18} />}
+                  title="Details"
+                  hint="What students see on cards and in search."
                 />
-              </div>
 
-              <div className={styles.field}>
-                <div className={styles.labelRow}>
-                  <label htmlFor="cat-short" className={styles.label}>
-                    Short description
+                <div className={styles.field}>
+                  <label htmlFor="cat-name" className={styles.label}>
+                    Name
                   </label>
-                  <Counter value={form.shortDescription.length} max={DESC_MAX} />
-                </div>
-                <input
-                  id="cat-short"
-                  type="text"
-                  value={form.shortDescription}
-                  onChange={(e) => update("shortDescription", e.target.value)}
-                  placeholder="Calm guided practices for beginners and daily routines"
-                  maxLength={DESC_MAX}
-                  aria-describedby="cat-short-hint"
-                  className={styles.input}
-                />
-                <span id="cat-short-hint" className={styles.hint}>
-                  Shown on cards and used as the search result description.
-                </span>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="cat-desc" className={styles.label}>
-                  Detailed description
-                </label>
-                <textarea
-                  id="cat-desc"
-                  value={form.description}
-                  onChange={(e) => update("description", e.target.value)}
-                  rows={4}
-                  placeholder="Tell students what they will practice and who it is for."
-                  className={styles.input}
-                />
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="cat-order" className={styles.label}>
-                  Display order
-                </label>
-                <input
-                  id="cat-order"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  value={form.displayOrder}
-                  onChange={(e) => update("displayOrder", Number(e.target.value))}
-                  className={`${styles.input} ${styles.inputNarrow}`}
-                />
-                <span className={styles.hint}>Lower numbers appear first.</span>
-              </div>
-            </div>
-
-            <div className={styles.panel}>
-              <div className={styles.panelHead}>
-                <span className={styles.panelIcon} aria-hidden="true">
-                  <ImageIcon size={18} />
-                </span>
-                <div>
-                  <h3 className={styles.panelTitle}>Cover image</h3>
-                  <p className={styles.hint}>Used on category cards and when the page is shared.</p>
-                </div>
-              </div>
-
-              <label
-                className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragging(false);
-                  const file = e.dataTransfer.files?.[0];
-                  if (file) handleUploadImage(file);
-                }}
-              >
-                {form.imageUrl ? (
-                  <img
-                    src={form.imageUrl}
-                    alt=""
-                    width={96}
-                    height={72}
-                    decoding="async"
-                    className={styles.thumb}
+                  <input
+                    id="cat-name"
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => update("name", e.target.value)}
+                    placeholder="Meditation and mindfulness"
+                    required
+                    maxLength={60}
+                    autoFocus
+                    className={styles.input}
                   />
-                ) : (
-                  <span className={styles.dropIcon} aria-hidden="true">
-                    {uploading ? (
-                      <Loader2 size={22} className={styles.spin} />
-                    ) : (
-                      <UploadCloud size={22} />
-                    )}
+                </div>
+
+                <div className={styles.field}>
+                  <div className={styles.labelRow}>
+                    <label htmlFor="cat-short" className={styles.label}>
+                      Short description
+                    </label>
+                    <Counter value={form.shortDescription.length} max={DESC_MAX} />
+                  </div>
+                  <input
+                    id="cat-short"
+                    type="text"
+                    value={form.shortDescription}
+                    onChange={(e) => update("shortDescription", e.target.value)}
+                    placeholder="Calm guided practices for beginners and daily routines"
+                    maxLength={DESC_MAX}
+                    aria-describedby="cat-short-hint"
+                    className={styles.input}
+                  />
+                  <span id="cat-short-hint" className={styles.hint}>
+                    Shown on cards and used as the search result description.
                   </span>
-                )}
-                <span className={styles.dropText}>
-                  <span className={styles.dropTitle}>
-                    {uploading
-                      ? "Optimizing and uploading…"
-                      : form.imageUrl
-                        ? "Replace image"
-                        : "Drop an image or browse"}
-                  </span>
-                  <span className={styles.hint} aria-live="polite">
-                    {uploadMsg || "Resized to 1200 px wide and saved as WebP."}
-                  </span>
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className={styles.srOnly}
-                  disabled={uploading}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleUploadImage(file);
-                    e.target.value = "";
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="cat-desc" className={styles.label}>
+                    Detailed description
+                  </label>
+                  <textarea
+                    id="cat-desc"
+                    value={form.description}
+                    onChange={(e) => update("description", e.target.value)}
+                    rows={4}
+                    placeholder="Tell students what they will practice and who it is for."
+                    className={styles.input}
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="cat-order" className={styles.label}>
+                    Display order
+                  </label>
+                  <input
+                    id="cat-order"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={form.displayOrder}
+                    onChange={(e) => update("displayOrder", Number(e.target.value))}
+                    className={`${styles.input} ${styles.inputNarrow}`}
+                  />
+                  <span className={styles.hint}>Lower numbers appear first.</span>
+                </div>
+              </div>
+
+              <div className={styles.panel}>
+                <PanelHead
+                  icon={<ImageIcon size={18} />}
+                  title="Cover image"
+                  hint="Used on category cards and when the page is shared."
+                />
+
+                <label
+                  className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ""}`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
                   }}
-                />
-              </label>
-
-              {form.imageUrl && (
-                <button type="button" className={styles.textBtn} onClick={handleRemoveImage}>
-                  <X size={14} aria-hidden="true" />
-                  Remove image
-                </button>
-              )}
-
-              <div className={styles.field}>
-                <label htmlFor="cat-alt" className={styles.label}>
-                  Image alt text
-                </label>
-                <input
-                  id="cat-alt"
-                  type="text"
-                  value={form.imageAlt}
-                  onChange={(e) => update("imageAlt", e.target.value)}
-                  placeholder="Defaults to the category name"
-                  className={styles.input}
-                />
-                <span className={styles.hint}>Helps screen readers and image search.</span>
-              </div>
-            </div>
-
-            <div className={styles.panel}>
-              <div className={styles.panelHead}>
-                <span className={styles.panelIcon} aria-hidden="true">
-                  <Eye size={18} />
-                </span>
-                <div>
-                  <h3 className={styles.panelTitle}>Visibility</h3>
-                  <p className={styles.hint}>Control where this category appears.</p>
-                </div>
-              </div>
-              <div className={styles.grid2}>
-                <Switch
-                  id="cat-published"
-                  label="Published"
-                  hint={form.isPublished ? "Visible to students" : "Saved as a draft"}
-                  icon={form.isPublished ? <Eye size={18} /> : <EyeOff size={18} />}
-                  checked={form.isPublished}
-                  onChange={(v) => update("isPublished", v)}
-                />
-                <Switch
-                  id="cat-featured"
-                  label="Featured"
-                  hint="Highlight on the home page"
-                  icon={<Star size={18} />}
-                  checked={form.isFeatured}
-                  onChange={(v) => update("isFeatured", v)}
-                />
-              </div>
-            </div>
-
-            <div className={styles.formActions}>
-              <button type="button" className={styles.secondaryBtn} onClick={closeForm}>
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving || uploading || !form.name.trim()}
-                className={styles.primaryBtn}
-              >
-                {saving ? <Loader2 size={18} className={styles.spin} /> : <Plus size={18} />}
-                <span>{saving ? "Saving…" : editingId ? "Save changes" : "Add category"}</span>
-              </button>
-            </div>
-          </form>
-
-          {/* Live preview */}
-          <aside className={styles.preview} aria-label="Search and social preview">
-            <div className={styles.panel}>
-              <div className={styles.panelHead}>
-                <span className={styles.panelIcon} aria-hidden="true">
-                  <Sparkles size={18} />
-                </span>
-                <div>
-                  <h3 className={styles.panelTitle}>Live preview</h3>
-                  <p className={styles.hint}>See how this category looks online.</p>
-                </div>
-              </div>
-
-              <div className={styles.tabs} role="tablist" aria-label="Preview type">
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-search"
-                  aria-selected={previewTab === "search"}
-                  aria-controls="panel-preview"
-                  className={`${styles.tab} ${previewTab === "search" ? styles.tabActive : ""}`}
-                  onClick={() => setPreviewTab("search")}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) handleUploadImage(file);
+                  }}
                 >
-                  <Search size={15} aria-hidden="true" />
-                  Search
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-social"
-                  aria-selected={previewTab === "social"}
-                  aria-controls="panel-preview"
-                  className={`${styles.tab} ${previewTab === "social" ? styles.tabActive : ""}`}
-                  onClick={() => setPreviewTab("social")}
-                >
-                  <Share2 size={15} aria-hidden="true" />
-                  Social share
-                </button>
-              </div>
-
-              <div
-                id="panel-preview"
-                role="tabpanel"
-                aria-labelledby={previewTab === "search" ? "tab-search" : "tab-social"}
-              >
-                {previewTab === "search" ? (
-                  <div className={styles.serp}>
-                    <span className={styles.serpSite}>
-                      <span className={styles.serpFavicon} aria-hidden="true">
-                        <Globe size={14} />
-                      </span>
-                      <span className={styles.serpUrl}>
-                        {SITE_DOMAIN} › courses › {seo.slug}
-                      </span>
-                    </span>
-                    <span className={styles.serpTitle}>{seo.title}</span>
-                    <span className={styles.serpDesc}>{seo.description}</span>
-                  </div>
-                ) : (
-                  <div className={styles.social}>
-                    <div className={styles.socialMedia}>
-                      {form.imageUrl ? (
-                        <img
-                          src={form.imageUrl}
-                          alt={seo.alt}
-                          width={600}
-                          height={315}
-                          decoding="async"
-                          className={styles.socialImg}
-                        />
-                      ) : (
-                        <span className={styles.socialEmpty}>
-                          <ImageIcon size={28} aria-hidden="true" />
-                          <span>No cover image yet</span>
-                        </span>
-                      )}
-                    </div>
-                    <div className={styles.socialBody}>
-                      <span className={styles.socialSite}>{SITE_DOMAIN}</span>
-                      <span className={styles.socialTitle}>{seo.title}</span>
-                      <span className={styles.socialDesc}>{seo.description}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className={styles.panel}>
-              <div className={styles.score}>
-                <div
-                  className={styles.ring}
-                  role="img"
-                  aria-label={`SEO score ${seo.percent} percent`}
-                >
-                  <svg viewBox="0 0 36 36" className={styles.ringSvg} aria-hidden="true">
-                    <circle cx="18" cy="18" r="16" pathLength={100} className={styles.ringTrack} />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="16"
-                      pathLength={100}
-                      strokeDasharray={`${seo.percent} 100`}
-                      className={styles.ringFill}
+                  {form.imageUrl ? (
+                    <img
+                      src={form.imageUrl}
+                      alt=""
+                      width={96}
+                      height={72}
+                      decoding="async"
+                      className={styles.thumb}
                     />
-                  </svg>
-                  <span className={styles.ringValue}>{seo.percent}</span>
-                </div>
-                <div>
-                  <h3 className={styles.panelTitle}>SEO score</h3>
-                  <p className={styles.hint}>
-                    {seo.passed} of {seo.checks.length} checks passed
-                  </p>
+                  ) : (
+                    <span className={styles.dropIcon} aria-hidden="true">
+                      {uploading ? (
+                        <Loader2 size={22} className={styles.spin} />
+                      ) : (
+                        <UploadCloud size={22} />
+                      )}
+                    </span>
+                  )}
+                  <span className={styles.dropText}>
+                    <span className={styles.dropTitle}>
+                      {uploading
+                        ? "Optimizing and uploading…"
+                        : form.imageUrl
+                          ? "Replace image"
+                          : "Drop an image or browse"}
+                    </span>
+                    <span className={styles.hint} aria-live="polite">
+                      {uploadMsg || "Resized to 1200 px wide and saved as WebP."}
+                    </span>
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className={styles.srOnly}
+                    disabled={uploading}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleUploadImage(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+
+                {form.imageUrl && (
+                  <button
+                    type="button"
+                    className={styles.textBtn}
+                    onClick={() => {
+                      update("imageUrl", "");
+                      setUploadMsg(null);
+                    }}
+                  >
+                    <X size={14} aria-hidden="true" />
+                    Remove image
+                  </button>
+                )}
+
+                <div className={styles.field}>
+                  <label htmlFor="cat-alt" className={styles.label}>
+                    Image alt text
+                  </label>
+                  <input
+                    id="cat-alt"
+                    type="text"
+                    value={form.imageAlt}
+                    onChange={(e) => update("imageAlt", e.target.value)}
+                    placeholder="Defaults to the category name"
+                    className={styles.input}
+                  />
+                  <span className={styles.hint}>Helps screen readers and image search.</span>
                 </div>
               </div>
 
-              <ul className={styles.checklist}>
-                {seo.checks.map((c) => (
-                  <li
-                    key={c.id}
-                    className={`${styles.check} ${c.ok ? styles.checkOk : styles.checkWarn}`}
-                  >
-                    <span className={styles.checkIcon} aria-hidden="true">
-                      {c.ok ? <CircleCheck size={16} /> : <CircleAlert size={16} />}
-                    </span>
-                    <span className={styles.checkText}>
-                      <span className={styles.checkLabel}>{c.label}</span>
-                      {!c.ok && <span className={styles.hint}>{c.hint}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-        </div>
-      ) : (
-        /* ================= List view ================= */
-        <>
-          <div className={styles.toolbar}>
-            <div className={styles.filters} role="group" aria-label="Filter categories">
-              {filters.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={filter === f.id}
-                  className={`${styles.chip} ${filter === f.id ? styles.chipActive : ""}`}
-                  onClick={() => setFilter(f.id)}
-                >
-                  {f.label}
-                  <span className={styles.chipCount}>{loading ? "–" : f.count}</span>
-                </button>
-              ))}
-            </div>
-            <div className={styles.search}>
-              <Search size={16} aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search categories"
-                aria-label="Search categories"
-                className={styles.searchInput}
-              />
-            </div>
-          </div>
+              <div className={styles.panel}>
+                <PanelHead
+                  icon={<Eye size={18} />}
+                  title="Visibility"
+                  hint="Control where this category appears."
+                />
+                <div className={styles.grid2}>
+                  <Switch
+                    id="cat-published"
+                    label="Published"
+                    hint={form.isPublished ? "Visible to students" : "Saved as a draft"}
+                    icon={form.isPublished ? <Eye size={18} /> : <EyeOff size={18} />}
+                    checked={form.isPublished}
+                    onChange={(v) => update("isPublished", v)}
+                  />
+                  <Switch
+                    id="cat-featured"
+                    label="Featured"
+                    hint="Highlight on the home page"
+                    icon={<Star size={18} />}
+                    checked={form.isFeatured}
+                    onChange={(v) => update("isFeatured", v)}
+                  />
+                </div>
+              </div>
 
-          {loading ? (
-            <ul className={styles.cards} aria-busy="true" aria-label="Loading categories">
-              {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-                <CategorySkeleton key={i} />
-              ))}
-            </ul>
-          ) : filtered.length === 0 ? (
-            <div className={styles.empty}>
-              <span className={styles.emptyIcon} aria-hidden="true">
-                <Layers size={26} />
-              </span>
-              <p className={styles.emptyTitle}>
-                {categories.length === 0 ? "No categories yet" : "No matching categories"}
-              </p>
-              <p className={styles.hint}>
-                {categories.length === 0
-                  ? "Create your first category to start grouping courses."
-                  : "Try a different search or filter."}
-              </p>
-              {categories.length === 0 && (
-                <button type="button" className={styles.addBtn} onClick={openCreate}>
-                  <Plus size={18} aria-hidden="true" />
-                  <span>Add category</span>
+              <div className={styles.formActions}>
+                <button type="button" className={styles.secondaryBtn} onClick={closeForm}>
+                  Cancel
                 </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <ul className={styles.cards}>
-                {visible.map((cat) => {
-                  const count = cat._count?.courses || 0;
-                  return (
-                    <li key={cat.id} className={styles.cat}>
-                      <div className={styles.catMedia}>
-                        {cat.imageUrl ? (
+                <button
+                  type="submit"
+                  disabled={saving || uploading || !form.name.trim()}
+                  className={styles.primaryBtn}
+                >
+                  {saving ? <Loader2 size={18} className={styles.spin} /> : <Plus size={18} />}
+                  <span>{saving ? "Saving…" : editingId ? "Save changes" : "Add category"}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Live preview */}
+            <aside className={styles.preview} aria-label="Search and social preview">
+              <div className={styles.panel}>
+                <PanelHead
+                  icon={<Sparkles size={18} />}
+                  title="Live preview"
+                  hint="See how this category looks online."
+                />
+
+                <div className={styles.tabs} role="tablist" aria-label="Preview type">
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-search"
+                    aria-selected={previewTab === "search"}
+                    aria-controls="panel-preview"
+                    className={`${styles.tab} ${previewTab === "search" ? styles.tabActive : ""}`}
+                    onClick={() => setPreviewTab("search")}
+                  >
+                    <Search size={15} aria-hidden="true" />
+                    Search
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-social"
+                    aria-selected={previewTab === "social"}
+                    aria-controls="panel-preview"
+                    className={`${styles.tab} ${previewTab === "social" ? styles.tabActive : ""}`}
+                    onClick={() => setPreviewTab("social")}
+                  >
+                    <Share2 size={15} aria-hidden="true" />
+                    Social share
+                  </button>
+                </div>
+
+                <div
+                  id="panel-preview"
+                  role="tabpanel"
+                  aria-labelledby={previewTab === "search" ? "tab-search" : "tab-social"}
+                >
+                  {previewTab === "search" ? (
+                    <div className={styles.serp}>
+                      <span className={styles.serpSite}>
+                        <span className={styles.serpFavicon} aria-hidden="true">
+                          <Globe size={14} />
+                        </span>
+                        <span className={styles.serpUrl}>
+                          {SITE_DOMAIN} › courses › {seo.slug}
+                        </span>
+                      </span>
+                      <span className={styles.serpTitle}>{seo.title}</span>
+                      <span className={styles.serpDesc}>{seo.description}</span>
+                    </div>
+                  ) : (
+                    <div className={styles.social}>
+                      <div className={styles.socialMedia}>
+                        {form.imageUrl ? (
                           <img
-                            src={cat.imageUrl}
-                            alt={cat.imageAlt || cat.name}
-                            width={400}
-                            height={225}
-                            loading="lazy"
+                            src={form.imageUrl}
+                            alt={seo.alt}
+                            width={600}
+                            height={315}
                             decoding="async"
-                            className={styles.catImg}
+                            className={styles.socialImg}
                           />
                         ) : (
-                          <span className={styles.catPlaceholder} aria-hidden="true">
-                            <Layers size={28} />
+                          <span className={styles.socialEmpty}>
+                            <ImageIcon size={28} aria-hidden="true" />
+                            <span>No cover image yet</span>
                           </span>
                         )}
-                        <span className={`${styles.badge} ${cat.isPublished ? "" : styles.badgeDraft}`}>
-                          {cat.isPublished ? (
-                            <Eye size={12} aria-hidden="true" />
-                          ) : (
-                            <EyeOff size={12} aria-hidden="true" />
-                          )}
-                          {cat.isPublished ? "Published" : "Draft"}
-                        </span>
                       </div>
-
-                      <div className={styles.catBody}>
-                        <h3 className={styles.catTitle}>{cat.name}</h3>
-                        <span className={styles.catSlug}>/{cat.slug}</span>
-                        {cat.shortDescription && (
-                          <p className={styles.catDesc}>{cat.shortDescription}</p>
-                        )}
-                        <div className={styles.catFooter}>
-                          <span className={styles.catCount}>
-                            {count} {count === 1 ? "course" : "courses"}
-                          </span>
-                          <div className={styles.catActions}>
-                            <button
-                              type="button"
-                              onClick={() => openEdit(cat)}
-                              className={styles.iconBtn}
-                              aria-label={`Edit ${cat.name}`}
-                            >
-                              <Pencil size={16} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(cat)}
-                              className={`${styles.iconBtn} ${styles.deleteBtn}`}
-                              aria-label={`Delete ${cat.name}`}
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </div>
+                      <div className={styles.socialBody}>
+                        <span className={styles.socialSite}>{SITE_DOMAIN}</span>
+                        <span className={styles.socialTitle}>{seo.title}</span>
+                        <span className={styles.socialDesc}>{seo.description}</span>
                       </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {totalPages > 1 && (
-                <div className={styles.pagination}>
-                  <button
-                    type="button"
-                    className={styles.pageBtn}
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                    aria-label="Previous page"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <span className={styles.pageInfo}>
-                    Page {page} of {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.pageBtn}
-                    disabled={page === totalPages}
-                    onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-                    aria-label="Next page"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </>
-          )}
-        </>
-      )}
+              </div>
+
+              <div className={styles.panel}>
+                <div className={styles.score}>
+                  <div
+                    className={styles.ring}
+                    role="img"
+                    aria-label={`SEO score ${seo.percent} percent`}
+                  >
+                    <svg viewBox="0 0 36 36" className={styles.ringSvg} aria-hidden="true">
+                      <circle cx="18" cy="18" r="16" pathLength={100} className={styles.ringTrack} />
+                      <circle
+                        cx="18"
+                        cy="18"
+                        r="16"
+                        pathLength={100}
+                        strokeDasharray={`${seo.percent} 100`}
+                        className={styles.ringFill}
+                      />
+                    </svg>
+                    <span className={styles.ringValue}>{seo.percent}</span>
+                  </div>
+                  <div>
+                    <h3 className={styles.panelTitle}>SEO score</h3>
+                    <p className={styles.hint}>
+                      {seo.passed} of {seo.checks.length} checks passed
+                    </p>
+                  </div>
+                </div>
+
+                <ul className={styles.checklist}>
+                  {seo.checks.map((c) => (
+                    <li
+                      key={c.id}
+                      className={`${styles.check} ${c.ok ? styles.checkOk : styles.checkWarn}`}
+                    >
+                      <span className={styles.checkIcon} aria-hidden="true">
+                        {c.ok ? <CircleCheck size={16} /> : <CircleAlert size={16} />}
+                      </span>
+                      <span className={styles.checkText}>
+                        <span className={styles.checkLabel}>{c.label}</span>
+                        {!c.ok && <span className={styles.hint}>{c.hint}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          /* ================= List view ================= */
+          <>
+            <div className={styles.toolbar}>
+              <div className={styles.filters} role="group" aria-label="Filter categories">
+                {filters.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={filter === f.id}
+                    className={`${styles.chip} ${filter === f.id ? styles.chipActive : ""}`}
+                    onClick={() => {
+                      setFilter(f.id);
+                      setPage(1);
+                    }}
+                  >
+                    {f.label}
+                    <span className={styles.chipCount}>{loading ? "–" : f.count}</span>
+                  </button>
+                ))}
+              </div>
+              <div className={styles.search}>
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search categories"
+                  aria-label="Search categories"
+                  className={styles.searchInput}
+                />
+              </div>
+            </div>
+
+            {loading ? (
+              <ul className={styles.cards} aria-busy="true" aria-label="Loading categories">
+                {SKELETONS.map((i) => (
+                  <CategorySkeleton key={i} />
+                ))}
+              </ul>
+            ) : filtered.length === 0 ? (
+              <div className={styles.empty}>
+                <span className={styles.emptyIcon} aria-hidden="true">
+                  <Sprout size={26} />
+                </span>
+                <p className={styles.emptyTitle}>
+                  {categories.length === 0 ? "No categories yet" : "No matching categories"}
+                </p>
+                <p className={styles.hint}>
+                  {categories.length === 0
+                    ? "Create your first category to start grouping courses."
+                    : "Try a different search or filter."}
+                </p>
+                {categories.length === 0 && (
+                  <button type="button" className={styles.addBtn} onClick={openCreate}>
+                    <Plus size={18} aria-hidden="true" />
+                    <span>Add category</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <ul className={styles.cards}>
+                  {visible.map((cat) => (
+                    <CategoryCard key={cat.id} cat={cat} onEdit={openForm} onDelete={setDeleteTarget} />
+                  ))}
+                </ul>
+
+                {totalPages > 1 && (
+                  <nav className={styles.pagination} aria-label="Category pages">
+                    <button
+                      type="button"
+                      className={styles.pageBtn}
+                      disabled={currentPage === 1}
+                      onClick={() => setPage(currentPage - 1)}
+                      aria-label="Previous page"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <span className={styles.pageInfo}>
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.pageBtn}
+                      disabled={currentPage === totalPages}
+                      onClick={() => setPage(currentPage + 1)}
+                      aria-label="Next page"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </nav>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
 
       <ConfirmModal
         open={Boolean(deleteTarget)}

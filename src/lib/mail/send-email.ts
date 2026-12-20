@@ -37,7 +37,7 @@ export async function sendEmail({
     const info = await transporter.sendMail({
       from: {
         name: process.env.SMTP_FROM_NAME || "SamaChitta",
-        address: process.env.SMTP_FROM_EMAIL || "hello@serenapath.com",
+        address: process.env.SMTP_FROM_EMAIL || "contact@samachitta.com",
       },
       to,
       subject,

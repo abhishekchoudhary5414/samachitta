@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
       title="Privacy Policy"
       subtitle="Your trust and inner peace matter to us. Here is how SamaChitta handles your personal information."
       lastUpdated="December 2026"
-      contactEmail="hello@serenapath.com"
+      contactEmail="contact@samachitta.com"
       sections={SECTIONS}
     />
   );

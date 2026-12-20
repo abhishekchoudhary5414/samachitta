@@ -1,69 +1,337 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, BarChart3, BookOpen, Check, ChevronLeft, ChevronRight, Eye, FileText, Heart, Pencil, PlayCircle, Plus, RefreshCw, Search, Trash2, Upload, X } from "lucide-react";
+import { ArrowDownToLine, BarChart3, BookOpen, Check, ChevronLeft, ChevronRight, Eye, FileText, Flower2, FolderTree, Heart, Info, LayoutDashboard, Leaf, Library, Pencil, PlayCircle, Plus, RefreshCw, Search, Sparkles, Sprout, Trash2, Upload, X, type LucideIcon } from "lucide-react";
 import styles from "./AdminFreeResources.module.css";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 
-type Category = { id: string; name: string; slug: string; description: string | null; isActive: boolean; displayOrder: number; thumbnailDriveId?: string | null; thumbnailUrl?: string | null; _count?: { resources: number } };
+/* ---------- Types ---------- */
+type Section = "overview" | "resources" | "categories";
+type UploadKind = "file" | "thumbnail";
+type UploadResult = Record<string, string | number | boolean>;
+
+type Category = { id: string; name: string; slug: string; isActive: boolean; _count?: { resources: number } };
 type Resource = { id: string; title: string; slug: string; shortDescription: string; detailedDescription: string; resourceType: string; author: string | null; benefits: string[]; usageInstructions: string | null; tags: string[]; categoryId: string; category: { id: string; name: string }; thumbnailDriveId: string | null; thumbnailUrl: string | null; fileDriveId: string | null; videoUrl: string | null; videoSource: string | null; originalFileName: string | null; mimeType: string | null; fileSize: string | null; pageCount: number | null; durationSeconds: number | null; isDownloadable: boolean; isFeatured: boolean; status: string; displayOrder: number; metaTitle: string | null; metaDescription: string | null; primaryKeyword: string | null; secondaryKeywords: string[]; imageAltText: string | null; ogTitle: string | null; ogDescription: string | null; canonicalUrl: string | null; isIndexable: boolean; viewCount: number; downloadCount: number; likeCount: number; createdAt: string; updatedAt: string };
-type Analytics = { summary: { total: number; published: number; drafts: number; pdfs: number; videos: number; views: number; downloads: number; likes: number }; engagement: Array<{ date: string; views: number; downloads: number; likes: number }>; popular: Array<{ id: string; title: string; viewCount: number }>; downloaded: Array<{ id: string; title: string; downloadCount: number }>; liked: Array<{ id: string; title: string; likeCount: number }>; categories: Array<{ id: string; name: string; views: number; downloads: number; likes: number; resourceCount: number }> };
+type Analytics = { summary: { total: number; published: number; drafts: number; pdfs: number; videos: number; views: number; downloads: number; likes: number }; engagement: Array<{ date: string; views: number; downloads: number; likes: number }>; popular: Array<{ id: string; title: string; slug?: string; viewCount: number }>; downloaded: Array<{ id: string; title: string; slug?: string; downloadCount: number }>; liked: Array<{ id: string; title: string; slug?: string; likeCount: number }>; categories: Array<{ id: string; name: string; views: number; downloads: number; likes: number; resourceCount: number }> };
 
 type ResourceForm = { title: string; slug: string; shortDescription: string; detailedDescription: string; categoryId: string; resourceType: string; author: string; benefits: string; usageInstructions: string; tags: string; fileDriveId: string; thumbnailDriveId: string; thumbnailUrl: string; videoUrl: string; videoSource: string; originalFileName: string; mimeType: string; fileSize: string; pageCount: string; durationSeconds: string; isDownloadable: boolean; isFeatured: boolean; status: string; displayOrder: string; metaTitle: string; metaDescription: string; primaryKeyword: string; secondaryKeywords: string; imageAltText: string; ogTitle: string; ogDescription: string; canonicalUrl: string; isIndexable: boolean };
+type TextKey = { [K in keyof ResourceForm]: ResourceForm[K] extends string ? K : never }[keyof ResourceForm];
+type FlagKey = { [K in keyof ResourceForm]: ResourceForm[K] extends boolean ? K : never }[keyof ResourceForm];
+type FieldEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
+
+/* ---------- Constants ---------- */
 const blankForm: ResourceForm = { title: "", slug: "", shortDescription: "", detailedDescription: "", categoryId: "", resourceType: "PDF", author: "", benefits: "", usageInstructions: "", tags: "", fileDriveId: "", thumbnailDriveId: "", thumbnailUrl: "", videoUrl: "", videoSource: "DRIVE", originalFileName: "", mimeType: "", fileSize: "", pageCount: "", durationSeconds: "", isDownloadable: true, isFeatured: false, status: "DRAFT", displayOrder: "0", metaTitle: "", metaDescription: "", primaryKeyword: "", secondaryKeywords: "", imageAltText: "", ogTitle: "", ogDescription: "", canonicalUrl: "", isIndexable: true };
+const blankCategory = { name: "", slug: "", description: "", displayOrder: "0" };
 const kinds = ["PDF", "VIDEO", "WORKBOOK", "WORKSHEET", "EBOOK"];
+/** Optional text fields that are sent as null when empty. */
+const NULLABLE = ["fileSize", "author", "usageInstructions", "thumbnailDriveId", "thumbnailUrl", "fileDriveId", "videoUrl", "originalFileName", "mimeType", "metaTitle", "metaDescription", "primaryKeyword", "imageAltText", "ogTitle", "ogDescription", "canonicalUrl"] as const;
+
+const TABS: ReadonlyArray<{ id: Section; label: string; Icon: LucideIcon }> = [
+  { id: "overview", label: "Overview", Icon: LayoutDashboard },
+  { id: "resources", label: "All resources", Icon: Library },
+  { id: "categories", label: "Categories", Icon: FolderTree },
+];
+const STATS: ReadonlyArray<{ key: keyof Analytics["summary"]; label: string; Icon: LucideIcon }> = [
+  { key: "total", label: "Total resources", Icon: FileText },
+  { key: "published", label: "Published", Icon: Check },
+  { key: "drafts", label: "Draft", Icon: Pencil },
+  { key: "pdfs", label: "PDFs", Icon: BookOpen },
+  { key: "videos", label: "Videos", Icon: PlayCircle },
+  { key: "views", label: "Views", Icon: Eye },
+  { key: "downloads", label: "Downloads", Icon: ArrowDownToLine },
+  { key: "likes", label: "Likes", Icon: Heart },
+];
+const METRICS = [{ key: "views", label: "Views" }, { key: "downloads", label: "Downloads" }, { key: "likes", label: "Likes" }] as const;
+
+/* ---------- Helpers ---------- */
 const slugify = (text: string) => text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const lines = (text: string) => text.split("\n").map((item) => item.trim()).filter(Boolean);
 const commaValues = (text: string) => text.split(",").map((item) => item.trim()).filter(Boolean);
+const formatDate = (value: string) => new Date(value).toLocaleDateString();
+const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
+const jsonInit = (method: string, body: unknown): RequestInit => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const readJson = async <T,>(response: Response) => (await response.json().catch(() => ({}))) as T & { error?: string };
 
-async function uploadFile(file: File, kind: string, type: string, onProgress: (progress: number) => void): Promise<Record<string, string | number | boolean>> {
+const imageMime = (file: File) => {
+  const name = file.name.toLowerCase();
+  return file.type || (name.endsWith(".png") ? "image/png" : name.endsWith(".jpg") || name.endsWith(".jpeg") ? "image/jpeg" : "image/webp");
+};
+const fileMime = (file: File) => (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : file.type || "application/octet-stream");
+
+function sendChunk(uploadId: string, chunk: Blob, offset: number, total: number, onProgress: (progress: number) => void) {
+  return new Promise<UploadResult>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PATCH", `/api/admin/free-resources/upload/${uploadId}`);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("Content-Range", `bytes ${offset}-${offset + chunk.size - 1}/${total}`);
+    xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(Math.round(((offset + event.loaded) / total) * 100)); };
+    xhr.onerror = () => reject(new Error("Upload network error."));
+    xhr.onload = () => {
+      let result: UploadResult & { error?: string };
+      try { result = JSON.parse(xhr.responseText || "{}"); } catch { result = {}; }
+      if (xhr.status < 200 || xhr.status >= 300) reject(new Error(result.error || "Upload failed."));
+      else resolve(result);
+    };
+    xhr.send(chunk);
+  });
+}
+
+async function uploadFile(file: File, kind: UploadKind, type: string, onProgress: (progress: number) => void): Promise<UploadResult> {
   if (kind === "file" && type !== "VIDEO") {
     onProgress(5);
-    const form = new FormData();
-    form.set("file", file);
-    form.set("kind", "file");
-    form.set("resourceType", type);
-    const direct = await fetch("/api/admin/free-resources/upload-direct", { method: "POST", body: form });
-    const result = await direct.json() as Record<string, string | number | boolean> & { error?: string };
-    if (!direct.ok) throw new Error(String(result.error || "Could not upload the PDF."));
+    const body = new FormData();
+    body.set("file", file);
+    body.set("kind", "file");
+    body.set("resourceType", type);
+    const response = await fetch("/api/admin/free-resources/upload-direct", { method: "POST", body });
+    const result = await readJson<UploadResult>(response);
+    if (!response.ok) throw new Error(result.error || "Could not upload the PDF.");
     onProgress(100);
     return result;
   }
-  const inferredMimeType = kind === "thumbnail"
-    ? (file.type || (file.name.toLowerCase().endsWith(".png") ? "image/png" : file.name.toLowerCase().endsWith(".jpg") || file.name.toLowerCase().endsWith(".jpeg") ? "image/jpeg" : "image/webp"))
-    : (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : (file.type || "application/octet-stream"));
-  const start = await fetch("/api/admin/free-resources/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fileName: file.name, mimeType: inferredMimeType, totalBytes: file.size, kind, resourceType: type }) });
-  const session = await start.json() as { uploadId?: string; chunkBytes?: number; error?: string };
-  if (!start.ok || !session.uploadId) throw new Error(session.error || "Could not begin the Drive upload.");
+  const start = await fetch("/api/admin/free-resources/upload", jsonInit("POST", { fileName: file.name, mimeType: kind === "thumbnail" ? imageMime(file) : fileMime(file), totalBytes: file.size, kind, resourceType: type }));
+  const session = await readJson<{ uploadId?: string; chunkBytes?: number }>(start);
+  const uploadId = session.uploadId;
+  if (!start.ok || !uploadId) throw new Error(session.error || "Could not begin the Drive upload.");
   const chunkSize = session.chunkBytes || 8 * 1024 * 1024;
   try {
     for (let offset = 0; offset < file.size;) {
-      const endExclusive = Math.min(file.size, offset + chunkSize);
-      const data = await new Promise<Record<string, string | number | boolean>>((resolve, reject) => {
-        const xhr = new XMLHttpRequest(); xhr.open("PATCH", `/api/admin/free-resources/upload/${session.uploadId}`);
-        xhr.setRequestHeader("Content-Type", "application/octet-stream");
-        xhr.setRequestHeader("Content-Range", `bytes ${offset}-${endExclusive - 1}/${file.size}`);
-        xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(Math.round((offset + event.loaded) / file.size * 100)); };
-        xhr.onerror = () => reject(new Error("Upload network error."));
-        xhr.onload = () => { const result = JSON.parse(xhr.responseText || "{}"); if (xhr.status < 200 || xhr.status >= 300) reject(new Error(result.error || "Upload failed.")); else resolve(result as Record<string, string | number | boolean>); };
-        xhr.send(file.slice(offset, endExclusive));
-      });
+      const end = Math.min(file.size, offset + chunkSize);
+      const data = await sendChunk(uploadId, file.slice(offset, end), offset, file.size, onProgress);
       if (data.complete === true || data.complete === "true") { onProgress(100); return data; }
-      offset = Number(data.uploadedBytes) || endExclusive;
+      offset = Number(data.uploadedBytes) || end;
     }
     throw new Error("Drive upload ended without a completed file response.");
   } catch (error) {
-    await fetch(`/api/admin/free-resources/upload/${session.uploadId}`, { method: "DELETE" }).catch(() => undefined);
+    await fetch(`/api/admin/free-resources/upload/${uploadId}`, { method: "DELETE" }).catch(() => undefined);
     throw error;
   }
 }
 
-const initial = (item: Resource): ResourceForm => ({
+const toForm = (item: Resource): ResourceForm => ({
   title: item.title, slug: item.slug, shortDescription: item.shortDescription, detailedDescription: item.detailedDescription, categoryId: item.categoryId, resourceType: item.resourceType, author: item.author || "", benefits: item.benefits.join("\n"), usageInstructions: item.usageInstructions || "", tags: item.tags.join(", "), fileDriveId: item.fileDriveId || "", thumbnailDriveId: item.thumbnailDriveId || "", thumbnailUrl: item.thumbnailUrl || "", videoUrl: item.videoUrl || "", videoSource: item.videoSource || "DRIVE", originalFileName: item.originalFileName || "", mimeType: item.mimeType || "", fileSize: item.fileSize || "", pageCount: item.pageCount?.toString() || "", durationSeconds: item.durationSeconds?.toString() || "", isDownloadable: item.isDownloadable, isFeatured: item.isFeatured, status: item.status, displayOrder: item.displayOrder.toString(), metaTitle: item.metaTitle || "", metaDescription: item.metaDescription || "", primaryKeyword: item.primaryKeyword || "", secondaryKeywords: item.secondaryKeywords.join(", "), imageAltText: item.imageAltText || "", ogTitle: item.ogTitle || "", ogDescription: item.ogDescription || "", canonicalUrl: item.canonicalUrl || "", isIndexable: item.isIndexable,
 });
 
+/** Runs an async loader after mount / when it changes (deferred so state updates never happen synchronously in the effect). */
+function useDeferred(task: () => Promise<unknown>) {
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void task(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [task]);
+}
+
+/* ---------- Small presentational pieces ---------- */
+function Field({ label, full, inline, children }: { label: string; full?: boolean; inline?: boolean; children: ReactNode }) {
+  return <label className={cx(full && styles.full, inline && styles.check)}>{inline ? <>{children}<span>{label}</span></> : <><span>{label}</span>{children}</>}</label>;
+}
+
+function Banner({ kind, message, onClose }: { kind: "success" | "error"; message: string; onClose: () => void }) {
+  const Icon = kind === "success" ? Check : Info;
+  return <p className={cx(styles.banner, styles[kind])} role={kind === "error" ? "alert" : "status"}><Icon size={17} />{message}<button type="button" onClick={onClose} aria-label="Dismiss"><X size={15} /></button></p>;
+}
+
+/* ---------- Animated nature scenery (decorative) ---------- */
+/** Seamless wave: 16 half-periods (2400 units). The CSS shifts it by exactly 1200 units per loop. */
+const wave = (amplitude: number) => `M0 0 q75 ${-amplitude} 150 0${" t150 0".repeat(15)} V140 H0Z`;
+const WAVES = { back: wave(22), mid: wave(16), front: wave(26) };
+
+const RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
+const PETALS = [-50, 50, -25, 25, 0];
+const BAMBOO = [
+  { x: 1096, height: 190, tone: styles.swayB },
+  { x: 1126, height: 236, tone: styles.swayA },
+  { x: 1158, height: 172, tone: styles.swayC },
+];
+const FLOATERS: LucideIcon[] = [Leaf, Sparkles, Flower2, Leaf, Sprout, Sparkles];
+
+function Cloud({ x, y, scale = 1, tone }: { x: number; y: number; scale?: number; tone: string }) {
+  return (
+    <g className={tone}>
+      <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <use href="#nb-cloud" className={styles.cloudShade} y="6" />
+        <use href="#nb-cloud" className={styles.cloudBody} />
+      </g>
+    </g>
+  );
+}
+
+function RoundTree({ x, y, scale = 1, tone }: { x: number; y: number; scale?: number; tone: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g className={cx(styles.sway, tone)}>
+        <rect className={styles.trunk} x="-5" y="-34" width="10" height="34" rx="3" />
+        <circle className={styles.leafB} cx="-16" cy="-40" r="19" />
+        <circle className={styles.leafB} cx="16" cy="-40" r="19" />
+        <circle className={styles.leafA} cx="0" cy="-56" r="26" />
+      </g>
+    </g>
+  );
+}
+
+function Pine({ x, y, scale = 1, tone }: { x: number; y: number; scale?: number; tone: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g className={cx(styles.sway, tone)}>
+        <rect className={styles.trunk} x="-4" y="-18" width="8" height="18" rx="2" />
+        <path className={styles.leafB} d="M0 -96 L26 -50 H-26Z" />
+        <path className={styles.leafA} d="M0 -74 L32 -26 H-32Z" />
+        <path className={styles.leafB} d="M0 -52 L38 -10 H-38Z" />
+      </g>
+    </g>
+  );
+}
+
+function Meditator() {
+  return (
+    <g transform="translate(902 268)">
+      <path className={styles.rockDark} d="M-82 26 Q-74 2 -36 6 L48 6 Q82 4 92 26Z" />
+      <path className={styles.rock} d="M-70 22 Q-62 4 -30 8 L40 8 Q70 6 78 22Z" />
+      <g className={styles.breathe}>
+        <circle className={styles.aura} cx="0" cy="-76" r="34" />
+        <path className={styles.legs} d="M-52 2 Q-32 -18 0 -12 Q32 -18 52 2 Q32 16 0 12 Q-32 16 -52 2Z" />
+        <path className={styles.robe} d="M-26 -6 Q-24 -60 0 -64 Q24 -60 26 -6Z" />
+        <path className={styles.arm} d="M-23 -52 Q-46 -26 -34 -4" />
+        <path className={styles.arm} d="M23 -52 Q46 -26 34 -4" />
+        <circle className={styles.skin} cx="-34" cy="-2" r="5.5" />
+        <circle className={styles.skin} cx="34" cy="-2" r="5.5" />
+        <circle className={styles.skin} cx="0" cy="-76" r="13" />
+        <path className={styles.hair} d="M-13 -78 Q-12 -92 0 -92 Q12 -92 13 -78 Q6 -84 0 -84 Q-6 -84 -13 -78Z" />
+      </g>
+    </g>
+  );
+}
+
+function Lotus({ x, y, scale = 1, tone }: { x: number; y: number; scale?: number; tone: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g className={cx(styles.bob, tone)}>
+        <ellipse className={styles.pad} rx="36" ry="8" />
+        {PETALS.map((angle) => <ellipse key={angle} className={styles.petal} cx="0" cy="-16" rx="7" ry="16" transform={`rotate(${angle})`} />)}
+        <circle className={styles.lotusCore} cy="-5" r="4" />
+      </g>
+    </g>
+  );
+}
+
+function Grass({ x, y, tone }: { x: number; y: number; tone: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={cx(styles.sway, tone)}>
+        <path className={styles.blade} d="M0 0 Q-4 -16 -11 -25 M0 0 Q0 -22 2 -32 M0 0 Q5 -16 13 -23" />
+      </g>
+    </g>
+  );
+}
+
+/** Decorative, non-interactive animated scenery: sky/meditator at the top, lake/lotus/bamboo at the bottom. */
+function NatureBackdrop() {
+  return (
+    <div className={styles.backdrop} aria-hidden="true">
+      <svg className={styles.sky} viewBox="0 0 1200 380" preserveAspectRatio="xMaxYMin slice" focusable="false">
+        <defs>
+          <linearGradient id="nb-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className={styles.skyTop} />
+            <stop offset="1" className={styles.skyBottom} />
+          </linearGradient>
+          <g id="nb-cloud">
+            <circle cx="38" cy="46" r="22" />
+            <circle cx="70" cy="32" r="28" />
+            <circle cx="108" cy="44" r="22" />
+            <rect x="28" y="46" width="94" height="24" rx="12" />
+          </g>
+        </defs>
+
+        <rect width="1200" height="380" fill="url(#nb-sky)" />
+
+        <g transform="translate(960 108)">
+          <circle className={styles.sunHalo} r="98" />
+          <circle className={styles.sunHaloInner} r="68" />
+          <g className={styles.rays}>
+            {RAYS.map((angle) => <line key={angle} className={styles.ray} y1="-56" y2="-72" transform={`rotate(${angle})`} />)}
+          </g>
+          <circle className={styles.sun} r="40" />
+        </g>
+
+        <Cloud x={70} y={36} tone={styles.driftA} />
+        <Cloud x={520} y={82} scale={0.75} tone={styles.driftB} />
+        <Cloud x={760} y={28} scale={1.1} tone={styles.driftC} />
+
+        <g className={styles.birds}>
+          <path className={styles.bird} d="M0 0 q6 -7 12 0 q6 -7 12 0" transform="translate(0 70)" />
+          <path className={styles.bird} d="M0 0 q5 -6 10 0 q5 -6 10 0" transform="translate(34 86)" />
+          <path className={styles.bird} d="M0 0 q4 -5 8 0 q4 -5 8 0" transform="translate(-26 92)" />
+        </g>
+
+        <path className={styles.hillFar} d="M0 250 C140 190 260 230 380 205 S620 170 760 215 S1040 190 1200 230 V380 H0Z" />
+        <path className={styles.hillMid} d="M0 300 C160 250 300 290 460 265 S760 240 900 285 S1100 270 1200 290 V380 H0Z" />
+
+        <RoundTree x={70} y={292} tone={styles.swayA} />
+        <Pine x={190} y={282} scale={0.9} tone={styles.swayB} />
+        <Pine x={238} y={286} scale={0.7} tone={styles.swayC} />
+        <RoundTree x={520} y={268} scale={0.7} tone={styles.swayC} />
+        <Pine x={1090} y={288} scale={0.85} tone={styles.swayA} />
+        <Meditator />
+
+        <path className={styles.hillNear} d="M0 345 C200 315 420 350 620 330 S980 310 1200 340 V380 H0Z" />
+      </svg>
+
+      <svg className={styles.ground} viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" focusable="false">
+        <path className={styles.hillFar} d="M0 150 C150 90 320 140 480 110 S780 70 940 120 S1130 110 1200 90 V300 H0Z" />
+        <path className={styles.hillMid} d="M0 190 C180 140 340 180 520 155 S860 130 1020 170 S1150 165 1200 150 V300 H0Z" />
+
+        <g transform="translate(0 192)"><g className={styles.waveSlow}><path className={styles.waterBack} d={WAVES.back} /></g></g>
+        <g transform="translate(0 212)"><g className={styles.waveReverse}><path className={styles.waterMid} d={WAVES.mid} /></g></g>
+
+        <Lotus x={430} y={232} tone={styles.bobA} />
+        <Lotus x={640} y={240} scale={1.2} tone={styles.bobB} />
+        <Lotus x={800} y={228} scale={0.85} tone={styles.bobC} />
+
+        <g transform="translate(0 238)">
+          <g className={styles.waveFast}>
+            <path className={styles.waterFront} d={WAVES.front} />
+            <path className={styles.foam} d={WAVES.front} />
+          </g>
+        </g>
+
+        <path className={styles.bank} d="M0 228 C80 212 180 238 262 262 L304 300 H0Z" />
+        <path className={styles.bank} d="M1200 222 C1120 208 1020 236 940 262 L898 300 H1200Z" />
+
+        <g transform="translate(92 256)">
+          <ellipse className={styles.rock} rx="46" ry="14" />
+          <ellipse className={styles.rockDark} cy="-19" rx="34" ry="11" />
+          <ellipse className={styles.rock} cy="-36" rx="22" ry="8" />
+        </g>
+
+        {BAMBOO.map(({ x, height, tone }) => (
+          <g key={x} transform={`translate(${x} 264)`}>
+            <g className={cx(styles.sway, tone)}>
+              <rect className={styles.bamboo} x="-4" y={-height} width="8" height={height} rx="3" />
+              {[0.3, 0.55, 0.8].map((step) => <rect key={step} className={styles.node} x="-5" y={-height * step} width="10" height="3" rx="1" />)}
+              <path className={styles.bambooLeaf} d="M0 0 q22 -8 36 4 q-20 9 -36 -4Z" transform={`translate(4 ${-height * 0.78})`} />
+              <path className={styles.bambooLeaf} d="M0 0 q-22 -8 -36 4 q20 9 36 -4Z" transform={`translate(-4 ${-height * 0.58})`} />
+            </g>
+          </g>
+        ))}
+
+        <Grass x={36} y={266} tone={styles.swayA} />
+        <Grass x={150} y={278} tone={styles.swayC} />
+        <Grass x={214} y={290} tone={styles.swayB} />
+        <Grass x={960} y={284} tone={styles.swayB} />
+        <Grass x={1040} y={270} tone={styles.swayA} />
+        <Grass x={1186} y={286} tone={styles.swayC} />
+      </svg>
+
+      <div className={styles.floaters}>
+        {FLOATERS.map((Icon, index) => <Icon key={index} className={styles.floater} size={22} />)}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Component ---------- */
 export default function AdminFreeResources() {
-  const [section, setSection] = useState<"overview" | "resources" | "categories">("overview");
+  const [section, setSection] = useState<Section>("overview");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
@@ -78,37 +346,58 @@ export default function AdminFreeResources() {
   const [editing, setEditing] = useState<Resource | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState(blankForm);
-  const [categoryForm, setCategoryForm] = useState({ name: "", slug: "", description: "", displayOrder: "0" });
+  const [categoryForm, setCategoryForm] = useState(blankCategory);
   const [saving, setSaving] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [uploading, setUploading] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [deleteResource, setDeleteResource] = useState<Resource | null>(null);
+  const [deleteCategoryTarget, setDeleteCategoryTarget] = useState<Category | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const isFormOpen = editing !== null || creating;
+  const isVideo = form.resourceType === "VIDEO";
 
   const loadCategories = useCallback(async () => {
     const response = await fetch("/api/admin/free-resources/categories", { cache: "no-store" });
     if (response.ok) setCategories((await response.json() as { categories: Category[] }).categories);
   }, []);
   const loadResources = useCallback(async () => {
-    const params = new URLSearchParams({ page: String(page), limit: "15", ...(search ? { q: search } : {}), ...(statusFilter ? { status: statusFilter } : {}), ...(typeFilter ? { type: typeFilter } : {}) });
-    const response = await fetch(`/api/admin/free-resources?${params}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Could not load resources.");
-    const data = await response.json() as { resources: Resource[]; categories: Category[]; total: number; pages: number };
-    setResources(data.resources); setCategories(data.categories); setTotal(data.total); setPages(Math.max(1, data.pages));
+    try {
+      const params = new URLSearchParams({ page: String(page), limit: "15", ...(search ? { q: search } : {}), ...(statusFilter ? { status: statusFilter } : {}), ...(typeFilter ? { type: typeFilter } : {}) });
+      const response = await fetch(`/api/admin/free-resources?${params}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load resources.");
+      const data = await response.json() as { resources: Resource[]; total: number; pages: number };
+      setResources(data.resources); setTotal(data.total); setPages(Math.max(1, data.pages));
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not load resources."); }
   }, [page, search, statusFilter, typeFilter]);
   const loadAnalytics = useCallback(async () => {
     const response = await fetch(`/api/admin/free-resources/analytics?range=${analyticsRange}`, { cache: "no-store" });
     if (response.ok) setAnalytics(await response.json() as Analytics);
   }, [analyticsRange]);
 
-  useEffect(() => { const timer = window.setTimeout(() => { void Promise.all([loadResources(), loadCategories(), loadAnalytics()]).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load resources.")); }, 0); return () => window.clearTimeout(timer); }, [loadResources, loadCategories, loadAnalytics]);
+  useDeferred(loadResources);
+  useDeferred(loadAnalytics);
+  useDeferred(loadCategories);
+
+  const reload = useCallback(() => Promise.all([loadResources(), loadAnalytics()]), [loadResources, loadAnalytics]);
+  const refresh = async () => { setRefreshing(true); try { await Promise.all([reload(), loadCategories()]); } finally { setRefreshing(false); } };
 
   const update = <K extends keyof ResourceForm>(key: K, value: ResourceForm[K]) => setForm((current) => ({ ...current, [key]: value }));
-  const startCreate = () => { setEditing(null); setCreating(true); setForm({ ...blankForm, categoryId: categories[0]?.id || "" }); setSection("resources"); setError(""); setNotice(""); };
-  const startEdit = async (item: Resource) => { setEditing(item); setCreating(false); setForm(initial(item)); setSection("resources"); setError(""); setNotice(""); };
+  const text = (key: TextKey) => ({ value: form[key], onChange: (event: FieldEvent) => update(key, event.target.value) });
+  const flag = (key: FlagKey) => ({ checked: form[key], onChange: (event: ChangeEvent<HTMLInputElement>) => update(key, event.target.checked) });
 
-  const upload = async (event: ChangeEvent<HTMLInputElement>, kind: "file" | "thumbnail") => {
-    const source = event.target.files?.[0]; if (!source) return;
+  const closeForm = () => { setEditing(null); setCreating(false); setForm(blankForm); };
+  const openForm = (item: Resource | null) => {
+    setEditing(item); setCreating(!item); setSection("resources"); setError(""); setNotice("");
+    setForm(item ? toForm(item) : { ...blankForm, categoryId: categories.find((category) => category.isActive)?.id || "" });
+  };
+
+  const upload = async (event: ChangeEvent<HTMLInputElement>, kind: UploadKind) => {
+    const source = event.target.files?.[0];
+    if (!source) return;
     setUploading(kind); setUploadProgress(0); setError("");
     try {
       const data = await uploadFile(source, kind, form.resourceType, setUploadProgress);
@@ -120,90 +409,287 @@ export default function AdminFreeResources() {
   };
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setSaving(true); setError(""); setNotice("");
+    event.preventDefault();
+    setError(""); setNotice("");
+    if (!isVideo && !form.fileDriveId) { setError("Upload the PDF/resource file before saving it."); return; }
+    setSaving(true);
     const body = {
-      ...form, isDownloadable: form.resourceType === "VIDEO" ? false : form.isDownloadable, benefits: lines(form.benefits), tags: commaValues(form.tags), secondaryKeywords: commaValues(form.secondaryKeywords),
+      ...form,
+      ...Object.fromEntries(NULLABLE.map((key) => [key, form[key] || null])),
+      isDownloadable: isVideo ? false : form.isDownloadable,
+      benefits: lines(form.benefits), tags: commaValues(form.tags), secondaryKeywords: commaValues(form.secondaryKeywords),
       pageCount: form.pageCount ? Number(form.pageCount) : null, durationSeconds: form.durationSeconds ? Number(form.durationSeconds) : null,
-      fileSize: form.fileSize || null, displayOrder: Number(form.displayOrder) || 0,
-      author: form.author || null, usageInstructions: form.usageInstructions || null,
-      thumbnailDriveId: form.thumbnailDriveId || null, thumbnailUrl: form.thumbnailUrl || null, fileDriveId: form.fileDriveId || null,
-      videoUrl: form.videoUrl || null, originalFileName: form.originalFileName || null, mimeType: form.mimeType || null,
-      metaTitle: form.metaTitle || null, metaDescription: form.metaDescription || null, primaryKeyword: form.primaryKeyword || null,
-      imageAltText: form.imageAltText || null, ogTitle: form.ogTitle || null, ogDescription: form.ogDescription || null, canonicalUrl: form.canonicalUrl || null,
+      displayOrder: Number(form.displayOrder) || 0,
     };
     try {
-      if (form.resourceType !== "VIDEO" && !form.fileDriveId) {
-        setError("Upload the PDF/resource file before saving it.");
-        setSaving(false);
-        return;
-      }
-      const response = await fetch(editing ? `/api/admin/free-resources/${editing.id}` : "/api/admin/free-resources", { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const data = await response.json() as { error?: string };
+      const response = await fetch(editing ? `/api/admin/free-resources/${editing.id}` : "/api/admin/free-resources", jsonInit(editing ? "PATCH" : "POST", body));
+      const data = await readJson<object>(response);
       if (!response.ok) throw new Error(data.error || "Resource could not be saved.");
-      setNotice(editing ? "Resource updated." : "Resource created."); setEditing(null); setCreating(false); setForm(blankForm); setSection("resources");
-      await Promise.all([loadResources(), loadAnalytics()]);
+      setNotice(editing ? "Resource updated." : "Resource created."); closeForm();
+      await reload();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Resource could not be saved."); }
     finally { setSaving(false); }
   };
 
   const changeStatus = async (item: Resource, status: string) => {
-    const response = await fetch(`/api/admin/free-resources/${item.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
-    if (!response.ok) setError("Could not update resource status."); else { await Promise.all([loadResources(), loadAnalytics()]); setNotice(`Resource ${status.toLowerCase()}.`); }
+    const response = await fetch(`/api/admin/free-resources/${item.id}`, jsonInit("PATCH", { status }));
+    if (!response.ok) { setError("Could not update resource status."); return; }
+    await reload(); setNotice(`Resource ${status.toLowerCase()}.`);
   };
   const remove = async (item: Resource) => {
-    if (!window.confirm(`Delete “${item.title}” and its stored Drive files? This cannot be undone.`)) return;
-    const response = await fetch(`/api/admin/free-resources/${item.id}`, { method: "DELETE" });
-    if (!response.ok) setError("Could not delete resource."); else { await Promise.all([loadResources(), loadAnalytics()]); setNotice("Resource deleted."); }
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/free-resources/${item.id}`, { method: "DELETE" });
+      if (!response.ok) { setError("Could not delete resource."); return; }
+      await reload(); setNotice("Resource deleted.");
+    } finally {
+      setDeleting(false);
+      setDeleteResource(null);
+    }
   };
   const bulkStatus = async (status: string) => {
-    await Promise.all(selected.map((id) => fetch(`/api/admin/free-resources/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })));
-    setSelected([]); await Promise.all([loadResources(), loadAnalytics()]);
+    const responses = await Promise.all(selected.map((id) => fetch(`/api/admin/free-resources/${id}`, jsonInit("PATCH", { status }))));
+    if (responses.some((response) => !response.ok)) setError("Some resources could not be updated.");
+    setSelected([]); await reload();
   };
+
   const createCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setError("");
-    const response = await fetch("/api/admin/free-resources/categories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...categoryForm, displayOrder: Number(categoryForm.displayOrder) || 0 }) });
-    const data = await response.json() as { error?: string };
-    if (!response.ok) setError(data.error || "Category could not be created."); else { setCategoryForm({ name: "", slug: "", description: "", displayOrder: "0" }); await loadCategories(); setNotice("Category created."); }
+    const response = await fetch("/api/admin/free-resources/categories", jsonInit("POST", { ...categoryForm, displayOrder: Number(categoryForm.displayOrder) || 0 }));
+    const data = await readJson<object>(response);
+    if (!response.ok) { setError(data.error || "Category could not be created."); return; }
+    setCategoryForm(blankCategory); await loadCategories(); setNotice("Category created.");
   };
-  const deactivateCategory = async (category: Category) => {
-    const response = await fetch(`/api/admin/free-resources/categories/${category.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: !category.isActive }) });
+  const toggleCategory = async (category: Category) => {
+    const response = await fetch(`/api/admin/free-resources/categories/${category.id}`, jsonInit("PATCH", { isActive: !category.isActive }));
     if (response.ok) await loadCategories(); else setError("Could not update category.");
   };
   const deleteCategory = async (category: Category) => {
-    if (!window.confirm(`Delete category “${category.name}”?`)) return;
-    const response = await fetch(`/api/admin/free-resources/categories/${category.id}`, { method: "DELETE" }); const data = await response.json() as { error?: string };
-    if (!response.ok) setError(data.error || "Could not delete category."); else await loadCategories();
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/free-resources/categories/${category.id}`, { method: "DELETE" });
+      const data = await readJson<object>(response);
+      if (!response.ok) setError(data.error || "Could not delete category.");
+      else {
+        await loadCategories();
+        setNotice("Category deleted.");
+      }
+    } finally {
+      setDeleting(false);
+      setDeleteCategoryTarget(null);
+    }
   };
-  const maxEvents = useMemo(() => Math.max(1, ...(analytics?.engagement || []).map((event) => event.views + event.downloads + event.likes)), [analytics]);
+
+  const maxEngagement = useMemo(() => Math.max(1, ...(analytics?.engagement ?? []).flatMap((item) => [item.views, item.downloads, item.likes])), [analytics]);
+  const rankings = useMemo(() => analytics ? [
+    { title: "Most viewed", Icon: Eye, rows: analytics.popular.map((row) => ({ id: row.id, title: row.title, slug: row.slug, value: row.viewCount })) },
+    { title: "Most downloaded", Icon: ArrowDownToLine, rows: analytics.downloaded.map((row) => ({ id: row.id, title: row.title, slug: row.slug, value: row.downloadCount })) },
+    { title: "Most liked", Icon: Heart, rows: analytics.liked.map((row) => ({ id: row.id, title: row.title, slug: row.slug, value: row.likeCount })) },
+  ] : [], [analytics]);
 
   return <section className={styles.panel}>
-    <header className={styles.header}><div><span className={styles.eyebrow}>Free library</span><h1>Free Resources</h1><p>Create, organize and review public learning resources.</p></div><div className={styles.headerActions}><button type="button" className={styles.secondary} onClick={() => { void Promise.all([loadResources(), loadAnalytics()]); }}><RefreshCw size={16} /> Refresh</button><button type="button" className={styles.primary} onClick={startCreate}><Plus size={18} /> Add resource</button></div></header>
-    {notice && <p className={styles.success} role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss"><X size={15} /></button></p>}{error && <p className={styles.error} role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={15} /></button></p>}
-    <nav className={styles.tabs} aria-label="Free resource management">{([["overview", "Overview"], ["resources", "All resources"], ["categories", "Categories"]] as const).map(([id, label]) => <button type="button" key={id} onClick={() => { setSection(id); setEditing(null); setCreating(false); }} aria-current={section === id ? "page" : undefined}>{label}</button>)}</nav>
+    <NatureBackdrop />
+    <div className={styles.body}>
+      <header className={styles.header}>
+        <div className={styles.heroCopy}>
+          <span className={styles.eyebrow}><Leaf size={14} /> Free library</span>
+          <h1>Free Resources</h1>
+          <p>Create, organize and review public learning resources.</p>
+        </div>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondary} onClick={() => void refresh()} disabled={refreshing}><RefreshCw size={16} className={refreshing ? styles.spin : undefined} /> Refresh</button>
+          <button type="button" className={styles.primary} onClick={() => openForm(null)}><Plus size={18} /> Add resource</button>
+        </div>
+      </header>
 
-    {section === "overview" && <div className={styles.content}>
-      <div className={styles.overviewTop}><div><h2>Engagement overview</h2><p>Engagement data from published free resource records.</p></div><label>Date range<select value={analyticsRange} onChange={(event) => setAnalyticsRange(event.target.value)}><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All time</option></select></label></div>
-      <div className={styles.stats}>{[["Total resources", analytics?.summary.total ?? "—", FileText], ["Published", analytics?.summary.published ?? "—", Check], ["Draft", analytics?.summary.drafts ?? "—", Pencil], ["PDFs", analytics?.summary.pdfs ?? "—", BookOpen], ["Videos", analytics?.summary.videos ?? "—", PlayCircle], ["Views", analytics?.summary.views ?? "—", Eye], ["Downloads", analytics?.summary.downloads ?? "—", ArrowDownToLine], ["Likes", analytics?.summary.likes ?? "—", Heart]].map(([label, count, Icon]) => { const Symbol = Icon as typeof FileText; return <article key={String(label)}><Symbol size={19} /><span>{label as string}</span><strong>{count as string | number}</strong></article>; })}</div>
-      <div className={styles.chartCard}><div className={styles.cardTitle}><BarChart3 size={18} /><h3>Resource engagement over time</h3></div>{analytics?.engagement.length ? <div className={styles.engagementList}>{analytics.engagement.slice(-14).map((item) => <div key={item.date} className={styles.engagementRow}><time>{item.date}</time><label>Views <progress max={maxEvents} value={item.views} /></label><label>Downloads <progress max={maxEvents} value={item.downloads} /></label><label>Likes <progress max={maxEvents} value={item.likes} /></label></div>)}</div> : <p className={styles.muted}>No engagement events for the selected period.</p>}</div>
-      <div className={styles.analyticsGrid}>{[["Most viewed", analytics?.popular || [], "viewCount"], ["Most downloaded", analytics?.downloaded || [], "downloadCount"], ["Most liked", analytics?.liked || [], "likeCount"]].map(([heading, rows, key]) => <article className={styles.chartCard} key={heading as string}><h3>{heading as string}</h3><ol>{(rows as Array<Record<string, string | number>>).map((row) => <li key={String(row.id)}><Link href={`/free-resources/${row.slug}`} target="_blank">{row.title}</Link><strong>{row[key as string]}</strong></li>)}</ol></article>)}</div>
-      <div className={styles.chartCard}><h3>Category engagement</h3><div className={styles.categoryStats}>{analytics?.categories.map((category) => <article key={category.id}><strong>{category.name}</strong><span>{category.resourceCount} resources</span><span>{category.views} views · {category.downloads} downloads · {category.likes} likes</span></article>)}</div></div>
-    </div>}
+      {notice && <Banner kind="success" message={notice} onClose={() => setNotice("")} />}
+      {error && <Banner kind="error" message={error} onClose={() => setError("")} />}
 
-    {section === "resources" && <div className={styles.content}>
-      {(editing || creating) ? <form className={styles.form} onSubmit={save}><div className={styles.formHeading}><div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Resource files are uploaded to private Google Drive folders. Only published resources are served publicly.</p></div><button type="button" className={styles.secondary} onClick={() => { setEditing(null); setCreating(false); setForm(blankForm); }}>Cancel</button></div>
-        <fieldset><legend>Basic information</legend><div className={styles.formGrid}><label>Title *<input required maxLength={180} value={form.title} onChange={(event) => { const title = event.target.value; setForm((current) => ({ ...current, title, ...(current.slug === "" || current.slug === slugify(current.title) ? { slug: slugify(title) } : {}) })); }} /></label><label>URL slug *<input required maxLength={120} value={form.slug} onChange={(event) => update("slug", slugify(event.target.value))} /></label><label>Category *<select required value={form.categoryId} onChange={(event) => update("categoryId", event.target.value)}><option value="">Choose a category</option>{categories.filter((category) => category.isActive).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label><label>Resource type *<select value={form.resourceType} onChange={(event) => update("resourceType", event.target.value)}>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label><label className={styles.full}>Short description *<textarea required maxLength={320} rows={2} value={form.shortDescription} onChange={(event) => update("shortDescription", event.target.value)} /></label><label className={styles.full}>Detailed description *<textarea required rows={5} value={form.detailedDescription} onChange={(event) => update("detailedDescription", event.target.value)} /></label><label>Author<input maxLength={120} value={form.author} onChange={(event) => update("author", event.target.value)} /></label><label>Tags, comma separated<input value={form.tags} onChange={(event) => update("tags", event.target.value)} /></label><label className={styles.full}>Benefits, one per line<textarea rows={3} value={form.benefits} onChange={(event) => update("benefits", event.target.value)} /></label><label className={styles.full}>Usage instructions<textarea rows={3} value={form.usageInstructions} onChange={(event) => update("usageInstructions", event.target.value)} /></label></div></fieldset>
-        <fieldset><legend>Files and media</legend><div className={styles.formGrid}><label>Thumbnail upload (original image)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void upload(event, "thumbnail")} /></label><label>{form.resourceType === "VIDEO" ? "Video file upload" : "PDF / resource file upload"}<input type="file" accept={form.resourceType === "VIDEO" ? "video/mp4,video/webm,video/quicktime" : ".pdf,application/pdf"} onChange={(event) => void upload(event, "file")} /></label>{uploading && <div className={styles.uploading}><Upload size={17} /> Uploading {uploading}: {uploadProgress}%</div>}{form.thumbnailUrl && <p className={styles.fileInfo}>Thumbnail uploaded.</p>}{form.originalFileName && <p className={styles.fileInfo}>File: {form.originalFileName} · {Math.max(1, Math.round(Number(form.fileSize) / 1048576))} MB</p>}
-          {form.resourceType === "VIDEO" && <><label>Video source<select value={form.videoSource} onChange={(event) => update("videoSource", event.target.value)}><option value="DRIVE">Google Drive upload</option><option value="YOUTUBE">YouTube video</option></select></label>{form.videoSource === "YOUTUBE" && <label>YouTube URL<input type="url" value={form.videoUrl} onChange={(event) => update("videoUrl", event.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>}<label>Duration (seconds)<input type="number" min="0" value={form.durationSeconds} onChange={(event) => update("durationSeconds", event.target.value)} /></label></>}
-          {form.resourceType !== "VIDEO" && <><label>PDF page count<input type="number" min="0" value={form.pageCount} onChange={(event) => update("pageCount", event.target.value)} /></label><label className={styles.check}><input type="checkbox" checked={form.isDownloadable} onChange={(event) => update("isDownloadable", event.target.checked)} /> Allow free downloads (enabled by default)</label></>}
-        </div></fieldset>
-        <fieldset><legend>Visibility and search</legend><div className={styles.formGrid}><label>Status<select value={form.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select></label><label>Display order<input type="number" min="0" value={form.displayOrder} onChange={(event) => update("displayOrder", event.target.value)} /></label><label className={styles.check}><input type="checkbox" checked={form.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)} /> Featured resource</label><label className={styles.check}><input type="checkbox" checked={form.isIndexable} onChange={(event) => update("isIndexable", event.target.checked)} /> Allow indexing</label><label>Meta title<input maxLength={180} value={form.metaTitle} onChange={(event) => update("metaTitle", event.target.value)} /></label><label>Primary keyword<input value={form.primaryKeyword} onChange={(event) => update("primaryKeyword", event.target.value)} /></label><label className={styles.full}>Meta description<textarea maxLength={320} rows={2} value={form.metaDescription} onChange={(event) => update("metaDescription", event.target.value)} /></label><label>Secondary keywords<input value={form.secondaryKeywords} onChange={(event) => update("secondaryKeywords", event.target.value)} placeholder="Separate with commas" /></label><label>Image alt text<input value={form.imageAltText} onChange={(event) => update("imageAltText", event.target.value)} /></label><label>Open Graph title<input value={form.ogTitle} onChange={(event) => update("ogTitle", event.target.value)} /></label><label>Canonical URL<input type="url" value={form.canonicalUrl} onChange={(event) => update("canonicalUrl", event.target.value)} placeholder="Optional absolute URL" /></label><label className={styles.full}>Open Graph description<textarea rows={2} value={form.ogDescription} onChange={(event) => update("ogDescription", event.target.value)} /></label></div></fieldset>
-        <div className={styles.formActions}><button type="submit" className={styles.primary} disabled={saving || Boolean(uploading)}>{saving ? "Saving…" : form.status === "PUBLISHED" ? "Save and publish" : "Save as draft"}</button>{form.slug && <Link className={styles.secondary} href={`/free-resources/${encodeURIComponent(form.slug)}`} target="_blank">Preview</Link>}</div>
-      </form> : <><div className={styles.listTools}><div className={styles.search}><Search size={17} /><input placeholder="Search resources" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} /></div><select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setPage(1); setStatusFilter(event.target.value); }}><option value="">All statuses</option><option value="PUBLISHED">Published</option><option value="DRAFT">Draft</option></select><select aria-label="Filter by type" value={typeFilter} onChange={(event) => { setPage(1); setTypeFilter(event.target.value); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind}>{kind}</option>)}</select></div>
-        <div className={styles.bulk}><label><input type="checkbox" checked={resources.length > 0 && selected.length === resources.length} onChange={(event) => setSelected(event.target.checked ? resources.map((item) => item.id) : [])} /> Select page ({selected.length})</label><button type="button" disabled={!selected.length} onClick={() => void bulkStatus("PUBLISHED")}>Bulk publish</button><button type="button" disabled={!selected.length} onClick={() => void bulkStatus("DRAFT")}>Bulk unpublish</button></div>
-        <div className={styles.tableWrap}><table><thead><tr><th></th><th>Resource</th><th>Category / type</th><th>Engagement</th><th>Status</th><th>Dates</th><th>Actions</th></tr></thead><tbody>{resources.map((item) => <tr key={item.id}><td><input aria-label={`Select ${item.title}`} type="checkbox" checked={selected.includes(item.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, item.id] : current.filter((value) => value !== item.id))} /></td><td><strong>{item.title}</strong><span>{item.slug}</span></td><td>{item.category.name}<span>{item.resourceType}</span></td><td><span><Eye size={14} /> {item.viewCount}</span><span><ArrowDownToLine size={14} /> {item.downloadCount}</span><span><Heart size={14} /> {item.likeCount}</span></td><td><span className={item.status === "PUBLISHED" ? styles.published : styles.draft}>{item.status}</span></td><td>{new Date(item.createdAt).toLocaleDateString()}<span>Updated {new Date(item.updatedAt).toLocaleDateString()}</span></td><td><div className={styles.rowActions}><Link href={`/free-resources/${encodeURIComponent(item.slug)}`} target="_blank" aria-label={`View ${item.title}`}><Eye size={16} /></Link><button type="button" onClick={() => void startEdit(item)} aria-label={`Edit ${item.title}`}><Pencil size={16} /></button><button type="button" onClick={() => void changeStatus(item, item.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED")} aria-label={item.status === "PUBLISHED" ? "Unpublish resource" : "Publish resource"}><Check size={16} /></button><button type="button" onClick={() => void remove(item)} aria-label={`Delete ${item.title}`}><Trash2 size={16} /></button></div></td></tr>)}</tbody></table>{!resources.length && <p className={styles.empty}>No resources match these filters.</p>}</div>
-        <div className={styles.pagination}><span>{total} resources · page {page} of {pages}</span><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}><ChevronLeft size={17} /> Previous</button><button type="button" disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>Next <ChevronRight size={17} /></button></div></>}
-    </div>}
+      <nav className={styles.tabs} aria-label="Free resource management">
+        {TABS.map(({ id, label, Icon }) => <button type="button" key={id} onClick={() => { setSection(id); closeForm(); }} aria-current={section === id ? "page" : undefined}><Icon size={16} />{label}</button>)}
+      </nav>
 
-    {section === "categories" && <div className={styles.content}><form className={styles.categoryForm} onSubmit={createCategory}><h2>Add category</h2><div className={styles.formGrid}><label>Name *<input required value={categoryForm.name} onChange={(event) => setCategoryForm((current) => ({ ...current, name: event.target.value, ...(current.slug === "" || current.slug === slugify(current.name) ? { slug: slugify(event.target.value) } : {}) }))} /></label><label>Slug *<input required value={categoryForm.slug} onChange={(event) => setCategoryForm((current) => ({ ...current, slug: slugify(event.target.value) }))} /></label><label>Description<textarea value={categoryForm.description} onChange={(event) => setCategoryForm((current) => ({ ...current, description: event.target.value }))} /></label><label>Display order<input type="number" min="0" value={categoryForm.displayOrder} onChange={(event) => setCategoryForm((current) => ({ ...current, displayOrder: event.target.value }))} /></label></div><button className={styles.primary} type="submit"><Plus size={17} /> Create category</button></form><div className={styles.categoryList}>{categories.map((category) => <article key={category.id}><div><strong>{category.name}</strong><span>/{category.slug} · {category._count?.resources ?? ""} resource(s)</span></div><span className={category.isActive ? styles.published : styles.draft}>{category.isActive ? "Active" : "Inactive"}</span><div className={styles.rowActions}><button type="button" onClick={() => void deactivateCategory(category)}>{category.isActive ? "Deactivate" : "Activate"}</button><button type="button" onClick={() => void deleteCategory(category)} aria-label={`Delete ${category.name}`}><Trash2 size={16} /></button></div></article>)}{!categories.length && <p className={styles.empty}>Create the first category to organize resources.</p>}</div></div>}
+      {section === "overview" && <div className={styles.content}>
+        <div className={styles.overviewTop}>
+          <div><h2>Engagement overview</h2><p>Engagement data from published free resource records.</p></div>
+          <label>Date range<select value={analyticsRange} onChange={(event) => setAnalyticsRange(event.target.value)}><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All time</option></select></label>
+        </div>
+
+        <div className={styles.stats}>
+          {STATS.map(({ key, label, Icon }) => <article key={key}><span className={styles.statIcon}><Icon size={19} /></span><span>{label}</span><strong>{analytics?.summary[key] ?? "—"}</strong></article>)}
+        </div>
+
+        <div className={styles.chartCard}>
+          <div className={styles.cardTitle}><BarChart3 size={18} /><h3>Resource engagement over time</h3></div>
+          {analytics?.engagement.length
+            ? <div className={styles.engagementList}>{analytics.engagement.slice(-14).map((item) => <div key={item.date} className={styles.engagementRow}><time>{item.date}</time>{METRICS.map(({ key, label }) => <label key={key} className={styles[key]}><span>{label}</span><progress max={maxEngagement} value={item[key]} /></label>)}</div>)}</div>
+            : <p className={styles.muted}>No engagement events for the selected period.</p>}
+        </div>
+
+        <div className={styles.analyticsGrid}>
+          {rankings.map(({ title, Icon, rows }) => <article className={styles.chartCard} key={title}>
+            <div className={styles.cardTitle}><Icon size={18} /><h3>{title}</h3></div>
+            {rows.length ? <ol className={styles.rankList}>{rows.map((row) => <li key={row.id}>{row.slug ? <Link href={`/free-resources/${encodeURIComponent(row.slug)}`} target="_blank">{row.title}</Link> : <span>{row.title}</span>}<strong>{row.value}</strong></li>)}</ol> : <p className={styles.muted}>Nothing to show yet.</p>}
+          </article>)}
+        </div>
+
+        <div className={styles.chartCard}>
+          <div className={styles.cardTitle}><FolderTree size={18} /><h3>Category engagement</h3></div>
+          <div className={styles.categoryStats}>{analytics?.categories.map((category) => <article key={category.id}><strong>{category.name}</strong><span>{category.resourceCount} resources</span><span>{category.views} views · {category.downloads} downloads · {category.likes} likes</span></article>)}</div>
+        </div>
+      </div>}
+
+      {section === "resources" && <div className={styles.content}>
+        {isFormOpen ? <form className={styles.form} onSubmit={save}>
+          <div className={styles.formHeading}>
+            <div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Resource files are uploaded to private Google Drive folders. Only published resources are served publicly.</p></div>
+            <button type="button" className={styles.secondary} onClick={closeForm}>Cancel</button>
+          </div>
+
+          <fieldset>
+            <legend><FileText size={16} /> Basic information</legend>
+            <div className={styles.formGrid}>
+              <Field label="Title *"><input required maxLength={180} {...text("title")} onChange={(event) => { const title = event.target.value; setForm((current) => ({ ...current, title, ...(current.slug === "" || current.slug === slugify(current.title) ? { slug: slugify(title) } : {}) })); }} /></Field>
+              <Field label="URL slug *"><input required maxLength={120} {...text("slug")} onChange={(event) => update("slug", slugify(event.target.value))} /></Field>
+              <Field label="Category *"><select required {...text("categoryId")}><option value="">Choose a category</option>{categories.filter((category) => category.isActive).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></Field>
+              <Field label="Resource type *"><select {...text("resourceType")}>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></Field>
+              <Field label="Short description *" full><textarea required maxLength={320} rows={2} {...text("shortDescription")} /></Field>
+              <Field label="Detailed description *" full><textarea required rows={5} {...text("detailedDescription")} /></Field>
+              <Field label="Author"><input maxLength={120} {...text("author")} /></Field>
+              <Field label="Tags, comma separated"><input {...text("tags")} /></Field>
+              <Field label="Benefits, one per line" full><textarea rows={3} {...text("benefits")} /></Field>
+              <Field label="Usage instructions" full><textarea rows={3} {...text("usageInstructions")} /></Field>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><Upload size={16} /> Files and media</legend>
+            <div className={styles.formGrid}>
+              <Field label="Thumbnail upload (original image)"><input type="file" accept="image/png,image/jpeg,image/webp" disabled={Boolean(uploading)} onChange={(event) => void upload(event, "thumbnail")} /></Field>
+              <Field label={isVideo ? "Video file upload" : "PDF / resource file upload"}><input type="file" accept={isVideo ? "video/mp4,video/webm,video/quicktime" : ".pdf,application/pdf"} disabled={Boolean(uploading)} onChange={(event) => void upload(event, "file")} /></Field>
+              {uploading && <div className={cx(styles.uploading, styles.full)} role="status"><span><Upload size={17} /> Uploading {uploading}: {uploadProgress}%</span><progress max={100} value={uploadProgress} /></div>}
+              {form.thumbnailUrl && <p className={styles.fileInfo}><Check size={15} /> Thumbnail uploaded.</p>}
+              {form.originalFileName && <p className={styles.fileInfo}><Check size={15} /> File: {form.originalFileName} · {Math.max(1, Math.round(Number(form.fileSize) / 1048576))} MB</p>}
+              {isVideo ? <>
+                <Field label="Video source"><select {...text("videoSource")}><option value="DRIVE">Google Drive upload</option><option value="YOUTUBE">YouTube video</option></select></Field>
+                {form.videoSource === "YOUTUBE" && <Field label="YouTube URL"><input type="url" placeholder="https://www.youtube.com/watch?v=…" {...text("videoUrl")} /></Field>}
+                <Field label="Duration (seconds)"><input type="number" min="0" {...text("durationSeconds")} /></Field>
+              </> : <>
+                <Field label="PDF page count"><input type="number" min="0" {...text("pageCount")} /></Field>
+                <Field label="Allow free downloads (enabled by default)" inline><input type="checkbox" {...flag("isDownloadable")} /></Field>
+              </>}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><Search size={16} /> Visibility and search</legend>
+            <div className={styles.formGrid}>
+              <Field label="Status"><select {...text("status")}><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select></Field>
+              <Field label="Display order"><input type="number" min="0" {...text("displayOrder")} /></Field>
+              <Field label="Featured resource" inline><input type="checkbox" {...flag("isFeatured")} /></Field>
+              <Field label="Allow indexing" inline><input type="checkbox" {...flag("isIndexable")} /></Field>
+              <Field label="Meta title"><input maxLength={180} {...text("metaTitle")} /></Field>
+              <Field label="Primary keyword"><input {...text("primaryKeyword")} /></Field>
+              <Field label="Meta description" full><textarea maxLength={320} rows={2} {...text("metaDescription")} /></Field>
+              <Field label="Secondary keywords"><input placeholder="Separate with commas" {...text("secondaryKeywords")} /></Field>
+              <Field label="Image alt text"><input {...text("imageAltText")} /></Field>
+              <Field label="Open Graph title"><input {...text("ogTitle")} /></Field>
+              <Field label="Canonical URL"><input type="url" placeholder="Optional absolute URL" {...text("canonicalUrl")} /></Field>
+              <Field label="Open Graph description" full><textarea rows={2} {...text("ogDescription")} /></Field>
+            </div>
+          </fieldset>
+
+          <div className={styles.formActions}>
+            <button type="submit" className={styles.primary} disabled={saving || Boolean(uploading)}>{saving ? "Saving…" : form.status === "PUBLISHED" ? "Save and publish" : "Save as draft"}</button>
+            {form.slug && <Link className={styles.secondary} href={`/free-resources/${encodeURIComponent(form.slug)}`} target="_blank"><Eye size={16} /> Preview</Link>}
+          </div>
+        </form> : <>
+          <div className={styles.listTools}>
+            <div className={styles.search}><Search size={17} /><input aria-label="Search resources" placeholder="Search resources" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} /></div>
+            <select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setPage(1); setStatusFilter(event.target.value); }}><option value="">All statuses</option><option value="PUBLISHED">Published</option><option value="DRAFT">Draft</option></select>
+            <select aria-label="Filter by type" value={typeFilter} onChange={(event) => { setPage(1); setTypeFilter(event.target.value); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind}>{kind}</option>)}</select>
+          </div>
+
+          <div className={styles.bulk}>
+            <label><input type="checkbox" checked={resources.length > 0 && selected.length === resources.length} onChange={(event) => setSelected(event.target.checked ? resources.map((item) => item.id) : [])} /> Select page ({selected.length})</label>
+            <button type="button" disabled={!selected.length} onClick={() => void bulkStatus("PUBLISHED")}>Bulk publish</button>
+            <button type="button" disabled={!selected.length} onClick={() => void bulkStatus("DRAFT")}>Bulk unpublish</button>
+          </div>
+
+          <div className={styles.tableWrap}>
+            <table>
+              <thead><tr><th><span className={styles.srOnly}>Select</span></th><th>Resource</th><th>Category / type</th><th>Engagement</th><th>Status</th><th>Dates</th><th>Actions</th></tr></thead>
+              <tbody>{resources.map((item) => <tr key={item.id}>
+                <td data-label="Select"><input aria-label={`Select ${item.title}`} type="checkbox" checked={selected.includes(item.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, item.id] : current.filter((value) => value !== item.id))} /></td>
+                <td data-label="Resource"><div className={styles.cell}><strong>{item.title}</strong><span>{item.slug}</span></div></td>
+                <td data-label="Category"><div className={styles.cell}>{item.category.name}<span>{item.resourceType}</span></div></td>
+                <td data-label="Engagement"><div className={styles.metrics}><span><Eye size={14} /> {item.viewCount}</span><span><ArrowDownToLine size={14} /> {item.downloadCount}</span><span><Heart size={14} /> {item.likeCount}</span></div></td>
+                <td data-label="Status"><span className={item.status === "PUBLISHED" ? styles.published : styles.draft}>{item.status}</span></td>
+                <td data-label="Dates"><div className={styles.cell}>{formatDate(item.createdAt)}<span>Updated {formatDate(item.updatedAt)}</span></div></td>
+                <td data-label="Actions"><div className={styles.rowActions}>
+                  <Link href={`/free-resources/${encodeURIComponent(item.slug)}`} target="_blank" aria-label={`View ${item.title}`}><Eye size={16} /></Link>
+                  <button type="button" onClick={() => openForm(item)} aria-label={`Edit ${item.title}`}><Pencil size={16} /></button>
+                  <button type="button" onClick={() => void changeStatus(item, item.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED")} aria-label={item.status === "PUBLISHED" ? `Unpublish ${item.title}` : `Publish ${item.title}`}><Check size={16} /></button>
+                  <button type="button" onClick={() => setDeleteResource(item)} aria-label={`Delete ${item.title}`}><Trash2 size={16} /></button>
+                </div></td>
+              </tr>)}</tbody>
+            </table>
+            {!resources.length && <p className={styles.empty}><Sprout size={22} />No resources match these filters.</p>}
+          </div>
+
+          <div className={styles.pagination}>
+            <span>{total} resources · page {page} of {pages}</span>
+            <button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}><ChevronLeft size={17} /> Previous</button>
+            <button type="button" disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>Next <ChevronRight size={17} /></button>
+          </div>
+        </>}
+      </div>}
+
+      {section === "categories" && <div className={styles.content}>
+        <form className={styles.categoryForm} onSubmit={createCategory}>
+          <h2>Add category</h2>
+          <div className={styles.formGrid}>
+            <Field label="Name *"><input required value={categoryForm.name} onChange={(event) => setCategoryForm((current) => ({ ...current, name: event.target.value, ...(current.slug === "" || current.slug === slugify(current.name) ? { slug: slugify(event.target.value) } : {}) }))} /></Field>
+            <Field label="Slug *"><input required value={categoryForm.slug} onChange={(event) => setCategoryForm((current) => ({ ...current, slug: slugify(event.target.value) }))} /></Field>
+            <Field label="Description"><textarea value={categoryForm.description} onChange={(event) => setCategoryForm((current) => ({ ...current, description: event.target.value }))} /></Field>
+            <Field label="Display order"><input type="number" min="0" value={categoryForm.displayOrder} onChange={(event) => setCategoryForm((current) => ({ ...current, displayOrder: event.target.value }))} /></Field>
+          </div>
+          <button className={styles.primary} type="submit"><Plus size={17} /> Create category</button>
+        </form>
+
+        <div className={styles.categoryList}>
+          {categories.map((category) => <article key={category.id}>
+            <span className={styles.categoryIcon}><Leaf size={18} /></span>
+            <div className={styles.categoryName}><strong>{category.name}</strong><span>/{category.slug} · {category._count?.resources ?? 0} resource(s)</span></div>
+            <span className={category.isActive ? styles.published : styles.draft}>{category.isActive ? "Active" : "Inactive"}</span>
+            <div className={styles.rowActions}>
+              <button type="button" onClick={() => void toggleCategory(category)}>{category.isActive ? "Deactivate" : "Activate"}</button>
+              <button type="button" onClick={() => setDeleteCategoryTarget(category)} aria-label={`Delete ${category.name}`}><Trash2 size={16} /></button>
+            </div>
+          </article>)}
+          {!categories.length && <p className={styles.empty}><Sprout size={22} />Create the first category to organize resources.</p>}
+        </div>
+      </div>}
+
+      <ConfirmModal
+        open={deleteResource !== null}
+        title="Delete free resource"
+        message={`Delete “${deleteResource?.title || "this resource"}” and its stored Drive files? This cannot be undone.`}
+        loading={deleting}
+        onConfirm={() => { if (deleteResource) void remove(deleteResource); }}
+        onCancel={() => setDeleteResource(null)}
+      />
+
+      <ConfirmModal
+        open={deleteCategoryTarget !== null}
+        title="Delete category"
+        message={`Delete category “${deleteCategoryTarget?.name || "this category"}”? Resources in this category may need to be reassigned.`}
+        loading={deleting}
+        onConfirm={() => { if (deleteCategoryTarget) void deleteCategory(deleteCategoryTarget); }}
+        onCancel={() => setDeleteCategoryTarget(null)}
+      />
+    </div>
   </section>;
 }

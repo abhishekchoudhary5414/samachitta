@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   BookOpen,
-  Calendar,
   CreditCard,
   Users,
   Bell,
@@ -15,7 +14,6 @@ import {
   UserPlus,
   LogOut,
   Sparkles,
-  ClipboardCheck,
   Video,
   TicketPercent,
   PanelLeftClose,
@@ -24,13 +22,13 @@ import {
   X,
   SearchCheck,
   FileStack,
+  ClipboardCheck,
 } from "lucide-react";
 import styles from "./AdminSidebar.module.css";
 
 export type AdminTab =
   | "overview"
   | "courses"
-  | "bookings"
   | "orders"
   | "customers"
   | "leads"
@@ -77,11 +75,10 @@ const NAV_GROUPS: Array<{
     ],
   },
   {
-    heading: "Customers & bookings",
+    heading: "Customers & commerce",
     items: [
       { id: "enrollments", label: "Enrolled Courses", icon: Users },
       { id: "coupons", label: "Coupons & Discounts", icon: TicketPercent },
-      { id: "bookings", label: "Bookings", icon: Calendar },
       { id: "orders", label: "Orders & payments", icon: CreditCard },
       { id: "customers", label: "Customers", icon: Users },
     ],

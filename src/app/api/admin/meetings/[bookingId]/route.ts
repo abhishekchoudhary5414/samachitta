@@ -160,14 +160,19 @@ export async function POST(
           where: {
             userId_lessonId: { userId: booking.userId, lessonId },
           },
-          update: { completed: true, completedAt: new Date() },
+          update: {
+            completed: status === "COMPLETED",
+            completedAt: status === "COMPLETED" ? new Date() : null,
+          },
           create: {
             userId: booking.userId,
             lessonId,
-            completed: true,
-            completedAt: new Date(),
+            completed: status === "COMPLETED",
+            completedAt: status === "COMPLETED" ? new Date() : null,
           },
         });
+
+        return NextResponse.json({ lessonCompleted: status === "COMPLETED" });
       }
 
       const updated = await prisma.meeting.upsert({

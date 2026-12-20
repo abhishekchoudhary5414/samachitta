@@ -99,7 +99,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
 
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.samachitta.com").replace(/\/$/, "");
     const courseUrl = `${siteUrl}/dashboard/courses/${dbCourse.slug}`;
     const subtotalCents =
       dbCourse.discountPriceUsd !== null && dbCourse.discountPriceUsd < dbCourse.priceUsd

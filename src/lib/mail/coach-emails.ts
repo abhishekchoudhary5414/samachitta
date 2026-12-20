@@ -7,7 +7,7 @@ export async function sendCoachWelcomeEmail(params: {
   password: string;
   designation: string;
 }) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.samachitta.com";
   const loginUrl = `${siteUrl}/login`;
 
   const rawHtml = `

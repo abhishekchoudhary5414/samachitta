@@ -1,0 +1,352 @@
+.loader {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 50%, var(--background) 100%);
+}
+
+.fullscreen {
+    position: fixed;
+    z-index: 9998;
+    inset: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.compact {
+    width: 100%;
+    min-height: 18rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+}
+
+/* ---------- Landscape ---------- */
+.sceneTop,
+.sceneBottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.sceneTop {
+    top: 0;
+    height: 42%;
+}
+
+.sceneBottom {
+    bottom: 0;
+    height: 42%;
+}
+
+.sceneTop *,
+.sceneBottom * {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.sunGlow {
+    fill: var(--sun-glow);
+    animation: glowPulse 5s ease-in-out infinite;
+}
+
+.sunCore {
+    fill: var(--sun);
+    opacity: 0.9;
+}
+
+.mist {
+    fill: var(--background);
+    opacity: 0.7;
+}
+
+.mistA {
+    animation: drift 16s ease-in-out infinite alternate;
+}
+
+.mistB {
+    animation: drift 20s ease-in-out infinite alternate-reverse;
+}
+
+.hillFar {
+    fill: var(--primary);
+    opacity: 0.16;
+    animation: drift 18s ease-in-out infinite alternate;
+}
+
+.hillMid {
+    fill: var(--primary);
+    opacity: 0.3;
+    animation: drift 14s ease-in-out infinite alternate-reverse;
+}
+
+.hillNear {
+    fill: var(--primary);
+    opacity: 0.5;
+}
+
+.waveDeep {
+    fill: var(--water-deep);
+    opacity: 0.55;
+}
+
+.waveFoam {
+    fill: var(--water);
+    opacity: 0.6;
+}
+
+.waveBack {
+    animation: wave 14s linear infinite;
+}
+
+.waveFront {
+    animation: wave 8s linear infinite reverse;
+}
+
+.mote {
+    fill: var(--accent);
+    opacity: 0;
+    animation: rise 7s ease-out infinite;
+}
+
+.mote[data-i="1"] {
+    animation-delay: -1.2s;
+    animation-duration: 8s;
+}
+
+.mote[data-i="2"] {
+    animation-delay: -2.4s;
+}
+
+.mote[data-i="3"] {
+    animation-delay: -3.6s;
+    animation-duration: 9s;
+}
+
+.mote[data-i="4"] {
+    animation-delay: -4.8s;
+}
+
+.mote[data-i="5"] {
+    animation-delay: -6s;
+    animation-duration: 8s;
+}
+
+/* ---------- Center ---------- */
+.content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(7.5rem, 22vw, 9.5rem);
+    aspect-ratio: 1;
+    margin-bottom: 0.9rem;
+}
+
+.halo {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    background: var(--primary-glow);
+    animation: halo 4s ease-in-out infinite;
+}
+
+.dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.dial circle {
+    fill: none;
+}
+
+.track {
+    stroke: var(--border);
+    stroke-width: 2;
+}
+
+.arc {
+    stroke: var(--primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 28 72;
+}
+
+.dot {
+    fill: var(--accent);
+}
+
+.spin {
+    transform-box: view-box;
+    transform-origin: 60px 60px;
+    animation: spin 1.4s linear infinite;
+}
+
+.breathe {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56%;
+    aspect-ratio: 1;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg);
+    box-shadow: 0 0.5rem 1.5rem var(--primary-glow);
+    animation: breathe 4s ease-in-out infinite;
+}
+
+.icon {
+    color: var(--primary);
+}
+
+.label {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-heading), Georgia, serif;
+    font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.hint {
+    position: relative;
+    display: grid;
+    height: 1.1rem;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+}
+
+.hint>span {
+    grid-area: 1 / 1;
+    animation: fadeText 4s ease-in-out infinite;
+}
+
+.exhale {
+    animation-delay: -2s !important;
+}
+
+/* ---------- Keyframes (transform and opacity only) ---------- */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes breathe {
+
+    0%,
+    100% {
+        transform: scale(0.9);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@keyframes halo {
+
+    0%,
+    100% {
+        transform: scale(0.85);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scale(1.35);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeText {
+
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    25%,
+    65% {
+        opacity: 1;
+    }
+}
+
+@keyframes glowPulse {
+    50% {
+        transform: scale(1.1);
+        opacity: 0.75;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-30px);
+    }
+
+    to {
+        transform: translateX(40px);
+    }
+}
+
+@keyframes wave {
+    to {
+        transform: translateX(-1440px);
+    }
+}
+
+@keyframes rise {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: translateY(-150px);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .compact {
+        min-height: 16rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader * {
+        animation: none;
+    }
+
+    .halo {
+        opacity: 0.8;
+    }
+
+    .hint>span.exhale {
+        opacity: 0;
+    }
+
+    .hint>span.inhale {
+        opacity: 1;
+    }
+}

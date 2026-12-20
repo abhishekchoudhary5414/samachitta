@@ -14,6 +14,8 @@ function extractDriveFileId(url: string | null): string | null {
   if (idMatch) return idMatch[1];
   const dMatch = url.match(/\/d\/([^/]+)/);
   if (dMatch) return dMatch[1];
+  const resourceImgMatch = url.match(/\/api\/free-resources\/assets\/([^/?#]+)/);
+  if (resourceImgMatch) return resourceImgMatch[1];
   return null;
 }
 
@@ -51,7 +53,7 @@ export async function GET() {
       };
     };
 
-    const [blogImages, categoryImages, courseImages] = await Promise.all([
+    const [blogImages, categoryImages, courseImages, freeResourceCategories, freeResources] = await Promise.all([
       prisma.blogImage.findMany({
         orderBy: { createdAt: "desc" },
         take: 24,
@@ -83,6 +85,18 @@ export async function GET() {
           imageUrl: true,
           createdAt: true,
         },
+      }),
+      prisma.resourceCategory.findMany({
+        where: { thumbnailUrl: { not: null } },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+        select: { id: true, name: true, slug: true, thumbnailUrl: true, thumbnailDriveId: true, createdAt: true },
+      }),
+      prisma.freeResource.findMany({
+        where: { thumbnailUrl: { not: null } },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+        select: { id: true, title: true, slug: true, thumbnailUrl: true, thumbnailDriveId: true, fileDriveId: true, originalFileName: true, mimeType: true, fileSize: true, resourceType: true, createdAt: true },
       }),
     ]);
 
@@ -132,6 +146,32 @@ export async function GET() {
           };
         })
         .filter((item): item is NonNullable<typeof item> => item !== null),
+      ...freeResourceCategories
+        .map((frCategory) => {
+          const driveId = frCategory.thumbnailDriveId || extractDriveFileId(frCategory.thumbnailUrl);
+          if (!driveId || !frCategory.thumbnailUrl) return null;
+          return {
+            id: frCategory.id,
+            source: "freeResourceCategory" as const,
+            driveFileId: driveId,
+            imageUrl: frCategory.thumbnailUrl,
+            altText: frCategory.name,
+            createdAt: frCategory.createdAt,
+            blog: null,
+            categoryName: `Free resource category: ${frCategory.name}`,
+            courseTitle: null as string | null,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null),
+      ...freeResources.flatMap((fr) => {
+        const items = [] as Array<Record<string, unknown> & { id: string; source: string; driveFileId: string; imageUrl: string; altText: string | null; createdAt: Date; blog: null; categoryName: string | null; courseTitle: string | null }>;
+        if (fr.thumbnailUrl) {
+          const thumbnailId = fr.thumbnailDriveId || extractDriveFileId(fr.thumbnailUrl);
+          if (thumbnailId) items.push({ id: fr.id, source: "freeResourceThumbnail", driveFileId: thumbnailId, imageUrl: fr.thumbnailUrl, altText: fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource: ${fr.title}`, courseTitle: null });
+        }
+        if (fr.fileDriveId) items.push({ id: fr.id, source: "freeResourceFile", driveFileId: fr.fileDriveId, imageUrl: fr.thumbnailUrl || "", altText: fr.originalFileName || fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource ${fr.resourceType}: ${fr.title}`, courseTitle: null });
+        return items;
+      }),
     ].sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -217,15 +257,15 @@ export async function DELETE(req: Request) {
 
     await deleteBlogImageFromDrive(driveFileId);
     if (source === "category") {
-      await prisma.courseCategory.update({
-        where: { id },
-        data: { imageUrl: null },
-      });
+      await prisma.courseCategory.update({ where: { id }, data: { imageUrl: null } });
     } else if (source === "course") {
-      await prisma.course.update({
-        where: { id },
-        data: { imageUrl: "" },
-      });
+      await prisma.course.update({ where: { id }, data: { imageUrl: "" } });
+    } else if (source === "freeResourceCategory") {
+      await prisma.resourceCategory.update({ where: { id }, data: { thumbnailUrl: null, thumbnailDriveId: null } });
+    } else if (source === "freeResourceThumbnail") {
+      await prisma.freeResource.update({ where: { id }, data: { thumbnailUrl: null, thumbnailDriveId: null } });
+    } else if (source === "freeResourceFile") {
+      await prisma.freeResource.update({ where: { id }, data: { fileDriveId: null, originalFileName: null, mimeType: null, fileSize: null, pageCount: null, durationSeconds: null } });
     } else {
       await prisma.blogImage.delete({ where: { id } });
     }

@@ -136,7 +136,9 @@ export async function GET() {
           paymentStatus: b.paymentStatus,
           meetingStatus: isDone
             ? "COMPLETED"
-            : b.meeting?.meetingStatus || "PENDING",
+            : b.meeting?.meetingStatus && b.meeting.meetingStatus !== "COMPLETED"
+              ? b.meeting.meetingStatus
+              : "PENDING",
           googleMeetUrl: b.meeting?.googleMeetUrl || b.meetingUrl || null,
           googleEventId: b.meeting?.googleEventId || null,
           lastError: b.meeting?.lastError || null,
