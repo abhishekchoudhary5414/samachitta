@@ -25,6 +25,8 @@ const LABEL_MAP: Record<string, string> = {
   payment: "Payment",
 };
 
+export type BreadcrumbItem = { label: string; href?: string };
+
 function formatSegment(seg: string): string {
   if (LABEL_MAP[seg]) return LABEL_MAP[seg];
   return seg
@@ -33,21 +35,26 @@ function formatSegment(seg: string): string {
     .join(" ");
 }
 
-export default function PageBreadcrumb() {
+export default function PageBreadcrumb({ items }: { items?: BreadcrumbItem[] }) {
   const pathname = usePathname();
   const router = useRouter();
 
   if (
-    !pathname ||
-    pathname === "/" ||
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/coach")
+    (!items && (!pathname || pathname === "/" || pathname.startsWith("/admin") || pathname.startsWith("/dashboard") || pathname.startsWith("/coach")))
   ) {
     return null;
   }
 
-  const segments = pathname.split("/").filter(Boolean);
+  const segments = pathname?.split("/").filter(Boolean) ?? [];
+
+  // City landing pages render their own validated breadcrumb trail; the generic
+  // segment links would point to unpublished country/state routes.
+  if (!items && segments[0] === "courses" && segments.length === 5) return null;
+
+  const crumbs = items ?? segments.map((segment, index) => ({
+    label: formatSegment(segment),
+    href: index < segments.length - 1 ? `/${segments.slice(0, index + 1).join("/")}` : undefined,
+  }));
 
   return (
     <div className={styles.bar}>
@@ -71,25 +78,21 @@ export default function PageBreadcrumb() {
           <Link href="/" className={styles.crumbLink}>
             Home
           </Link>
-          {segments.map((seg, idx) => {
-            const href = "/" + segments.slice(0, idx + 1).join("/");
-            const isLast = idx === segments.length - 1;
-            const label = formatSegment(seg);
+          {crumbs.map((crumb, idx) => {
+            const isLast = idx === crumbs.length - 1;
             return (
-              <React.Fragment key={href}>
+              <React.Fragment key={`${crumb.href ?? "current"}-${crumb.label}`}>
                 <ChevronRight
                   size={14}
                   className={styles.sep}
                   aria-hidden="true"
                 />
                 {isLast ? (
-                  <span className={styles.current} aria-current="page">
-                    {label}
-                  </span>
+                  <span className={styles.current} aria-current="page">{crumb.label}</span>
+                ) : crumb.href ? (
+                  <Link href={crumb.href} className={styles.crumbLink}>{crumb.label}</Link>
                 ) : (
-                  <Link href={href} className={styles.crumbLink}>
-                    {label}
-                  </Link>
+                  <span className={styles.crumbLink}>{crumb.label}</span>
                 )}
               </React.Fragment>
             );

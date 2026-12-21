@@ -34,6 +34,10 @@ import styles from "./SeoManagement.module.css";
 type Metrics = {
   totalPublicPages: number;
   indexablePages: number;
+  noindexPages: number;
+  searchIntentPages: number;
+  sitemapUrlCount: number;
+  sitemapFileCount: number;
   pagesWithMissingMetadata: number;
   duplicateMetaTitles: number;
   duplicateMetaDescriptions: number;
@@ -46,13 +50,18 @@ type Metrics = {
   blogPages: number;
   freeResourcePages: number;
   coachPages: number;
+  cityPages: number;
 };
 
 type PageItem = { title: string; path: string; url: string; type: string; metaTitle: string; canonicalUrl: string; indexable: boolean };
+type CityCategory = { name: string; slug: string };
+type CityUrlItem = { city: string; state: string; country: string; h1: string; metaTitle: string; metaDescription: string; canonicalUrl: string; indexingDirective: string; sitemapIncluded: boolean; potentialLowValueRisk: boolean; url: string };
+type CityUrlPage = { category: CityCategory; page: number; pages: number; total: number; filters: { countries: string[]; states: string[] }; publishedCourseEvidenceCount: number; urls: CityUrlItem[] };
 type CourseItem = { title: string; slug: string; metaTitle: string | null; metaDescription: string | null; noIndex: boolean; isPublished: boolean; isArchived: boolean; hasOgImage: boolean };
 type BlogItem = { title: string; slug: string; metaTitle: string | null; metaDescription: string | null; canonicalUrl: string | null; status: string };
+type DuplicateGroup = { value: string; pages: Array<{ url: string; title: string; type: string }> };
 
-type SeoData = { metrics: Metrics; items: { pages: PageItem[]; courses: CourseItem[]; blogs: BlogItem[] } };
+type SeoData = { metrics: Metrics; items: { pages: PageItem[]; cityCategories: CityCategory[]; courses: CourseItem[]; blogs: BlogItem[] }; issues: { duplicateMetaTitleDetails: DuplicateGroup[]; duplicateMetaDescriptionDetails: DuplicateGroup[] } };
 
 type MetricConfig = { key: keyof Metrics; label: string; icon: LucideIcon; issue?: boolean };
 type StatusRow = { id: string; title: string; note: string; chips: Array<{ label: string; set: boolean }>; href?: string };
@@ -69,6 +78,7 @@ const PAGE_SIZES = [10, 20, 50] as const;
 const HEALTH_METRICS: MetricConfig[] = [
   { key: "totalPublicPages", label: "Public pages", icon: Globe },
   { key: "indexablePages", label: "Indexable pages", icon: SearchCheck },
+  { key: "noindexPages", label: "Noindex pages", icon: FileWarning },
   { key: "pagesWithMissingMetadata", label: "Missing metadata", icon: FileWarning, issue: true },
   { key: "duplicateMetaTitles", label: "Duplicate titles", icon: Copy, issue: true },
   { key: "duplicateMetaDescriptions", label: "Duplicate descriptions", icon: Copy, issue: true },
@@ -84,11 +94,15 @@ const INVENTORY_METRICS: MetricConfig[] = [
   { key: "blogPages", label: "Blog pages", icon: BookOpen },
   { key: "freeResourcePages", label: "Free resource pages", icon: Gift },
   { key: "coachPages", label: "Coach profiles", icon: Users },
+  { key: "cityPages", label: "City landing pages", icon: Globe },
+  { key: "searchIntentPages", label: "Eligible search-intent pages", icon: SearchCheck },
+  { key: "sitemapUrlCount", label: "Sitemap URLs", icon: FileSearch },
+  { key: "sitemapFileCount", label: "Sitemap files", icon: Layers },
 ];
 
 const ISSUE_KEYS = HEALTH_METRICS.filter((metric) => metric.issue).map((metric) => metric.key);
 
-const SEO_FILES = ["llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml"];
+const SEO_FILES = ["llms.txt", "llms-full.txt", "llms.full.txt", "robots.txt", "sitemap.xml"];
 
 const RING_RADIUS = 26;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
@@ -295,6 +309,14 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
   const [typeFilter, setTypeFilter] = useState("all");
   const [pageSize, setPageSize] = useState<PageSize>(10);
   const [page, setPage] = useState(1);
+  const [cityCategory, setCityCategory] = useState("");
+  const [cityUrlPage, setCityUrlPage] = useState(1);
+  const [cityCountry, setCityCountry] = useState("");
+  const [cityState, setCityState] = useState("");
+  const [cityName, setCityName] = useState("");
+  const [cityUrls, setCityUrls] = useState<CityUrlPage | null>(null);
+  const [cityUrlsLoading, setCityUrlsLoading] = useState(false);
+  const [cityUrlsError, setCityUrlsError] = useState("");
 
   const load = useCallback(async () => {
     setError("");
@@ -312,6 +334,43 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    const categories = data?.items.cityCategories ?? [];
+    if (!categories.length) return () => { active = false; };
+    const selectedCategory = categories.some((category) => category.slug === cityCategory)
+      ? cityCategory
+      : categories[0].slug;
+    const timer = window.setTimeout(() => {
+      if (selectedCategory !== cityCategory) {
+        setCityCategory(selectedCategory);
+        setCityUrlPage(1);
+        return;
+      }
+
+      setCityUrlsLoading(true);
+      setCityUrlsError("");
+      const params = new URLSearchParams({ category: selectedCategory, page: String(cityUrlPage) });
+      if (cityCountry) params.set("country", cityCountry);
+      if (cityState) params.set("state", cityState);
+      if (cityName.trim()) params.set("city", cityName.trim());
+      fetch(`/api/admin/seo/cities?${params}`, { cache: "no-store" })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("City landing URLs could not be loaded.");
+          return await response.json() as CityUrlPage;
+        })
+        .then((result) => { if (active) setCityUrls(result); })
+        .catch((reason: unknown) => {
+          if (active) setCityUrlsError(reason instanceof Error ? reason.message : "City landing URLs could not be loaded.");
+        })
+        .finally(() => { if (active) setCityUrlsLoading(false); });
+    }, cityName ? 250 : 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [data, cityCategory, cityUrlPage, cityCountry, cityState, cityName]);
 
   const revalidate = async () => {
     setRefreshing(true);
@@ -368,7 +427,7 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
     const needle = query.trim().toLowerCase();
     return (pages ?? []).filter((item) =>
       (typeFilter === "all" || item.type === typeFilter) &&
-      (!needle || item.title.toLowerCase().includes(needle) || item.path.toLowerCase().includes(needle)));
+      (!needle || item.title.toLowerCase().includes(needle) || item.path.toLowerCase().includes(needle) || item.url.toLowerCase().includes(needle)));
   }, [pages, query, typeFilter]);
 
   const totalPages = pageSize === "all" ? 1 : Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -431,6 +490,24 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
           <div className={styles.metrics}>
             {HEALTH_METRICS.map((config) => <MetricCard key={config.key} config={config} value={data.metrics[config.key]} />)}
           </div>
+          {(data.issues.duplicateMetaTitleDetails.length > 0 || data.issues.duplicateMetaDescriptionDetails.length > 0) && (
+            <section className={styles.duplicateReports} aria-label="Duplicate metadata details">
+              {data.issues.duplicateMetaTitleDetails.length > 0 && <article className={styles.duplicateReport}>
+                <h3>Duplicate title details ({data.issues.duplicateMetaTitleDetails.length} groups)</h3>
+                {data.issues.duplicateMetaTitleDetails.map((group) => <div className={styles.duplicateGroup} key={group.value}>
+                  <strong>{group.value}</strong>
+                  <ul>{group.pages.map((item) => <li key={item.url}><span>{item.type}</span><a href={item.url} target="_blank" rel="noreferrer">{item.url} <ExternalLink size={13} aria-hidden="true" /></a></li>)}</ul>
+                </div>)}
+              </article>}
+              {data.issues.duplicateMetaDescriptionDetails.length > 0 && <article className={styles.duplicateReport}>
+                <h3>Duplicate description details ({data.issues.duplicateMetaDescriptionDetails.length} groups)</h3>
+                {data.issues.duplicateMetaDescriptionDetails.map((group) => <div className={styles.duplicateGroup} key={group.value}>
+                  <strong>{group.value}</strong>
+                  <ul>{group.pages.map((item) => <li key={item.url}><span>{item.type}</span><a href={item.url} target="_blank" rel="noreferrer">{item.url} <ExternalLink size={13} aria-hidden="true" /></a></li>)}</ul>
+                </div>)}
+              </article>}
+            </section>
+          )}
         </section>
         <section aria-labelledby="inventory-title">
           <h2 id="inventory-title" className={styles.sectionTitle}>Content inventory</h2>
@@ -474,7 +551,7 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
           <div className={styles.cardBar}>
             <div>
               <h2 id="analyzed-pages-title">Analyzed sitemap pages</h2>
-              <p className={styles.subtle}>{filtered.length} of {data.items.pages.length} indexable pages across static routes and published database content.</p>
+              <p className={styles.subtle}>{filtered.length} of {data.items.pages.length} public pages are listed, including eligible generated search-intent and learning landings. City landing URLs are counted above and distributed through the paginated sitemap index.</p>
             </div>
           </div>
 
@@ -482,7 +559,7 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
             <label className={styles.searchBox}>
               <Search size={16} aria-hidden="true" />
               <span className={styles.srOnly}>Search pages</span>
-              <input type="search" placeholder="Search title or path…" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+              <input type="search" placeholder="Search title, path or URL…" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
             </label>
             <label className={styles.field}>
               <span>Type</span>
@@ -503,12 +580,13 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
-                <tr><th scope="col">Page</th><th scope="col">Type</th><th scope="col">Meta title</th><th scope="col">Canonical</th><th scope="col">Status</th><th scope="col">Preview</th></tr>
+                <tr><th scope="col">Page</th><th scope="col">Full URL</th><th scope="col">Type</th><th scope="col">Meta title</th><th scope="col">Canonical</th><th scope="col">Status</th><th scope="col">Preview</th></tr>
               </thead>
               <tbody>
                 {visibleRows.map((item) => (
                   <tr key={item.url}>
                     <td data-label="Page" className={styles.pageName}><strong>{item.title}</strong><span>{item.path}</span></td>
+                    <td data-label="Full URL" className={styles.fullUrl}><a href={item.url} target="_blank" rel="noreferrer">{item.url}</a></td>
                     <td data-label="Type"><span className={cx(styles.badge, styles.badgeMuted)}>{formatType(item.type)}</span></td>
                     <td data-label="Meta title">{item.metaTitle ? <span className={styles.truncate}>{item.metaTitle}</span> : <span className={cx(styles.badge, styles.badgeWarn)}>Missing</span>}</td>
                     <td data-label="Canonical"><span className={cx(styles.badge, item.canonicalUrl ? styles.badgeOk : styles.badgeWarn)}>{item.canonicalUrl ? "Configured" : "Missing"}</span></td>
@@ -532,6 +610,81 @@ export default function SeoManagement({ onViewCourses, onViewBlogs }: Props) {
             )}
           </nav>
         </section>
+
+        {data.items.cityCategories.length > 0 && (
+          <section className={cx(styles.card, styles.flush)} aria-labelledby="city-urls-title">
+            <div className={styles.cardBar}>
+              <div>
+                <h2 id="city-urls-title">City landing page URLs</h2>
+                <p className={styles.subtle}>
+                  {cityUrls?.total.toLocaleString() ?? data.metrics.cityPages.toLocaleString()} matching city/category URLs. Browse 50 at a time; metadata is generated from the same public route helpers.
+                </p>
+              </div>
+              <a className={styles.ghostBtn} href="/sitemap.xml" target="_blank" rel="noreferrer">Open sitemap index <ExternalLink size={14} aria-hidden="true" /></a>
+            </div>
+
+            <div className={styles.toolbar}>
+              <label className={styles.field}>
+                <span>Course category</span>
+                <select value={cityCategory || data.items.cityCategories[0].slug} onChange={(event) => { setCityCategory(event.target.value); setCityUrlPage(1); }}>
+                  {data.items.cityCategories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>Country</span>
+                <select value={cityCountry} onChange={(event) => { setCityCountry(event.target.value); setCityState(""); setCityUrlPage(1); }}>
+                  <option value="">All countries</option>
+                  {(cityUrls?.filters.countries ?? []).map((country) => <option key={country} value={country}>{country}</option>)}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>State / region</span>
+                <select value={cityState} onChange={(event) => { setCityState(event.target.value); setCityUrlPage(1); }}>
+                  <option value="">All states</option>
+                  {(cityUrls?.filters.states ?? []).map((state) => <option key={state} value={state}>{state}</option>)}
+                </select>
+              </label>
+              <label className={styles.searchBox}>
+                <Search size={16} aria-hidden="true" />
+                <span className={styles.srOnly}>Filter city names</span>
+                <input type="search" placeholder="Filter city name…" value={cityName} onChange={(event) => { setCityName(event.target.value); setCityUrlPage(1); }} />
+              </label>
+            </div>
+
+            {cityUrlsError && <p className={styles.error} role="alert">{cityUrlsError}</p>}
+            {cityUrlsLoading && <p className={styles.loading} role="status">Loading city URLs…</p>}
+            {cityUrls && !cityUrlsLoading && (
+              <>
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead><tr><th scope="col">City / generated H1</th><th scope="col">State / country</th><th scope="col">Metadata / indexing</th><th scope="col">Canonical URL</th><th scope="col">Sitemap</th><th scope="col">Open</th></tr></thead>
+                    <tbody>
+                      {cityUrls.urls.map((item) => (
+                        <tr key={item.url}>
+                          <td data-label="City / generated H1" className={styles.pageName}><strong>{item.city}</strong><span>{item.h1}</span></td>
+                          <td data-label="State / country">{item.state}, {item.country}</td>
+                          <td data-label="Metadata / indexing" className={styles.pageName}><strong>{item.metaTitle}</strong><span>{item.metaDescription}</span><span>{item.indexingDirective}{item.potentialLowValueRisk ? " · Potential low-value risk: no published indexable course evidence" : ""}</span></td>
+                          <td data-label="Canonical URL" className={styles.fullUrl}><a href={item.canonicalUrl} target="_blank" rel="noreferrer">{item.canonicalUrl}</a></td>
+                          <td data-label="Sitemap">{item.sitemapIncluded ? "Included" : "Not included"}</td>
+                          <td data-label="Open"><a className={styles.iconLink} href={item.url} target="_blank" rel="noreferrer" aria-label={`Open ${item.city} city landing page`}><ExternalLink size={16} aria-hidden="true" /></a></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {cityUrls.urls.length === 0 && <p className={styles.empty}>No city URLs are available for this category.</p>}
+                </div>
+                <nav className={styles.pagination} aria-label="City landing URL pagination">
+                  <span>Showing {(cityUrls.page - 1) * 50 + (cityUrls.urls.length ? 1 : 0)}–{(cityUrls.page - 1) * 50 + cityUrls.urls.length} of {cityUrls.total.toLocaleString()}</span>
+                  <div className={styles.pager}>
+                    <button type="button" className={styles.ghostBtn} disabled={cityUrls.page <= 1 || cityUrlsLoading} onClick={() => setCityUrlPage((value) => value - 1)}><ChevronLeft size={16} aria-hidden="true" /> Previous</button>
+                    <span>Page {cityUrls.page} of {cityUrls.pages}</span>
+                    <button type="button" className={styles.ghostBtn} disabled={cityUrls.page >= cityUrls.pages || cityUrlsLoading} onClick={() => setCityUrlPage((value) => value + 1)}>Next <ChevronRight size={16} aria-hidden="true" /></button>
+                  </div>
+                </nav>
+              </>
+            )}
+          </section>
+        )}
       </>}
 
       <FooterScene />

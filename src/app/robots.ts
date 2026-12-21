@@ -2,21 +2,29 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo/config";
 
 export default function robots(): MetadataRoute.Robots {
+  const protectedPaths = [
+    "/admin",
+    "/coach",
+    "/dashboard",
+    "/api/",
+    "/checkout",
+    "/payment/",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/assessment/mental-wellness/result/",
+  ];
+  const searchAgents = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Applebot"];
+  const trainingAgentsAllowed = process.env.ALLOW_AI_TRAINING_CRAWLERS === "true";
+
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/admin", "/coach", "/dashboard", "/api/", "/checkout", "/payment/", "/login", "/register", "/forgot-password", "/reset-password", "/assessment/mental-wellness/result/"] },
-      { userAgent: "Googlebot", allow: "/" },
-      { userAgent: "Bingbot", allow: "/" },
-      { userAgent: "OAI-SearchBot", allow: "/" },
-      { userAgent: "ChatGPT-User", allow: "/" },
-      { userAgent: "PerplexityBot", allow: "/" },
-      { userAgent: "Claude-SearchBot", allow: "/" },
-      { userAgent: "Applebot", allow: "/" },
-      ...((process.env.ALLOW_AI_TRAINING_CRAWLERS === "true") ? [] : [
-        { userAgent: "GPTBot", disallow: "/" },
-        { userAgent: "Google-Extended", disallow: "/" },
-        { userAgent: "ClaudeBot", disallow: "/" },
-      ]),
+      { userAgent: "*", allow: "/", disallow: protectedPaths },
+      { userAgent: searchAgents, allow: "/", disallow: protectedPaths },
+      ...(trainingAgentsAllowed
+        ? [{ userAgent: ["GPTBot", "Google-Extended", "ClaudeBot"], allow: "/", disallow: protectedPaths }]
+        : [{ userAgent: ["GPTBot", "Google-Extended", "ClaudeBot"], disallow: "/" }]),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

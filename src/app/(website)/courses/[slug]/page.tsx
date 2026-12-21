@@ -228,7 +228,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   if (dbCat) {
     if (!dbCat.isPublished) notFound();
     const catCourses = await prisma.course.findMany({
-      where: { categoryId: dbCat.id, isPublished: true },
+      where: { categoryId: dbCat.id, isPublished: true, isArchived: false, noIndex: false },
       include: { category: true },
       orderBy: { createdAt: "desc" },
     });

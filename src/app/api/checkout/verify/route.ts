@@ -54,15 +54,25 @@ export async function POST(request: Request) {
 
     const order = await prisma.order.findFirst({
       where: { id: orderId, userId: session.userId },
-      include: { payments: true },
+      include: { payments: true, course: { select: { id: true, slug: true } } },
     });
 
-    if (!order || !order.courseId) {
+    if (!order || !order.courseId || !order.course) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
 
     if (order.status === "PAID") {
-      return NextResponse.json({ verified: true });
+      const paidPayment = order.payments.find((item) => item.status === "PAID");
+      return NextResponse.json({
+        verified: true,
+        analytics: {
+          transactionId: order.id,
+          courseId: order.course.id,
+          courseSlug: order.course.slug,
+          currency: paidPayment?.currency || order.currency,
+          value: (paidPayment?.amountUsd ?? order.amountUsd) / 100,
+        },
+      });
     }
 
     const payment = order.payments.find(
@@ -136,7 +146,16 @@ export async function POST(request: Request) {
       });
     });
 
-    return NextResponse.json({ verified: true });
+    return NextResponse.json({
+      verified: true,
+      analytics: {
+        transactionId: order.id,
+        courseId: order.course.id,
+        courseSlug: order.course.slug,
+        currency: payment.currency,
+        value: payment.amountUsd / 100,
+      },
+    });
   } catch (error) {
     console.error("POST /api/checkout/verify error:", error);
     return NextResponse.json(

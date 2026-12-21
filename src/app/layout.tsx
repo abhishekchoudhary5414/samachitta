@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/config";
 import JsonLd from "@/components/seo/JsonLd";
 import RouteTransitionLoader from "@/components/common/RouteTransitionLoader";
+import ConsentAwareTagManager from "@/components/analytics/ConsentAwareTagManager";
 import "./global.css";
 
 
@@ -21,6 +22,17 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-body",
   display: "swap",
 });
+
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const bingSiteVerification = process.env.BING_SITE_VERIFICATION?.trim();
+const verification = {
+  ...(googleSiteVerification && /^[A-Za-z0-9_-]{20,100}$/.test(googleSiteVerification)
+    ? { google: googleSiteVerification }
+    : {}),
+  ...(bingSiteVerification && /^[A-Fa-f0-9]{32}$/.test(bingSiteVerification)
+    ? { other: { "msvalidate.01": bingSiteVerification } }
+    : {}),
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -65,6 +77,7 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  ...(Object.keys(verification).length ? { verification } : {}),
 };
 
 export default function RootLayout({
@@ -78,11 +91,12 @@ export default function RootLayout({
         <JsonLd data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo.png` }, areaServed: { "@type": "Country", name: "United States" }, knowsAbout: ["Meditation", "Mindfulness", "Manifestation", "Breathwork", "Online wellness education"] },
+            { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo.png` }, areaServed: "Online services for learners in supported locations", knowsAbout: ["Meditation", "Mindfulness", "Manifestation", "Breathwork", "Online wellness education"] },
             { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-US" },
           ],
         }} />
         <RouteTransitionLoader />
+        <ConsentAwareTagManager />
         {children}
       </body>
     </html>

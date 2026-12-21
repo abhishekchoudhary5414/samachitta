@@ -36,7 +36,7 @@ import AdminAnalytics from "@/components/admin/AdminAnalytics";
 import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
 import AdminCategoryManager from "@/components/admin/AdminCategoryManager";
 import CouponManagement from "@/components/admin/CouponManagement";
-import SeoManagement from "@/components/admin/SeoManagement";
+import SeoControlCenter from "@/components/admin/SeoControlCenter";
 import AdminFreeResources from "@/components/admin/AdminFreeResources";
 import AssessmentManagement from "@/components/admin/AssessmentManagement";
 import AdminOverview from "@/components/admin/sections/AdminOverview";
@@ -158,7 +158,7 @@ export default function AdminClient({
           {tab === "analytics" && <AdminAnalytics />}
 
           {tab === "seo" && (
-            <SeoManagement
+            <SeoControlCenter
               onViewCourses={() => setTab("courses")}
               onViewBlogs={() => setTab("blogs")}
             />

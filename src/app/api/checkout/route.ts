@@ -5,6 +5,7 @@ import { createRazorpayOrder, getPaymentMinimumCents, getRazorpayConfig } from "
 import { getPublishedCourses } from "@/lib/course-utils";
 import { applyCourseCoupon } from "@/lib/course-coupons";
 import { convertUsdCents, getUsdExchangeRate, isCurrencyCode } from "@/lib/currency";
+import { SITE_URL } from "@/lib/seo/config";
 
 export async function POST(request: Request) {
   try {
@@ -99,8 +100,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
 
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.samachitta.com").replace(/\/$/, "");
-    const courseUrl = `${siteUrl}/dashboard/courses/${dbCourse.slug}`;
+    const courseUrl = `${SITE_URL}/dashboard/courses/${dbCourse.slug}`;
     const subtotalCents =
       dbCourse.discountPriceUsd !== null && dbCourse.discountPriceUsd < dbCourse.priceUsd
         ? dbCourse.discountPriceUsd
@@ -167,7 +167,11 @@ export async function POST(request: Request) {
         });
         return createdOrder;
       });
-      return NextResponse.json({ orderId: order.id, url: courseUrl });
+      return NextResponse.json({
+        orderId: order.id,
+        url: courseUrl,
+        analytics: { transactionId: order.id, courseId: dbCourse.id, courseSlug: dbCourse.slug, currency, value: 0 },
+      });
     }
 
     const rzpConfig = getRazorpayConfig();

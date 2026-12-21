@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
 export async function PATCH(
   req: Request,
@@ -43,6 +45,9 @@ export async function PATCH(
       },
     });
 
+    revalidateTag("city-landing-categories", "max");
+    revalidatePublicSeo();
+
     return NextResponse.json({ category: updated });
   } catch (error) {
     console.error("PATCH /api/admin/categories/[id] error:", error);
@@ -65,6 +70,8 @@ export async function DELETE(
 
     const { id } = await context.params;
     await prisma.courseCategory.delete({ where: { id } });
+    revalidateTag("city-landing-categories", "max");
+    revalidatePublicSeo();
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("DELETE /api/admin/categories/[id] error:", error);

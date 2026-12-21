@@ -1,0 +1,18 @@
+.hero { padding: clamp(3rem, 7vw, 5rem) 0; background: linear-gradient(135deg, var(--light-bg), var(--background)); }
+.inner { max-width: 900px; }
+.eyebrow { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.9rem; color: var(--secondary); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.inner h1 { margin-bottom: 1rem; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+.inner > p:last-child { color: var(--text-muted); font-size: 1.1rem; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.card { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); box-shadow: var(--shadow-sm); }
+.card h3 { font-size: 1.25rem; }
+.card > p { flex: 1; color: var(--text-muted); }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.75rem; }
+.card dt { color: var(--text-muted); }
+.card dd { color: var(--foreground); font-weight: 700; }
+.card a { align-self: flex-start; }
+.empty { padding: 1.3rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--light-bg); }
+.note { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 1.5rem; padding: 1rem; border-radius: var(--radius-md); background: var(--light-bg); color: var(--text-muted); }
+.note svg { flex: 0 0 auto; color: var(--primary); }
+@media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }

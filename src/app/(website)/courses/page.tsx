@@ -16,7 +16,7 @@ export default async function CoursesPage() {
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     }),
     prisma.course.findMany({
-      where: { isPublished: true },
+      where: { isPublished: true, isArchived: false, noIndex: false },
       include: { category: true },
       orderBy: { createdAt: "desc" },
     }),

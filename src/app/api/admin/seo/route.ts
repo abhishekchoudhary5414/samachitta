@@ -1,30 +1,30 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { PAGE_SEO, PUBLIC_ROUTES, SITE_URL } from "@/lib/seo/config";
+import { PAGE_SEO, PUBLIC_ROUTES, SITE_NAME, SITE_URL } from "@/lib/seo/config";
 import { revalidatePublicSeo } from "@/lib/seo/revalidate";
+import { getCityLandingLocationCount } from "@/lib/city-landing";
+import { getSitemapDescriptors } from "@/lib/dynamic-sitemaps";
+import { SEO_CATEGORY_SLUGS } from "@/data/seo/seoConfig";
+import { getSeoLandingPath, getSeoSitemapPages } from "@/lib/seo/generateSeoContent";
+import { duplicateMetadataPageCount, findDuplicateMetadata } from "@/lib/seo/duplicateMetadata";
 
 export const dynamic = "force-dynamic";
-
-const duplicates = (values: string[]) => {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    const normalized = value.trim().toLocaleLowerCase();
-    if (normalized) counts.set(normalized, (counts.get(normalized) || 0) + 1);
-  }
-  return [...counts.values()].filter((count) => count > 1).reduce((total, count) => total + count, 0);
-};
 
 export async function GET() {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const [courses, categories, blogs, coaches, resources] = await Promise.all([
-    prisma.course.findMany({ select: { title: true, slug: true, subtitle: true, description: true, metaTitle: true, metaDescription: true, canonicalUrl: true, ogImage: true, imageUrl: true, noIndex: true, isPublished: true, isArchived: true, updatedAt: true } }),
-    prisma.courseCategory.findMany({ select: { name: true, slug: true, shortDescription: true, description: true, seoTitle: true, seoDescription: true, isPublished: true, updatedAt: true } }),
+  const [courses, categories, blogs, coaches, resources, cityCategories] = await Promise.all([
+    prisma.course.findMany({ select: { title: true, slug: true, subtitle: true, description: true, metaTitle: true, metaDescription: true, canonicalUrl: true, ogImage: true, imageUrl: true, categoryId: true, level: true, deliveryType: true, noIndex: true, isPublished: true, isArchived: true, updatedAt: true } }),
+    prisma.courseCategory.findMany({ select: { id: true, name: true, slug: true, shortDescription: true, description: true, seoTitle: true, seoDescription: true, isPublished: true, updatedAt: true } }),
     prisma.blog.findMany({ select: { title: true, slug: true, excerpt: true, metaTitle: true, metaDescription: true, canonicalUrl: true, featuredImage: true, status: true, updatedAt: true } }),
     prisma.lifeCoach.findMany({ where: { status: "ACTIVE" }, select: { id: true, user: { select: { name: true } }, updatedAt: true } }),
     prisma.freeResource.findMany({ select: { id: true, title: true, slug: true, shortDescription: true, metaTitle: true, metaDescription: true, canonicalUrl: true, thumbnailUrl: true, isIndexable: true, status: true, updatedAt: true } }),
+    prisma.courseCategory.findMany({
+      where: { isPublished: true },
+      select: { name: true, slug: true },
+    }),
   ]);
 
   const publicCourses = courses.filter((course) => course.isPublished && !course.isArchived && !course.noIndex);
@@ -68,26 +68,57 @@ export async function GET() {
     return { title, path: `/free-resources/${resource.slug}`, url, type: "Free resource", metaTitle: title, metaDescription: resource.metaDescription || resource.shortDescription, canonicalUrl: url, hasOgImage: Boolean(resource.thumbnailUrl), indexable: true, status: "Published", updatedAt: resource.updatedAt.toISOString() };
   });
 
+  const cityPageCount = getCityLandingLocationCount() * cityCategories.length;
+  const seoLandingPages: AnalyzedPage[] = publicCategories
+    .filter((category) => SEO_CATEGORY_SLUGS.some((slug) => slug === category.slug) && publicCourses.some((course) => course.categoryId === category.id))
+    .flatMap((category) => {
+      const evidence = publicCourses
+        .filter((course) => course.categoryId === category.id)
+        .map((course) => ({ level: course.level, deliveryType: course.deliveryType, description: course.description }));
+      const categorySlug = category.slug as (typeof SEO_CATEGORY_SLUGS)[number];
+      return (["intent", "benefit", "audience", "learn"] as const).flatMap((landingType) =>
+        getSeoSitemapPages(landingType, categorySlug, evidence).map((page) => {
+          const path = getSeoLandingPath(page);
+          return {
+            title: page.title,
+            path,
+            url: `${SITE_URL}${path}`,
+            type: landingType === "intent" ? "Search intent" : `${landingType[0].toUpperCase()}${landingType.slice(1)} landing`,
+            metaTitle: `${page.title} | ${SITE_NAME}`,
+            metaDescription: page.summary.slice(0, 160),
+            canonicalUrl: `${SITE_URL}${path}`,
+            hasOgImage: true,
+            indexable: true,
+            status: "Published",
+            updatedAt: category.updatedAt.toISOString(),
+          };
+        }),
+      );
+    });
+  const generatedSearchIntentPages = seoLandingPages.filter((page) => page.type === "Search intent").length;
+  const generatedSeoLandingPages = seoLandingPages.length;
+  const sitemapFileCount = (await getSitemapDescriptors()).length;
+  const sitemapUrlCount = PUBLIC_ROUTES.length + publicCategories.length +
+    publicCourses.filter((course) => !publicCategories.some((category) => category.slug === course.slug)).length +
+    publicBlogs.length + coaches.length + publicResources.length + cityPageCount + generatedSeoLandingPages;
+
   const pageMap = new Map<string, AnalyzedPage>();
-  for (const page of [...staticPages, ...categoryPages, ...coursePages, ...blogPages, ...coachPages, ...resourcePages]) {
+  for (const page of [...staticPages, ...categoryPages, ...coursePages, ...blogPages, ...coachPages, ...resourcePages, ...seoLandingPages]) {
     pageMap.set(page.url, page);
   }
   const pages = [...pageMap.values()].sort((a, b) => a.url.localeCompare(b.url));
-
-  const titles = [
-    ...Object.values(PAGE_SEO).map((page) => page.title),
-    ...publicCourses.map((course) => course.metaTitle || course.title),
-    ...publicCategories.map((category) => category.seoTitle || category.name),
-    ...publicBlogs.map((blog) => blog.metaTitle || blog.title),
-    ...publicResources.map((resource) => resource.metaTitle || resource.title),
-  ];
-  const descriptions = [
-    ...Object.values(PAGE_SEO).map((page) => page.description),
-    ...publicCourses.map((course) => course.metaDescription || course.subtitle || course.description.slice(0, 155)),
-    ...publicCategories.map((category) => category.seoDescription || category.shortDescription || category.description || ""),
-    ...publicBlogs.map((blog) => blog.metaDescription || blog.excerpt),
-    ...publicResources.map((resource) => resource.metaDescription || resource.shortDescription),
-  ];
+  const duplicateMetaTitleDetails = findDuplicateMetadata(pages.map((page) => ({
+    value: page.metaTitle,
+    url: page.url,
+    title: page.title,
+    type: page.type,
+  })));
+  const duplicateMetaDescriptionDetails = findDuplicateMetadata(pages.map((page) => ({
+    value: page.metaDescription,
+    url: page.url,
+    title: page.title,
+    type: page.type,
+  })));
   const metadataMissing = [
     ...publicCourses.filter((course) => !course.title || !(course.metaDescription || course.subtitle || course.description)),
     ...publicCategories.filter((category) => !category.name || !(category.seoDescription || category.shortDescription || category.description)),
@@ -97,25 +128,36 @@ export async function GET() {
 
   return NextResponse.json({
     metrics: {
-      totalPublicPages: pages.length,
-      indexablePages: pages.filter((page) => page.indexable).length,
+      totalPublicPages: pages.length + cityPageCount,
+      indexablePages: pages.filter((page) => page.indexable).length + cityPageCount,
+      noindexPages: courses.filter((course) => course.isPublished && !course.isArchived && course.noIndex).length,
       staticPages: staticPages.length,
-      dynamicPages: pages.length - staticPages.length,
-      coursePages: categoryPages.length + coursePages.length,
+      dynamicPages: pages.length - staticPages.length + cityPageCount,
+      coursePages: categoryPages.length + coursePages.length + cityPageCount,
       blogPages: blogPages.length,
       freeResourcePages: resourcePages.length,
       coachPages: coachPages.length,
+      cityPages: cityPageCount,
+      searchIntentPages: generatedSearchIntentPages,
+      sitemapUrlCount,
+      sitemapFileCount,
       pagesWithMissingMetadata: metadataMissing,
-      duplicateMetaTitles: duplicates(titles),
-      duplicateMetaDescriptions: duplicates(descriptions),
+      duplicateMetaTitles: duplicateMetadataPageCount(duplicateMetaTitleDetails),
+      duplicateMetaDescriptions: duplicateMetadataPageCount(duplicateMetaDescriptionDetails),
       missingCanonicalUrls: pages.filter((page) => !page.canonicalUrl).length,
       missingOgImages: pages.filter((page) => !page.hasOgImage).length,
       structuredDataRecords: 2 + publicCourses.length + publicBlogs.length + publicResources.length + coachPages.length,
     },
     items: {
       pages,
+      intentPages: seoLandingPages.filter((page) => page.type === "Search intent"),
+      cityCategories,
       courses: courses.map(({ title, slug, metaTitle, metaDescription, canonicalUrl, noIndex, isPublished, isArchived, imageUrl, ogImage }) => ({ title, slug, metaTitle, metaDescription, canonicalUrl, noIndex, isPublished, isArchived, hasOgImage: Boolean(ogImage || imageUrl) })),
       blogs: blogs.map(({ title, slug, metaTitle, metaDescription, canonicalUrl, featuredImage, status }) => ({ title, slug, metaTitle, metaDescription, canonicalUrl, hasOgImage: Boolean(featuredImage), status })),
+    },
+    issues: {
+      duplicateMetaTitleDetails,
+      duplicateMetaDescriptionDetails,
     },
   });
 }

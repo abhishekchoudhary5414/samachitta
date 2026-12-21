@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
 export async function GET() {
   try {
@@ -71,6 +73,9 @@ export async function POST(req: Request) {
         isFeatured: Boolean(isFeatured),
       },
     });
+
+    revalidateTag("city-landing-categories", "max");
+    revalidatePublicSeo();
 
     return NextResponse.json({ category: created }, { status: 201 });
   } catch (error) {

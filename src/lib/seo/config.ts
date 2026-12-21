@@ -1,5 +1,7 @@
+import { getPublicAnalyticsConfig } from "@/lib/analytics/analyticsConfig";
+
 export const SITE_NAME = "SamaChitta";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.samachitta.com").replace(/\/$/, "");
+export const SITE_URL = getPublicAnalyticsConfig().siteUrl;
 export const SITE_DESCRIPTION =
   "SamaChitta is an online wellness education platform offering meditation, mindfulness, manifestation, breathwork, and guided sessions.";
 export const SITE_LOGO = `${SITE_URL}/logo/logo.png`;
@@ -15,6 +17,8 @@ export const PUBLIC_ROUTES = [
   "/book-session",
   "/contact",
   "/faq",
+  "/instagram",
+  "/youtube",
   "/privacy-policy",
   "/terms",
   "/refund-policy",
@@ -32,7 +36,9 @@ export const PAGE_SEO: Record<string, { title: string; description: string }> = 
   "/free-resources": { title: "Free Meditation & Mindfulness Resources", description: "Explore free meditation guides, mindfulness exercises, manifestation workbooks and guided videos from SamaChitta." },
   "/assessment/mental-wellness": { title: "Mental Wellness Self-Reflection", description: "Use SamaChitta’s self-reflection assessment to explore your current wellness priorities. It is educational and not a clinical diagnosis." },
   "/blog": { title: "Meditation & Mindfulness Articles", description: "Read practical articles on meditation, mindfulness, breathwork, manifestation and building a steady wellness routine." },
-  "/book-session": { title: "Book an Online Guided Session", description: "Explore online guided sessions with SamaChitta and choose a time that works with your schedule and timezone." },
+  "/book-session": { title: "Ask About an Online Session | SamaChitta", description: "Explore current SamaChitta online session options and contact the team to confirm availability, scheduling and pricing." },
+  "/instagram": { title: "SamaChitta on Instagram", description: "Explore mindfulness content and updates from SamaChitta on Instagram." },
+  "/youtube": { title: "SamaChitta Guided Meditation Videos", description: "Watch SamaChitta's online guided meditation and mindfulness videos." },
   "/contact": { title: "Contact SamaChitta", description: "Contact SamaChitta with questions about online courses, guided sessions, bookings or support." },
   "/faq": { title: "Frequently Asked Questions | SamaChitta", description: "Find answers about SamaChitta courses, online sessions, scheduling, pricing and getting started with meditation." },
   "/privacy-policy": { title: "Privacy Policy | SamaChitta", description: "Review how SamaChitta handles information when you use our website and online wellness services." },

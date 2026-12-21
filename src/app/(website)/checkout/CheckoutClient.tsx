@@ -9,6 +9,7 @@ import { CURRENCY_OPTIONS, formatCurrencyCents, isCurrencyCode, type CurrencyCod
 import type { Course } from "@/types/course";
 import CheckoutScenery from "./CheckoutScenery";
 import styles from "./checkout.module.css";
+import { trackEvent } from "@/lib/analytics/trackEvent";
 
 type CheckoutCourse = Pick<Course, "id" | "slug" | "title" | "thumbnail" | "duration" | "accessType" | "pricing">;
 type CouponQuote = { couponCode: string | null; discountCents: number; discountPercent: number; subtotalCents: number; totalCents: number; exchangeRate: number; currency: CurrencyCode };
@@ -203,6 +204,16 @@ export default function CheckoutClient({ course, customerName, customerEmail, cu
             try {
               const verified = await postJson("/api/checkout/verify", { orderId: data.orderId, ...response });
               if (!verified.ok) throw new Error("Payment verification failed.");
+              if (verified.data.analytics) {
+                const transaction = verified.data.analytics as { transactionId: string; courseId: string; courseSlug: string; currency: string; value: number };
+                trackEvent("purchase", {
+                  transaction_id: transaction.transactionId,
+                  currency: transaction.currency.toUpperCase(),
+                  value: transaction.value,
+                  items: [{ item_id: transaction.courseId, item_name: transaction.courseSlug, item_category: "course", price: transaction.value, quantity: 1 }],
+                });
+                trackEvent("course_enrollment", { course_id: transaction.courseId, course_slug: transaction.courseSlug, order_id: transaction.transactionId });
+              }
               window.location.href = data.url || `/dashboard/courses/${course.slug}`;
             } catch {
               setError("Payment could not be verified yet. Please contact support before trying again.");
@@ -219,6 +230,10 @@ export default function CheckoutClient({ course, customerName, customerEmail, cu
         return;
       }
       if (!data.url) throw new Error("Unable to open payment checkout.");
+      if (data.analytics) {
+        const enrollment = data.analytics as { transactionId: string; courseId: string; courseSlug: string; currency: string; value: number };
+        trackEvent("course_enrollment", { course_id: enrollment.courseId, course_slug: enrollment.courseSlug, order_id: enrollment.transactionId });
+      }
       window.location.href = data.url;
     } catch {
       setError("Something went wrong. Please try again.");

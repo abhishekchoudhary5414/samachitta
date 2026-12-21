@@ -22,7 +22,7 @@ const FACTS: readonly (readonly [LucideIcon, string, string])[] = [
   [Flower2, "What we teach", "Meditation, breathwork and manifestation"],
   [Laptop, "Formats", "Online courses and 1-on-1 sessions"],
   [Users, "Who it’s for", "Beginners, busy professionals, creatives and seekers"],
-  [MapPin, "Where", "Online, for people across the United States"],
+  [MapPin, "Where", "Online for learners in supported locations; no city office is implied"],
   [Compass, "Our approach", "Guided audio, reflection and supportive accountability"],
 ];
 
@@ -60,7 +60,7 @@ const FAQS = [
   { q: "What is manifestation?", a: "Manifestation is the practice of setting a clear intention and backing it with aligned daily action. We teach it through intention setting, reflective journaling and supportive accountability, and we don’t promise guaranteed outcomes." },
   { q: "What is the difference between an online course and a 1-on-1 session?", a: "An online course gives you structured lessons with guided audio and reflection. A 1-on-1 session adds personal attention, so you can work on your own questions and goals with a teacher." },
   { q: "How long does it take to feel calmer?", a: "It varies from person to person. Some people notice small changes in how they respond to stress after practicing consistently, but results are not guaranteed. Short, regular practice usually matters more than long, occasional sessions." },
-  { q: "Are your courses available across the United States?", a: "Yes. Our courses are online, so you can join from anywhere in the United States. You can also book a 1-on-1 session through our booking page." },
+  { q: "Can I access SamaChitta courses from my location?", a: "SamaChitta courses are delivered online. Check the course page and checkout for current availability and supported payment options in your location. Online city discovery pages do not represent local offices or meditation centers." },
   { q: "Is meditation a substitute for medical or mental health care?", a: "No. Meditation and manifestation support everyday wellbeing, but they do not replace professional medical or mental health care. If you are struggling, please talk with a licensed professional." },
   { q: "How do I get started with SamaChitta?", a: "Browse our online courses and choose the one that fits your goal, or book a 1-on-1 session if you would like personal guidance. Both start from where you are right now." },
 ] as const;
@@ -76,7 +76,7 @@ const JSON_LD = {
       name: "SamaChitta",
       url: SITE_URL,
       description: DESCRIPTION,
-      areaServed: { "@type": "Country", name: "United States" },
+      areaServed: "Online services in supported locations",
       knowsAbout: ["Meditation", "Manifestation", "Breathwork", "Mindfulness", "Journaling"],
     },
     {

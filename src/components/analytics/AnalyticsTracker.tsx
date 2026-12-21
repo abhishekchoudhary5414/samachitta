@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import styles from "./AnalyticsTracker.module.css";
+import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY } from "@/lib/analytics/analyticsConfig";
 
 const VISITOR_KEY = "samachitta_visitor_id";
 const SESSION_KEY = "samachitta_session_id";
 const SESSION_TS_KEY = "samachitta_session_ts";
-const CONSENT_KEY = "samachitta_analytics_consent";
+const CONSENT_KEY = ANALYTICS_CONSENT_KEY;
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
 function getOrCreateIds(): { visitorId: string; sessionId: string } {
@@ -62,10 +63,11 @@ export default function AnalyticsTracker() {
   const lastPathRef = useRef<string>("");
 
   useEffect(() => {
-    const saved = localStorage.getItem(CONSENT_KEY);
-    if (saved === "granted" || saved === "declined") {
-      setConsent(saved);
-    }
+    const frame = window.requestAnimationFrame(() => {
+      const saved = localStorage.getItem(CONSENT_KEY);
+      if (saved === "granted" || saved === "declined") setConsent(saved);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -150,6 +152,7 @@ export default function AnalyticsTracker() {
           type="button"
           onClick={() => {
             localStorage.setItem(CONSENT_KEY, "declined");
+            window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
             setConsent("declined");
           }}
           className={styles.declineBtn}
@@ -160,6 +163,7 @@ export default function AnalyticsTracker() {
           type="button"
           onClick={() => {
             localStorage.setItem(CONSENT_KEY, "granted");
+            window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
             setConsent("granted");
           }}
           className={styles.acceptBtn}

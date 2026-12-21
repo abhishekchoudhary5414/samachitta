@@ -1,0 +1,105 @@
+.hero { position: relative; isolation: isolate; overflow: hidden; padding-top: 2rem; background: linear-gradient(180deg, var(--cloud), var(--foam)); text-align: center; }
+.heroInner { position: relative; z-index: 1; max-width: 880px; }
+.hero h1 { margin: 1rem 0; font-size: clamp(2.1rem, 5.5vw, 3.8rem); line-height: 1.1; text-wrap: balance; }
+.lede, .intro { max-width: 65ch; margin: 0 auto 1rem; color: var(--text-light); text-align: center; }
+.badge { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 99px; background: var(--glass-bg); color: var(--secondary); font-weight: 650; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-block: 1rem; }
+.actions a { display: inline-flex; align-items: center; gap: 0.5rem; }
+.note { color: var(--text-light); font-size: 0.85rem; }
+
+.title { margin-bottom: 1.2rem; font-size: clamp(1.5rem, 3vw, 2.2rem); text-align: center; }
+.soft { background: var(--light-bg); }
+.courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.75rem; margin-bottom: 1rem; padding: 0; list-style: none; }
+.course { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 2rem; border: 1px solid var(--border); background: var(--background); box-shadow: var(--shadow-sm); transition: transform 0.3s, box-shadow 0.3s; }
+.course:hover, .course:focus-within { transform: translateY(-6px); box-shadow: 0 18px 40px var(--primary-glow); }
+.cover { position: relative; height: 170px; padding-top: 1rem; background: linear-gradient(180deg, var(--cloud), var(--accent-soft)); border-bottom: 8px solid var(--primary); }
+.cover svg { display: block; width: 100%; height: 100%; transition: transform 0.4s; transform-origin: bottom; }
+.course:hover .cover svg { transform: scale(1.07); }
+.level, .save { position: absolute; top: 1rem; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; text-transform: capitalize; }
+.level { inset-inline-start: 1rem; background: var(--background); color: var(--secondary); }
+.save { inset-inline-end: 1rem; background: var(--sun); color: var(--foreground); }
+.info { flex: 1; padding: 1.4rem 1.4rem 1rem; }
+.info h3 { margin-bottom: 0.5rem; font-size: 1.3rem; }
+.info h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.info p { color: var(--text-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding: 0; list-style: none; }
+.chips li { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: 99px; background: var(--primary-soft); font-size: 0.85rem; text-transform: capitalize; }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; margin-inline: 1.4rem; padding-block: 1.1rem 1.4rem; border-top: 2px dashed var(--border); }
+.price strong { font-size: 1.7rem; }
+.price del { color: var(--text-muted); }
+.price svg { margin-inline-start: auto; align-self: center; color: var(--secondary); }
+.price .enrollButton { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; margin-inline-start: auto; padding: 0.65rem 1rem; border-radius: var(--radius-full); background: var(--primary); color: var(--background); font-weight: 700; white-space: nowrap; }
+.price .enrollButton:hover { background: var(--secondary); }
+.price .enrollButton svg { margin: 0; color: currentColor; }
+.benefits, .facts, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin-block: 1.5rem; padding: 0; list-style: none; }
+.benefits li, .facts div, .steps li { padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
+.benefits svg { display: block; margin-bottom: 0.6rem; color: var(--primary); }
+.facts dt { color: var(--secondary); font-weight: 700; }
+.facts dd { margin: 0.4rem 0 0; }
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; color: var(--primary); font-size: 2rem; font-weight: 700; }
+.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; padding: 0; list-style: none; }
+.pills a { display: block; padding: 0.55rem 1.1rem; border: 1px solid var(--border); border-radius: 99px; background: var(--background); color: var(--secondary); font-weight: 650; }
+.pills a:hover { border-color: var(--primary); background: var(--primary-soft); }
+.faqs { display: grid; gap: 0.75rem; max-width: 800px; margin-inline: auto; }
+.faq { padding: 1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+.faq summary { display: flex; justify-content: space-between; gap: 1rem; list-style: none; cursor: pointer; font-weight: 700; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq p { margin-top: 0.7rem; color: var(--text-light); }
+.faq svg { flex-shrink: 0; transition: transform 0.25s; }
+.faq[open] svg { transform: rotate(180deg); }
+.cta { padding-top: 3rem; background: linear-gradient(180deg, var(--background), var(--cloud)); text-align: center; }
+
+/* Scenery */
+.scene { display: block; width: 100%; height: clamp(12rem, 28vw, 26rem); }
+.sky { position: absolute; inset: 0 0 auto; width: 100%; height: clamp(12rem, 24vw, 20rem); pointer-events: none; }
+.stopLeaf { stop-color: var(--primary); }
+.stopDeep { stop-color: var(--secondary); }
+.stopWater { stop-color: var(--water); }
+.stopWaterDeep { stop-color: var(--water-deep); }
+.clouds, .swan { fill: var(--background); }
+.farHill { fill: var(--cloud-shade); }
+.leafDark { fill: var(--foreground); }
+.leafMid { fill: var(--secondary); }
+.leafLight { fill: var(--primary); }
+.fur, .trunk, .hair { fill: var(--trunk); }
+.legLine, .antler { fill: none; stroke: var(--trunk); stroke-width: 5; stroke-linecap: round; }
+.antler { stroke-width: 3; }
+.belly { fill: var(--skin); }
+.rabbit { fill: var(--rock); }
+.eye { fill: var(--foreground); }
+.beak { fill: var(--sun); }
+.butterfly { fill: var(--sun); stroke: var(--trunk); animation: flutter 0.7s ease-in-out infinite alternate; }
+.hop { animation: hop 5s ease-in-out infinite; }
+.float { animation: drift 9s ease-in-out infinite alternate; }
+.sun { fill: var(--sun); }
+.sunGlow { fill: var(--sun-glow); animation: breathe 6s ease-in-out infinite; }
+.rock { fill: var(--rock); }
+.skin { fill: var(--skin); }
+.robe { fill: var(--accent); }
+.legs { fill: var(--secondary); }
+.arm { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.face { fill: none; stroke: var(--trunk); stroke-width: 1.2; stroke-linecap: round; }
+.aura { fill: none; stroke: var(--sun); stroke-width: 1.5; opacity: 0.6; }
+.aura circle { animation: breathe 8s ease-in-out infinite; }
+.aura circle:nth-child(2) { animation-delay: 0.6s; }
+.ripples { fill: none; stroke: var(--foam); stroke-width: 2; stroke-linecap: round; animation: drift 7s ease-in-out infinite alternate; }
+.birds { fill: none; stroke: var(--foreground); stroke-width: 2; stroke-linecap: round; animation: drift 12s ease-in-out infinite alternate; }
+.clouds { animation: drift 24s ease-in-out infinite alternate; }
+.leaves path { fill: var(--primary); animation: fall 14s linear infinite; }
+.leaves path:nth-child(2) { animation-delay: -5s; }
+.leaves path:nth-child(3) { animation-delay: -9s; }
+.sway { transform-box: fill-box; transform-origin: bottom; animation: sway 7s ease-in-out infinite alternate; }
+.sunGlow, .aura circle, .butterfly { transform-box: fill-box; transform-origin: center; }
+
+@keyframes breathe { 50% { transform: scale(1.1); } }
+@keyframes flutter { to { transform: scaleX(0.35); } }
+@keyframes hop { 8% { transform: translateY(-18px); } 16% { transform: translateY(0); } }
+@keyframes drift { to { transform: translateX(45px); } }
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+@keyframes fall { from { transform: translate(0, -40px); } to { transform: translate(80px, 340px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .cta *, .course, .cover svg, .faq svg { animation: none !important; transition: none !important; }
+}

@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { SITE_DESCRIPTION, SITE_URL } from "./config";
+import { seoLandings } from "@/data/seo/seoTopics";
+import { getSeoLandingPath } from "@/lib/seo/generateSeoContent";
 
 const stripHtml = (value: string) => value
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
@@ -22,8 +24,9 @@ const publicFaqs = [
 ] as const;
 
 export async function buildLlmsIndex(): Promise<string> {
-  const [courses, blogs, resources] = await Promise.all([
+  const [courses, categories, blogs, resources] = await Promise.all([
     prisma.course.findMany({ where: { isPublished: true, isArchived: false, noIndex: false }, select: { title: true, slug: true }, orderBy: { title: "asc" } }),
+    prisma.courseCategory.findMany({ where: { isPublished: true, courses: { some: { isPublished: true, isArchived: false, noIndex: false } } }, select: { name: true, slug: true }, orderBy: { displayOrder: "asc" } }),
     prisma.blog.findMany({ where: { status: "PUBLISHED" }, select: { title: true, slug: true }, orderBy: { publishedAt: "desc" }, take: 100 }),
     prisma.freeResource.findMany({ where: { status: "PUBLISHED", isIndexable: true, category: { isActive: true } }, select: { title: true, slug: true, shortDescription: true }, orderBy: { publishedAt: "desc" }, take: 150 }),
   ]);
@@ -31,7 +34,7 @@ export async function buildLlmsIndex(): Promise<string> {
     "# SamaChitta",
     `> ${SITE_DESCRIPTION}`,
     "",
-    "SamaChitta provides online wellness education for adults interested in meditation, mindfulness, manifestation, breathwork and guided sessions. The primary audience is in the United States, with online access for international English-speaking learners. Content is educational and does not promise health outcomes or replace professional care.",
+    "SamaChitta provides online wellness education in meditation, mindfulness, manifestation and guided learning. Courses are accessed online; the city dataset describes discovery locations and does not imply a local office. Content is educational, does not promise health outcomes and does not replace professional care.",
     "",
     "## About",
     `- [About SamaChitta](${SITE_URL}/about)`,
@@ -39,6 +42,14 @@ export async function buildLlmsIndex(): Promise<string> {
     "",
     "## Courses",
     `- [All online courses](${SITE_URL}/courses)`,
+    "",
+    "## Course categories",
+    ...categories.map((category) => `- [${category.name}](${SITE_URL}/courses/${encodeURIComponent(category.slug)})`),
+    "",
+    "## Learning guides",
+    ...seoLandings
+      .filter((page) => page.type === "learn" && categories.some((category) => category.slug === page.category))
+      .map((page) => `- [${page.title}](${SITE_URL}${getSeoLandingPath(page)})`),
     ...courses.map((course) => `- [${course.title}](${SITE_URL}/courses/${encodeURIComponent(course.slug)})`),
     "",
     "## Educational resources",
@@ -64,12 +75,13 @@ export async function buildLlmsIndex(): Promise<string> {
 }
 
 export async function buildLlmsFull(): Promise<string> {
-  const [courses, blogs, resources] = await Promise.all([
+  const [courses, categories, blogs, resources] = await Promise.all([
     prisma.course.findMany({
       where: { isPublished: true, isArchived: false, noIndex: false },
       include: { category: { select: { name: true, slug: true } }, modules: { select: { title: true }, orderBy: { sortOrder: "asc" } } },
       orderBy: { title: "asc" },
     }),
+    prisma.courseCategory.findMany({ where: { isPublished: true }, select: { name: true, slug: true, description: true, shortDescription: true } }),
     prisma.blog.findMany({ where: { status: "PUBLISHED" }, include: { category: { select: { name: true } }, author: { select: { name: true } } }, orderBy: { publishedAt: "desc" }, take: 100 }),
     prisma.freeResource.findMany({ where: { status: "PUBLISHED", isIndexable: true, category: { isActive: true } }, include: { category: { select: { name: true } } }, orderBy: { publishedAt: "desc" }, take: 150 }),
   ]);
@@ -78,13 +90,32 @@ export async function buildLlmsFull(): Promise<string> {
     `> ${SITE_DESCRIPTION}`,
     "",
     "## Purpose and audience",
-    "SamaChitta offers online wellness education and guided experiences focused on meditation, mindfulness, manifestation and breathwork. It is designed for beginners and people seeking practical, approachable ways to develop a personal practice, with a primary audience in the United States and online availability for international English-speaking learners.",
+    "SamaChitta offers online wellness education and guided experiences focused on meditation, mindfulness, manifestation and breathwork. Course pages describe their actual delivery, requirements, duration and published price. Location discovery pages do not indicate physical offices. Wellness education is not medical or mental-health treatment.",
     "",
     "## Services",
     "Courses provide structured learning information and guided sessions. Where a course listing states a live or one-to-one format, that description reflects the information currently displayed on the public course page. Booking availability and scheduling details are presented in the booking flow and depend on current availability. The mental wellness assessment is a self-reflection tool, not a clinical diagnosis.",
     "",
     "## Public courses",
   ];
+  sections.push("## Published course categories", "");
+  for (const category of categories) {
+    sections.push(
+      `### ${category.name}`,
+      `Canonical page: ${SITE_URL}/courses/${encodeURIComponent(category.slug)}`,
+      category.shortDescription || category.description || "Published course category.",
+      "",
+    );
+  }
+  sections.push("## Educational guides", "");
+  for (const page of seoLandings.filter((item) => item.type === "learn" && categories.some((category) => category.slug === item.category))) {
+    sections.push(
+      `### ${page.title}`,
+      `Canonical page: ${SITE_URL}${getSeoLandingPath(page)}`,
+      page.answer,
+      page.questions?.length ? `Related questions: ${page.questions.map((item) => `${item.question} ${item.answer}`).join(" | ")}` : "",
+      "",
+    );
+  }
   for (const course of courses) {
     const effectivePrice = course.discountPriceUsd !== null && course.discountPriceUsd < course.priceUsd ? course.discountPriceUsd : course.priceUsd;
     const faq = Array.isArray(course.faqs) ? course.faqs as Array<{ question?: string; answer?: string }> : [];
