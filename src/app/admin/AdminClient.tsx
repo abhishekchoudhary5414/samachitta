@@ -40,6 +40,10 @@ import SeoControlCenter from "@/components/admin/SeoControlCenter";
 import AdminFreeResources from "@/components/admin/AdminFreeResources";
 import AssessmentManagement from "@/components/admin/AssessmentManagement";
 import AdminOverview from "@/components/admin/sections/AdminOverview";
+import SearchConsoleDashboard from "@/components/admin/google/SearchConsoleDashboard";
+import GoogleAnalyticsDashboard from "@/components/admin/google/GoogleAnalyticsDashboard";
+import GoogleAnalyticsAdminDashboard from "@/components/admin/google/GoogleAnalyticsAdminDashboard";
+import GoogleTagManagerDashboard from "@/components/admin/google/GoogleTagManagerDashboard";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -236,6 +240,14 @@ export default function AdminClient({
           )}
 
           {tab === "assessments" && <AssessmentManagement />}
+
+          {tab === "search_console" && <SearchConsoleDashboard />}
+
+          {tab === "google_analytics" && <GoogleAnalyticsDashboard />}
+
+          {tab === "google_analytics_admin" && <GoogleAnalyticsAdminDashboard />}
+
+          {tab === "google_tag_manager" && <GoogleTagManagerDashboard />}
         </main>
       </div>
     </div>

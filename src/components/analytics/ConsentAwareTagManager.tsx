@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, getPublicAnalyticsConfig } from "@/lib/analytics/analyticsConfig";
-import { hasAnalyticsConsent, pushGtmEvent } from "@/lib/analytics/googleTagManager";
+import { hasAnalyticsConsent, initializeGtmDataLayer, pushGtmEvent } from "@/lib/analytics/googleTagManager";
 import { trackEvent } from "@/lib/analytics/trackEvent";
 
 const config = getPublicAnalyticsConfig();
@@ -27,6 +27,7 @@ export default function ConsentAwareTagManager() {
 
   useEffect(() => {
     if (!consent || !pathname || pathname.startsWith("/admin") || pathname.startsWith("/dashboard") || pathname.startsWith("/coach")) return;
+    if (config.gtmId) initializeGtmDataLayer();
     if (lastTrackedPath.current === pathname) return;
     if (config.gtmId) {
       pushGtmEvent("page_view", { page_path: pathname, page_title: document.title });

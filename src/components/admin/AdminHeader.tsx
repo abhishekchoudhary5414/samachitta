@@ -28,6 +28,14 @@ const TAB_TITLES: Record<AdminTab, string> = {
   social_media: "Social Media Management",
   seo: "SEO, AEO & GEO",
   free_resources: "Free Resources",
+  search_console: "Google Search Console",
+  google_analytics: "Google Analytics",
+  google_analytics_admin: "Google Analytics Admin",
+  google_tag_manager: "Google Tag Manager",
+  reports_overview: "Reports Overview",
+  sales_report: "Sales Report",
+  traffic_report: "Traffic Report",
+  settings: "Account & Settings",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");

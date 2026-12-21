@@ -485,7 +485,7 @@ export default function ContactSection() {
           </h2>
           <p className={styles.desc}>
             Whether you are choosing a course or scheduling a 1-on-1 session, send us a message and
-            we will reply within 1–2 business days (US Eastern Time).
+            we will reply within 1–2 business days.
           </p>
         </header>
 
@@ -514,7 +514,7 @@ export default function ContactSection() {
                 <span className={styles.infoIcon}>
                   <Phone size={18} aria-hidden="true" />
                 </span>
-                <span>+44 7440007332 (WhatsApp)</span>
+                <span>+44 7440007332 (WhatsApp Only)</span>
               </a>
               <div className={styles.infoItem}>
                 <span className={styles.infoIcon}>

@@ -29,6 +29,15 @@ export function hasAnalyticsConsent(): boolean {
   }
 }
 
+export function initializeGtmDataLayer(): void {
+  if (typeof window === "undefined") return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || ((...args: unknown[]) => {
+    window.dataLayer?.push(args);
+  });
+  window.gtag("js", new Date());
+}
+
 export function pushGtmEvent<T extends AnalyticsEventName>(
   eventName: T,
   payload: AnalyticsEventPayload<T>,

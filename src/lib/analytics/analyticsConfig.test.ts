@@ -10,13 +10,13 @@ describe("getPublicAnalyticsConfig", () => {
   });
 
   it("validates public provider identifiers independently", () => {
-    vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-KSS4F53R");
+    vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-MWM299R9");
     vi.stubEnv("NEXT_PUBLIC_GA_MEASUREMENT_ID", "");
     vi.stubEnv("GOOGLE_SITE_VERIFICATION", "short");
     vi.stubEnv("BING_SITE_VERIFICATION", "DF75FAFB534C3E67B4FC9393764EEF29");
 
     const config = getPublicAnalyticsConfig();
-    expect(config.gtmId).toBe("GTM-KSS4F53R");
+    expect(config.gtmId).toBe("GTM-MWM299R9");
     expect(config.gaMeasurementId).toBeNull();
     expect(config.googleVerificationConfigured).toBe(false);
     expect(config.bingVerificationConfigured).toBe(true);
