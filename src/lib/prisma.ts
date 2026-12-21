@@ -27,7 +27,13 @@ const cachedPrisma =
   "adminNotificationRead" in globalForPrisma.prisma &&
   "freeResource" in globalForPrisma.prisma &&
   "resourceCategory" in globalForPrisma.prisma &&
-  "resourceLike" in globalForPrisma.prisma
+  "resourceLike" in globalForPrisma.prisma &&
+  "aiSearchDiagnostic" in globalForPrisma.prisma &&
+  "aiSearchJobLock" in globalForPrisma.prisma &&
+  "aiCrawlerActivity" in globalForPrisma.prisma &&
+  "aiSearchQuery" in globalForPrisma.prisma &&
+  "aiCitationObservation" in globalForPrisma.prisma &&
+  "indexNowSubmission" in globalForPrisma.prisma
     ? globalForPrisma.prisma
     : undefined;
 

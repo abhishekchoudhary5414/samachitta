@@ -19,6 +19,22 @@ async function isActiveCityCategory(slug: string): Promise<boolean> {
 }
 
 export async function proxy(request: NextRequest) {
+  const indexNowKey = process.env.INDEXNOW_KEY?.trim() || "";
+  const indexNowPath = request.nextUrl.pathname;
+  if (indexNowPath.endsWith(".txt")) {
+    const presentedKey = indexNowPath.slice(1, -4);
+    if (/^[A-Za-z0-9-]{8,128}$/.test(presentedKey) && process.env.INDEXNOW_ENABLED !== "false" && indexNowKey && presentedKey === indexNowKey) {
+      return new NextResponse(indexNowKey, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=300, s-maxage=300",
+          "X-Robots-Tag": "noindex",
+        },
+      });
+    }
+  }
+
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
   if (segments.length !== 5 || segments[0] !== "courses") return NextResponse.next();
 
@@ -35,5 +51,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/courses/:category/:country/:state/:city"],
+  matcher: ["/courses/:category/:country/:state/:city", "/:key.txt"],
 };

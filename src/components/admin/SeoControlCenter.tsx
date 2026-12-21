@@ -6,6 +6,7 @@ import {
   FileSearch, MapPinned, RefreshCw, Search, Settings2, ShieldCheck,
 } from "lucide-react";
 import SeoManagement from "@/components/admin/SeoManagement";
+import AiSearchGeoDashboard from "@/components/admin/AiSearchGeoDashboard";
 import { seoIntents } from "@/data/seo/seoIntents";
 import styles from "./SeoControlCenter.module.css";
 
@@ -234,14 +235,7 @@ export default function SeoControlCenter({ onViewCourses, onViewBlogs }: Props) 
         <button className={styles.secondary} type="button" onClick={() => setActive("overview")}>Open city URL browser</button>
       </div>}
 
-      {active === "geo" && <div className={styles.panel}>
-        <span className={styles.kicker}>Crawler access and public reference files</span><h2>AI search &amp; GEO</h2>
-        <div className={styles.cards}>{["ChatGPT search (OAI-SearchBot)", "Google AI Overviews", "Gemini", "Perplexity", "Microsoft Copilot", "Claude search"].map((name) => <article className={styles.smallCard} key={name}><h3>{name}</h3><p>Platform discovery or citation is not observable from this site diagnostic.</p><span className={styles.statusUnknown}>Not verified</span></article>)}</div>
-        <h3 className={styles.subheading}>Public accessibility checks</h3>
-        <div className={styles.metrics}><Metric label="robots.txt" value={diagnostics?.publicChecks.robots.available ? `HTTP ${diagnostics.publicChecks.robots.status}` : "Unavailable / not checked"} /><Metric label="llms.txt" value={diagnostics?.publicChecks.llmsTxt.available ? `Available · ${diagnostics.publicChecks.llmsTxt.bytes ?? "?"} bytes` : "Unavailable / not checked"} /><Metric label="llms-full.txt" value={diagnostics?.publicChecks.llmsFullTxt.available ? `Available · ${diagnostics.publicChecks.llmsFullTxt.bytes ?? "?"} bytes` : "Unavailable / not checked"} /></div>
-        <div className={styles.checkList}>{(diagnostics?.publicChecks.robots.aiCrawlerDirectives ?? []).map((rule, index) => <p key={`${rule}-${index}`}>{rule}</p>)}</div>
-        <p className={styles.disclaimer}>Search/retrieval crawler directives are distinct from model-training directives. These checks do not imply indexing, recommendation, citation or AI platform access.</p>
-      </div>}
+      {active === "geo" && <AiSearchGeoDashboard />}
 
       {active === "aeo" && <div className={styles.panel}>
         <span className={styles.kicker}>Structured answers and crawlable content</span><h2>AEO &amp; structured data</h2>

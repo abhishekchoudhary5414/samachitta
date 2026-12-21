@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     },
   });
 
-  revalidatePublicSeo([`/courses/${course.slug}`]);
+  await revalidatePublicSeo(course.isPublished && !course.noIndex ? [`/courses/${course.slug}`] : []);
   return NextResponse.json({ course }, { status: 201 });
 }
 
@@ -127,12 +127,16 @@ export async function PATCH(request: Request) {
   }
 
   const { courseId, isPublished } = await request.json();
+  const previous = await prisma.course.findUnique({ where: { id: courseId }, select: { slug: true, isPublished: true, noIndex: true, isArchived: true } });
   const updated = await prisma.course.update({
     where: { id: courseId },
     data: { isPublished: Boolean(isPublished) },
   });
 
-  revalidatePublicSeo([`/courses/${updated.slug}`]);
+  const changedPaths = new Set<string>();
+  if (previous?.isPublished && !previous.noIndex && !previous.isArchived) changedPaths.add(`/courses/${previous.slug}`);
+  if (updated.isPublished && !updated.noIndex && !updated.isArchived) changedPaths.add(`/courses/${updated.slug}`);
+  await revalidatePublicSeo([...changedPaths]);
   return NextResponse.json({ course: updated });
 }
 
@@ -143,9 +147,9 @@ export async function DELETE(request: Request) {
   }
 
   const { courseId } = await request.json();
-  const course = await prisma.course.findUnique({ where: { id: courseId }, select: { slug: true } });
+  const course = await prisma.course.findUnique({ where: { id: courseId }, select: { slug: true, isPublished: true, noIndex: true, isArchived: true } });
   await prisma.course.delete({ where: { id: courseId } });
 
-  revalidatePublicSeo(course ? [`/courses/${course.slug}`] : []);
+  await revalidatePublicSeo(course?.isPublished && !course.noIndex && !course.isArchived ? [`/courses/${course.slug}`] : []);
   return NextResponse.json({ ok: true });
 }

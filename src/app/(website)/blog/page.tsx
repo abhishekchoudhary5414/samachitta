@@ -2,6 +2,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, Leaf, Search, SearchX, X } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 import { NatureScene, LotusHorizon } from "./BlogScenery";
 import styles from "./blog.module.css";
 
@@ -36,11 +37,20 @@ export default async function BlogListingPage({
   );
   const now = new Date();
 
-  // Publish scheduled posts that are due
-  await prisma.blog.updateMany({
+  // Publish scheduled posts that are due and notify only the newly public URLs.
+  const duePosts = await prisma.blog.findMany({
     where: { status: "SCHEDULED", scheduledAt: { lte: now } },
-    data: { status: "PUBLISHED", publishedAt: now },
+    select: { id: true, slug: true },
+    take: 100,
+    orderBy: { scheduledAt: "asc" },
   });
+  if (duePosts.length) {
+    await prisma.blog.updateMany({
+      where: { id: { in: duePosts.map((post) => post.id) }, status: "SCHEDULED", scheduledAt: { lte: now } },
+      data: { status: "PUBLISHED", publishedAt: now },
+    });
+    await revalidatePublicSeo(duePosts.map((post) => `/blog/${post.slug}`));
+  }
 
   const [rows, categories] = await Promise.all([
     prisma.blog.findMany({

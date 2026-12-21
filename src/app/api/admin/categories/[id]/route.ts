@@ -16,6 +16,7 @@ export async function PATCH(
 
     const { id } = await context.params;
     const body = await req.json();
+    const previous = await prisma.courseCategory.findUnique({ where: { id }, select: { slug: true, isPublished: true } });
 
     const updated = await prisma.courseCategory.update({
       where: { id },
@@ -46,7 +47,7 @@ export async function PATCH(
     });
 
     revalidateTag("city-landing-categories", "max");
-    revalidatePublicSeo();
+    await revalidatePublicSeo(updated.isPublished ? [`/courses/${updated.slug}`] : previous?.isPublished ? [`/courses/${updated.slug}`] : []);
 
     return NextResponse.json({ category: updated });
   } catch (error) {
@@ -69,9 +70,10 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
+    const category = await prisma.courseCategory.findUnique({ where: { id }, select: { slug: true, isPublished: true } });
     await prisma.courseCategory.delete({ where: { id } });
     revalidateTag("city-landing-categories", "max");
-    revalidatePublicSeo();
+    await revalidatePublicSeo(category?.isPublished ? [`/courses/${category.slug}`] : []);
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("DELETE /api/admin/categories/[id] error:", error);

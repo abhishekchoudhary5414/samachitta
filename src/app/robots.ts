@@ -15,13 +15,23 @@ export default function robots(): MetadataRoute.Robots {
     "/reset-password",
     "/assessment/mental-wellness/result/",
   ];
-  const searchAgents = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Applebot"];
+  const searchAndFetchAgents = [
+    "Googlebot",
+    "Bingbot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Claude-SearchBot",
+    "Claude-User",
+    "Applebot",
+  ];
   const trainingAgentsAllowed = process.env.ALLOW_AI_TRAINING_CRAWLERS === "true";
 
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: protectedPaths },
-      { userAgent: searchAgents, allow: "/", disallow: protectedPaths },
+      { userAgent: searchAndFetchAgents, allow: "/", disallow: protectedPaths },
       ...(trainingAgentsAllowed
         ? [{ userAgent: ["GPTBot", "Google-Extended", "ClaudeBot"], allow: "/", disallow: protectedPaths }]
         : [{ userAgent: ["GPTBot", "Google-Extended", "ClaudeBot"], disallow: "/" }]),

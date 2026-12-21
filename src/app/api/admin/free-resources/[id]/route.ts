@@ -22,7 +22,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!(await adminOnly())) return Response.json({ error: "Forbidden" }, { status: 403 });
   const { id } = await context.params;
-  const current = await prisma.freeResource.findUnique({ where: { id }, select: { slug: true, status: true } });
+  const current = await prisma.freeResource.findUnique({ where: { id }, select: { slug: true, status: true, isIndexable: true } });
   if (!current) return Response.json({ error: "Resource not found." }, { status: 404 });
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid resource details.", details: parsed.error.flatten() }, { status: 400 });
@@ -40,7 +40,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (input.status === "DRAFT") update.publishedAt = null;
   try {
     const resource = await prisma.freeResource.update({ where: { id }, data: update });
-    revalidatePublicSeo(["/free-resources", `/free-resources/${current.slug}`, `/free-resources/${resource.slug}`]);
+    const changedPaths = new Set<string>();
+    if (current.status === "PUBLISHED" && current.isIndexable) changedPaths.add(`/free-resources/${current.slug}`);
+    if (resource.status === "PUBLISHED" && resource.isIndexable) changedPaths.add(`/free-resources/${resource.slug}`);
+    await revalidatePublicSeo(["/free-resources", ...changedPaths]);
     return Response.json({ resource: { ...resource, fileSize: resource.fileSize?.toString() ?? null } });
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "P2002") return Response.json({ error: "That resource slug is already in use." }, { status: 409 });
@@ -51,12 +54,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   if (!(await adminOnly())) return Response.json({ error: "Forbidden" }, { status: 403 });
   const { id } = await context.params;
-  const resource = await prisma.freeResource.findUnique({ where: { id }, select: { slug: true, fileDriveId: true, thumbnailDriveId: true } });
+  const resource = await prisma.freeResource.findUnique({ where: { id }, select: { slug: true, status: true, isIndexable: true, fileDriveId: true, thumbnailDriveId: true } });
   if (!resource) return Response.json({ error: "Resource not found." }, { status: 404 });
   await prisma.freeResource.delete({ where: { id } });
   for (const driveId of new Set([resource.fileDriveId, resource.thumbnailDriveId].filter((value): value is string => Boolean(value)))) {
     await deleteBlogImageFromDrive(driveId).catch(() => {});
   }
-  revalidatePublicSeo(["/free-resources", `/free-resources/${resource.slug}`]);
+  await revalidatePublicSeo(["/free-resources", ...(resource.status === "PUBLISHED" && resource.isIndexable ? [`/free-resources/${resource.slug}`] : [])]);
   return Response.json({ deleted: true });
 }

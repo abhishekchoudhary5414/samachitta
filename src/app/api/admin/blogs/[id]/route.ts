@@ -59,7 +59,7 @@ export async function PATCH(
       data,
     });
 
-    revalidatePublicSeo([`/blog/${updated.slug}`, ...(previous && previous.slug !== updated.slug ? [`/blog/${previous.slug}`] : [])]);
+    await revalidatePublicSeo(updated.status === "PUBLISHED" ? [`/blog/${updated.slug}`, ...(previous && previous.slug !== updated.slug ? [`/blog/${previous.slug}`] : [])] : previous ? [`/blog/${previous.slug}`] : []);
     return NextResponse.json({ blog: updated });
   } catch (error) {
     console.error("PATCH /api/admin/blogs/[id] error:", error);
@@ -92,7 +92,7 @@ export async function DELETE(
     }
 
     await prisma.blog.delete({ where: { id } });
-    revalidatePublicSeo(blog ? [`/blog/${blog.slug}`] : []);
+    await revalidatePublicSeo(blog ? [`/blog/${blog.slug}`] : []);
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("DELETE /api/admin/blogs/[id] error:", error);

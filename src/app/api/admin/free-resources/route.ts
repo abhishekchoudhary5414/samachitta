@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       publishedAt: data.status === "PUBLISHED" ? new Date() : null,
       createdBy: session.userId,
     } });
-    revalidatePublicSeo(["/free-resources", `/free-resources/${resource.slug}`]);
+    await revalidatePublicSeo(["/free-resources", ...(resource.status === "PUBLISHED" && resource.isIndexable ? [`/free-resources/${resource.slug}`] : [])]);
     return Response.json({ resource: { ...resource, fileSize: resource.fileSize?.toString() ?? null } }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "P2002") return Response.json({ error: "That resource slug is already in use." }, { status: 409 });

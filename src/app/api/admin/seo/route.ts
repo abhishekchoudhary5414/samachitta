@@ -165,7 +165,7 @@ export async function GET() {
 export async function POST() {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  revalidatePublicSeo();
+  await revalidatePublicSeo();
   return NextResponse.json({ ok: true, revalidatedAt: new Date().toISOString() });
 }
 

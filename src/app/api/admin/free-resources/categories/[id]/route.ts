@@ -16,7 +16,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const data = { ...parsed.data, ...(parsed.data.slug ? { slug: slugify(parsed.data.slug) } : {}), ...(parsed.data.name && !parsed.data.slug ? { slug: slugify(parsed.data.name) } : {}) };
   try {
     const category = await prisma.resourceCategory.update({ where: { id }, data });
-    revalidatePublicSeo(["/free-resources"]);
+    await revalidatePublicSeo(["/free-resources"]);
     return Response.json({ category });
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "P2002") return Response.json({ error: "Category name or slug already exists." }, { status: 409 });
@@ -33,6 +33,6 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
   if (category._count.resources) return Response.json({ error: "This category has resources. Move them or deactivate the category instead." }, { status: 409 });
   await prisma.resourceCategory.delete({ where: { id } });
   if (category.thumbnailDriveId) await deleteBlogImageFromDrive(category.thumbnailDriveId).catch(() => {});
-  revalidatePublicSeo(["/free-resources"]);
+  await revalidatePublicSeo(["/free-resources"]);
   return Response.json({ deleted: true });
 }

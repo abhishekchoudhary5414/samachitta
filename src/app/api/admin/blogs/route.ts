@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       },
     });
 
-    revalidatePublicSeo([`/blog/${blog.slug}`]);
+    await revalidatePublicSeo(blog.status === "PUBLISHED" ? [`/blog/${blog.slug}`] : []);
     return NextResponse.json({ blog }, { status: 201 });
   } catch (error) {
     console.error("POST /api/admin/blogs error:", error);

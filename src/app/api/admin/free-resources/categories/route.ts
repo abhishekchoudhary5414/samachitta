@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const input = parsed.data;
   try {
     const category = await prisma.resourceCategory.create({ data: { ...input, slug: slugify(input.slug || input.name), description: input.description || null, thumbnailDriveId: input.thumbnailDriveId || null, thumbnailUrl: input.thumbnailUrl || null } });
-    revalidatePublicSeo(["/free-resources"]);
+    await revalidatePublicSeo(["/free-resources"]);
     return Response.json({ category }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "P2002") return Response.json({ error: "Category name or slug already exists." }, { status: 409 });

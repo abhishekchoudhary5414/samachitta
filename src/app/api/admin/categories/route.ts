@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     });
 
     revalidateTag("city-landing-categories", "max");
-    revalidatePublicSeo();
+    await revalidatePublicSeo(created.isPublished ? [`/courses/${created.slug}`] : []);
 
     return NextResponse.json({ category: created }, { status: 201 });
   } catch (error) {

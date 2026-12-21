@@ -53,7 +53,7 @@ export async function PATCH(
 
     const { id } = await context.params;
     const body = await req.json();
-    const previous = await prisma.course.findUnique({ where: { id }, select: { slug: true } });
+    const previous = await prisma.course.findUnique({ where: { id }, select: { slug: true, isPublished: true, noIndex: true, isArchived: true } });
     const seo = body.seo && typeof body.seo === "object" ? body.seo as Record<string, unknown> : {};
 
     const updated = await prisma.course.update({
@@ -115,7 +115,10 @@ export async function PATCH(
       },
     });
 
-    revalidatePublicSeo([`/courses/${updated.slug}`, ...(previous && previous.slug !== updated.slug ? [`/courses/${previous.slug}`] : [])]);
+    const changedPaths = new Set<string>();
+    if (previous?.isPublished && !previous.noIndex && !previous.isArchived) changedPaths.add(`/courses/${previous.slug}`);
+    if (updated.isPublished && !updated.noIndex && !updated.isArchived) changedPaths.add(`/courses/${updated.slug}`);
+    await revalidatePublicSeo([...changedPaths]);
     return NextResponse.json({ course: updated });
   } catch (error) {
     console.error("PATCH /api/admin/courses/[id] error:", error);
@@ -137,7 +140,7 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
-    const course = await prisma.course.findUnique({ where: { id }, select: { slug: true } });
+    const course = await prisma.course.findUnique({ where: { id }, select: { slug: true, isPublished: true, noIndex: true, isArchived: true } });
     const enrollmentCount = await prisma.enrollment.count({
       where: { courseId: id },
     });
@@ -147,12 +150,12 @@ export async function DELETE(
         where: { id },
         data: { isArchived: true, isPublished: false },
       });
-      revalidatePublicSeo(course ? [`/courses/${course.slug}`] : []);
+      await revalidatePublicSeo(course?.isPublished && !course.noIndex && !course.isArchived ? [`/courses/${course.slug}`] : []);
       return NextResponse.json({ archived: true });
     }
 
     await prisma.course.delete({ where: { id } });
-    revalidatePublicSeo(course ? [`/courses/${course.slug}`] : []);
+    await revalidatePublicSeo(course?.isPublished && !course.noIndex && !course.isArchived ? [`/courses/${course.slug}`] : []);
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("DELETE /api/admin/courses/[id] error:", error);

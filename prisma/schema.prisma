@@ -1132,6 +1132,87 @@ model AnalyticsEvent {
   @@map("analytics_events")
 }
 
+model AiSearchDiagnostic {
+  id        String   @id @default(cuid())
+  platform  String
+  results   Json
+  checkedAt DateTime @default(now()) @map("checked_at") @db.Timestamptz(6)
+
+  @@index([platform, checkedAt])
+  @@map("ai_search_diagnostics")
+}
+
+model AiSearchJobLock {
+  id         String   @id
+  lockedUntil DateTime @map("locked_until") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("ai_search_job_locks")
+}
+
+model AiCrawlerActivity {
+  id                 String   @id @default(cuid())
+  crawlerToken       String   @map("crawler_token")
+  platform           String
+  path               String
+  userAgentToken     String   @map("user_agent_token")
+  identityStatus     String   @default("UNVERIFIED") @map("identity_status")
+  responseStatus     Int?     @map("response_status")
+  responseTimeMs     Int?     @map("response_time_ms")
+  requestCount       Int      @default(1) @map("request_count")
+  bucketStart        DateTime @map("bucket_start") @db.Timestamptz(6)
+  lastObservedAt     DateTime @default(now()) @map("last_observed_at") @db.Timestamptz(6)
+  source             String   @default("LOG_INGEST")
+
+  @@unique([crawlerToken, path, bucketStart, identityStatus])
+  @@index([platform, bucketStart])
+  @@index([path, bucketStart])
+  @@map("ai_crawler_activity")
+}
+
+model AiSearchQuery {
+  id        String   @id @default(cuid())
+  query     String   @unique
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  observations AiCitationObservation[]
+
+  @@index([enabled])
+  @@map("ai_search_queries")
+}
+
+model AiCitationObservation {
+  id               String   @id @default(cuid())
+  queryId          String   @map("query_id")
+  platform         String
+  method           String
+  brandMentioned   Boolean  @default(false) @map("brand_mentioned")
+  siteCited         Boolean  @default(false) @map("site_cited")
+  citedUrl          String?  @map("cited_url")
+  evidence          String?  @db.Text
+  modelInterface    String?  @map("model_interface")
+  searchLocation    String?  @map("search_location")
+  observedAt        DateTime @default(now()) @map("observed_at") @db.Timestamptz(6)
+  query             AiSearchQuery @relation(fields: [queryId], references: [id], onDelete: Cascade)
+
+  @@index([platform, observedAt])
+  @@index([queryId, observedAt])
+  @@map("ai_citation_observations")
+}
+
+model IndexNowSubmission {
+  id          String   @id @default(cuid())
+  url         String
+  statusCode  Int?     @map("status_code")
+  response    String?  @db.VarChar(500)
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz(6)
+
+  @@index([url, submittedAt])
+  @@map("indexnow_submissions")
+}
+
 // ============================================================
 // Automated Session Scheduling & Rescheduling System
 // ============================================================
