@@ -55,11 +55,7 @@ export type AdminTab =
   | "search_console"
   | "google_analytics"
   | "google_analytics_admin"
-  | "google_tag_manager"
-  | "reports_overview"
-  | "sales_report"
-  | "traffic_report"
-  | "settings";
+  | "google_tag_manager";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -71,13 +67,7 @@ const NAV_GROUPS: Array<{
       { id: "overview", label: "Dashboard", icon: LayoutDashboard },
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
       { id: "drive", label: "Drive Storage", icon: Sparkles },
-      { id: "analytics", label: "Internal Analytics", icon: LayoutDashboard },
-      { id: "seo", label: "SEO, AEO & GEO", icon: SearchCheck },
       { id: "free_resources", label: "Free Resources", icon: FileStack },
-      { id: "search_console", label: "Google Search Console", icon: SearchCheck },
-      { id: "google_analytics", label: "Google Analytics", icon: BarChart3 },
-      { id: "google_analytics_admin", label: "Google Analytics Admin", icon: Settings2 },
-      { id: "google_tag_manager", label: "Google Tag Manager", icon: Globe2 },
     ],
   },
   {
@@ -111,12 +101,14 @@ const NAV_GROUPS: Array<{
     ],
   },
   {
-    heading: "Reporting",
+    heading: "Analytics",
     items: [
-      { id: "reports_overview", label: "Reports Overview", icon: LayoutDashboard },
-      { id: "sales_report", label: "Sales Report", icon: BarChart3 },
-      { id: "traffic_report", label: "Traffic Report", icon: Globe2 },
-      { id: "settings", label: "Settings", icon: Settings2 },
+      { id: "analytics", label: "Internal Analytics", icon: LayoutDashboard },
+      { id: "seo", label: "SEO, AEO & GEO", icon: SearchCheck },
+      { id: "search_console", label: "Google Search Console", icon: SearchCheck },
+      { id: "google_analytics", label: "Google Analytics", icon: BarChart3 },
+      { id: "google_analytics_admin", label: "Google Analytics Admin", icon: Settings2 },
+      { id: "google_tag_manager", label: "Google Tag Manager", icon: Globe2 },
     ],
   },
 ];

@@ -1,0 +1,554 @@
+.shell {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 0;
+    background: linear-gradient(var(--cloud), var(--light-bg) 320px);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.shell *,
+.shell *::before {
+    box-sizing: border-box;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: clamp(.75rem, 3vw, 2rem);
+}
+
+.header,
+.actions,
+.status,
+.panelHeader,
+.pager,
+.searchRow,
+.legend {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+
+.header,
+.panelHeader {
+    justify-content: space-between;
+}
+
+.header h2 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    color: var(--secondary);
+}
+
+.header p,
+.panel p {
+    margin: .25rem 0;
+    color: var(--text-muted);
+}
+
+.shell button,
+.button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--text-light);
+    border-radius: 999px;
+    transition: background .2s, transform .2s, box-shadow .2s;
+}
+
+.shell button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.shell :focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+}
+
+.shell .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .55rem 1rem;
+    text-decoration: none;
+}
+
+.shell .button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px var(--primary-glow);
+}
+
+.segment,
+.tabs {
+    display: flex;
+    gap: .25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: .3rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+}
+
+.segment button,
+.tabs button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .85rem;
+    border-color: transparent;
+    background: transparent;
+}
+
+.segment button:hover,
+.tabs button:hover {
+    background: var(--primary-soft);
+}
+
+.shell .segment .active,
+.shell .tabs .active {
+    background: var(--secondary);
+    color: var(--background);
+}
+
+.status,
+.panel,
+.card,
+.empty {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+}
+
+.status {
+    padding: .75rem 1rem;
+    border-radius: 16px;
+}
+
+.status div {
+    flex: 1;
+    min-width: 180px;
+    display: grid;
+}
+
+.status span,
+.card small {
+    color: var(--text-muted);
+    font-size: .8rem;
+}
+
+.status a {
+    color: var(--secondary);
+    display: inline-flex;
+    gap: .3rem;
+    align-items: center;
+}
+
+.ok {
+    color: var(--primary);
+}
+
+.warn {
+    color: var(--trunk);
+}
+
+.alert {
+    padding: .75rem 1rem;
+    margin: 0;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+}
+
+.view,
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-width: 0;
+    align-content: start;
+}
+
+.view {
+    animation: rise .4s ease-out;
+}
+
+.cards,
+.split,
+.halves {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shell .card {
+    display: grid;
+    gap: .35rem;
+    text-align: left;
+    padding: 1rem;
+    border-radius: 40px 14px;
+}
+
+.card span {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.card strong {
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    color: var(--secondary);
+}
+
+.shell .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px var(--primary-glow);
+}
+
+.shell .selected {
+    background: var(--light-bg);
+    border-color: var(--primary);
+    box-shadow: inset 0 -4px var(--primary);
+}
+
+.panel {
+    padding: clamp(.85rem, 2vw, 1.25rem);
+    border-radius: 20px;
+}
+
+.panel h3 {
+    margin: 0;
+    color: var(--secondary);
+    font-size: 1.05rem;
+}
+
+.panel pre {
+    overflow: auto;
+    max-height: 420px;
+    padding: 1rem;
+    background: var(--light-bg);
+    border-radius: 12px;
+}
+
+.empty {
+    display: grid;
+    justify-items: center;
+    gap: .75rem;
+    padding: 3rem 1rem;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.legend {
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.legend svg {
+    width: 10px;
+    height: 10px;
+}
+
+.input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: .65rem 1rem;
+    font: inherit;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.tableWrap {
+    overflow-x: auto;
+}
+
+.tableWrap table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+}
+
+.tableWrap th,
+.tableWrap td {
+    padding: .65rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.tableWrap td:first-child {
+    max-width: 320px;
+    overflow-wrap: anywhere;
+}
+
+.tableWrap th button {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    border: 0;
+    background: transparent;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.tableWrap tbody tr:hover {
+    background: var(--primary-soft);
+}
+
+.pager {
+    justify-content: flex-end;
+}
+
+.pager span {
+    margin-right: auto;
+    color: var(--text-muted);
+}
+
+.pager button {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+}
+
+/* Chart theming: overrides Recharts' built-in colours */
+.shell :global(.recharts-cartesian-axis-tick-value) {
+    fill: var(--text-muted);
+    font-size: 12px;
+}
+
+.shell :global(.recharts-cartesian-axis-line),
+.shell :global(.recharts-cartesian-axis-tick-line) {
+    stroke: var(--border);
+}
+
+.shell :global(.recharts-default-tooltip) {
+    background: var(--background) !important;
+    border-color: var(--border) !important;
+    border-radius: 12px;
+}
+
+/* Nature scene */
+.sky {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 300px;
+    pointer-events: none;
+}
+
+.landscape {
+    display: block;
+    width: 100%;
+    height: clamp(130px, 20vw, 240px);
+    margin-top: -1rem;
+}
+
+.sunCore {
+    fill: var(--sun);
+}
+
+.glow,
+.aura {
+    fill: var(--sun-glow);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 8s ease-in-out infinite;
+}
+
+.cloud {
+    fill: var(--background);
+    opacity: .85;
+    animation: drift 18s ease-in-out infinite alternate;
+}
+
+.cloud:nth-of-type(odd) {
+    animation-duration: 26s;
+}
+
+.birds {
+    fill: none;
+    stroke: var(--rock-dark);
+    stroke-width: 2;
+    animation: drift 12s ease-in-out infinite alternate;
+}
+
+.fall {
+    fill: var(--primary);
+    opacity: .5;
+    animation: fall 14s linear infinite;
+}
+
+.fall:nth-of-type(even) {
+    fill: var(--accent);
+    animation-duration: 19s;
+    animation-delay: -8s;
+}
+
+.hillFar {
+    fill: var(--border);
+}
+
+.hillNear,
+.tree circle {
+    fill: var(--primary);
+}
+
+.tree circle {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: breathe 7s ease-in-out infinite;
+}
+
+.trunk {
+    fill: var(--trunk);
+}
+
+.water {
+    fill: var(--water);
+    animation: flow 9s linear infinite;
+}
+
+.waterDeep {
+    fill: var(--water-deep);
+    opacity: .8;
+    animation: flow 6s linear infinite reverse;
+}
+
+.rocks {
+    fill: var(--rock);
+    stroke: var(--rock-dark);
+}
+
+.yogi {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: breathe 8s ease-in-out infinite;
+}
+
+.robe {
+    fill: var(--secondary);
+}
+
+.skin {
+    fill: var(--skin);
+}
+
+.spin {
+    animation: spin 1.2s linear infinite;
+}
+
+@keyframes breathe {
+    50% {
+        transform: scale(1.07);
+    }
+}
+
+@keyframes drift {
+    to {
+        transform: translateX(70px);
+    }
+}
+
+@keyframes fall {
+    from {
+        transform: translate(0, -30px);
+    }
+
+    to {
+        transform: translate(60px, 340px);
+    }
+}
+
+@keyframes flow {
+    from {
+        transform: translateX(-400px);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@media (min-width: 768px) {
+    .halves {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1100px) {
+    .cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .split {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .actions,
+    .segment,
+    .searchRow .button {
+        width: 100%;
+    }
+
+    .segment button {
+        flex: 1;
+        justify-content: center;
+        padding-inline: .4rem;
+    }
+
+    .input {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shell * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

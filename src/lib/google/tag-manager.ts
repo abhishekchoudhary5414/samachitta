@@ -19,17 +19,24 @@ export async function getTagManagerOverview() {
   let tags: any[] = [];
   let triggers: any[] = [];
   let variables: any[] = [];
+  let versions: any[] = [];
   if (matched?.path) {
-    const [workspaceResponse, tagResponse, triggerResponse, variableResponse] = await Promise.all([
-      tagmanager.accounts.containers.workspaces.list({ parent: matched.path }).catch(() => ({ data: { workspace: [] } })).then((r) => r.data.workspace || []),
-      tagmanager.accounts.containers.workspaces.tags.list({ parent: `${matched.path}/workspaces/-` }).catch(() => ({ data: { tag: [] } })).then((r) => r.data.tag || []),
-      tagmanager.accounts.containers.workspaces.triggers.list({ parent: `${matched.path}/workspaces/-` }).catch(() => ({ data: { trigger: [] } })).then((r) => r.data.trigger || []),
-      tagmanager.accounts.containers.workspaces.variables.list({ parent: `${matched.path}/workspaces/-` }).catch(() => ({ data: { variable: [] } })).then((r) => r.data.variable || []),
-    ]);
-    workspaces = workspaceResponse;
-    tags = tagResponse;
-    triggers = triggerResponse;
-    variables = variableResponse;
+    workspaces = (await tagmanager.accounts.containers.workspaces.list({ parent: matched.path }).catch(() => ({ data: { workspace: [] } }))).data.workspace || [];
+
+    for (const workspace of workspaces) {
+      if (!workspace.path) continue;
+      const [tagResponse, triggerResponse, variableResponse] = await Promise.all([
+        tagmanager.accounts.containers.workspaces.tags.list({ parent: workspace.path }).catch(() => ({ data: { tag: [] } })),
+        tagmanager.accounts.containers.workspaces.triggers.list({ parent: workspace.path }).catch(() => ({ data: { trigger: [] } })),
+        tagmanager.accounts.containers.workspaces.variables.list({ parent: workspace.path }).catch(() => ({ data: { variable: [] } })),
+      ]);
+      tags.push(...(tagResponse.data.tag || []));
+      triggers.push(...(triggerResponse.data.trigger || []));
+      variables.push(...(variableResponse.data.variable || []));
+    }
+
+    const liveVersion = await tagmanager.accounts.containers.versions.live({ parent: matched.path }).catch(() => ({ data: null }));
+    versions = liveVersion.data ? [{ ...liveVersion.data, published: true }] : [];
   }
-  return { accounts, containers, matchedContainer: matched || null, workspaces, tags, triggers, variables };
+  return { accounts, containers, matchedContainer: matched || null, workspaces, tags, triggers, variables, versions };
 }
