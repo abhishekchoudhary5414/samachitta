@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { PUBLIC_ROUTES, SITE_URL } from "@/lib/seo/config";
 import { SEO_CATEGORY_SLUGS } from "@/data/seo/seoConfig";
 import { getSeoLandingPath, getSeoSitemapPages } from "@/lib/seo/generateSeoContent";
+import { normalizeSitemapUrl } from "@/lib/seo/normalizeSitemapUrl";
 
 export const SITEMAP_BATCH_SIZE = 10_000;
 
@@ -12,7 +13,7 @@ export type SitemapDescriptor = { path: string };
 type SitemapGroup = "main" | "courses" | "blog" | "coaches" | "resources" | "intent" | "topics" | "learn";
 
 const absolutePath = (path: string) => new URL(path, SITE_URL).toString();
-const canonicalOr = (canonical: string | null, fallback: string) => canonical?.trim() || fallback;
+const canonicalOr = (canonical: string | null, fallback: string) => normalizeSitemapUrl(canonical, fallback, SITE_URL);
 const pagesForCount = (count: number) => Math.ceil(count / SITEMAP_BATCH_SIZE);
 
 async function getCourseCategoryRecords() {
