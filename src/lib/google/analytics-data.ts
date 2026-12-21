@@ -141,7 +141,7 @@ export async function getGa4Realtime() {
   ]);
   return {
     checkedAt: new Date().toISOString(),
-    activeUsers: (minuteActivity.data.rows || []).reduce((sum, row) => sum + Number(row.metricValues?.[0]?.value || 0), 0),
+    activeUsers: (countries.data.rows || []).reduce((sum, row) => sum + Number(row.metricValues?.[0]?.value || 0), 0),
     minuteActivity: reportRows(minuteActivity.data),
     countries: reportRows(countries.data),
     devices: reportRows(devices.data),

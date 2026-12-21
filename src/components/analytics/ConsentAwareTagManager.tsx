@@ -39,6 +39,14 @@ export default function ConsentAwareTagManager() {
   }, [consent, pathname]);
 
   if (!consent || pathname?.startsWith("/admin") || pathname?.startsWith("/dashboard") || pathname?.startsWith("/coach")) return null;
+  if (config.gtmId && config.gaMeasurementId) {
+    return (
+      <>
+        <GoogleTagManager gtmId={config.gtmId} dataLayerName="dataLayer" />
+        <GoogleAnalytics gaId={config.gaMeasurementId} dataLayerName="dataLayer" />
+      </>
+    );
+  }
   if (config.gtmId) return <GoogleTagManager gtmId={config.gtmId} dataLayerName="dataLayer" />;
   if (config.gaMeasurementId) return <GoogleAnalytics gaId={config.gaMeasurementId} dataLayerName="dataLayer" />;
   return null;
