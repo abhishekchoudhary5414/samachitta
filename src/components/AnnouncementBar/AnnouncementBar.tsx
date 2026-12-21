@@ -25,7 +25,7 @@ const SLIDES = [
     href: "/courses?category=breathwork-calm-focus",
   },
   {
-    message: "1-on-1 Meditation & Manifestation Coaching Available Across the US",
+    message: "1-on-1 Meditation & Manifestation Coaching Available Across the World",
     href: "/book-session",
   },
 ];

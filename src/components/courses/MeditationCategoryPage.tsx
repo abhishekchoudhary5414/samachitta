@@ -72,7 +72,7 @@ const BENEFITS = [
   {
     icon: Wind,
     title: "Practical Daily Exercises",
-    text: "Short 5–15 minute practices you can use during busy US workdays.",
+    text: "Short 5–15 minute practices you can use during busy workdays.",
   },
   {
     icon: Laptop,

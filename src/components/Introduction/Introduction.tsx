@@ -11,7 +11,7 @@ interface Item {
   text: string;
 }
 
-const CHIPS = ["No experience needed", "A few minutes a day", "Online across the US"] as const;
+const CHIPS = ["No experience needed", "A few minutes a day", "Online across the World"] as const;
 
 const PRACTICES: readonly Item[] = [
   { Icon: Sprout, title: "Easing overwhelm", text: "Guided meditations that help your body and mind settle." },
