@@ -300,7 +300,7 @@ export default function Footer({
           <p>
             <a href="mailto:contact@samachitta.com">contact@samachitta.com</a>
           </p>
-          <p>Prices in USD ($) &bull; United States</p>
+          <p>Across the World</p>
         </div>
       </div>
     </footer>
