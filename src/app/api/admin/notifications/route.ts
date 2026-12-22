@@ -59,7 +59,12 @@ export async function GET() {
       prisma.assessmentAttempt.findMany({
         orderBy: { createdAt: "desc" },
         take: 15,
-        include: {
+        select: {
+          id: true,
+          participantName: true,
+          participantEmail: true,
+          totalScore: true,
+          createdAt: true,
           user: { select: { name: true, email: true } },
           assessment: { select: { title: true } },
         },
@@ -116,8 +121,8 @@ export async function GET() {
       ...assessments.map((a) => ({
         id: `assess-${a.id}`,
         category: "Assessment",
-        title: "Assessment Completed",
-        message: `${a.user?.name || "A user"} completed ${a.assessment.title} (Score: ${a.totalScore}).`,
+        title: "New Assessment Completed",
+        message: `${a.participantName || a.user?.name || "A visitor"}${a.participantEmail || a.user?.email ? ` (${a.participantEmail || a.user?.email})` : ""} completed ${a.assessment.title} (Score: ${a.totalScore}).`,
         createdAt: a.createdAt.toISOString(),
       })),
       ...completions.map((lp) => ({

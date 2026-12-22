@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowUpDown,
@@ -21,6 +22,7 @@ import {
   Send,
   SendHorizontal,
   Server,
+  Sparkles,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -47,6 +49,76 @@ interface LogView extends EmailLogRow {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.samachitta.com";
+
+type EmailTemplateId = "welcome" | "course" | "wellness" | "custom";
+
+interface EmailDraft {
+  subject: string;
+  preheader: string;
+  headline: string;
+  body: string;
+  ctaText: string;
+  ctaUrl: string;
+}
+
+interface AudienceRecipient {
+  email: string;
+  name: string;
+  sources: string[];
+  subscribed: boolean;
+}
+
+const EMAIL_TEMPLATES: { id: EmailTemplateId; label: string; description: string }[] = [
+  { id: "welcome", label: "Mindful welcome", description: "A warm introduction to SamaChitta" },
+  { id: "course", label: "Course announcement", description: "Share a learning opportunity" },
+  { id: "wellness", label: "Wellness check-in", description: "A gentle note for your community" },
+  { id: "custom", label: "Start from scratch", description: "Create your own message" },
+];
+
+const EMAIL_DRAFTS: Record<EmailTemplateId, EmailDraft> = {
+  welcome: {
+    subject: "A little space for your wellbeing",
+    preheader: "Welcome to a calmer, more mindful journey with SamaChitta.",
+    headline: "Welcome to SamaChitta",
+    body: "Hello,\n\nWe’re glad you’re here. SamaChitta is a space to pause, reconnect with yourself, and build small mindful practices that support everyday wellbeing.\n\nTake your time, explore what resonates, and remember that every journey begins with one gentle breath.",
+    ctaText: "Explore SamaChitta",
+    ctaUrl: SITE_URL,
+  },
+  course: {
+    subject: "Your next step toward a more mindful life",
+    preheader: "Discover guided support for your personal growth.",
+    headline: "Make space for your next chapter",
+    body: "Hello,\n\nOur guided courses bring practical meditation and personal-growth tools into your everyday routine. Explore the course options and choose the pace that feels right for you.\n\nWe’d love to support you along the way.",
+    ctaText: "Explore courses",
+    ctaUrl: SITE_URL,
+  },
+  wellness: {
+    subject: "A gentle reminder to pause",
+    preheader: "A small moment of care can make a meaningful difference.",
+    headline: "Take one mindful breath",
+    body: "Hello,\n\nWherever today finds you, take a moment to soften your shoulders and notice one full breath in and out. You don’t need to change anything—just give yourself a little space to be present.\n\nWishing you a peaceful day,\nThe SamaChitta Team",
+    ctaText: "Visit SamaChitta",
+    ctaUrl: SITE_URL,
+  },
+  custom: {
+    subject: "A mindful note from SamaChitta",
+    preheader: "",
+    headline: "Your headline",
+    body: "Hello,\n\nWrite your message here.",
+    ctaText: "",
+    ctaUrl: "",
+  },
+};
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 const kindOf = (status: string): Kind => {
   const s = status.toLowerCase();
@@ -89,7 +161,14 @@ const BAMBOO = [
 
 async function callSmtp(init?: RequestInit) {
   const res = await fetch("/api/admin/smtp", init);
-  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    message?: string;
+    error?: string;
+    connectedEmail?: string;
+    sentCount?: number;
+    failedCount?: number;
+  };
   return { ok: res.ok, data };
 }
 
@@ -195,11 +274,22 @@ function GroundScene() {
 }
 
 export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) {
-  const [connection, setConnection] = useState<Connection>("idle");
+  const router = useRouter();
+  const [connection, setConnection] = useState<Connection>("checking");
   const [checkedAt, setCheckedAt] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
   const [notice, setNotice] = useState<Notice>(null);
+  const [successEmail, setSuccessEmail] = useState("");
   const [testEmail, setTestEmail] = useState("");
-  const [busy, setBusy] = useState<"verify" | "send" | null>(null);
+  const [audience, setAudience] = useState<AudienceRecipient[]>([]);
+  const [selectedRecipients, setSelectedRecipients] = useState<string[]>([]);
+  const [audienceSearch, setAudienceSearch] = useState("");
+  const [audiencePage, setAudiencePage] = useState(1);
+  const [audiencePageSize, setAudiencePageSize] = useState<number | "all">(10);
+  const [audienceLoading, setAudienceLoading] = useState(true);
+  const [templateId, setTemplateId] = useState<EmailTemplateId>("welcome");
+  const [draft, setDraft] = useState<EmailDraft>(EMAIL_DRAFTS.welcome);
+  const [busy, setBusy] = useState<"verify" | "send" | "compose" | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState("");
   const [search, setSearch] = useState("");
@@ -254,6 +344,81 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
   const maxDomain = Math.max(1, ...domains.map(([, n]) => n));
   const isFiltered = Boolean(search) || filter !== "ALL" || sort !== "default";
   const isValidEmail = EMAIL_RE.test(testEmail.trim());
+  const eligibleRecipients = useMemo(
+    () => audience.filter((recipient) => recipient.subscribed),
+    [audience]
+  );
+  const selectAllList = eligibleRecipients.slice(0, 500);
+  const allEligibleSelected =
+    selectAllList.length > 0 && selectAllList.every((recipient) => selectedRecipients.includes(recipient.email));
+  const visibleAudience = useMemo(() => {
+    const query = audienceSearch.trim().toLowerCase();
+    return audience.filter((recipient) =>
+      !query || [recipient.email, recipient.name, ...recipient.sources].some((value) => value.toLowerCase().includes(query))
+    );
+  }, [audience, audienceSearch]);
+  const effectivePageSize = audiencePageSize === "all" ? Math.max(visibleAudience.length, 1) : audiencePageSize;
+  const audiencePageCount = Math.max(1, Math.ceil(visibleAudience.length / effectivePageSize));
+  const pageAudience = visibleAudience.slice((audiencePage - 1) * effectivePageSize, audiencePage * effectivePageSize);
+  const pageEligible = pageAudience.filter((recipient) => recipient.subscribed);
+  const pageAllSelected = pageEligible.length > 0 && pageEligible.every((recipient) => selectedRecipients.includes(recipient.email));
+  const canSendComposed =
+    selectedRecipients.length > 0 && selectedRecipients.length <= 500 &&
+    Boolean(draft.subject.trim() && draft.headline.trim() && draft.body.trim()) &&
+    (!draft.ctaText.trim() || isHttpUrl(draft.ctaUrl.trim()));
+
+  useEffect(() => {
+    let cancelled = false;
+    callSmtp()
+      .then(({ ok, data }) => {
+        if (cancelled) return;
+        setSenderEmail(data.connectedEmail || "");
+        setConnection(ok && data.ok !== false ? "connected" : "failed");
+        setCheckedAt(new Date().toLocaleTimeString());
+      })
+      .catch(() => {
+        if (!cancelled) setConnection("failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/email-audience")
+      .then(async (response) => {
+        const data = (await response.json().catch(() => ({}))) as {
+          recipients?: AudienceRecipient[];
+          error?: string;
+        };
+        if (!response.ok) throw new Error(data.error || "Could not load email audience.");
+        return data.recipients || [];
+      })
+      .then((recipients) => {
+        if (!cancelled) setAudience(recipients);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setNotice({ type: "error", text: error instanceof Error ? error.message : "Could not load email audience." });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAudienceLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!successEmail) return;
+    const refreshTimer = window.setTimeout(() => {
+      setSuccessEmail("");
+      router.refresh();
+    }, 2500);
+    return () => window.clearTimeout(refreshTimer);
+  }, [successEmail, router]);
 
   const verifyConnection = async () => {
     setBusy("verify");
@@ -262,6 +427,7 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
     try {
       const { ok, data } = await callSmtp();
       const connected = ok && data.ok !== false;
+      setSenderEmail(data.connectedEmail || "");
       setConnection(connected ? "connected" : "failed");
       setNotice({ type: connected ? "success" : "error", text: data.message || data.error || (connected ? "SMTP connection verified." : "SMTP verification failed.") });
     } catch {
@@ -289,10 +455,77 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
         body: JSON.stringify({ to }),
       });
       if (ok && data.ok) {
-        setNotice({ type: "success", text: `Test email sent to ${to}.` });
+        setNotice(null);
+        setSuccessEmail(to);
         setRecent((prev) => [to, ...prev.filter((r) => r !== to)].slice(0, 3));
       } else {
         setNotice({ type: "error", text: data.error || "Failed to send the test email." });
+      }
+    } catch {
+      setNotice({ type: "error", text: "Could not reach the server. Please try again." });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const selectTemplate = (value: string) => {
+    const nextTemplate = EMAIL_TEMPLATES.find((template) => template.id === value);
+    if (!nextTemplate) return;
+    setTemplateId(nextTemplate.id);
+    setDraft({ ...EMAIL_DRAFTS[nextTemplate.id] });
+  };
+
+  const toggleRecipient = (email: string) => {
+    setSelectedRecipients((current) => {
+      if (current.includes(email)) return current.filter((value) => value !== email);
+      return current.length < 500 ? [...current, email] : current;
+    });
+  };
+
+  const selectAllEligible = () => {
+    setSelectedRecipients(allEligibleSelected ? [] : selectAllList.map((recipient) => recipient.email));
+  };
+
+  const selectCurrentPage = () => {
+    setSelectedRecipients((current) => {
+      if (pageAllSelected) {
+        const pageEmails = new Set(pageEligible.map((recipient) => recipient.email));
+        return current.filter((email) => !pageEmails.has(email));
+      }
+      const currentOutsidePage = current.filter((email) => !pageEligible.some((recipient) => recipient.email === email));
+      const remaining = Math.max(0, 500 - currentOutsidePage.length);
+      return [...currentOutsidePage, ...pageEligible.map((recipient) => recipient.email).slice(0, remaining)];
+    });
+  };
+
+  const sendComposedEmail = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!canSendComposed) {
+      setNotice({ type: "error", text: "Complete the recipient and message fields. Use an http or https link for the button." });
+      return;
+    }
+    setBusy("compose");
+    setNotice(null);
+    try {
+      const { ok, data } = await callSmtp({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "compose",
+          recipients: selectedRecipients,
+          templateId,
+          ...draft,
+        }),
+      });
+      if (ok && data.ok) {
+        setNotice(null);
+        setSuccessEmail(`${data.sentCount ?? selectedRecipients.length} recipient${(data.sentCount ?? selectedRecipients.length) === 1 ? "" : "s"}`);
+        if ((data.failedCount ?? 0) > 0) {
+          setNotice({ type: "error", text: `${data.failedCount} selected email${data.failedCount === 1 ? "" : "s"} could not be sent. Check the email logs after refresh.` });
+        }
+        setRecent((prev) => [...selectedRecipients, ...prev.filter((recipient) => !selectedRecipients.includes(recipient))].slice(0, 3));
+      } else {
+        setNotice({ type: "error", text: data.error || "Failed to send the email." });
       }
     } catch {
       setNotice({ type: "error", text: "Could not reach the server. Please try again." });
@@ -320,6 +553,7 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
   const { label: connLabel, Icon: ConnIcon, className: connClass } = CONNECTION_META[connection];
 
   return (
+    <>
     <section className={styles.panel}>
       <div className={styles.sky} aria-hidden="true">
         <SkyScene />
@@ -362,6 +596,11 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
                 <ConnIcon size={14} aria-hidden="true" className={connection === "checking" ? styles.spin : ""} />
                 {connLabel}
               </span>
+            </div>
+            <div className={styles.senderAddress}>
+              <MailCheck size={16} aria-hidden="true" />
+              <span>Sending from</span>
+              <strong>{senderEmail || "Loading configured mailbox…"}</strong>
             </div>
             <button type="button" onClick={verifyConnection} disabled={busy !== null} className={styles.secondaryBtn}>
               {busy === "verify" ? <Loader2 size={16} className={styles.spin} aria-hidden="true" /> : <PlugZap size={16} aria-hidden="true" />}
@@ -410,6 +649,245 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
             )}
           </form>
         </div>
+
+        <section className={styles.composer} aria-labelledby="composer-title">
+          <div className={styles.composerHeader}>
+            <div className={styles.composerHeading}>
+              <span className={styles.cardIcon}>
+                <Sparkles size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="composer-title" className={styles.cardTitle}>Create a branded email</h2>
+                <p className={styles.cardMeta}>Choose a SamaChitta template, personalize it, then preview before sending.</p>
+              </div>
+            </div>
+            <label className={styles.templatePicker}>
+              <span>Email template</span>
+              <select value={templateId} onChange={(event) => selectTemplate(event.target.value)} className={styles.fieldControl}>
+                {EMAIL_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>{template.label}</option>
+                ))}
+              </select>
+              <small>{EMAIL_TEMPLATES.find((template) => template.id === templateId)?.description}</small>
+            </label>
+          </div>
+
+          <div className={styles.composerGrid}>
+            <form className={styles.editor} onSubmit={sendComposedEmail}>
+              <section className={styles.audiencePicker} aria-labelledby="audience-title">
+                <div className={styles.audienceHeading}>
+                  <div>
+                    <h3 id="audience-title" className={styles.audienceTitle}>Choose recipients</h3>
+                    <p className={styles.audienceSummary}>
+                      {audienceLoading
+                        ? "Loading account and assessment emails…"
+                        : `${audience.length} unique contacts · ${audience.filter((recipient) => recipient.sources.includes("Assessment")).length} assessment emails · ${eligibleRecipients.length} active subscribers`}
+                    </p>
+                  </div>
+                  <div className={styles.audienceSelectActions}>
+                    <button
+                      type="button"
+                      onClick={selectCurrentPage}
+                      disabled={audienceLoading || pageEligible.length === 0}
+                      className={styles.selectAllButton}
+                    >
+                      {pageAllSelected ? "Clear this page" : "Select page"}
+                    </button>
+                    <label className={`${styles.selectAllControl} ${audienceLoading || eligibleRecipients.length === 0 ? styles.selectAllControlDisabled : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={allEligibleSelected}
+                        onChange={selectAllEligible}
+                        disabled={audienceLoading || eligibleRecipients.length === 0}
+                      />
+                      <span>{eligibleRecipients.length > 500 ? "Select first 500 subscribers" : "Select all subscribers"}</span>
+                    </label>
+                  </div>
+                </div>
+                <div className={styles.audienceStats}>
+                  <span><strong>{selectedRecipients.length}</strong> selected</span>
+                  <span>{audience.length - eligibleRecipients.length} not opted in</span>
+                </div>
+                <input
+                  type="search"
+                  value={audienceSearch}
+                  onChange={(event) => {
+                    setAudienceSearch(event.target.value);
+                    setAudiencePage(1);
+                  }}
+                  placeholder="Search name or email"
+                  aria-label="Search email audience"
+                  className={styles.fieldControl}
+                />
+                <div className={styles.audienceList} aria-live="polite">
+                  {audienceLoading ? (
+                    <p className={styles.audienceEmpty}><Loader2 size={16} className={styles.spin} /> Loading email audience…</p>
+                  ) : visibleAudience.length === 0 ? (
+                    <p className={styles.audienceEmpty}>No matching email addresses.</p>
+                  ) : pageAudience.map((recipient) => (
+                    <label key={recipient.email} className={`${styles.audienceRow} ${!recipient.subscribed ? styles.audienceRowDisabled : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={selectedRecipients.includes(recipient.email)}
+                        onChange={() => toggleRecipient(recipient.email)}
+                        disabled={!recipient.subscribed || (!selectedRecipients.includes(recipient.email) && selectedRecipients.length >= 500)}
+                      />
+                      <span className={styles.audienceIdentity}>
+                        <strong>{recipient.name || recipient.email}</strong>
+                        {recipient.name && <span>{recipient.email}</span>}
+                      </span>
+                      <span className={styles.audienceTags}>
+                        {recipient.sources.map((source) => <span key={source} className={styles.sourceTag}>{source}</span>)}
+                        {recipient.subscribed
+                          ? <span className={styles.subscribedTag}>Subscribed</span>
+                          : <span className={styles.notSubscribedTag}>Not opted in</span>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {!audienceLoading && visibleAudience.length > 0 && (
+                  <div className={styles.audiencePagination}>
+                    <span>
+                      Showing {(audiencePage - 1) * effectivePageSize + 1}–{Math.min(audiencePage * effectivePageSize, visibleAudience.length)} of {visibleAudience.length}
+                    </span>
+                    <div className={styles.audiencePageActions}>
+                      <label className={styles.pageSizePicker}>
+                        <span>Show</span>
+                        <select
+                          value={audiencePageSize}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            setAudiencePageSize(value === "all" ? "all" : Number(value));
+                            setAudiencePage(1);
+                          }}
+                          aria-label="Recipients per page"
+                        >
+                          <option value={10}>10</option>
+                          <option value={25}>25</option>
+                          <option value={50}>50</option>
+                          <option value="all">All</option>
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setAudiencePage((page) => Math.max(1, page - 1))}
+                        disabled={audiencePage <= 1 || audiencePageSize === "all"}
+                        aria-label="Previous recipient page"
+                      >
+                        Previous
+                      </button>
+                      <strong>Page {audiencePage} of {audiencePageCount}</strong>
+                      <button
+                        type="button"
+                        onClick={() => setAudiencePage((page) => Math.min(audiencePageCount, page + 1))}
+                        disabled={audiencePage >= audiencePageCount || audiencePageSize === "all"}
+                        aria-label="Next recipient page"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <p className={styles.audienceNotice}>
+                  Account and assessment contacts are listed for reference. Campaign emails can only be sent to active newsletter subscribers.
+                </p>
+              </section>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Subject</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={180}
+                  value={draft.subject}
+                  onChange={(event) => setDraft((current) => ({ ...current, subject: event.target.value }))}
+                  className={styles.fieldControl}
+                />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Preview text</span>
+                <input
+                  type="text"
+                  maxLength={180}
+                  value={draft.preheader}
+                  onChange={(event) => setDraft((current) => ({ ...current, preheader: event.target.value }))}
+                  placeholder="A short line shown beside the subject in inboxes"
+                  className={styles.fieldControl}
+                />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Headline</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={180}
+                  value={draft.headline}
+                  onChange={(event) => setDraft((current) => ({ ...current, headline: event.target.value }))}
+                  className={styles.fieldControl}
+                />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Message</span>
+                <textarea
+                  required
+                  maxLength={5000}
+                  rows={8}
+                  value={draft.body}
+                  onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))}
+                  className={`${styles.fieldControl} ${styles.messageEditor}`}
+                />
+              </label>
+              <div className={styles.ctaFields}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Button label <span className={styles.optional}>Optional</span></span>
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={draft.ctaText}
+                    onChange={(event) => setDraft((current) => ({ ...current, ctaText: event.target.value }))}
+                    placeholder="Explore SamaChitta"
+                    className={styles.fieldControl}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Button link</span>
+                  <input
+                    type="url"
+                    value={draft.ctaUrl}
+                    onChange={(event) => setDraft((current) => ({ ...current, ctaUrl: event.target.value }))}
+                    placeholder="https://www.samachitta.com"
+                    className={styles.fieldControl}
+                  />
+                </label>
+              </div>
+              <div className={styles.composerActions}>
+                <span className={styles.composerHint}>Sent from {senderEmail || "your connected mailbox"}</span>
+                <button type="submit" disabled={busy !== null || !canSendComposed} className={styles.primaryBtn}>
+                  {busy === "compose" ? <Loader2 size={16} className={styles.spin} aria-hidden="true" /> : <SendHorizontal size={16} aria-hidden="true" />}
+                  Send Branded Email
+                </button>
+              </div>
+            </form>
+
+            <aside className={styles.previewPanel} aria-label="Email preview">
+              <div className={styles.previewMeta}>
+                <span className={styles.previewEyebrow}><Mail size={14} aria-hidden="true" /> Live preview</span>
+                <p><strong>From</strong> {senderEmail || "SamaChitta"}</p>
+                <p><strong>Subject</strong> {draft.subject || "Your subject line"}</p>
+              </div>
+              <article className={styles.emailPreview}>
+                <div className={styles.previewBrand}>SamaChitta <span>MINDFUL LIVING</span></div>
+                {draft.preheader && <p className={styles.previewPreheader}>{draft.preheader}</p>}
+                <h3>{draft.headline || "Your headline"}</h3>
+                <p className={styles.previewBody}>{draft.body || "Your message will appear here as you write."}</p>
+                {draft.ctaText.trim() && isHttpUrl(draft.ctaUrl.trim()) && (
+                  <span className={styles.previewButton}>{draft.ctaText}</span>
+                )}
+                <div className={styles.previewFooter}>With care,<br /><strong>The SamaChitta Team</strong><br />samachitta.com</div>
+              </article>
+              <p className={styles.previewNote}>The final email uses inline styles for consistent rendering in email apps.</p>
+            </aside>
+          </div>
+        </section>
 
         <div className={styles.filters} role="group" aria-label="Filter emails by status">
           {FILTERS.map(({ value, label, Icon, tone }) => (
@@ -642,5 +1120,30 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
         <GroundScene />
       </div>
     </section>
+    {successEmail && (
+      <div className={styles.successOverlay} role="alertdialog" aria-modal="true" aria-labelledby="email-success-title" aria-describedby="email-success-description">
+        <div className={styles.successModal}>
+          <span className={styles.successIcon}><CheckCircle2 size={30} aria-hidden="true" /></span>
+          <h2 id="email-success-title" className={styles.successTitle}>Email sent successfully</h2>
+          <p id="email-success-description" className={styles.successMessage}>
+            Your message to <strong>{successEmail}</strong> was accepted for sending. The delivery log will refresh automatically.
+          </p>
+          <div className={styles.successActions}>
+            <span className={styles.refreshHint}>Refreshing in a moment…</span>
+            <button
+              type="button"
+              className={styles.successButton}
+              onClick={() => {
+                setSuccessEmail("");
+                router.refresh();
+              }}
+            >
+              Refresh now
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
