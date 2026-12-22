@@ -538,6 +538,8 @@ model AssessmentAttempt {
   participantName  String?            @map("participant_name")
   participantEmail String?            @map("participant_email")
   participantPhone String?            @map("participant_phone")
+  marketingConsent Boolean            @default(false) @map("marketing_consent")
+  marketingConsentAt DateTime?        @map("marketing_consent_at")
   totalScore       Int                @map("total_score")
   resultCategory   String             @map("result_category")
   completedAt      DateTime           @default(now()) @map("completed_at")

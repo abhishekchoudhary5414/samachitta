@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { getAssessmentEmailRecipients } from "@/lib/assessments/assessment-email-recipients";
 import { prisma } from "@/lib/prisma";
 import { verifySmtpConnection } from "@/lib/mail/transporter";
 import { sendEmail } from "@/lib/mail/send-email";
@@ -102,25 +103,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, sentCount: 1, failedCount: 0, messageId: res.messageId });
   }
 
-  const requestedRecipients = payload.recipients;
-  if (!Array.isArray(requestedRecipients) || requestedRecipients.length === 0 || requestedRecipients.length > 500) {
-    return NextResponse.json({ error: "Select between 1 and 500 newsletter subscribers." }, { status: 400 });
+  const requestedRecipients = Array.isArray(payload.recipients) ? payload.recipients : [];
+  const requestedCustomRecipients = Array.isArray(payload.customRecipients) ? payload.customRecipients : [];
+  const customConsentConfirmed = payload.customRecipientConsentConfirmed === true;
+  const selectedRecipients = [...new Set(requestedRecipients.map(textValue).map((value) => value.toLowerCase()))];
+  const customRecipients = [...new Set(requestedCustomRecipients.map(textValue).map((value) => value.toLowerCase()))];
+  const recipients = [...new Set([...selectedRecipients, ...customRecipients])];
+  if (recipients.length === 0 || recipients.length > 500) {
+    return NextResponse.json({ error: "Select or add between 1 and 500 recipients." }, { status: 400 });
   }
-  const recipients = [...new Set(requestedRecipients.map(textValue).map((value) => value.toLowerCase()))];
+  if (customRecipients.length > 0 && !customConsentConfirmed) {
+    return NextResponse.json({ error: "Confirm that each custom recipient agreed to receive this email." }, { status: 400 });
+  }
   if (recipients.some((recipient) => !EMAIL_RE.test(recipient))) {
     return NextResponse.json({ error: "One or more selected email addresses are invalid." }, { status: 400 });
   }
 
-  // Assessment/account emails are shown in the audience list, but campaign email
-  // is only sent to addresses that are currently active newsletter subscribers.
-  const activeSubscribers = await prisma.newsletterSubscriber.findMany({
-    where: { isActive: true },
-    select: { email: true },
-  });
-  const subscribedEmails = new Set(activeSubscribers.map((subscriber) => subscriber.email.trim().toLowerCase()));
-  if (recipients.some((recipient) => !subscribedEmails.has(recipient))) {
+  const [activeSubscribers, assessmentAttempts] = await Promise.all([
+    prisma.newsletterSubscriber.findMany({
+      where: { isActive: true },
+      select: { email: true },
+    }),
+    getAssessmentEmailRecipients(),
+  ]);
+  const consentedEmails = new Set([
+    ...activeSubscribers.map((subscriber) => subscriber.email.trim().toLowerCase()),
+    ...assessmentAttempts
+      .filter((attempt) => attempt.marketingConsent)
+      .map((attempt) => (attempt.participantEmail || attempt.userEmail || "").trim().toLowerCase())
+      .filter(Boolean),
+  ]);
+  if (selectedRecipients.some((recipient) => !consentedEmails.has(recipient))) {
     return NextResponse.json(
-      { error: "Campaign emails can only be sent to active newsletter subscribers. Refresh the audience and select eligible recipients." },
+      { error: "Selected contacts must have active newsletter status or recorded assessment email consent. Refresh the audience and select eligible recipients." },
       { status: 403 }
     );
   }
@@ -128,7 +143,13 @@ export async function POST(request: Request) {
   let sentCount = 0;
   const failedRecipients: string[] = [];
   for (const recipient of recipients) {
-    const result = await sendEmail({ to: recipient, ...email });
+    const result = await sendEmail({
+      to: recipient,
+      ...email,
+      ...(customRecipients.includes(recipient)
+        ? { templateSlug: `${email.templateSlug}-custom-consent-confirmed` }
+        : {}),
+    });
     if (result.ok) sentCount += 1;
     else failedRecipients.push(recipient);
   }

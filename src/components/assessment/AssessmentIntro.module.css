@@ -127,6 +127,28 @@
   gap: 1.25rem;
 }
 
+.consentField {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--light-bg);
+  color: var(--text-light);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.consentField input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--primary);
+}
+
 .formGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

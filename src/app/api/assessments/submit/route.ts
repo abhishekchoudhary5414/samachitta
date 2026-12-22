@@ -114,6 +114,8 @@ export async function POST(req: Request) {
         participantName: (participantName || session?.name || "Guest").trim(),
         participantEmail: (participantEmail || session?.email || "").trim().toLowerCase(),
         participantPhone: participantPhone ? participantPhone.trim() : null,
+        marketingConsent: parsed.data.marketingConsent,
+        marketingConsentAt: parsed.data.marketingConsent ? new Date() : null,
         totalScore,
         resultCategory: category.label,
         completedAt: new Date(),

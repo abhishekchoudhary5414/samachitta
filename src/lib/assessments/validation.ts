@@ -5,6 +5,7 @@ export const submitAssessmentSchema = z.object({
   participantName: z.string().min(2, "Name is required").max(120).optional().or(z.literal("")),
   participantEmail: z.string().email("Valid email is required").max(160).optional().or(z.literal("")),
   participantPhone: z.string().max(30).optional().or(z.literal("")),
+  marketingConsent: z.boolean().optional().default(false),
   answers: z
     .array(
       z.object({

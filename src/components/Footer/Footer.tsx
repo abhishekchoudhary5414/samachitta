@@ -1,6 +1,6 @@
 import Link from "next/link";
 import siteContact from "@/data/site-contact.json";
-import { Leaf } from "lucide-react";
+import FooterNewsletter from "./FooterNewsletter";
 import styles from "./Footer.module.css";
 
 const EXPLORE = [
@@ -18,11 +18,6 @@ const LEGAL = [
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Refund Policy", href: "/refund-policy" },
   { label: "Disclaimer", href: "/disclaimer" },
-];
-
-const LINK_COLUMNS = [
-  { title: "Explore", label: "Explore", links: EXPLORE },
-  { title: "Policies & Legal", label: "Policies and legal", links: LEGAL },
 ];
 
 /* Repeating wave path. Shifting it by one `len` loops seamlessly. */
@@ -283,6 +278,7 @@ export default function Footer({
             </ul>
           </nav>
         ))}
+        <FooterNewsletter />
       </div>
 
       <div className={styles.disclaimerWrap}>

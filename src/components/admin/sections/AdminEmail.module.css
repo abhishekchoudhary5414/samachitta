@@ -896,6 +896,104 @@
     text-align: center;
 }
 
+.customRecipientPanel {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px dashed var(--primary);
+    border-radius: 14px;
+    background: var(--primary-soft);
+}
+
+.customRecipientPanel > div:first-child strong {
+    color: var(--secondary);
+    font-size: 0.84rem;
+}
+
+.customRecipientPanel > div:first-child p {
+    margin: 3px 0 0;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    line-height: 1.45;
+}
+
+.customRecipientRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+}
+
+.customRecipientRow .selectAllButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.customRecipientRow .selectAllButton:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.customConsentCheck {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--text-light);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.customConsentCheck input {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin: 1px 0 0;
+    accent-color: var(--primary);
+}
+
+.customRecipientList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.customRecipientList li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 5px 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--secondary);
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+}
+
+.customRecipientList button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--text-light);
+    cursor: pointer;
+}
+
+.customRecipientList button:hover {
+    background: var(--accent);
+    color: var(--background);
+}
+
 .audiencePagination {
     display: flex;
     flex-wrap: wrap;

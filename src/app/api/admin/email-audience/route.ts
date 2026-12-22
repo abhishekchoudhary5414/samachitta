@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { getAssessmentEmailRecipients } from "@/lib/assessments/assessment-email-recipients";
 import { prisma } from "@/lib/prisma";
+
+interface AudienceEntry {
+  email: string;
+  name: string;
+  sources: Set<string>;
+  canReceiveCampaigns: boolean;
+}
 
 export async function GET() {
   const session = await getSession();
@@ -8,69 +16,55 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const [customers, attempts, subscribers] = await Promise.all([
+  const [users, subscribers, assessmentAttempts] = await Promise.all([
     prisma.user.findMany({
       where: { role: "CUSTOMER" },
-      select: { email: true, name: true },
-    }),
-    prisma.assessmentAttempt.findMany({
-      select: {
-        participantEmail: true,
-        participantName: true,
-        user: { select: { email: true, name: true } },
-      },
+      select: { name: true, email: true },
     }),
     prisma.newsletterSubscriber.findMany({
-      where: { isActive: true },
-      select: { email: true, name: true },
+      select: { name: true, email: true, isActive: true },
     }),
+    getAssessmentEmailRecipients(),
   ]);
 
-  const recipients = new Map<
-    string,
-    { email: string; name: string; sources: Set<string>; subscribed: boolean }
-  >();
-
+  const audience = new Map<string, AudienceEntry>();
   const addRecipient = (
-    emailValue: string | null | undefined,
-    nameValue: string | null | undefined,
+    rawEmail: string | null | undefined,
+    name: string | null | undefined,
     source: string,
-    subscribed = false
+    canReceiveCampaigns = false
   ) => {
-    const email = emailValue?.trim().toLowerCase() || "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-    const existing = recipients.get(email) ?? {
+    const email = rawEmail?.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+    const entry = audience.get(email) ?? {
       email,
       name: "",
       sources: new Set<string>(),
-      subscribed: false,
+      canReceiveCampaigns: false,
     };
-    if (!existing.name && nameValue?.trim()) existing.name = nameValue.trim();
-    existing.sources.add(source);
-    existing.subscribed ||= subscribed;
-    recipients.set(email, existing);
+    if (!entry.name && name?.trim()) entry.name = name.trim();
+    entry.sources.add(source);
+    entry.canReceiveCampaigns ||= canReceiveCampaigns;
+    audience.set(email, entry);
   };
 
-  customers.forEach((customer) => addRecipient(customer.email, customer.name, "Account"));
-  attempts.forEach((attempt) =>
+  users.forEach((user) => addRecipient(user.email, user.name, "Account"));
+  subscribers.forEach((subscriber) =>
+    addRecipient(subscriber.email, subscriber.name, "Newsletter", subscriber.isActive)
+  );
+  assessmentAttempts.forEach((attempt) =>
     addRecipient(
-      attempt.participantEmail || attempt.user?.email,
-      attempt.participantName || attempt.user?.name,
-      "Assessment"
+      attempt.participantEmail || attempt.userEmail,
+      attempt.participantName || attempt.userName,
+      "Assessment",
+      attempt.marketingConsent
     )
   );
-  subscribers.forEach((subscriber) =>
-    addRecipient(subscriber.email, subscriber.name, "Newsletter", true)
-  );
 
-  return NextResponse.json({
-    recipients: [...recipients.values()]
-      .map((recipient) => ({
-        email: recipient.email,
-        name: recipient.name,
-        sources: [...recipient.sources],
-        subscribed: recipient.subscribed,
-      }))
-      .sort((a, b) => a.email.localeCompare(b.email)),
-  });
+  const recipients = [...audience.values()]
+    .map((recipient) => ({ ...recipient, sources: [...recipient.sources] }))
+    .sort((a, b) => a.email.localeCompare(b.email));
+
+  return NextResponse.json({ recipients });
 }

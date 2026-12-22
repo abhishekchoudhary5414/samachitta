@@ -15,6 +15,22 @@ const connectionString = rawConnectionString.replace(
   "sslmode=verify-full"
 );
 
+function hasAssessmentMarketingConsentField(client: PrismaClient | undefined): boolean {
+  if (!client) return false;
+  const runtimeDataModel = (
+    client as unknown as {
+      _runtimeDataModel?: {
+        models?: Record<string, { fields?: Array<{ name: string }> }>;
+      };
+    }
+  )._runtimeDataModel;
+  return Boolean(
+    runtimeDataModel?.models?.AssessmentAttempt?.fields?.some(
+      (field) => field.name === "marketingConsent"
+    )
+  );
+}
+
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 
@@ -33,7 +49,8 @@ const cachedPrisma =
   "aiCrawlerActivity" in globalForPrisma.prisma &&
   "aiSearchQuery" in globalForPrisma.prisma &&
   "aiCitationObservation" in globalForPrisma.prisma &&
-  "indexNowSubmission" in globalForPrisma.prisma
+  "indexNowSubmission" in globalForPrisma.prisma &&
+  hasAssessmentMarketingConsentField(globalForPrisma.prisma)
     ? globalForPrisma.prisma
     : undefined;
 

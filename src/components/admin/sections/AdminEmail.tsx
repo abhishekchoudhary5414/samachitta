@@ -16,6 +16,7 @@ import {
   MailCheck,
   MailX,
   Mails,
+  Plus,
   PlugZap,
   RotateCcw,
   Search,
@@ -23,6 +24,7 @@ import {
   SendHorizontal,
   Server,
   Sparkles,
+  Trash2,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -66,7 +68,7 @@ interface AudienceRecipient {
   email: string;
   name: string;
   sources: string[];
-  subscribed: boolean;
+  canReceiveCampaigns: boolean;
 }
 
 const EMAIL_TEMPLATES: { id: EmailTemplateId; label: string; description: string }[] = [
@@ -283,6 +285,9 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
   const [testEmail, setTestEmail] = useState("");
   const [audience, setAudience] = useState<AudienceRecipient[]>([]);
   const [selectedRecipients, setSelectedRecipients] = useState<string[]>([]);
+  const [customRecipientInput, setCustomRecipientInput] = useState("");
+  const [customRecipients, setCustomRecipients] = useState<string[]>([]);
+  const [customConsentConfirmed, setCustomConsentConfirmed] = useState(false);
   const [audienceSearch, setAudienceSearch] = useState("");
   const [audiencePage, setAudiencePage] = useState(1);
   const [audiencePageSize, setAudiencePageSize] = useState<number | "all">(10);
@@ -344,11 +349,19 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
   const maxDomain = Math.max(1, ...domains.map(([, n]) => n));
   const isFiltered = Boolean(search) || filter !== "ALL" || sort !== "default";
   const isValidEmail = EMAIL_RE.test(testEmail.trim());
+  const typedCustomRecipients = useMemo(
+    () => [...new Set(customRecipientInput.split(/[,;\n]+/).map((email) => email.trim().toLowerCase()).filter(Boolean))],
+    [customRecipientInput]
+  );
+  const hasInvalidCustomRecipient = typedCustomRecipients.some((email) => !EMAIL_RE.test(email));
+  const allCustomRecipients = [...new Set([...customRecipients, ...typedCustomRecipients])];
   const eligibleRecipients = useMemo(
-    () => audience.filter((recipient) => recipient.subscribed),
+    () => audience.filter((recipient) => recipient.canReceiveCampaigns),
     [audience]
   );
-  const selectAllList = eligibleRecipients.slice(0, 500);
+  const selectAllList = eligibleRecipients
+    .filter((recipient) => !customRecipients.includes(recipient.email))
+    .slice(0, Math.max(0, 500 - customRecipients.length));
   const allEligibleSelected =
     selectAllList.length > 0 && selectAllList.every((recipient) => selectedRecipients.includes(recipient.email));
   const visibleAudience = useMemo(() => {
@@ -360,10 +373,13 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
   const effectivePageSize = audiencePageSize === "all" ? Math.max(visibleAudience.length, 1) : audiencePageSize;
   const audiencePageCount = Math.max(1, Math.ceil(visibleAudience.length / effectivePageSize));
   const pageAudience = visibleAudience.slice((audiencePage - 1) * effectivePageSize, audiencePage * effectivePageSize);
-  const pageEligible = pageAudience.filter((recipient) => recipient.subscribed);
+  const pageEligible = pageAudience.filter(
+    (recipient) => recipient.canReceiveCampaigns && !customRecipients.includes(recipient.email)
+  );
   const pageAllSelected = pageEligible.length > 0 && pageEligible.every((recipient) => selectedRecipients.includes(recipient.email));
   const canSendComposed =
-    selectedRecipients.length > 0 && selectedRecipients.length <= 500 &&
+    selectedRecipients.length + allCustomRecipients.length > 0 && selectedRecipients.length + allCustomRecipients.length <= 500 &&
+    !hasInvalidCustomRecipient && (typedCustomRecipients.length === 0 || customConsentConfirmed) &&
     Boolean(draft.subject.trim() && draft.headline.trim() && draft.body.trim()) &&
     (!draft.ctaText.trim() || isHttpUrl(draft.ctaUrl.trim()));
 
@@ -478,7 +494,7 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
   const toggleRecipient = (email: string) => {
     setSelectedRecipients((current) => {
       if (current.includes(email)) return current.filter((value) => value !== email);
-      return current.length < 500 ? [...current, email] : current;
+      return current.length + customRecipients.length < 500 ? [...current, email] : current;
     });
   };
 
@@ -493,13 +509,48 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
         return current.filter((email) => !pageEmails.has(email));
       }
       const currentOutsidePage = current.filter((email) => !pageEligible.some((recipient) => recipient.email === email));
-      const remaining = Math.max(0, 500 - currentOutsidePage.length);
+      const remaining = Math.max(0, 500 - currentOutsidePage.length - customRecipients.length);
       return [...currentOutsidePage, ...pageEligible.map((recipient) => recipient.email).slice(0, remaining)];
     });
   };
 
+  const addCustomRecipient = () => {
+    const emails = typedCustomRecipients;
+    if (emails.length === 0 || hasInvalidCustomRecipient) {
+      setNotice({ type: "error", text: "Enter valid custom recipient email addresses, separated by commas or new lines." });
+      return;
+    }
+    if (!customConsentConfirmed) {
+      setNotice({ type: "error", text: "Confirm that this recipient asked for or agreed to receive the email." });
+      return;
+    }
+    const newEmails = emails.filter((email) => !selectedRecipients.includes(email) && !customRecipients.includes(email));
+    if (selectedRecipients.length + customRecipients.length + newEmails.length > 500) {
+      setNotice({ type: "error", text: "You can send to up to 500 recipients at once." });
+      return;
+    }
+    if (newEmails.length === 0) {
+      setNotice({ type: "info", text: "That recipient is already selected." });
+      return;
+    }
+    const audienceEmails = new Set(eligibleRecipients.map((recipient) => recipient.email));
+    setSelectedRecipients((current) => [...current, ...newEmails.filter((email) => audienceEmails.has(email))]);
+    setCustomRecipients((current) => [...current, ...newEmails.filter((email) => !audienceEmails.has(email))]);
+    setCustomRecipientInput("");
+    setCustomConsentConfirmed(false);
+    setNotice(null);
+  };
+
   const sendComposedEmail = async (e: FormEvent) => {
     e.preventDefault();
+    if (hasInvalidCustomRecipient) {
+      setNotice({ type: "error", text: "Check the custom addresses. Separate multiple email addresses with commas or new lines." });
+      return;
+    }
+    if (typedCustomRecipients.length > 0 && !customConsentConfirmed) {
+      setNotice({ type: "error", text: "Confirm that custom recipients agreed to receive this email." });
+      return;
+    }
     if (!canSendComposed) {
       setNotice({ type: "error", text: "Complete the recipient and message fields. Use an http or https link for the button." });
       return;
@@ -513,17 +564,21 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
         body: JSON.stringify({
           mode: "compose",
           recipients: selectedRecipients,
+          customRecipients: allCustomRecipients,
+          customRecipientConsentConfirmed: customConsentConfirmed || customRecipients.length > 0,
           templateId,
           ...draft,
         }),
       });
       if (ok && data.ok) {
         setNotice(null);
-        setSuccessEmail(`${data.sentCount ?? selectedRecipients.length} recipient${(data.sentCount ?? selectedRecipients.length) === 1 ? "" : "s"}`);
+        const totalRequested = selectedRecipients.length + allCustomRecipients.length;
+        setSuccessEmail(`${data.sentCount ?? totalRequested} recipient${(data.sentCount ?? totalRequested) === 1 ? "" : "s"}`);
         if ((data.failedCount ?? 0) > 0) {
           setNotice({ type: "error", text: `${data.failedCount} selected email${data.failedCount === 1 ? "" : "s"} could not be sent. Check the email logs after refresh.` });
         }
-        setRecent((prev) => [...selectedRecipients, ...prev.filter((recipient) => !selectedRecipients.includes(recipient))].slice(0, 3));
+        const allRecipients = [...selectedRecipients, ...allCustomRecipients];
+        setRecent((prev) => [...allRecipients, ...prev.filter((recipient) => !allRecipients.includes(recipient))].slice(0, 3));
       } else {
         setNotice({ type: "error", text: data.error || "Failed to send the email." });
       }
@@ -681,7 +736,7 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
                     <p className={styles.audienceSummary}>
                       {audienceLoading
                         ? "Loading account and assessment emails…"
-                        : `${audience.length} unique contacts · ${audience.filter((recipient) => recipient.sources.includes("Assessment")).length} assessment emails · ${eligibleRecipients.length} active subscribers`}
+                        : `${audience.length} unique contacts · ${audience.filter((recipient) => recipient.sources.includes("Assessment")).length} assessment emails · ${eligibleRecipients.length} consented contacts`}
                     </p>
                   </div>
                   <div className={styles.audienceSelectActions}>
@@ -700,12 +755,12 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
                         onChange={selectAllEligible}
                         disabled={audienceLoading || eligibleRecipients.length === 0}
                       />
-                      <span>{eligibleRecipients.length > 500 ? "Select first 500 subscribers" : "Select all subscribers"}</span>
+                      <span>{eligibleRecipients.length > 500 ? "Select first 500 consented" : "Select all consented contacts"}</span>
                     </label>
                   </div>
                 </div>
                 <div className={styles.audienceStats}>
-                  <span><strong>{selectedRecipients.length}</strong> selected</span>
+                  <span><strong>{selectedRecipients.length + allCustomRecipients.length}</strong> selected</span>
                   <span>{audience.length - eligibleRecipients.length} not opted in</span>
                 </div>
                 <input
@@ -725,12 +780,13 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
                   ) : visibleAudience.length === 0 ? (
                     <p className={styles.audienceEmpty}>No matching email addresses.</p>
                   ) : pageAudience.map((recipient) => (
-                    <label key={recipient.email} className={`${styles.audienceRow} ${!recipient.subscribed ? styles.audienceRowDisabled : ""}`}>
+                    <label key={recipient.email} className={`${styles.audienceRow} ${!recipient.canReceiveCampaigns ? styles.audienceRowDisabled : ""}`}>
                       <input
                         type="checkbox"
                         checked={selectedRecipients.includes(recipient.email)}
                         onChange={() => toggleRecipient(recipient.email)}
-                        disabled={!recipient.subscribed || (!selectedRecipients.includes(recipient.email) && selectedRecipients.length >= 500)}
+                        disabled={!recipient.canReceiveCampaigns || (!selectedRecipients.includes(recipient.email) && selectedRecipients.length + allCustomRecipients.length >= 500)}
+                        title={recipient.canReceiveCampaigns ? "Select this consented contact" : "Campaign consent is not recorded for this contact"}
                       />
                       <span className={styles.audienceIdentity}>
                         <strong>{recipient.name || recipient.email}</strong>
@@ -738,8 +794,8 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
                       </span>
                       <span className={styles.audienceTags}>
                         {recipient.sources.map((source) => <span key={source} className={styles.sourceTag}>{source}</span>)}
-                        {recipient.subscribed
-                          ? <span className={styles.subscribedTag}>Subscribed</span>
+                        {recipient.canReceiveCampaigns
+                          ? <span className={styles.subscribedTag}>Consented</span>
                           : <span className={styles.notSubscribedTag}>Not opted in</span>}
                       </span>
                     </label>
@@ -788,8 +844,58 @@ export default function AdminEmail({ emailLogs }: { emailLogs: EmailLogRow[] }) 
                     </div>
                   </div>
                 )}
+                <div className={styles.customRecipientPanel}>
+                  <div>
+                    <strong>Send to custom email addresses</strong>
+                    <p>Enter one or more addresses below. They are used for this send only and are not saved to your contacts.</p>
+                  </div>
+                  <div className={styles.customRecipientRow}>
+                    <input
+                      type="text"
+                      value={customRecipientInput}
+                      onChange={(event) => setCustomRecipientInput(event.target.value)}
+                      placeholder="person@example.com, another@example.com"
+                      aria-label="Custom email recipients, separated by commas or new lines"
+                      autoComplete="email"
+                      className={styles.fieldControl}
+                    />
+                    <button
+                      type="button"
+                      onClick={addCustomRecipient}
+                      disabled={typedCustomRecipients.length === 0 || hasInvalidCustomRecipient || !customConsentConfirmed || selectedRecipients.length + customRecipients.length >= 500}
+                      className={styles.selectAllButton}
+                    >
+                      <Plus size={15} aria-hidden="true" /> Add to selection
+                    </button>
+                  </div>
+                  <label className={styles.customConsentCheck}>
+                    <input
+                      type="checkbox"
+                      checked={customConsentConfirmed}
+                      onChange={(event) => setCustomConsentConfirmed(event.target.checked)}
+                    />
+                    <span>I confirm every custom recipient explicitly asked for or agreed to receive this email.</span>
+                  </label>
+                  {customRecipients.length > 0 && (
+                    <ul className={styles.customRecipientList} aria-label="Added custom recipients">
+                      {customRecipients.map((email) => (
+                        <li key={email}>
+                          <span>{email}</span>
+                          <button
+                            type="button"
+                            onClick={() => setCustomRecipients((current) => current.filter((value) => value !== email))}
+                            aria-label={`Remove ${email}`}
+                            title="Remove custom recipient"
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
                 <p className={styles.audienceNotice}>
-                  Account and assessment contacts are listed for reference. Campaign emails can only be sent to active newsletter subscribers.
+                  Contacts without recorded consent stay unselectable in the list. Send directly to custom addresses only when they explicitly requested this message; the confirmation is noted in email logs.
                 </p>
               </section>
               <label className={styles.field}>

@@ -220,6 +220,7 @@ export default function AssessmentRunner({
     name: loggedInUser?.name || "",
     email: loggedInUser?.email || "",
     phone: "",
+    marketingConsent: false,
   });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -286,6 +287,7 @@ export default function AssessmentRunner({
           participantName: participant.name,
           participantEmail: participant.email,
           participantPhone: participant.phone,
+          marketingConsent: participant.marketingConsent,
           answers: questions.map((q) => ({
             questionId: q.id,
             selectedAnswer: answers[q.id] || "",

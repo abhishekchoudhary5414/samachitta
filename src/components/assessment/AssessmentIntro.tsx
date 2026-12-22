@@ -14,6 +14,7 @@ export interface ParticipantInfo {
   name: string;
   email: string;
   phone: string;
+  marketingConsent: boolean;
 }
 
 interface AssessmentIntroProps {
@@ -34,6 +35,7 @@ export default function AssessmentIntro({
   const [name, setName] = React.useState(initialParticipant?.name || "");
   const [email, setEmail] = React.useState(initialParticipant?.email || "");
   const [phone, setPhone] = React.useState(initialParticipant?.phone || "");
+  const [marketingConsent, setMarketingConsent] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -55,6 +57,7 @@ export default function AssessmentIntro({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
+      marketingConsent,
     });
   };
   return (
@@ -130,21 +133,34 @@ export default function AssessmentIntro({
         </div>
 
         {skipParticipantForm ? (
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.startButton}
-              onClick={() =>
-                onStart({
-                  name: initialParticipant?.name || "",
-                  email: initialParticipant?.email || "",
-                  phone: "",
-                })
-              }
-            >
-              <span>Start Assessment</span>
-              <ArrowForwardIcon className={styles.buttonIcon} />
-            </button>
+          <div className={styles.participantForm}>
+            <label className={styles.consentField}>
+              <input
+                type="checkbox"
+                checked={marketingConsent}
+                onChange={(event) => setMarketingConsent(event.target.checked)}
+              />
+              <span>
+                I agree to receive occasional SamaChitta wellbeing and course updates by email. This is optional and does not affect my assessment.
+              </span>
+            </label>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.startButton}
+                onClick={() =>
+                  onStart({
+                    name: initialParticipant?.name || "",
+                    email: initialParticipant?.email || "",
+                    phone: "",
+                    marketingConsent,
+                  })
+                }
+              >
+                <span>Start Assessment</span>
+                <ArrowForwardIcon className={styles.buttonIcon} />
+              </button>
+            </div>
           </div>
         ) : (
         <form onSubmit={handleSubmit} className={styles.participantForm}>
@@ -194,6 +210,17 @@ export default function AssessmentIntro({
               />
             </div>
           </div>
+
+          <label className={styles.consentField}>
+            <input
+              type="checkbox"
+              checked={marketingConsent}
+              onChange={(event) => setMarketingConsent(event.target.checked)}
+            />
+            <span>
+              I agree to receive occasional SamaChitta wellbeing and course updates by email. This is optional and does not affect my assessment.
+            </span>
+          </label>
 
           {error && (
             <p className={styles.errorText} role="alert">
