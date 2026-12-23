@@ -118,6 +118,7 @@ export async function POST(req: Request) {
       languages = ["English"],
       courseIds = [],
       availability,
+      avatarUrl,
     } = body;
 
     if (!name || !email || !password || !designation || !shortBio || !biography) {
@@ -180,7 +181,7 @@ export async function POST(req: Request) {
           shortBio: String(shortBio).trim(),
           biography: String(biography).trim(),
           philosophy: philosophy ? String(philosophy).trim() : null,
-          profileImage: profileImage ? String(profileImage).trim() : null,
+          profileImage: (profileImage || avatarUrl) ? String(profileImage || avatarUrl).trim() : null,
           coverImage: coverImage ? String(coverImage).trim() : null,
           phone: phone ? String(phone).trim() : null,
           qualifications: qualifications ? String(qualifications).trim() : null,

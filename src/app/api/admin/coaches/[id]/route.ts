@@ -28,6 +28,8 @@ export async function PATCH(
     if (body.specializations !== undefined)
       coachData.specializations = body.specializations;
     if (body.languages !== undefined) coachData.languages = body.languages;
+    if (body.profileImage !== undefined || body.avatarUrl !== undefined)
+      coachData.profileImage = String(body.profileImage ?? body.avatarUrl ?? "").trim() || null;
 
     const updated = await prisma.$transaction(async (tx) => {
       const coach = await tx.lifeCoach.update({

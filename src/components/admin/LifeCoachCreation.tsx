@@ -424,10 +424,13 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
                               const fd = new FormData();
                               fd.append("file", compressed);
                               fd.append("folder", "LifeCoaches");
-                              const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
+                              const res = await fetch("/api/admin/coaches/profile-image", { method: "POST", body: fd });
                               if (res.ok) {
                                 const data = await res.json();
                                 if (data.imageUrl) setAvatarUrl(data.imageUrl);
+                              } else {
+                                const data = await res.json().catch(() => null);
+                                fail(data?.error || "Could not upload the coach photo.");
                               }
                             }}
                           />
