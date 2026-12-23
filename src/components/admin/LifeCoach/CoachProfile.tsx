@@ -1165,6 +1165,26 @@ export default function CoachProfile({
               </span>
               <span>{isActive ? "Active" : "Inactive"}</span>
             </button>
+            <button
+              type="button"
+              className={shared.secondaryBtn}
+              onClick={async () => {
+                const current = Boolean((coach as { showOnHomepage?: boolean }).showOnHomepage ?? true);
+                const res = await fetch(`/api/admin/coaches/${coach.id}`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ showOnHomepage: !current }),
+                });
+                if (res.ok) reload();
+              }}
+              title="Toggle Homepage Visibility"
+            >
+              <span>
+                {(coach as { showOnHomepage?: boolean }).showOnHomepage === false
+                  ? "Hidden on Home"
+                  : "Shown on Home"}
+              </span>
+            </button>
             <button type="button" className={shared.primaryBtn} onClick={() => setDrawer("edit")}>
               <Pencil size={15} aria-hidden="true" />
               <span>Edit settings</span>

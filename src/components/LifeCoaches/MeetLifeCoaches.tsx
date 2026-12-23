@@ -201,7 +201,7 @@ export default async function MeetLifeCoaches() {
         </div>
 
         <div className={styles.grid}>
-          {coaches.map((coach) => {
+          {coaches.slice(0, 4).map((coach) => {
             const name = coach.user.name;
             const courseTitles = coach.courses.map((c) => c.course.title).join(", ");
 
@@ -263,6 +263,13 @@ export default async function MeetLifeCoaches() {
             );
           })}
         </div>
+        {coaches.length > 0 && (
+          <div style={{ display: "flex", justifyContent: "center", marginTop: "2rem" }}>
+            <Link href="/coaches" className="btnSecondary">
+              View More Coaches
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );
