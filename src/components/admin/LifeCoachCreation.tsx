@@ -205,7 +205,7 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
   const [form, setForm] = useState<CoachForm>(() => (coach ? coachToForm(coach) : INITIAL_COACH_FORM));
   const [dialCode, setDialCode] = useState("+1");
   const [avatarUrl, setAvatarUrl] = useState(
-    (coach as { avatarUrl?: string | null } | undefined)?.avatarUrl || ""
+    coach?.profileImage || (coach as { avatarUrl?: string | null } | undefined)?.avatarUrl || ""
   );
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);

@@ -27,6 +27,7 @@ export interface AvailabilityRow {
 
 export interface CoachRow {
     id: string;
+    profileImage?: string | null;
     designation: string;
     shortBio: string;
     biography: string;
