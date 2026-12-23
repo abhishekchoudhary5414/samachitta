@@ -26,7 +26,6 @@ export const seoModifiers: SeoModifier[] = [
   { slug: "highly-recommended", label: "Highly recommended", intent: "commercial", requiresEvidence: true, createLandingPage: false, safeFraming: "Choose based on your learning needs" },
   { slug: "enroll-online", label: "Enroll online", intent: "transactional", requiresEvidence: false, createLandingPage: true, safeFraming: "Enroll online in a published course" },
   { slug: "join-online", label: "Join online", intent: "transactional", requiresEvidence: false, createLandingPage: false, safeFraming: "Learn online from your location" },
-  { slug: "book-a-session", label: "Book a session", intent: "transactional", requiresEvidence: true, createLandingPage: false, safeFraming: "Check current session availability" },
   { slug: "start-learning", label: "Start learning", intent: "transactional", requiresEvidence: false, createLandingPage: false, safeFraming: "Review available courses" },
   { slug: "buy-a-course", label: "Buy a course", intent: "transactional", requiresEvidence: false, createLandingPage: false, safeFraming: "Review price and course terms before enrollment" },
   { slug: "online-classes", label: "Online classes", intent: "transactional", requiresEvidence: false, createLandingPage: false, safeFraming: "Explore courses delivered online" },

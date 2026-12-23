@@ -8,6 +8,7 @@ const EXPLORE = [
   { label: "About", href: "/about" },
   { label: "All Courses", href: "/courses" },
   { label: "Guided Meditations", href: "/meditations" },
+  { label: "Life Coaches", href: "/coaches" },
   { label: "Free Resources", href: "/free-resources" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },

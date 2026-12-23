@@ -104,7 +104,7 @@ const SERVICES: { label: string; Icon: LucideIcon }[] = [
 const STEPS: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: Send, title: "Send your note", text: "Tell us what you are looking for." },
   { Icon: Clock, title: "We reply", text: "Within 24 hours." },
-  { Icon: Sprout, title: "Begin your practice", text: "Choose a course or book a 1-on-1 session." },
+  { Icon: Sprout, title: "Begin your practice", text: "Choose a course that fits your goals." },
 ];
 
 const PETAL_ANGLES = [0, 60, 120, 180, 240, 300];

@@ -126,8 +126,8 @@ export default function CustomerBookings({
           </p>
         </div>
         {!isEmpty && (
-          <Link href="/book-session" className={`btnPrimary ${styles.cta}`}>
-            Book Another Session
+          <Link href="/courses" className={`btnPrimary ${styles.cta}`}>
+            Explore Courses
             <ArrowRight size={16} className={styles.arrow} aria-hidden="true" />
           </Link>
         )}
@@ -138,11 +138,11 @@ export default function CustomerBookings({
           <SunriseArt />
           <h3 className={styles.emptyTitle}>Make space for yourself</h3>
           <p className={styles.emptyText}>
-            No sessions booked yet. A private 1-on-1 session gives you time to
-            slow down, set clear intentions and move forward with support.
+            Explore guided courses to make time for calm, set clear intentions,
+            and move forward with support.
           </p>
-          <Link href="/book-session" className={`btnPrimary ${styles.cta}`}>
-            Book a 1-on-1 Session
+          <Link href="/courses" className={`btnPrimary ${styles.cta}`}>
+            Explore Courses
             <ArrowRight size={16} className={styles.arrow} aria-hidden="true" />
           </Link>
         </div>

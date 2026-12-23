@@ -52,8 +52,8 @@ export const DEFAULT_RECOMMENDATION_RULES: RecommendationRule[] = [
     title: "Daily Grounding & Emotional Check-ins",
     description:
       "Taking five quiet minutes each morning to check in with yourself supports steadier emotional balance.",
-    actionLabel: "Book a Session",
-    actionHref: "/book-session",
+    actionLabel: "Explore Courses",
+    actionHref: "/courses",
   },
   {
     category: "Energy & Motivation",
@@ -68,8 +68,8 @@ export const DEFAULT_RECOMMENDATION_RULES: RecommendationRule[] = [
     title: "Mindful Connection & Listening",
     description:
       "Reaching out to a trusted friend or practicing present, unhurried conversation strengthens supportive bonds.",
-    actionLabel: "Book a Session",
-    actionHref: "/book-session",
+    actionLabel: "Explore Courses",
+    actionHref: "/courses",
   },
   {
     category: "Happiness & Enjoyment",

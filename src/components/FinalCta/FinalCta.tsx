@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import styles from "./FinalCta.module.css";
 
 export default function FinalCta() {
@@ -10,17 +10,16 @@ export default function FinalCta() {
           Your Transformation Begins With One Small Step.
         </h2>
         <p className={styles.subtitle}>
-          Explore our self-paced online courses or schedule a 1-on-1 session to
-          bring more calm, clarity, and intention into your everyday life.
+          Explore our self-paced online courses to bring more calm, clarity, and
+          intention into your everyday life.
         </p>
         <div className={styles.actions}>
           <Link href="/courses" className={styles.primaryLight}>
             Explore Courses
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Link href="/contact" className={styles.secondaryOutline}>
-            <Calendar size={18} aria-hidden="true" />
-            Book a Session
+          <Link href="/courses" className={styles.secondaryOutline}>
+            Browse Courses
           </Link>
         </div>
       </div>

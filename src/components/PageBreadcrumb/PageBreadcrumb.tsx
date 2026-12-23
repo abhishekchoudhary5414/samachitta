@@ -10,7 +10,6 @@ const LABEL_MAP: Record<string, string> = {
   about: "About",
   courses: "Courses",
   meditations: "Guided Meditations",
-  "book-session": "Book a Session",
   contact: "Contact",
   assessment: "Assessment",
   "mental-wellness": "Mental Wellness",

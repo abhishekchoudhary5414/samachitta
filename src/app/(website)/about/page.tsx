@@ -62,7 +62,7 @@ const FAQS = [
   { q: "How long does it take to feel calmer?", a: "It varies from person to person. Some people notice small changes in how they respond to stress after practicing consistently, but results are not guaranteed. Short, regular practice usually matters more than long, occasional sessions." },
   { q: "Can I access SamaChitta courses from my location?", a: "SamaChitta courses are delivered online. Check the course page and checkout for current availability and supported payment options in your location. Online city discovery pages do not represent local offices or meditation centers." },
   { q: "Is meditation a substitute for medical or mental health care?", a: "No. Meditation and manifestation support everyday wellbeing, but they do not replace professional medical or mental health care. If you are struggling, please talk with a licensed professional." },
-  { q: "How do I get started with SamaChitta?", a: "Browse our online courses and choose the one that fits your goal, or book a 1-on-1 session if you would like personal guidance. Both start from where you are right now." },
+  { q: "How do I get started with SamaChitta?", a: "Browse our online courses and choose the one that fits your goal. Your practice starts from where you are right now." },
 ] as const;
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -406,8 +406,8 @@ export default function AboutPage() {
               <Link href="/courses" className={`${styles.btn} ${styles.solid}`}>
                 Explore online courses <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="/book-session" className={`${styles.btn} ${styles.outline}`}>
-                Book a 1-on-1 session
+              <Link href="/courses" className={`${styles.btn} ${styles.outline}`}>
+                Explore courses
               </Link>
             </div>
           </div>
@@ -429,9 +429,8 @@ export default function AboutPage() {
               combine guided audio, simple breathwork, reflective journaling and supportive accountability.
             </p>
             <p className={styles.text}>
-              Whether you want to <Link href="/courses">learn meditation online</Link> through our courses or{" "}
-              <Link href="/book-session">book a 1-on-1 session</Link> for personal guidance, every step
-              starts from where you are right now.
+              Whether you want to <Link href="/courses">learn meditation online</Link> through our courses or
+              build a steadier mindfulness routine, every step starts from where you are right now.
             </p>
           </div>
           <dl className={styles.facts}>
@@ -531,8 +530,8 @@ export default function AboutPage() {
         <div className={`container ${styles.narrow} ${styles.faqGrid}`}>
           <div className={styles.faqIntro}>
             <Heading id="faq-title" left>Frequently asked questions</Heading>
-            <Link href="/book-session" className={`${styles.btn} ${styles.outline}`}>
-              Book a 1-on-1 session
+            <Link href="/courses" className={`${styles.btn} ${styles.outline}`}>
+              Explore courses
             </Link>
           </div>
           <div className={styles.faqList}>
@@ -562,8 +561,8 @@ export default function AboutPage() {
             <Link href="/courses" className={`${styles.btn} ${styles.solid}`}>
               Explore online courses <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="/book-session" className={`${styles.btn} ${styles.outline}`}>
-              Book a 1-on-1 session
+            <Link href="/courses" className={`${styles.btn} ${styles.outline}`}>
+              Explore courses
             </Link>
           </div>
         </div>
