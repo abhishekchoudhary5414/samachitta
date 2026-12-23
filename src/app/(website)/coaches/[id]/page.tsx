@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/seo/config";
 import { ogImageUrl } from "@/lib/seo/metadata";
 import JsonLd from "@/components/seo/JsonLd";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import CoachProfileAvatar from "./CoachProfileAvatar";
 import styles from "./CoachProfile.module.css";
 
 export const dynamic = "force-dynamic";
@@ -79,17 +80,7 @@ export default async function CoachProfilePage({
 
       <div className={styles.heroCard}>
         <div className={styles.avatarWrap}>
-          {coach.profileImage ? (
-            <img
-              src={coach.profileImage}
-              alt={coach.user.name}
-              className={styles.avatar}
-            />
-          ) : (
-            <div className={styles.avatarFallback}>
-              {coach.user.name.charAt(0).toUpperCase()}
-            </div>
-          )}
+          <CoachProfileAvatar imageUrl={coach.profileImage} name={coach.user.name} />
         </div>
 
         <div className={styles.heroInfo}>

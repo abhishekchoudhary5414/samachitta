@@ -34,6 +34,7 @@ import {
   type StatusFilter,
 } from "./LifeCoach/coach-shared";
 import { CoachFormDrawer } from "./LifeCoachCreation";
+import Image from "next/image";
 import { getCountryOptions, getTimezoneOptions } from "@/lib/country-timezone";
 import styles from "./LifeCoachManagement.module.css";
 
@@ -722,7 +723,18 @@ export default function LifeCoachManagement() {
 
                       <div className={styles.cardTop}>
                         <span className={styles.avatarWrap}>
-                          <Avatar name={coach.user.name} size="lg" />
+                          {coach.profileImage ? (
+                            <Image
+                              src={coach.profileImage}
+                              alt={coach.user.name}
+                              width={56}
+                              height={56}
+                              unoptimized
+                              className={styles.coachPhoto}
+                            />
+                          ) : (
+                            <Avatar name={coach.user.name} size="lg" />
+                          )}
                         </span>
                         <span className={styles.statusBadge} data-status={coach.status}>
                           {coach.status === "ACTIVE" ? "Active" : "Inactive"}

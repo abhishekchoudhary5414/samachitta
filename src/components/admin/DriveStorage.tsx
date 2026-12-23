@@ -37,7 +37,8 @@ type DriveSource =
   | "course"
   | "freeResourceCategory"
   | "freeResourceThumbnail"
-  | "freeResourceFile";
+  | "freeResourceFile"
+  | "coachProfile";
 
 type Kind = "image" | "video" | "pdf" | "other";
 type SortKey = "newest" | "oldest" | "largest" | "smallest" | "name";
@@ -65,6 +66,8 @@ interface DriveImageItem {
   blog: { title: string; slug: string } | null;
   categoryName?: string | null;
   courseTitle?: string | null;
+  coachName?: string | null;
+  coachEmail?: string | null;
 }
 
 /* ---------- Constants & helpers ---------- */
@@ -81,6 +84,7 @@ const SOURCE_LABELS: Record<DriveSource, string> = {
   freeResourceCategory: "Free resource category",
   freeResourceThumbnail: "Free resource thumbnail",
   freeResourceFile: "Free resource file",
+  coachProfile: "Coach profile photo",
 };
 
 const KIND_LABELS: Record<Kind, string> = {
@@ -127,6 +131,7 @@ function kindOf(i: DriveImageItem): Kind {
 }
 
 function titleOf(i: DriveImageItem): string {
+  if (i.coachName) return `Coach: ${i.coachName}`;
   if (i.courseTitle) return `Course: ${i.courseTitle}`;
   if (i.categoryName) return `Category: ${i.categoryName}`;
   return i.blog?.title || i.fileName || i.altText || "Drive file";

@@ -53,7 +53,7 @@ export async function GET() {
       };
     };
 
-    const [blogImages, categoryImages, courseImages, freeResourceCategories, freeResources] = await Promise.all([
+    const [blogImages, categoryImages, courseImages, freeResourceCategories, freeResources, coachProfiles] = await Promise.all([
       prisma.blogImage.findMany({
         orderBy: { createdAt: "desc" },
         take: 24,
@@ -97,6 +97,12 @@ export async function GET() {
         orderBy: { createdAt: "desc" },
         take: 24,
         select: { id: true, title: true, slug: true, thumbnailUrl: true, thumbnailDriveId: true, fileDriveId: true, originalFileName: true, mimeType: true, fileSize: true, resourceType: true, createdAt: true },
+      }),
+      prisma.lifeCoach.findMany({
+        where: { profileImage: { not: null } },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        select: { id: true, profileImage: true, createdAt: true, user: { select: { name: true, email: true } } },
       }),
     ]);
 
@@ -172,6 +178,25 @@ export async function GET() {
         if (fr.fileDriveId) items.push({ id: fr.id, source: "freeResourceFile", driveFileId: fr.fileDriveId, imageUrl: fr.thumbnailUrl || "", altText: fr.originalFileName || fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource ${fr.resourceType}: ${fr.title}`, courseTitle: null });
         return items;
       }),
+      ...coachProfiles
+        .map((coach) => {
+          const driveId = extractDriveFileId(coach.profileImage);
+          if (!driveId || !coach.profileImage) return null;
+          return {
+            id: coach.id,
+            source: "coachProfile" as const,
+            driveFileId: driveId,
+            imageUrl: coach.profileImage,
+            altText: `${coach.user.name} profile photo`,
+            createdAt: coach.createdAt,
+            blog: null,
+            categoryName: null as string | null,
+            courseTitle: null as string | null,
+            coachName: coach.user.name,
+            coachEmail: coach.user.email,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null),
     ].sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -253,6 +278,47 @@ export async function DELETE(req: Request) {
         { error: "Image ID and Drive File ID are required." },
         { status: 400 }
       );
+    }
+
+    if (source === "coachProfile") {
+      const coach = await prisma.lifeCoach.findUnique({ where: { id }, select: { profileImage: true } });
+      if (!coach || extractDriveFileId(coach.profileImage) !== driveFileId) {
+        return NextResponse.json({ error: "Coach profile photo not found or has changed." }, { status: 404 });
+      }
+      await deleteBlogImageFromDrive(driveFileId);
+      await prisma.lifeCoach.update({ where: { id }, data: { profileImage: null } });
+      return NextResponse.json({ deleted: true });
+    }
+
+    if (source === "coachProfileOrphan") {
+      const accessToken = await getGoogleAccessToken();
+      let parentIds: string[] = [];
+      let currentId = driveFileId;
+      let isLifeCoachPhoto = false;
+
+      for (let depth = 0; currentId && depth < 8; depth += 1) {
+        const metadataResponse = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(currentId)}?fields=id,name,mimeType,parents,trashed`,
+          { headers: { Authorization: `Bearer ${accessToken}` } },
+        );
+        if (!metadataResponse.ok) {
+          return NextResponse.json({ error: "Drive file not found." }, { status: 404 });
+        }
+        const metadata = await metadataResponse.json() as { id: string; name: string; mimeType?: string; parents?: string[]; trashed?: boolean };
+        if (metadata.trashed) return NextResponse.json({ error: "Drive file is already in trash." }, { status: 404 });
+        if (metadata.mimeType === "application/vnd.google-apps.folder" && metadata.name === "LifeCoaches") {
+          isLifeCoachPhoto = true;
+          break;
+        }
+        parentIds = metadata.parents || [];
+        currentId = parentIds[0] || "";
+      }
+
+      if (!isLifeCoachPhoto) {
+        return NextResponse.json({ error: "Refusing to delete a file outside the LifeCoaches Drive folder." }, { status: 400 });
+      }
+      await deleteBlogImageFromDrive(driveFileId);
+      return NextResponse.json({ deleted: true });
     }
 
     await deleteBlogImageFromDrive(driveFileId);

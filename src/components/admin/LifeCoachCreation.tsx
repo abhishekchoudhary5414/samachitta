@@ -277,7 +277,7 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
     const { ok, data } = await sendJson(
       coach ? `/api/admin/coaches/${coach.id}` : "/api/admin/coaches",
       coach ? "PATCH" : "POST",
-      { ...buildCoachPayload(form, isEdit), avatarUrl: avatarUrl || null }
+      { ...buildCoachPayload(form, isEdit), profileImage: avatarUrl || null }
     );
 
     if (!ok) {
@@ -420,17 +420,17 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              const compressed = await compressImage(file);
-                              const fd = new FormData();
-                              fd.append("file", compressed);
-                              fd.append("folder", "LifeCoaches");
-                              const res = await fetch("/api/admin/coaches/profile-image", { method: "POST", body: fd });
-                              if (res.ok) {
-                                const data = await res.json();
-                                if (data.imageUrl) setAvatarUrl(data.imageUrl);
-                              } else {
+                              try {
+                                const compressed = await compressImage(file, 1200, 5 * 1024 * 1024);
+                                const fd = new FormData();
+                                fd.append("file", compressed);
+                                const res = await fetch("/api/admin/coaches/profile-image", { method: "POST", body: fd });
                                 const data = await res.json().catch(() => null);
-                                fail(data?.error || "Could not upload the coach photo.");
+                                if (!res.ok) throw new Error(data?.error || "Could not upload the coach photo.");
+                                if (!data?.imageUrl) throw new Error("Photo uploaded, but no image URL was returned.");
+                                setAvatarUrl(data.imageUrl);
+                              } catch (uploadError) {
+                                fail(uploadError instanceof Error ? uploadError.message : "Could not upload the coach photo.");
                               }
                             }}
                           />

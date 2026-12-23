@@ -1,6 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { z } from "zod";
+
+const profileSchema = z.object({
+  name: z.string().trim().min(1).max(100).optional(),
+  shortBio: z.string().trim().min(1).max(160).optional(),
+  biography: z.string().trim().min(1).max(10000).optional(),
+  profileImage: z.string().trim().max(500).refine((value) => !value || value.startsWith("/api/blogs/image/"), "Choose a valid uploaded profile photo.").optional(),
+  philosophy: z.string().trim().max(2000).optional(),
+  qualifications: z.string().trim().max(2000).optional(),
+  certifications: z.string().trim().max(2000).optional(),
+  specializations: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+  languages: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+}).strict();
 
 export async function GET() {
   try {
@@ -12,7 +25,7 @@ export async function GET() {
     const coach = await prisma.lifeCoach.findUnique({
       where: { userId: session.userId },
       include: {
-        user: { select: { name: true, email: true } },
+        user: { select: { name: true, email: true, countryCode: true, timezone: true } },
         courses: {
           include: {
             course: {
@@ -174,22 +187,28 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const body = await req.json();
-    const updated = await prisma.lifeCoach.update({
-      where: { userId: session.userId },
-      data: {
-        ...(body.shortBio !== undefined ? { shortBio: body.shortBio } : {}),
-        ...(body.biography !== undefined ? { biography: body.biography } : {}),
-        ...(body.profileImage !== undefined
-          ? { profileImage: body.profileImage }
-          : {}),
-        ...(Array.isArray(body.specializations)
-          ? { specializations: body.specializations }
-          : {}),
-        ...(Array.isArray(body.languages)
-          ? { languages: body.languages }
-          : {}),
-      },
+    const parsed = profileSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Check the profile fields and try again.", details: parsed.error.flatten() }, { status: 400 });
+    }
+    const body = parsed.data;
+    const updated = await prisma.$transaction(async (tx) => {
+      if (body.name !== undefined) {
+        await tx.user.update({ where: { id: session.userId }, data: { name: body.name } });
+      }
+      return tx.lifeCoach.update({
+        where: { userId: session.userId },
+        data: {
+          ...(body.shortBio !== undefined ? { shortBio: body.shortBio } : {}),
+          ...(body.biography !== undefined ? { biography: body.biography } : {}),
+          ...(body.profileImage !== undefined ? { profileImage: body.profileImage || null } : {}),
+          ...(body.philosophy !== undefined ? { philosophy: body.philosophy || null } : {}),
+          ...(body.qualifications !== undefined ? { qualifications: body.qualifications || null } : {}),
+          ...(body.certifications !== undefined ? { certifications: body.certifications || null } : {}),
+          ...(body.specializations !== undefined ? { specializations: body.specializations } : {}),
+          ...(body.languages !== undefined ? { languages: body.languages } : {}),
+        },
+      });
     });
 
     return NextResponse.json({ coach: updated });

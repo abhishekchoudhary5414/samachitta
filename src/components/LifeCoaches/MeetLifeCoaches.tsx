@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import {
@@ -11,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import styles from "./MeetLifeCoaches.module.css";
+import CoachAvatar from "./CoachAvatar";
 
 /* ---------- Shared shapes ---------- */
 const CLOUD = "M0 44Q-2 22 22 22Q28 0 54 6Q74 -8 92 12Q122 8 124 44Z";
@@ -208,20 +208,7 @@ export default async function MeetLifeCoaches() {
             return (
               <article key={coach.id} className={styles.card}>
                 <div className={styles.avatarWrap}>
-                  {coach.profileImage ? (
-                    <Image
-                      src={coach.profileImage}
-                      alt={name}
-                      width={88}
-                      height={88}
-                      unoptimized
-                      className={styles.avatar}
-                    />
-                  ) : (
-                    <span className={styles.avatarFallback} aria-hidden="true">
-                      {name.charAt(0).toUpperCase()}
-                    </span>
-                  )}
+                  <CoachAvatar name={name} imageUrl={coach.profileImage} />
                 </div>
 
                 <div className={styles.body}>

@@ -13,12 +13,17 @@ import styles from "./CoachDashboard.module.css";
 
 interface CoachData {
   id: string;
+  profileImage: string | null;
   designation: string;
   shortBio: string;
   biography: string;
+  philosophy: string | null;
+  qualifications: string | null;
+  certifications: string | null;
+  experienceYears: number;
   specializations: string[];
   languages: string[];
-  user: { name: string; email: string };
+  user: { name: string; email: string; countryCode?: string | null; timezone?: string };
   courses: Array<{
     course: {
       id: string;
@@ -332,10 +337,17 @@ export default function CoachDashboardClient({ userName }: { userName: string })
 
               {tab === "profile" && (
                 <CoachProfile
+                  initialName={coach.user.name}
+                  initialProfileImage={coach.profileImage}
                   initialShortBio={coach.shortBio}
                   initialBiography={coach.biography}
                   initialSpecializations={coach.specializations}
                   initialLanguages={coach.languages}
+                  initialPhilosophy={coach.philosophy}
+                  initialQualifications={coach.qualifications}
+                  initialCertifications={coach.certifications}
+                  initialCountry={coach.user.countryCode || null}
+                  initialTimezone={coach.user.timezone || ""}
                   onSaved={loadDashboard}
                 />
               )}

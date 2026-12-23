@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Eye,
+  ImagePlus,
   Globe,
   Languages,
   Loader2,
@@ -30,6 +31,7 @@ import {
 } from "lucide-react";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
 import CoachAvailabilityManager from "@/components/coach/CoachAvailabilityManager";
+import { compressImage } from "@/components/admin/compressImages";
 import styles from "./CoachProfile.module.css";
 
 /* ---------- Config ---------- */
@@ -49,10 +51,15 @@ const SPECIALIZATION_IDEAS = ["Mindfulness", "Breathwork", "Yoga Nidra", "Stress
 const LANGUAGE_IDEAS = ["English", "Hindi", "Sanskrit", "Tamil", "Bengali"];
 
 interface ProfileValues {
+  name: string;
   shortBio: string;
   biography: string;
+  profileImage: string;
   specializations: string[];
   languages: string[];
+  philosophy: string;
+  qualifications: string;
+  certifications: string;
   country: string;
   timezone: string;
 }
@@ -161,49 +168,76 @@ function TagInput({
 
 /* ---------- Main ---------- */
 export default function CoachProfile({
+  initialName,
+  initialProfileImage,
   initialShortBio,
   initialBiography,
   initialSpecializations,
   initialLanguages,
+  initialPhilosophy,
+  initialQualifications,
+  initialCertifications,
+  initialCountry,
+  initialTimezone,
   onSaved,
 }: {
+  initialName: string;
+  initialProfileImage: string | null;
   initialShortBio: string;
   initialBiography: string;
   initialSpecializations: string[];
   initialLanguages: string[];
+  initialPhilosophy: string | null;
+  initialQualifications: string | null;
+  initialCertifications: string | null;
+  initialCountry: string | null;
+  initialTimezone: string;
   onSaved: () => Promise<void>;
 }) {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
   const [active, setActive] = useState<SectionId>("details");
+  const [name, setName] = useState(initialName);
+  const [profileImage, setProfileImage] = useState(initialProfileImage || "");
   const [shortBio, setShortBio] = useState(initialShortBio);
   const [biography, setBiography] = useState(initialBiography);
   const [specializations, setSpecializations] = useState(initialSpecializations);
   const [languages, setLanguages] = useState(initialLanguages);
-  const [country, setCountry] = useState("IN");
-  const [timezone, setTimezone] = useState("Asia/Kolkata");
+  const [philosophy, setPhilosophy] = useState(initialPhilosophy || "");
+  const [qualifications, setQualifications] = useState(initialQualifications || "");
+  const [certifications, setCertifications] = useState(initialCertifications || "");
+  const [country, setCountry] = useState(initialCountry || "");
+  const [timezone, setTimezone] = useState(initialTimezone);
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
   const [baseline, setBaseline] = useState<ProfileValues>({
+    name: initialName,
     shortBio: initialShortBio,
     biography: initialBiography,
+    profileImage: initialProfileImage || "",
     specializations: initialSpecializations,
     languages: initialLanguages,
-    country: "IN",
-    timezone: "Asia/Kolkata",
+    philosophy: initialPhilosophy || "",
+    qualifications: initialQualifications || "",
+    certifications: initialCertifications || "",
+    country: initialCountry || "",
+    timezone: initialTimezone,
   });
 
-  const current: ProfileValues = { shortBio, biography, specializations, languages, country, timezone };
+  const current: ProfileValues = { name, shortBio, biography, profileImage, specializations, languages, philosophy, qualifications, certifications, country, timezone };
   const dirty = useMemo(
     () => JSON.stringify(current) !== JSON.stringify(baseline),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [shortBio, biography, specializations, languages, country, timezone, baseline],
+    [name, shortBio, biography, profileImage, specializations, languages, philosophy, qualifications, certifications, country, timezone, baseline],
   );
 
   /* Completeness */
   const checks: { label: string; ok: boolean; section: SectionId }[] = [
+    { label: "Add your name", ok: name.trim().length > 0, section: "details" },
     { label: "Add a short introduction", ok: shortBio.trim().length > 0, section: "details" },
     { label: `Write a biography of ${BIO_MIN}+ characters`, ok: biography.trim().length >= BIO_MIN, section: "details" },
     { label: "Add a specialization", ok: specializations.length > 0, section: "expertise" },
@@ -214,9 +248,9 @@ export default function CoachProfile({
   const percent = Math.round((completed / checks.length) * 100);
   const nextStep = checks.find((c) => !c.ok);
   const sectionDone: Partial<Record<SectionId, boolean>> = {
-    details: checks[0].ok && checks[1].ok,
-    expertise: checks[2].ok && checks[3].ok,
-    location: checks[4].ok,
+    details: checks[0].ok && checks[1].ok && checks[2].ok,
+    expertise: checks[3].ok && checks[4].ok,
+    location: checks[5].ok,
   };
 
   /* Toast auto-dismiss */
@@ -247,9 +281,14 @@ export default function CoachProfile({
 
   const handleDiscard = () => {
     setShortBio(baseline.shortBio);
+    setName(baseline.name);
     setBiography(baseline.biography);
+    setProfileImage(baseline.profileImage);
     setSpecializations(baseline.specializations);
     setLanguages(baseline.languages);
+    setPhilosophy(baseline.philosophy);
+    setQualifications(baseline.qualifications);
+    setCertifications(baseline.certifications);
     setCountry(baseline.country);
     setTimezone(baseline.timezone);
     setShowErrors(false);
@@ -257,7 +296,7 @@ export default function CoachProfile({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!shortBio.trim() || !biography.trim()) {
+    if (!name.trim() || !shortBio.trim() || !biography.trim()) {
       setShowErrors(true);
       setActive("details");
       setToast({ type: "error", text: "Add a short introduction and biography to continue." });
@@ -265,18 +304,56 @@ export default function CoachProfile({
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/coach/dashboard", {
+      if (country !== baseline.country || timezone !== baseline.timezone) {
+        const preferences = await fetch("/api/account/preferences", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ countryCode: country, timezone }),
+        });
+        if (preferences.status === 409) {
+          const data = await preferences.json();
+          if (!data.confirmationRequired) throw new Error(data.error || "Location could not be saved.");
+          if (!window.confirm(`${data.error} Continue?`)) {
+            setSaving(false);
+            return;
+          }
+          const confirmed = await fetch("/api/account/preferences", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ countryCode: country, timezone, confirmAvailabilityTimezone: true }),
+          });
+          if (!confirmed.ok) throw new Error("Location could not be saved.");
+        } else if (!preferences.ok) {
+          const data = await preferences.json().catch(() => null);
+          throw new Error(data?.error || "Location could not be saved.");
+        }
+      }
+
+      const profileResponse = await fetch("/api/coach/dashboard", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(current),
+        body: JSON.stringify({
+          name: current.name,
+          shortBio: current.shortBio,
+          biography: current.biography,
+          profileImage: current.profileImage,
+          specializations: current.specializations,
+          languages: current.languages,
+          philosophy: current.philosophy,
+          qualifications: current.qualifications,
+          certifications: current.certifications,
+        }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      if (!profileResponse.ok) {
+        const data = await profileResponse.json().catch(() => null);
+        throw new Error(data?.error || "Profile details could not be saved.");
+      }
       setBaseline(current);
       setShowErrors(false);
       setToast({ type: "success", text: "Profile updated successfully." });
       await onSaved();
-    } catch {
-      setToast({ type: "error", text: "We couldn't save your profile. Please try again." });
+    } catch (reason) {
+      setToast({ type: "error", text: reason instanceof Error ? reason.message : "We couldn't save your profile. Please try again." });
     } finally {
       setSaving(false);
     }
@@ -333,7 +410,11 @@ export default function CoachProfile({
             </g>
           </svg>
           <span className={styles.avatar}>
-            <UserRound aria-hidden="true" />
+            {profileImage && !avatarImageFailed ? (
+              <img src={profileImage} alt={`${name || "Coach"} profile`} onError={() => setAvatarImageFailed(true)} />
+            ) : (
+              <UserRound aria-hidden="true" />
+            )}
           </span>
         </div>
 
@@ -383,6 +464,49 @@ export default function CoachProfile({
               <div className={styles.panelHead}>
                 <h3 className={styles.panelTitle}>Basic details</h3>
                 <p className={styles.panelDesc}>This is the first thing students read on your profile.</p>
+              </div>
+
+              <div className={styles.photoField}>
+                <div className={styles.photoPreview}>
+                  {profileImage ? <img src={profileImage} alt="Your profile" /> : <UserRound aria-hidden="true" />}
+                </div>
+                <div className={styles.photoActions}>
+                  <label className={styles.photoBtn}>
+                    {photoUploading ? <Loader2 className={styles.spin} aria-hidden="true" /> : <ImagePlus aria-hidden="true" />}
+                    {photoUploading ? "Uploading photo…" : profileImage ? "Change profile photo" : "Upload profile photo"}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={photoUploading || saving}
+                      onChange={async (event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (!file) return;
+                        setPhotoUploading(true);
+                        try {
+                          const formData = new FormData();
+                          formData.append("file", await compressImage(file, 1200, 5 * 1024 * 1024));
+                          const response = await fetch("/api/coach/profile-image", { method: "POST", body: formData });
+                          const result = await response.json();
+                          if (!response.ok) throw new Error(result.error || "Photo upload failed.");
+                          setProfileImage(result.imageUrl);
+                          setToast({ type: "success", text: "Photo uploaded. Save your profile to publish it." });
+                        } catch (error) {
+                          setToast({ type: "error", text: error instanceof Error ? error.message : "Photo upload failed." });
+                        } finally {
+                          setPhotoUploading(false);
+                        }
+                      }}
+                    />
+                  </label>
+                  {profileImage && <button type="button" className={styles.removePhotoBtn} onClick={() => setProfileImage("")} disabled={saving || photoUploading}>Remove photo</button>}
+                  <p className={styles.hint}>PNG, JPEG or WebP · 5 MB max</p>
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor={`${formId}-name`}>Display name</label>
+                <input id={`${formId}-name`} type="text" maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className={styles.input} />
               </div>
 
               <div className={styles.field}>
@@ -442,6 +566,18 @@ export default function CoachProfile({
                 placeholder="e.g. Mindfulness"
                 ideas={SPECIALIZATION_IDEAS}
               />
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor={`${formId}-philosophy`}>Coaching philosophy</label>
+                <textarea id={`${formId}-philosophy`} value={philosophy} maxLength={2000} onChange={(event) => setPhilosophy(event.target.value)} rows={4} placeholder="Share the principles that guide your coaching." className={`${styles.input} ${styles.textarea}`} />
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor={`${formId}-qualifications`}>Qualifications</label>
+                <textarea id={`${formId}-qualifications`} value={qualifications} maxLength={2000} onChange={(event) => setQualifications(event.target.value)} rows={3} placeholder="Degrees, training or qualifications." className={`${styles.input} ${styles.textarea}`} />
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor={`${formId}-certifications`}>Certifications</label>
+                <textarea id={`${formId}-certifications`} value={certifications} maxLength={2000} onChange={(event) => setCertifications(event.target.value)} rows={3} placeholder="Relevant certifications." className={`${styles.input} ${styles.textarea}`} />
+              </div>
               <TagInput
                 label="Languages"
                 helper="Languages you can coach in."
@@ -487,10 +623,10 @@ export default function CoachProfile({
             <article className={styles.previewCard}>
               <div className={styles.previewTop}>
                 <span className={styles.previewAvatar}>
-                  <UserRound aria-hidden="true" />
-                </span>
+                    {profileImage ? <img src={profileImage} alt="" /> : <UserRound aria-hidden="true" />}
+                  </span>
                 <div>
-                  <h4 className={styles.previewName}>Meditation coach</h4>
+                    <h4 className={styles.previewName}>{name || "Your name"}</h4>
                   <p className={styles.previewMeta}>
                     <Globe aria-hidden="true" />
                     {timezone || "Time zone not set"}
@@ -514,6 +650,9 @@ export default function CoachProfile({
                   {languages.join(", ")}
                 </p>
               )}
+              {philosophy && <p className={styles.previewBio}>{philosophy}</p>}
+              {qualifications && <p className={styles.previewMeta}>{qualifications}</p>}
+              {certifications && <p className={styles.previewMeta}>{certifications}</p>}
             </article>
           </section>
 
