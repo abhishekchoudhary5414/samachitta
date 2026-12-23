@@ -22,6 +22,7 @@ import MyAssessments from "@/components/dashboard/MyAssessments";
 import MySessionsMeetings from "@/components/dashboard/MySessionsMeetings";
 import MyLifeCoaches from "@/components/dashboard/MyLifeCoaches";
 import StudentFreeResources from "@/components/dashboard/StudentFreeResources";
+import StudentLikedBlogs from "@/components/dashboard/StudentLikedBlogs";
 import FindAndRequestCoach from "@/components/dashboard/FindAndRequestCoach";
 import AssessmentRunner, {
   type RunnerOption,
@@ -140,6 +141,8 @@ export default function DashboardClient({
               )}
 
               {tab === "free_resources" && <StudentFreeResources />}
+
+              {tab === "blog_likes" && <StudentLikedBlogs />}
 
               {tab === "bookings" && (
                 <>

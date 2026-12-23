@@ -6,6 +6,7 @@ import {
   Award,
   Bell,
   BellOff,
+  BookHeart,
   CalendarDays,
   Check,
   CheckCheck,
@@ -47,6 +48,7 @@ const CATEGORIES: { name: string; Icon: LucideIcon; tone: string }[] = [
   { name: "Assessment", Icon: ClipboardCheck, tone: styles.toneLeaf },
   { name: "Completion", Icon: Award, tone: styles.toneSun },
   { name: "Security", Icon: ShieldCheck, tone: styles.toneLeaf },
+  { name: "Blog Like", Icon: BookHeart, tone: styles.toneSun },
 ];
 
 const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.name, c]));

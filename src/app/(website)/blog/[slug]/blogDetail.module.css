@@ -150,6 +150,73 @@
   transform: translateY(-1px);
 }
 
+.articleActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.likeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  color: var(--secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+.likeBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.likeBtn:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.likeBtnActive {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--secondary);
+}
+
+.likeCount {
+  min-width: 1ch;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.checkupBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--background);
+  font-size: 0.85rem;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 5px 14px var(--primary-glow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.checkupBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--primary-glow);
+}
+
 .featuredImg {
   width: 100%;
   max-height: 440px;

@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   Clock,
+  ClipboardCheck,
   Sparkles,
   Tag,
   UserRound,
@@ -16,6 +17,7 @@ import { SITE_URL } from "@/lib/seo/config";
 import { ogImageUrl } from "@/lib/seo/metadata";
 import { NatureScene, LotusHorizon } from "../BlogScenery";
 import ShareButton from "./ShareButton"
+import LikeButton from "./LikeButton";
 import styles from "./blogDetail.module.css";
 
 export const dynamic = "force-dynamic";
@@ -153,7 +155,14 @@ export default async function BlogDetailPage({ params }: { params: Params }) {
                   {estimateReadingTime(blog.content)} min read
                 </li>
               </ul>
-              <ShareButton title={blog.title} />
+              <div className={styles.articleActions}>
+                <LikeButton blogId={blog.id} initialCount={blog.likeCount} />
+                <ShareButton title={blog.title} />
+                <Link href="/assessment/mental-wellness" className={styles.checkupBtn}>
+                  <ClipboardCheck size={15} aria-hidden="true" />
+                  Free Wellness Checkup
+                </Link>
+              </div>
             </div>
           </header>
 

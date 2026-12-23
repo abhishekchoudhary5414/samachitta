@@ -1,4 +1,6 @@
-import { Flower2, GraduationCap, Mail, ShoppingBag, UserCheck, Users } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { BookHeart, ExternalLink, Flower2, GraduationCap, Heart, Mail, ShoppingBag, UserCheck, Users } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
 import styles from "./AdminCustomers.module.css";
 
@@ -9,6 +11,12 @@ export interface AdminCustomerRow {
   status: string;
   enrollmentsCount: number;
   ordersCount: number;
+}
+
+interface CustomerBlogLike {
+  id: string;
+  createdAt: string;
+  blog: { id: string; title: string; slug: string; excerpt: string; featuredImage: string | null; status: string };
 }
 
 const RAY_ANGLES = Array.from({ length: 12 }, (_, i) => i * 30);
@@ -150,6 +158,28 @@ export default function AdminCustomers({
 }: {
   customers: AdminCustomerRow[];
 }) {
+  const [selectedCustomer, setSelectedCustomer] = useState<AdminCustomerRow | null>(null);
+  const [likes, setLikes] = useState<CustomerBlogLike[]>([]);
+  const [likesLoading, setLikesLoading] = useState(false);
+  const [likesError, setLikesError] = useState("");
+
+  const showCustomerLikes = async (customer: AdminCustomerRow) => {
+    setSelectedCustomer(customer);
+    setLikes([]);
+    setLikesError("");
+    setLikesLoading(true);
+    try {
+      const response = await fetch(`/api/admin/customers/${encodeURIComponent(customer.id)}/blog-likes`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load liked articles.");
+      setLikes(data.likes);
+    } catch (error) {
+      setLikesError(error instanceof Error ? error.message : "Could not load liked articles.");
+    } finally {
+      setLikesLoading(false);
+    }
+  };
+
   const stats = [
     { label: "Total Customers", value: customers.length, Icon: Users },
     {
@@ -263,9 +293,53 @@ export default function AdminCustomers({
                   </span>
                 ),
               },
+              {
+                key: "blogLikes",
+                header: "Blog likes",
+                exportValue: (u) => u.name,
+                render: (u) => (
+                  <button type="button" className={styles.likesButton} onClick={() => void showCustomerLikes(u)}>
+                    <Heart size={14} aria-hidden="true" /> View likes
+                  </button>
+                ),
+              },
             ]}
           />
         </div>
+
+        <section className={styles.likesPanel} aria-live="polite" aria-labelledby="customer-blog-likes-title">
+          <header className={styles.likesHeader}>
+            <span className={styles.likesIcon}><BookHeart size={19} aria-hidden="true" /></span>
+            <div>
+              <h2 id="customer-blog-likes-title">Customer blog likes</h2>
+              <p>{selectedCustomer ? `Saved inspiration from ${selectedCustomer.name} · ${selectedCustomer.email}` : "Choose a customer above to see the articles they have liked."}</p>
+            </div>
+            {selectedCustomer && <span className={styles.likesTotal}>{likes.length} {likes.length === 1 ? "article" : "articles"}</span>}
+          </header>
+          {likesLoading ? (
+            <p className={styles.likesEmpty}>Gathering liked articles…</p>
+          ) : likesError ? (
+            <p className={styles.likesError}>{likesError}</p>
+          ) : selectedCustomer && likes.length === 0 ? (
+            <p className={styles.likesEmpty}>No liked articles yet. Their next moment of inspiration will appear here.</p>
+          ) : likes.length > 0 ? (
+            <ul className={styles.likesList}>
+              {likes.map(({ id, createdAt, blog }) => (
+                <li key={id} className={styles.likeCard}>
+                  {blog.featuredImage ? <img src={blog.featuredImage} alt="" className={styles.likeImage} /> : <span className={styles.likeImagePlaceholder}><BookHeart size={21} aria-hidden="true" /></span>}
+                  <div className={styles.likeDetails}>
+                    <span className={styles.likeDate}>Liked {new Date(createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                    <h3>{blog.title}</h3>
+                    <p>{blog.excerpt}</p>
+                  </div>
+                  <Link href={`/blog/${blog.slug}`} target="_blank" rel="noreferrer" className={styles.articleLink} aria-label={`Open ${blog.title}`}>
+                    <ExternalLink size={16} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
       </div>
 
       <div className={styles.ground} aria-hidden="true">

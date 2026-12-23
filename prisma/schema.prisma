@@ -82,6 +82,7 @@ model User {
   coachRequests      CoachAssignmentRequest[] @relation("StudentRequests")
   couponRedemptions  CouponRedemption[]
   blogs              Blog[]
+  blogLikes          BlogLike[]
   createdFreeResources FreeResource[] @relation("FreeResourceCreator")
   resourceLikes      ResourceLike[]
   resourceViews      ResourceView[]
@@ -873,11 +874,29 @@ model Blog {
   category        BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   author          User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   images          BlogImage[]
+  likes           BlogLike[]
+  likeCount       Int           @default(0) @map("like_count")
 
   @@index([slug])
   @@index([status])
   @@index([categoryId])
   @@map("blogs")
+}
+
+model BlogLike {
+  id        String   @id @default(cuid())
+  blogId    String   @map("blog_id")
+  userId    String?  @map("user_id")
+  guestId   String?  @map("guest_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  blog      Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, blogId])
+  @@unique([guestId, blogId])
+  @@index([blogId, createdAt])
+  @@index([userId, createdAt])
+  @@map("blog_likes")
 }
 
 model BlogImage {

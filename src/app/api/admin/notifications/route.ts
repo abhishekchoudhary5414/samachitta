@@ -31,6 +31,7 @@ export async function GET() {
       assessments,
       completions,
       activityLogs,
+      blogLikes,
       readRows,
     ] = await Promise.all([
       prisma.user.findMany({
@@ -81,6 +82,18 @@ export async function GET() {
       prisma.adminActivityLog.findMany({
         orderBy: { createdAt: "desc" },
         take: 15,
+      }),
+      prisma.blogLike.findMany({
+        where: { blog: { status: "PUBLISHED" } },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: {
+          id: true,
+          createdAt: true,
+          guestId: true,
+          user: { select: { name: true, email: true } },
+          blog: { select: { title: true, slug: true } },
+        },
       }),
       notificationRead.findMany({
         select: { notificationId: true },
@@ -138,6 +151,13 @@ export async function GET() {
         title: log.action,
         message: log.details || log.action,
         createdAt: log.createdAt.toISOString(),
+      })),
+      ...blogLikes.map((like) => ({
+        id: `blog-like-${like.id}`,
+        category: "Blog Like",
+        title: "A blog article was liked",
+        message: `${like.user ? `${like.user.name} (${like.user.email})` : "Guest"} liked “${like.blog.title}”.`,
+        createdAt: like.createdAt.toISOString(),
       })),
     ].map((n) => ({ ...n, read: readSet.has(n.id) }))
     .sort(

@@ -182,6 +182,10 @@ const TAB_CONTENT: Record<CustomerTab, { title: string; intro: string }> = {
     title: "Free Resources",
     intro: "Save guides, revisit practices, and continue watching helpful videos.",
   },
+  blog_likes: {
+    title: "Liked Blogs",
+    intro: "Return to thoughtful reads and ideas you have saved along the way.",
+  },
   bookings: {
     title: "My Bookings",
     intro: "Protect this time for calm and personal growth.",
