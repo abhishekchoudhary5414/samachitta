@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { cookies } from "next/headers";
 import {
   BookMarked, BookOpen, BookOpenCheck, ChevronLeft, ChevronRight, ClipboardList, FileText,
   Gift, LayoutGrid, Library, Play, Search, SearchX, Sparkles,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { RESOURCE_VISITOR_COOKIE, validateResourceVisitorId } from "@/lib/free-resource-visitor";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/config";
 import JsonLd from "@/components/seo/JsonLd";
@@ -58,7 +60,7 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
       : {}),
   } satisfies Prisma.FreeResourceWhereInput;
 
-  const [categories, totalResources, matchingCount, resources, session] = await Promise.all([
+  const [categories, totalResources, matchingCount, resources, session, cookieStore] = await Promise.all([
     prisma.resourceCategory.findMany({ where: { isActive: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }], select: { name: true, slug: true } }),
     prisma.freeResource.count({ where: { status: PUBLISHED, category: { isActive: true } } }),
     prisma.freeResource.count({ where }),
@@ -70,12 +72,18 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
       take: PAGE_SIZE,
     }),
     getSession(),
+    cookies(),
   ]);
+  const visitorId = validateResourceVisitorId(cookieStore.get(RESOURCE_VISITOR_COOKIE)?.value);
 
-  const likeRows =
-    session?.role === "CUSTOMER" && resources.length
+  const likeRows = resources.length && session?.role === "CUSTOMER"
+    ? await prisma.resourceLike.findMany({
+        where: { studentId: session.userId, resourceId: { in: resources.map((r) => r.id) } },
+        select: { resourceId: true },
+      })
+    : resources.length && visitorId
       ? await prisma.resourceLike.findMany({
-          where: { studentId: session.userId, resourceId: { in: resources.map((r) => r.id) } },
+          where: { anonymousVisitorId: visitorId, resourceId: { in: resources.map((r) => r.id) } },
           select: { resourceId: true },
         })
       : [];
@@ -84,6 +92,8 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
   const cards: ResourceCardData[] = resources.map((item) => ({
     id: item.id, title: item.title, slug: item.slug, shortDescription: item.shortDescription,
     resourceType: item.resourceType, thumbnailUrl: item.thumbnailUrl, imageAltText: item.imageAltText,
+    hasFile: Boolean(item.fileDriveId), videoUrl: item.videoUrl, videoSource: item.videoSource,
+    originalFileName: item.originalFileName,
     pageCount: item.pageCount, durationSeconds: item.durationSeconds, fileSize: item.fileSize?.toString() || null,
     viewCount: item.viewCount, downloadCount: item.downloadCount, likeCount: item.likeCount,
     publishedAt: item.publishedAt, isDownloadable: item.isDownloadable, liked: liked.has(item.id), category: item.category,

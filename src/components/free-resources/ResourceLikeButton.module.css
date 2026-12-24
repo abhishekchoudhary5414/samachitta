@@ -1,0 +1,8 @@
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
+.button svg { flex: 0 0 auto; }
+.liked { color: var(--like); }
+.heartPulse { animation: heartPop 300ms cubic-bezier(.2,.8,.2,1); }
+.spinner { animation: spinner 0.8s linear infinite; }
+@keyframes heartPop { 0% { transform: scale(0.65); } 65% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes spinner { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .heartPulse, .spinner { animation: none; } }

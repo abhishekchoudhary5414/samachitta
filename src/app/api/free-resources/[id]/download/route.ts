@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import { randomUUID } from "node:crypto";
 import { getSession } from "@/lib/auth";
 import { getDriveFileStream } from "@/lib/google/resource-drive";
+import { parseResourceVisitorId, RESOURCE_VISITOR_COOKIE } from "@/lib/free-resource-visitor";
 
 export const runtime = "nodejs";
 
@@ -11,18 +13,36 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const upstream = await getDriveFileStream(resource.fileDriveId, request.headers.get("range") || undefined);
   if (!upstream.ok && upstream.status !== 206) return Response.json({ error: "Resource file is temporarily unavailable." }, { status: upstream.status === 404 ? 404 : 502 });
   const session = await getSession();
-  const visitorCookie = request.headers.get("cookie")?.match(/(?:^|;\s*)samachitta_visitor_id=([^;]+)/)?.[1];
-  const visitorId = visitorCookie && /^[A-Za-z0-9_-]{8,100}$/.test(visitorCookie) ? decodeURIComponent(visitorCookie) : null;
-  await prisma.$transaction([
-    prisma.resourceDownload.create({ data: { resourceId: id, studentId: session?.role === "CUSTOMER" ? session.userId : null, anonymousVisitorId: session?.role === "CUSTOMER" ? null : visitorId } }),
-    prisma.freeResource.update({ where: { id }, data: { downloadCount: { increment: 1 } } }),
-  ]);
+  const studentId = session?.role === "CUSTOMER" ? session.userId : null;
+  const existingVisitorId = studentId ? null : parseResourceVisitorId(request);
+  const visitorId = studentId ? null : existingVisitorId ?? randomUUID();
+  const requestedEventKey = new URL(request.url).searchParams.get("eventKey");
+  const eventKey = requestedEventKey && /^[0-9a-f-]{36}$/i.test(requestedEventKey)
+    ? requestedEventKey
+    : randomUUID();
+  const downloadCount = await prisma.$transaction(async (tx) => {
+    const created = await tx.resourceDownload.createMany({
+      data: [{ resourceId: id, studentId, anonymousVisitorId: visitorId, eventKey }],
+      skipDuplicates: true,
+    });
+    const updated = created.count
+      ? await tx.freeResource.update({ where: { id }, data: { downloadCount: { increment: 1 } }, select: { downloadCount: true } })
+      : await tx.freeResource.findUnique({ where: { id }, select: { downloadCount: true } });
+    return updated?.downloadCount ?? 0;
+  });
   const headers = new Headers({
     "Content-Type": resource.mimeType || upstream.headers.get("content-type") || "application/octet-stream",
     "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(resource.originalFileName || `${resource.id}.pdf`)}`,
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
+    "X-Resource-Download-Count": String(downloadCount),
   });
+  if (!studentId && !existingVisitorId && visitorId) {
+    headers.append(
+      "Set-Cookie",
+      `${RESOURCE_VISITOR_COOKIE}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly${process.env.NODE_ENV === "production" ? "; Secure" : ""}`,
+    );
+  }
   for (const header of ["content-length", "content-range", "accept-ranges"]) {
     const value = upstream.headers.get(header);
     if (value) headers.set(header, value);

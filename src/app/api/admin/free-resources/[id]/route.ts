@@ -22,11 +22,31 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!(await adminOnly())) return Response.json({ error: "Forbidden" }, { status: 403 });
   const { id } = await context.params;
-  const current = await prisma.freeResource.findUnique({ where: { id }, select: { slug: true, status: true, isIndexable: true } });
+  const current = await prisma.freeResource.findUnique({ where: { id }, select: { slug: true, status: true, isIndexable: true, resourceType: true, fileDriveId: true, videoUrl: true, videoSource: true } });
   if (!current) return Response.json({ error: "Resource not found." }, { status: 404 });
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid resource details.", details: parsed.error.flatten() }, { status: 400 });
   const input = parsed.data;
+  const effectiveType = input.resourceType ?? current.resourceType;
+  const effectiveFile = input.fileDriveId !== undefined ? input.fileDriveId : current.fileDriveId;
+  const effectiveVideoUrl = input.videoUrl !== undefined ? input.videoUrl : current.videoUrl;
+  const effectiveVideoSource = input.videoSource !== undefined ? input.videoSource : current.videoSource;
+  const publishing = input.status === "PUBLISHED";
+  if (publishing && effectiveType === "VIDEO") {
+    const youtubeVideo = effectiveVideoSource === "YOUTUBE" && Boolean(validYouTubeUrl(effectiveVideoUrl || ""));
+    const driveVideo = Boolean(effectiveFile && effectiveVideoSource !== "YOUTUBE");
+    if (!youtubeVideo && !driveVideo) {
+      return Response.json({ error: "Add a valid YouTube video or upload a video file before publishing." }, { status: 400 });
+    }
+  } else if (publishing && !effectiveFile) {
+    return Response.json({ error: "Upload a resource file before publishing." }, { status: 400 });
+  }
+  if (effectiveVideoSource === "YOUTUBE" && effectiveType !== "VIDEO") {
+    return Response.json({ error: "YouTube URLs are only valid for video resources." }, { status: 400 });
+  }
+  if (effectiveVideoSource === "YOUTUBE" && effectiveVideoUrl && !validYouTubeUrl(effectiveVideoUrl)) {
+    return Response.json({ error: "Enter a valid YouTube video URL." }, { status: 400 });
+  }
   const update: Record<string, unknown> = { ...input };
   if (input.slug !== undefined) update.slug = slugify(input.slug);
   if (input.fileSize !== undefined) update.fileSize = input.fileSize === null ? null : BigInt(input.fileSize);

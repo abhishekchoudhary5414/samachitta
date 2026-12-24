@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { registerSchema } from "@/lib/validation";
+import { migrateGuestResourceActivity, parseResourceVisitorId } from "@/lib/free-resource-visitor";
 
 export async function POST(request: Request) {
   try {
@@ -27,17 +28,22 @@ export async function POST(request: Request) {
     const passwordHash = await hashPassword(password);
     let user;
     try {
-      user = await prisma.user.create({
-        data: {
-          name,
-          email: normalizedEmail,
-          phone,
-          passwordHash,
-          dob: dob ? new Date(dob) : null,
-          gender: gender || null,
-          countryCode,
-          timezone,
-        },
+      const visitorId = parseResourceVisitorId(request);
+      user = await prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            name,
+            email: normalizedEmail,
+            phone,
+            passwordHash,
+            dob: dob ? new Date(dob) : null,
+            gender: gender || null,
+            countryCode,
+            timezone,
+          },
+        });
+        await migrateGuestResourceActivity(tx, visitorId, created.id);
+        return created;
       });
     } catch (error) {
       if (error instanceof Error && "code" in error && error.code === "P2002") {

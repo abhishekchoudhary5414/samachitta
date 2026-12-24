@@ -1,16 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownToLine, BookOpen, Clock3, Eye, FileText, PlayCircle, Share2, Sparkles } from "lucide-react";
+import { ArrowDownToLine, BookOpen, Clock3, Download, Eye, FileText, Heart, PlayCircle, Share2, Sparkles } from "lucide-react";
 import styles from "./ResourceCard.module.css";
-import LikeButton from "@/components/common/LikeButton";
 import DoubleTapLike from "@/components/common/DoubleTapLike";
+import ResourceLikeButton from "./ResourceLikeButton";
+import ResourceDownloadButton from "./ResourceDownloadButton";
 
 export interface ResourceCardData {
   id: string; title: string; slug: string; shortDescription: string; resourceType: string; thumbnailUrl: string | null; imageAltText?: string | null;
+  hasFile?: boolean; videoUrl?: string | null; videoSource?: string | null; originalFileName?: string | null;
   pageCount: number | null; durationSeconds: number | null; fileSize: string | null; viewCount: number; downloadCount: number; likeCount: number; publishedAt: string | Date | null;
-  isDownloadable: boolean; liked?: boolean; category: { name: string; slug: string };
+  isDownloadable: boolean; liked?: boolean; likedAt?: string | Date; category: { name: string; slug: string };
 }
 
 const TYPE_LABELS: Record<string, string> = { PDF: "PDF Guide", VIDEO: "Video", WORKBOOK: "Workbook", WORKSHEET: "Worksheet", EBOOK: "eBook" };
@@ -18,9 +21,12 @@ const formatDuration = (value: number | null) => value ? `${Math.floor(value / 6
 const formatSize = (value: string | null) => value ? `${Math.max(1, Math.round(Number(value) / 1024 / 1024))} MB` : null;
 
 export default function ResourceCard({ resource, onUnlike }: { resource: ResourceCardData; onUnlike?: () => void }) {
+  const [downloadCount, setDownloadCount] = useState(resource.downloadCount);
   const href = `/free-resources/${encodeURIComponent(resource.slug)}`;
-  const signIn = `/login?redirect=${encodeURIComponent(`${href}?like=1`)}`;
-  const date = resource.publishedAt ? new Date(resource.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Free resource";
+  const formattedDate = (value: string | Date) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const date = resource.likedAt
+    ? `Saved ${formattedDate(resource.likedAt)}`
+    : resource.publishedAt ? formattedDate(resource.publishedAt) : "Free resource";
 
   const share = async () => {
     const url = new URL(href, window.location.origin).toString();
@@ -28,6 +34,9 @@ export default function ResourceCard({ resource, onUnlike }: { resource: Resourc
     else if (navigator.clipboard) await navigator.clipboard.writeText(url).catch(() => undefined);
   };
 
+  const canView = resource.resourceType === "VIDEO"
+    ? Boolean(resource.hasFile || (resource.videoSource === "YOUTUBE" && resource.videoUrl))
+    : Boolean(resource.hasFile);
   const detailsAction = resource.resourceType === "VIDEO" ? <PlayCircle size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />;
   return (
     <article className={styles.card}>
@@ -45,14 +54,15 @@ export default function ResourceCard({ resource, onUnlike }: { resource: Resourc
           {resource.pageCount ? <span><FileText size={14} />{resource.pageCount} pages</span> : null}
           {formatDuration(resource.durationSeconds) ? <span><Clock3 size={14} />{formatDuration(resource.durationSeconds)}</span> : null}
           {formatSize(resource.fileSize) ? <span><BookOpen size={14} />{formatSize(resource.fileSize)}</span> : null}
-          <span><Eye size={14} />{resource.viewCount}</span>
-          {resource.isDownloadable && <span><ArrowDownToLine size={14} />{resource.downloadCount}</span>}
+          <span><Heart size={14} aria-hidden="true" />{resource.likeCount}</span>
+          <span><Eye size={14} aria-hidden="true" />{resource.viewCount}</span>
+          {resource.isDownloadable && <span><Download size={14} aria-hidden="true" />{downloadCount}</span>}
         </div>
         <div className={styles.bottom}><time>{date}</time><div className={styles.actions}>
-          <LikeButton endpoint={`/api/student/free-resources/${resource.id}/like`} targetId={`resource-${resource.id}`} initialLiked={Boolean(resource.liked)} initialCount={resource.likeCount} label={resource.title} loginHref={signIn} onChange={(liked) => { if (!liked) onUnlike?.(); }} className={styles.iconButton} />
+          <ResourceLikeButton resourceId={resource.id} initialLiked={Boolean(resource.liked)} initialCount={resource.likeCount} title={resource.title} onChange={(liked, _count, confirmed) => { if (confirmed && !liked) onUnlike?.(); }} className={styles.iconButton} />
           <button type="button" className={styles.iconButton} onClick={share} aria-label={`Share ${resource.title}`}><Share2 size={17} /></button>
-          {resource.isDownloadable && resource.resourceType !== "VIDEO" && <a className={styles.download} href={`/api/free-resources/${resource.id}/download`} aria-label={`Download ${resource.title}`}><ArrowDownToLine size={17} /></a>}
-          <Link className={styles.view} href={href}>{detailsAction}<span>{resource.resourceType === "VIDEO" ? "Watch" : "View"}</span></Link>
+          {resource.isDownloadable && resource.resourceType !== "VIDEO" && resource.hasFile && <ResourceDownloadButton resourceId={resource.id} title={resource.originalFileName || resource.title} className={styles.download} onDownloaded={setDownloadCount} />}
+          {canView && <Link className={styles.view} href={href}>{detailsAction}<span>{resource.resourceType === "VIDEO" ? "Watch" : "View"}</span></Link>}
         </div></div>
       </div>
     </article>

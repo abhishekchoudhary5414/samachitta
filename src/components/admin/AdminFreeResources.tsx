@@ -15,7 +15,7 @@ type UploadResult = Record<string, string | number | boolean>;
 
 type Category = { id: string; name: string; slug: string; isActive: boolean; _count?: { resources: number } };
 type Resource = { id: string; title: string; slug: string; shortDescription: string; detailedDescription: string; resourceType: string; author: string | null; benefits: string[]; usageInstructions: string | null; tags: string[]; categoryId: string; category: { id: string; name: string }; thumbnailDriveId: string | null; thumbnailUrl: string | null; fileDriveId: string | null; videoUrl: string | null; videoSource: string | null; originalFileName: string | null; mimeType: string | null; fileSize: string | null; pageCount: number | null; durationSeconds: number | null; isDownloadable: boolean; isFeatured: boolean; status: string; displayOrder: number; metaTitle: string | null; metaDescription: string | null; primaryKeyword: string | null; secondaryKeywords: string[]; imageAltText: string | null; ogTitle: string | null; ogDescription: string | null; canonicalUrl: string | null; isIndexable: boolean; viewCount: number; downloadCount: number; likeCount: number; createdAt: string; updatedAt: string };
-type Analytics = { summary: { total: number; published: number; drafts: number; pdfs: number; videos: number; views: number; downloads: number; likes: number }; engagement: Array<{ date: string; views: number; downloads: number; likes: number }>; popular: Array<{ id: string; title: string; slug?: string; viewCount: number }>; downloaded: Array<{ id: string; title: string; slug?: string; downloadCount: number }>; liked: Array<{ id: string; title: string; slug?: string; likeCount: number }>; categories: Array<{ id: string; name: string; views: number; downloads: number; likes: number; resourceCount: number }> };
+type Analytics = { summary: { total: number; published: number; drafts: number; pdfs: number; videos: number; views: number; downloads: number; likes: number }; identityBreakdown: { guests: { views: number; downloads: number; likes: number }; students: { views: number; downloads: number; likes: number } }; engagement: Array<{ date: string; views: number; downloads: number; likes: number }>; popular: Array<{ id: string; title: string; slug?: string; viewCount: number }>; downloaded: Array<{ id: string; title: string; slug?: string; downloadCount: number }>; liked: Array<{ id: string; title: string; slug?: string; likeCount: number }>; categories: Array<{ id: string; name: string; views: number; downloads: number; likes: number; resourceCount: number }> };
 
 type ResourceForm = { title: string; slug: string; shortDescription: string; detailedDescription: string; categoryId: string; resourceType: string; author: string; benefits: string; usageInstructions: string; tags: string; fileDriveId: string; thumbnailDriveId: string; thumbnailUrl: string; videoUrl: string; videoSource: string; originalFileName: string; mimeType: string; fileSize: string; pageCount: string; durationSeconds: string; isDownloadable: boolean; isFeatured: boolean; status: string; displayOrder: string; metaTitle: string; metaDescription: string; primaryKeyword: string; secondaryKeywords: string; imageAltText: string; ogTitle: string; ogDescription: string; canonicalUrl: string; isIndexable: boolean };
 type TextKey = { [K in keyof ResourceForm]: ResourceForm[K] extends string ? K : never }[keyof ResourceForm];
@@ -618,6 +618,22 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
         <div className={styles.stats}>
           {STATS.map(({ key, label, Icon }) => <article key={key}><span className={styles.statIcon}><Icon size={19} /></span><span>{label}</span><strong>{analytics?.summary[key] ?? "—"}</strong></article>)}
         </div>
+
+        {analytics && (
+          <div className={styles.chartCard}>
+            <div className={styles.cardTitle}><Heart size={18} /><h3>Guest and student activity</h3></div>
+            <div className={styles.categoryStats}>
+              <article>
+                <strong>Guests</strong>
+                <span>{analytics.identityBreakdown.guests.views} views · {analytics.identityBreakdown.guests.downloads} downloads · {analytics.identityBreakdown.guests.likes} likes</span>
+              </article>
+              <article>
+                <strong>Students</strong>
+                <span>{analytics.identityBreakdown.students.views} views · {analytics.identityBreakdown.students.downloads} downloads · {analytics.identityBreakdown.students.likes} likes</span>
+              </article>
+            </div>
+          </div>
+        )}
 
         <div className={styles.chartCard}>
           <div className={styles.cardTitle}><BarChart3 size={18} /><h3>Resource engagement over time</h3></div>

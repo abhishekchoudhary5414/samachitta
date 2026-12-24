@@ -29,12 +29,30 @@ export async function GET(request: Request) {
   const statusFilter = status && RESOURCE_STATUSES.includes(status as (typeof RESOURCE_STATUSES)[number]) ? status as (typeof RESOURCE_STATUSES)[number] : undefined;
   const typeFilter = type && RESOURCE_TYPES.includes(type as (typeof RESOURCE_TYPES)[number]) ? type as (typeof RESOURCE_TYPES)[number] : undefined;
   const where = { ...(statusFilter ? { status: statusFilter } : {}), ...(typeFilter ? { resourceType: typeFilter } : {}), ...(query ? { OR: [{ title: { contains: query, mode: "insensitive" as const } }, { slug: { contains: query, mode: "insensitive" as const } }] } : {}) };
-  const [total, resources, categories] = await Promise.all([
+  const [total, resources, categories, resourceViews, resourceDownloads, resourceLikes] = await Promise.all([
     prisma.freeResource.count({ where }),
     prisma.freeResource.findMany({ where, include: { category: { select: { id: true, name: true, slug: true } } }, orderBy: [{ displayOrder: "asc" }, { updatedAt: "desc" }], skip: (page - 1) * limit, take: limit }),
     prisma.resourceCategory.findMany({ where: { isActive: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] }),
+    prisma.resourceView.groupBy({ by: ["resourceId"], _count: { _all: true } }),
+    prisma.resourceDownload.groupBy({ by: ["resourceId"], _count: { _all: true } }),
+    prisma.resourceLike.groupBy({ by: ["resourceId"], _count: { _all: true } }),
   ]);
-  return Response.json({ resources: resources.map((item) => ({ ...item, fileSize: item.fileSize?.toString() ?? null })), categories, total, page, pages: Math.ceil(total / limit) });
+  const views = new Map(resourceViews.map(({ resourceId, _count }) => [resourceId, _count._all]));
+  const downloads = new Map(resourceDownloads.map(({ resourceId, _count }) => [resourceId, _count._all]));
+  const likes = new Map(resourceLikes.map(({ resourceId, _count }) => [resourceId, _count._all]));
+  return Response.json({
+    resources: resources.map((item) => ({
+      ...item,
+      viewCount: views.get(item.id) ?? 0,
+      downloadCount: downloads.get(item.id) ?? 0,
+      likeCount: likes.get(item.id) ?? 0,
+      fileSize: item.fileSize?.toString() ?? null,
+    })),
+    categories,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
+  });
 }
 
 export async function POST(request: Request) {
@@ -47,7 +65,8 @@ export async function POST(request: Request) {
   if (!cleanSlug) return Response.json({ error: "A valid slug is required." }, { status: 400 });
   const category = await prisma.resourceCategory.findFirst({ where: { id: data.categoryId, isActive: true }, select: { id: true } });
   if (!category) return Response.json({ error: "Select an active resource category." }, { status: 400 });
-  if (data.status === "PUBLISHED" && !(data.fileDriveId || data.videoUrl)) return Response.json({ error: "Upload a file or add a video URL before publishing." }, { status: 400 });
+  if (data.status === "PUBLISHED" && data.resourceType === "VIDEO" && !(data.fileDriveId || (data.videoSource === "YOUTUBE" && validYouTubeUrl(data.videoUrl || "")))) return Response.json({ error: "Upload a video file or provide a valid YouTube URL before publishing." }, { status: 400 });
+  if (data.status === "PUBLISHED" && data.resourceType !== "VIDEO" && !data.fileDriveId) return Response.json({ error: "Upload a resource file before publishing." }, { status: 400 });
   if (data.videoSource === "YOUTUBE" && data.resourceType !== "VIDEO") return Response.json({ error: "YouTube URLs are only valid for video resources." }, { status: 400 });
   if (data.videoSource === "YOUTUBE" && !validYouTubeUrl(data.videoUrl || "")) return Response.json({ error: "Enter a valid YouTube video URL." }, { status: 400 });
   try {

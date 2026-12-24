@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, Clock3, Eye, FileText,
-  Flower2, Heart, Leaf, PlayCircle, Share2, User, Wind, X,
+  ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, Clock3, Download, Eye, FileText,
+  Flower2, Heart, Leaf, PlayCircle, Share2, User, Wind,
 } from "lucide-react";
 import ResourceCard, { type ResourceCardData } from "@/components/free-resources/ResourceCard";
+import ResourceLikeButton from "@/components/free-resources/ResourceLikeButton";
+import ResourceDownloadButton from "@/components/free-resources/ResourceDownloadButton";
 import styles from "./resource-detail.module.css";
-import LikeButton from "@/components/common/LikeButton";
 import DoubleTapLike from "@/components/common/DoubleTapLike";
 
 export interface ResourceDetailData extends ResourceCardData {
@@ -36,8 +37,6 @@ interface Props {
   isAuthenticated: boolean;
   initialProgress?: number;
 }
-
-type LikeResult = { likeCount: number; liked: boolean };
 
 /* Nature backdrop ---------------------------------------------------------- */
 const cx = (...names: Array<string | undefined | false>) => names.filter(Boolean).join(" ");
@@ -409,17 +408,16 @@ function NatureBackdrop() {
 /* Resource page ------------------------------------------------------------ */
 const PROGRESS_STEP_SECONDS = 10;
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
-const sendLike = (id: string | number, method: "POST" | "DELETE") =>
-  fetch(`/api/student/free-resources/${id}/like`, { method });
-
 function ResourceViewer({
   resource,
   videoRef,
   onProgress,
+  onOpened,
 }: {
   resource: ResourceDetailData;
   videoRef: RefObject<HTMLVideoElement | null>;
   onProgress: (video: HTMLVideoElement, force?: boolean) => void;
+  onOpened: () => void;
 }) {
   if (resource.resourceType !== "VIDEO") {
     return (
@@ -427,6 +425,7 @@ function ResourceViewer({
         className={styles.pdf}
         src={`/api/free-resources/${resource.id}/view#toolbar=1&navpanes=1&zoom=page-width`}
         title={`Preview ${resource.title}`}
+        onLoad={onOpened}
       />
     );
   }
@@ -439,6 +438,7 @@ function ResourceViewer({
           title={resource.title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
+          onLoad={onOpened}
         />
       </div>
     );
@@ -451,6 +451,7 @@ function ResourceViewer({
       controls
       preload="metadata"
       playsInline
+      onPlay={onOpened}
       onTimeUpdate={(event) => onProgress(event.currentTarget)}
       onPause={(event) => onProgress(event.currentTarget, true)}
       onEnded={(event) => onProgress(event.currentTarget, true)}
@@ -470,31 +471,42 @@ export default function ResourceDetailClient({
 }: Props) {
   const [liked, setLiked] = useState(Boolean(resource.liked));
   const [likes, setLikes] = useState(resource.likeCount);
+  const [views, setViews] = useState(resource.viewCount);
+  const [downloads, setDownloads] = useState(resource.downloadCount);
   const [message, setMessage] = useState("");
-  const [showLogin, setShowLogin] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastProgressSent = useRef(0);
+  const viewReported = useRef(false);
 
   const isVideo = resource.resourceType === "VIDEO";
-  const redirect = encodeURIComponent(`/free-resources/${resource.slug}?like=1`);
+  const canViewResource = isVideo
+    ? Boolean(resource.videoUrl || resource.hasFile)
+    : Boolean(resource.hasFile);
   const paragraphs = useMemo(() => resource.detailedDescription.split(/\n{2,}/).filter(Boolean), [resource.detailedDescription]);
 
-  const applyLike = useCallback((result: LikeResult) => {
-    setLikes(result.likeCount);
-    setLiked(result.liked);
-    setMessage(result.liked ? "Added to your liked resources." : "Removed from your liked resources.");
-  }, []);
+  const reportOpened = useCallback(() => {
+    if (viewReported.current) return;
+    viewReported.current = true;
+    void fetch(`/api/free-resources/${resource.id}/track-view`, {
+      method: "POST",
+      credentials: "same-origin",
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          viewReported.current = false;
+          return;
+        }
+        const result = await response.json() as { viewCount?: number };
+        if (typeof result.viewCount === "number") setViews(result.viewCount);
+      })
+      .catch(() => { viewReported.current = false; });
+  }, [resource.id]);
 
-  // Count the view, and finish a "like" the visitor started before logging in.
-  useEffect(() => {
-    void fetch(`/api/free-resources/${resource.id}/track-view`, { method: "POST" });
-    if (new URLSearchParams(window.location.search).get("like") !== "1") return;
-    window.history.replaceState({}, "", window.location.pathname);
-    if (!isAuthenticated || resource.liked) return;
-    void sendLike(resource.id, "POST").then(async (response) => {
-      if (response.ok) applyLike((await response.json()) as LikeResult);
-    });
-  }, [resource.id, resource.liked, isAuthenticated, applyLike]);
+  const updateLike = useCallback((nextLiked: boolean, count: number) => {
+    setLiked(nextLiked);
+    setLikes(count);
+    setMessage(nextLiked ? "Added to your liked resources." : "Removed from your liked resources.");
+  }, []);
 
   // Resume video where the student stopped.
   useEffect(() => {
@@ -515,12 +527,6 @@ export default function ResourceDetailClient({
   }, [message]);
 
   // Close the login dialog with Escape.
-  useEffect(() => {
-    if (!showLogin) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setShowLogin(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [showLogin]);
 
   const share = async () => {
     const url = window.location.href;
@@ -572,7 +578,9 @@ export default function ResourceDetailClient({
                 <CalendarDays size={15} />
                 {resource.publishedAt ? dateFormat.format(new Date(resource.publishedAt)) : "Free resource"}
               </span>
-              <span><Eye size={15} /> {resource.viewCount} views</span>
+              <span><Eye size={15} /> {views} views</span>
+              <span><Heart size={15} /> {likes} likes</span>
+              {resource.isDownloadable && <span><Download size={15} /> {downloads} downloads</span>}
             </div>
           </header>
 
@@ -588,18 +596,38 @@ export default function ResourceDetailClient({
             </div></DoubleTapLike>
           )}
 
-          <section className={styles.viewer} aria-label={isVideo ? "Video player" : "PDF viewer"}>
-            <ResourceViewer resource={resource} videoRef={videoRef} onProgress={updateProgress} />
+          <section id="resource-viewer" className={styles.viewer} aria-label={isVideo ? "Video player" : "PDF viewer"}>
+            {canViewResource ? (
+              <ResourceViewer resource={resource} videoRef={videoRef} onProgress={updateProgress} onOpened={reportOpened} />
+            ) : (
+              <p role="status">The preview for this resource is temporarily unavailable.</p>
+            )}
           </section>
 
           <div className={styles.actionBar}>
             <div className={styles.primaryActions}>
-              {resource.isDownloadable && !isVideo && (
-                <a className={styles.download} href={`/api/free-resources/${resource.id}/download`}>
-                  <ArrowDownToLine size={17} /> Download free file
+              {canViewResource && (
+                <a className={styles.actionButton} href="#resource-viewer">
+                  {isVideo ? <PlayCircle size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  {isVideo ? "Watch resource" : "View resource"}
                 </a>
               )}
-              <LikeButton endpoint={`/api/student/free-resources/${resource.id}/like`} targetId={`resource-detail-${resource.id}`} initialLiked={liked} initialCount={likes} label={resource.title} onUnauthorized={() => setShowLogin(true)} onChange={(nextLiked, count) => applyLike({ liked: nextLiked, likeCount: count })} className={styles.actionButton} />
+              {resource.isDownloadable && !isVideo && resource.hasFile && (
+                <ResourceDownloadButton
+                  resourceId={resource.id}
+                  title={resource.title}
+                  className={styles.download}
+                  onDownloaded={setDownloads}
+                />
+              )}
+              <ResourceLikeButton
+                resourceId={resource.id}
+                initialLiked={liked}
+                initialCount={likes}
+                title={resource.title}
+                onChange={updateLike}
+                className={styles.actionButton}
+              />
               <button type="button" className={styles.actionButton} onClick={() => void share()}>
                 <Share2 size={18} /> Share
               </button>
@@ -693,26 +721,6 @@ export default function ResourceDetailClient({
         )}
       </div>
 
-      {showLogin && (
-        <div className={styles.modalBackdrop} role="presentation" onClick={() => setShowLogin(false)}>
-          <section
-            className={styles.modal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="login-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button type="button" className={styles.close} onClick={() => setShowLogin(false)} aria-label="Close">
-              <X size={20} />
-            </button>
-            <span className={styles.iconBadge}><Heart size={23} /></span>
-            <h2 id="login-title">Save this resource</h2>
-            <p>Sign in or create a free account to keep your liked resources available across your devices.</p>
-            <Link className={styles.download} href={`/login?redirect=${redirect}`}>Log in</Link>
-            <Link className={styles.secondaryLink} href={`/register?redirect=${redirect}`}>Create account</Link>
-          </section>
-        </div>
-      )}
     </div>
   );
 }

@@ -18,7 +18,7 @@ export function publicResourceSelect() {
     id: true, title: true, slug: true, shortDescription: true, detailedDescription: true,
     resourceType: true, author: true, benefits: true, usageInstructions: true, tags: true,
     thumbnailUrl: true, videoUrl: true,
-    videoSource: true, originalFileName: true, mimeType: true, fileSize: true,
+    videoSource: true, fileDriveId: true, originalFileName: true, mimeType: true, fileSize: true,
     pageCount: true, durationSeconds: true, isDownloadable: true, isFeatured: true,
     publishedAt: true, createdAt: true, updatedAt: true, viewCount: true,
     downloadCount: true, likeCount: true, metaTitle: true, metaDescription: true,
@@ -39,8 +39,13 @@ export async function getPublicResource(slug: string) {
   });
 }
 
-export function serializeResource<T extends { fileSize?: bigint | null }>(resource: T) {
-  return { ...resource, ...(resource.fileSize !== undefined ? { fileSize: resource.fileSize?.toString() ?? null } : {}) };
+export function serializeResource<T extends { fileSize?: bigint | null; fileDriveId?: string | null }>(resource: T) {
+  const { fileDriveId, ...publicResource } = resource;
+  return {
+    ...publicResource,
+    ...(fileDriveId !== undefined ? { hasFile: Boolean(fileDriveId) } : {}),
+    ...(resource.fileSize !== undefined ? { fileSize: resource.fileSize?.toString() ?? null } : {}),
+  };
 }
 
 export function validYouTubeUrl(raw: string): string | null {

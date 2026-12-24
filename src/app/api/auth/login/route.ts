@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { loginSchema } from "@/lib/validation";
+import { migrateGuestResourceActivity, parseResourceVisitorId } from "@/lib/free-resource-visitor";
 
 export async function POST(request: Request) {
   try {
@@ -37,6 +38,15 @@ export async function POST(request: Request) {
       name: user.name,
       role: user.role,
     });
+
+    if (user.role === "CUSTOMER") {
+      const visitorId = parseResourceVisitorId(request);
+      if (visitorId) {
+        await prisma.$transaction((tx) =>
+          migrateGuestResourceActivity(tx, visitorId, user.id),
+        );
+      }
+    }
 
     const response = NextResponse.json({
       user: { id: user.id, email: user.email, role: user.role },

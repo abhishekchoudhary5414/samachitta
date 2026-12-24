@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { publicResourceSelect, serializeResource } from "@/lib/resources";
 import { getSession } from "@/lib/auth";
+import { parseResourceVisitorId } from "@/lib/free-resource-visitor";
 
-export const revalidate = 60;
 const sortable = new Set(["latest", "popular", "downloads", "likes", "oldest"]);
 
 const resourceTypes = ["PDF", "VIDEO", "WORKBOOK", "WORKSHEET", "EBOOK"] as const;
@@ -32,7 +32,15 @@ export async function GET(request: NextRequest) {
     prisma.freeResource.findMany({ where, select: publicResourceSelect(), orderBy, skip: (page - 1) * limit, take: limit }),
     getSession(),
   ]);
-  const likedIds = session?.role === "CUSTOMER" && resources.length ? await prisma.resourceLike.findMany({ where: { studentId: session.userId, resourceId: { in: resources.map((resource) => resource.id) } }, select: { resourceId: true } }) : [];
+  const visitorId = parseResourceVisitorId(request);
+  const likedIds = resources.length && session?.role === "CUSTOMER"
+    ? await prisma.resourceLike.findMany({ where: { studentId: session.userId, resourceId: { in: resources.map((resource) => resource.id) } }, select: { resourceId: true } })
+    : resources.length && visitorId
+      ? await prisma.resourceLike.findMany({ where: { anonymousVisitorId: visitorId, resourceId: { in: resources.map((resource) => resource.id) } }, select: { resourceId: true } })
+      : [];
   const liked = new Set(likedIds.map((entry) => entry.resourceId));
-  return NextResponse.json({ resources: resources.map((item) => ({ ...serializeResource(item), liked: liked.has(item.id) })), total, page, pages: Math.ceil(total / limit) }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
+  return NextResponse.json(
+    { resources: resources.map((item) => ({ ...serializeResource(item), liked: liked.has(item.id) })), total, page, pages: Math.ceil(total / limit) },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

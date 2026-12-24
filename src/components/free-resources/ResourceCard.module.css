@@ -16,11 +16,11 @@
 .stats span { display: inline-flex; align-items: center; gap: 0.3rem; }
 .bottom { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 .bottom time { color: var(--text-muted); font-size: 0.72rem; white-space: nowrap; }
-.actions { display: flex; align-items: center; gap: 0.4rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .iconButton, .download, .view { display: inline-flex; min-height: 2.35rem; align-items: center; justify-content: center; gap: 0.35rem; padding: 0 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-full); color: var(--secondary); background: var(--background); cursor: pointer; font: inherit; font-size: 0.78rem; font-weight: 700; }
 .iconButton:hover, .download:hover { color: var(--primary); background: var(--light-bg); }
 .iconButton[aria-pressed="true"] { color: var(--like); }
 .iconButton:disabled { opacity: 0.6; cursor: wait; }
 .view { border-color: var(--primary); color: var(--background); background: var(--primary); }
 .view:hover { background: var(--secondary); }
-@media (max-width: 440px) { .body { padding: 0.9rem; } .bottom { align-items: flex-start; flex-direction: column; } .actions { width: 100%; justify-content: space-between; } }
+@media (max-width: 440px) { .body { padding: 0.9rem; } .bottom { align-items: flex-start; flex-direction: column; } .actions { width: 100%; justify-content: space-between; } .view, .download { flex: 1 1 auto; } }
