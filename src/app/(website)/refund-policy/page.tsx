@@ -52,7 +52,7 @@ const SECTIONS: RefundSection[] = [
     icon: "nonRefund",
     tone: "warn",
     paragraphs: [
-      "Course purchases are non-refundable once 7 days have passed since purchase, or once more than 25% of the course has been completed.",
+      "Course purchases are non-refundable once 7 days have passed since purchase, or once more than 10% of the course has been completed.",
       "Sessions cancelled or rescheduled with less than 24 hours' notice, or missed without notice, are non-refundable.",
     ],
   },
