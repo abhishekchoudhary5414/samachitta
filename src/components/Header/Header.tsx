@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Menu, Sparkles, User, X } from "lucide-react";
+import { ArrowRight, Menu, User, X } from "lucide-react";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
   isAuthenticated?: boolean;
   userRole?: "CUSTOMER" | "ADMIN" | "LIFE_COACH" | null;
+  userName?: string | null;
 }
 
 const navLinks = [
@@ -23,7 +25,11 @@ const navLinks = [
 
 const PETAL_ANGLES = [0, 60, 120, 180, 240, 300];
 
-export default function Header({ isAuthenticated = false, userRole }: HeaderProps) {
+export default function Header({
+  isAuthenticated = false,
+  userRole,
+  userName,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -34,6 +40,7 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
   const accountHref = userRole === "ADMIN" ? "/admin" : "/dashboard";
   const accountLabel = isAuthenticated ? "My Account" : "Login";
   const accountTarget = isAuthenticated ? accountHref : "/login";
+  const userInitial = userName?.trim() ? Array.from(userName.trim())[0].toLocaleUpperCase() : null;
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : !href.includes("#") && pathname.startsWith(href);
@@ -101,9 +108,27 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
     <>
       <header className={styles.header} data-scrolled={scrolled}>
         <div className={`container ${styles.inner}`}>
+          <button
+            ref={toggleRef}
+            type="button"
+            className={styles.mobileToggle}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-drawer"
+          >
+            {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+          </button>
+
           <Link href="/" className={styles.logo}>
             <span className={styles.logoMark}>
-              <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <Image
+                src="/logo/logo.svg"
+                alt="SamaChitta"
+                width={34}
+                height={34}
+                className={styles.logoImage}
+              />
             </span>
             <span className={styles.logoText}>SamaChitta</span>
           </Link>
@@ -122,24 +147,19 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
           </nav>
 
           <div className={styles.actions}>
-            <Link href={accountTarget} className={styles.accountLink}>
-              <User size={16} aria-hidden="true" />
-              <span>{accountLabel}</span>
+            <Link
+              href={accountTarget}
+              className={styles.accountLink}
+              aria-label={isAuthenticated ? `${accountLabel}${userName ? `, ${userName}` : ""}` : accountLabel}
+            >
+              <span className={styles.profileIcon} aria-hidden="true">
+                {isAuthenticated && userInitial ? userInitial : <User size={18} />}
+              </span>
+              <span className={styles.accountLabel}>{accountLabel}</span>
             </Link>
             <Link href="/courses" className={`btnPrimary ${styles.ctaBtn}`}>
               Explore Courses
             </Link>
-            <button
-              ref={toggleRef}
-              type="button"
-              className={styles.mobileToggle}
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-drawer"
-            >
-              <Menu size={24} aria-hidden="true" />
-            </button>
           </div>
         </div>
         {/* <div className={styles.mobileBottomBar} aria-label="Mobile account actions">
@@ -202,7 +222,13 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
         <div className={styles.drawerTop}>
           <Link href="/" className={styles.logo} onClick={closeMenu}>
             <span className={styles.logoMark}>
-              <img src="/logo/logo.svg" alt="SamaChitta" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <Image
+                src="/logo/logo.svg"
+                alt="SamaChitta"
+                width={34}
+                height={34}
+                className={styles.logoImage}
+              />
             </span>
             <span className={styles.logoText}>SamaChitta</span>
           </Link>
@@ -236,7 +262,9 @@ export default function Header({ isAuthenticated = false, userRole }: HeaderProp
 
         <div className={styles.drawerActions}>
           <Link href={accountTarget} className={styles.drawerAccount} onClick={closeMenu}>
-            <User size={18} aria-hidden="true" />
+            <span className={styles.profileIcon} aria-hidden="true">
+              {isAuthenticated && userInitial ? userInitial : <User size={18} />}
+            </span>
             {accountLabel}
           </Link>
           <Link href="/courses" className={`btnPrimary ${styles.drawerCta}`} onClick={closeMenu}>

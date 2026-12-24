@@ -17,6 +17,7 @@ async function SessionHeader() {
     <Header
       isAuthenticated={Boolean(session)}
       userRole={session?.role ?? null}
+      userName={session?.name ?? null}
     />
   );
 }
