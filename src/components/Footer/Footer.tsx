@@ -171,7 +171,6 @@ export default function Footer({
 
   return (
     <footer className={styles.footer}>
-      <BottomScene />
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.brandCol}>
@@ -282,26 +281,25 @@ export default function Footer({
         <FooterNewsletter />
       </div>
 
-      <div className={styles.disclaimerWrap}>
-        <div className="container">
-          <p className={styles.disclaimer}>
-            <strong>Wellness Disclaimer:</strong> All meditation programs,
-            manifestation courses, and coaching sessions offered on SamaChitta
-            are educational and personal wellness offerings. They are not
-            intended to diagnose, treat, cure, or prevent any medical or mental
-            health condition, and are not a substitute for professional medical
-            or psychological care.
-          </p>
+      <div className={styles.bottomSection}>
+        <BottomScene />
+        <div className={styles.disclaimerWrap}>
+          <div className="container">
+            <p className={styles.disclaimer}>
+              <strong>Wellness Disclaimer:</strong> All meditation programs,
+              manifestation courses, and coaching sessions offered on SamaChitta
+              are educational and personal wellness offerings. They are not
+              intended to diagnose, treat, cure, or prevent any medical or mental
+              health condition, and are not a substitute for professional medical
+              or psychological care.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div className={styles.bottomBar}>
-        <div className={`container ${styles.bottomInner}`}>
-          <p>&copy; {new Date().getFullYear()} SamaChitta. All rights reserved.</p>
-          <p>
-            <a href="mailto:contact@samachitta.com">contact@samachitta.com</a>
-          </p>
-          <p>Across the World</p>
+        <div className={styles.bottomBar}>
+          <div className={`container ${styles.bottomInner}`}>
+            <p>&copy; {new Date().getFullYear()} SamaChitta. All rights reserved.</p>
+          </div>
         </div>
       </div>
     </footer>
