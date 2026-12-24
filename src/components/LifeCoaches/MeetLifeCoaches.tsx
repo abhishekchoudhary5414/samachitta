@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import SectionRetryButton from "@/components/common/SectionRetryButton";
 import {
   ArrowRight,
   Award,
@@ -14,6 +14,8 @@ import CoachAvatar from "./CoachAvatar";
 import CoachChatLink from "./CoachChatLink";
 import { getSession } from "@/lib/auth";
 import { getCoachChatHref } from "@/lib/messaging";
+import { unstable_rethrow } from "next/navigation";
+import { getHomepageCoaches } from "@/lib/homepage-data";
 
 /* ---------- Shared shapes ---------- */
 const CLOUD = "M0 44Q-2 22 22 22Q28 0 54 6Q74 -8 92 12Q122 8 124 44Z";
@@ -163,19 +165,36 @@ function LandscapeScene() {
 }
 
 export default async function MeetLifeCoaches() {
-  const coaches = await prisma.lifeCoach.findMany({
-    where: { status: "ACTIVE" },
-    orderBy: { createdAt: "asc" },
-    include: {
-      user: { select: { name: true, email: true } },
-      courses: {
-        include: { course: { select: { id: true, title: true } } },
-      },
-      _count: { select: { assignments: true } },
-    },
-  });
-
-  const session = await getSession();
+  let coaches: Awaited<ReturnType<typeof getHomepageCoaches>>;
+  let session: Awaited<ReturnType<typeof getSession>>;
+  try {
+    [coaches, session] = await Promise.all([
+      getHomepageCoaches(),
+      getSession(),
+    ]);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Homepage life coaches failed to load", error);
+    return (
+      <section
+        id="life-coaches"
+        className={styles.section}
+        aria-labelledby="meet-coaches-heading"
+      >
+        <div className={styles.container}>
+          <div className={styles.header}>
+            <h2 id="meet-coaches-heading" className={styles.heading}>
+              Meet Your Life Coaches
+            </h2>
+            <p className={styles.subtitle}>
+              Coach profiles could not be loaded right now.
+            </p>
+            <SectionRetryButton />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (coaches.length === 0) {
     return null;
@@ -206,10 +225,9 @@ export default async function MeetLifeCoaches() {
         </div>
 
         <div className={styles.grid}>
-          {coaches.slice(0, 4).map((coach) => {
-            const name = coach.user.name;
+          {coaches.map((coach) => {
+            const name = coach.user.name ?? "Life Coach";
             const courseTitles = coach.courses.map((c) => c.course.title).join(", ");
-            const chatTarget = `/dashboard?chatEmail=${encodeURIComponent(coach.user.email)}`;
             const chatHref = getCoachChatHref(coach.user.email, session?.role);
 
             return (

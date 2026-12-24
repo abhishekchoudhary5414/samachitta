@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { CourseLevel } from "@prisma/client";
@@ -119,6 +120,7 @@ export async function PATCH(
     if (previous?.isPublished && !previous.noIndex && !previous.isArchived) changedPaths.add(`/courses/${previous.slug}`);
     if (updated.isPublished && !updated.noIndex && !updated.isArchived) changedPaths.add(`/courses/${updated.slug}`);
     await revalidatePublicSeo([...changedPaths]);
+    revalidateTag("homepage-course-categories", "max");
     return NextResponse.json({ course: updated });
   } catch (error) {
     console.error("PATCH /api/admin/courses/[id] error:", error);
@@ -150,11 +152,13 @@ export async function DELETE(
         where: { id },
         data: { isArchived: true, isPublished: false },
       });
+      revalidateTag("homepage-course-categories", "max");
       await revalidatePublicSeo(course?.isPublished && !course.noIndex && !course.isArchived ? [`/courses/${course.slug}`] : []);
       return NextResponse.json({ archived: true });
     }
 
     await prisma.course.delete({ where: { id } });
+    revalidateTag("homepage-course-categories", "max");
     await revalidatePublicSeo(course?.isPublished && !course.noIndex && !course.isArchived ? [`/courses/${course.slug}`] : []);
     return NextResponse.json({ deleted: true });
   } catch (error) {

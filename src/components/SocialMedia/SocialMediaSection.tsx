@@ -486,7 +486,15 @@ function PostCard({
     <article className={styles.card}>
       <div className={styles.thumbWrap}>
         {post.thumbnailUrl ? (
-          <img src={post.thumbnailUrl} alt="" loading="lazy" className={styles.thumb} />
+          <img
+            src={post.thumbnailUrl}
+            alt=""
+            width={640}
+            height={360}
+            loading="lazy"
+            decoding="async"
+            className={styles.thumb}
+          />
         ) : (
           <span className={styles.thumbFallback} aria-hidden="true">
             <FallbackIcon size={40} />
@@ -618,24 +626,41 @@ export function VideoModal({ post, onClose }: { post: PublicPost | null; onClose
 
 type Filter = "all" | "youtube" | "instagram";
 
-export default function SocialMediaSection() {
-  const [youtubePosts, setYoutubePosts] = useState<PublicPost[]>([]);
-  const [instagramPosts, setInstagramPosts] = useState<PublicPost[]>([]);
-  const [settings, setSettings] = useState<PublicSettings | null>(null);
+export default function SocialMediaSection({
+  initialData,
+}: {
+  initialData?: {
+    youtubePosts: PublicPost[];
+    instagramPosts: PublicPost[];
+    settings: PublicSettings;
+  };
+}) {
+  const [youtubePosts, setYoutubePosts] = useState<PublicPost[]>(initialData?.youtubePosts ?? []);
+  const [instagramPosts, setInstagramPosts] = useState<PublicPost[]>(initialData?.instagramPosts ?? []);
+  const [settings, setSettings] = useState<PublicSettings | null>(initialData?.settings ?? null);
   const [activeVideo, setActiveVideo] = useState<PublicPost | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
 
   useEffect(() => {
-    fetch("/api/social-media")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d) return;
-        setYoutubePosts(d.youtubePosts ?? []);
-        setInstagramPosts(d.instagramPosts ?? []);
-        setSettings(d.settings ?? null);
+    if (initialData) return;
+    const controller = new AbortController();
+    fetch("/api/social-media", { signal: controller.signal, cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Social media request failed: ${response.status}`);
+        return response.json();
       })
-      .catch(() => {});
-  }, []);
+      .then((data) => {
+        setYoutubePosts(data.youtubePosts ?? []);
+        setInstagramPosts(data.instagramPosts ?? []);
+        setSettings(data.settings ?? null);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error("Social media request failed", error);
+        }
+      });
+    return () => controller.abort();
+  }, [initialData]);
 
   const closeVideo = useCallback(() => setActiveVideo(null), []);
 

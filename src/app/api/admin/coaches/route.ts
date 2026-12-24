@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession, hashPassword } from "@/lib/auth";
 import { sendCoachWelcomeEmail } from "@/lib/mail/coach-emails";
@@ -232,6 +233,7 @@ export async function POST(req: Request) {
       designation: String(designation).trim(),
     }).catch((err) => console.error("Coach welcome email failed:", err));
 
+    revalidateTag("homepage-life-coaches", "max");
     return NextResponse.json({ coach }, { status: 201 });
   } catch (error) {
     console.error("POST /api/admin/coaches error:", error);

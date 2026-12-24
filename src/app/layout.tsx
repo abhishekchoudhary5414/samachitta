@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/config";
 import JsonLd from "@/components/seo/JsonLd";
-import RouteTransitionLoader from "@/components/common/RouteTransitionLoader";
 import ConsentAwareTagManager from "@/components/analytics/ConsentAwareTagManager";
 import "./global.css";
 
@@ -95,7 +94,6 @@ export default function RootLayout({
             { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-US" },
           ],
         }} />
-        <RouteTransitionLoader />
         <ConsentAwareTagManager />
         {children}
       </body>

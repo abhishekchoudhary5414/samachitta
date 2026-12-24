@@ -4,6 +4,7 @@ import { Pool } from "pg";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  pgPool: Pool | undefined;
 };
 
 const rawConnectionString =
@@ -31,7 +32,12 @@ function hasAssessmentMarketingConsentField(client: PrismaClient | undefined): b
   );
 }
 
-const pool = new Pool({ connectionString });
+const pool = globalForPrisma.pgPool ?? new Pool({
+  connectionString,
+  max: Number(process.env.DATABASE_POOL_MAX) || 5,
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 5_000,
+});
 const adapter = new PrismaPg(pool);
 
 const cachedPrisma =
@@ -65,4 +71,5 @@ export const prisma =
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
+  globalForPrisma.pgPool = pool;
 }

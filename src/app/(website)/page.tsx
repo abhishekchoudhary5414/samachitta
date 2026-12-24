@@ -1,52 +1,32 @@
-import { prisma } from "@/lib/prisma";
+import { Suspense } from "react";
 import { pageMetadata } from "@/lib/seo/metadata";
 import Hero from "@/components/Hero/Hero";
 import Introduction from "@/components/Introduction/Introduction";
 import FeaturedCourses from "@/components/FeaturedCourses/FeaturedCourses";
 import WhyChooseUs from "@/components/WhyChooseUs/WhyChooseUs";
-import GuidedMeditationsSection, {
-  MeditationItem,
-} from "@/components/GuidedMeditationsSection/GuidedMeditationsSection";
-import Testimonials, {
-  TestimonialItem,
-} from "@/components/Testimonials/Testimonials";
+import Testimonials from "@/components/Testimonials/Testimonials";
 import ContactSection from "@/components/ContactSection/ContactSection";
-import SocialMediaSection from "@/components/SocialMedia/SocialMediaSection";
 import FinalCta from "@/components/FinalCta/FinalCta";
 import MeetLifeCoaches from "@/components/LifeCoaches/MeetLifeCoaches";
+import SocialMediaHomeSection from "@/components/SocialMedia/SocialMediaHomeSection";
+import HomeSectionSkeleton from "@/components/common/HomeSectionSkeleton";
 
 export const metadata = pageMetadata("/");
 
-export default async function HomePage() {
-  let meditations: MeditationItem[] = [];
-  let testimonials: TestimonialItem[] = [];
-
-  try {
-    meditations = await prisma.meditation.findMany({
-      where: { isPublished: true, isFeatured: true },
-      orderBy: { createdAt: "asc" },
-      take: 3,
-    });
-
-    testimonials = await prisma.testimonial.findMany({
-      where: { isPublished: true },
-      orderBy: { createdAt: "asc" },
-      take: 6,
-    });
-  } catch {
-    // Graceful fallback if database is not yet migrated/seeded
-  }
-
+export default function HomePage() {
   return (
     <>
       <Hero />
       <Introduction />
       <FeaturedCourses />
-      <MeetLifeCoaches />
+      <Suspense fallback={<HomeSectionSkeleton kind="coaches" />}>
+        <MeetLifeCoaches />
+      </Suspense>
       <WhyChooseUs />
-      {/* <GuidedMeditationsSection meditations={meditations} /> */}
-      <Testimonials testimonials={testimonials} />
-      <SocialMediaSection />
+      <Testimonials />
+      <Suspense fallback={<HomeSectionSkeleton kind="social" />}>
+        <SocialMediaHomeSection />
+      </Suspense>
       <ContactSection />
       <FinalCta />
     </>

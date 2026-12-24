@@ -1,5 +1,9 @@
-import CommonLoader from "@/components/common/CommonLoader";
+import styles from "./loading.module.css";
 
 export default function Loading() {
-  return <CommonLoader label="Relax Your Mind by SamaChitta" />;
+  return (
+    <div className={styles.status} role="status" aria-live="polite">
+      Loading page…
+    </div>
+  );
 }

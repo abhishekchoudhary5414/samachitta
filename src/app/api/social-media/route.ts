@@ -14,6 +14,10 @@ export async function GET(req: Request) {
       create: { id: "default" },
     });
 
+    const publicCacheHeaders = platform
+      ? { "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=300" }
+      : { "Cache-Control": "public, max-age=0, s-maxage=1800, stale-while-revalidate=300" };
+
     if (platform === "youtube" || platform === "instagram") {
       const [posts, total] = await Promise.all([
         prisma.socialMediaPost.findMany({
@@ -30,11 +34,14 @@ export async function GET(req: Request) {
           where: { status: "PUBLISHED", platform },
         }),
       ]);
-      return NextResponse.json({ settings, posts, total });
+      return NextResponse.json({ settings, posts, total }, { headers: publicCacheHeaders });
     }
 
     if (!settings.isSectionEnabled) {
-      return NextResponse.json({ settings, youtubePosts: [], instagramPosts: [] });
+      return NextResponse.json(
+        { settings, youtubePosts: [], instagramPosts: [] },
+        { headers: publicCacheHeaders },
+      );
     }
 
     const [youtubePosts, instagramPosts] = await Promise.all([
@@ -70,7 +77,10 @@ export async function GET(req: Request) {
         : Promise.resolve([]),
     ]);
 
-    return NextResponse.json({ settings, youtubePosts, instagramPosts });
+    return NextResponse.json(
+      { settings, youtubePosts, instagramPosts },
+      { headers: publicCacheHeaders },
+    );
   } catch (error) {
     console.error("GET /api/social-media error:", error);
     return NextResponse.json(

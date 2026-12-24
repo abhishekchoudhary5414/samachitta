@@ -1,7 +1,7 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
+import { getHomepageCategories } from "@/lib/homepage-data";
+import SectionRetryButton from "@/components/common/SectionRetryButton";
 import {
   ArrowRight,
   BookOpen,
@@ -14,20 +14,6 @@ import {
   Video,
 } from "lucide-react";
 import styles from "./FeaturedCourses.module.css";
-
-interface DbCategory {
-  id: string;
-  name: string;
-  slug: string;
-  shortDescription: string | null;
-  imageUrl: string | null;
-  imageAlt: string | null;
-  isPublished: boolean;
-  isFeatured: boolean;
-  _count?: {
-    courses: number;
-  };
-}
 
 const CARD_ICONS = [Sprout, Flower2, Sparkles];
 
@@ -318,30 +304,105 @@ function Background() {
 
 /* ---------- Section ---------- */
 
+function CategoriesSkeleton() {
+  return (
+    <div className={styles.grid} aria-busy="true" aria-label="Loading course categories">
+      {[0, 1, 2].map((n) => (
+        <div key={n} className={`${styles.card} ${styles.skeletonCard}`}>
+          <div className={styles.skeletonImg} />
+          <div className={styles.body}>
+            <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
+            <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
+            <div className={styles.skeletonLine} />
+            <div className={`${styles.skeletonLine} ${styles.skeletonMedium}`} />
+            <div className={styles.skeletonBtn} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+async function CategoriesGrid() {
+  let categories: Awaited<ReturnType<typeof getHomepageCategories>>;
+  try {
+    categories = await getHomepageCategories();
+  } catch (error) {
+    console.error("Homepage course categories failed to load", error);
+    return (
+      <div className={styles.emptyState} role="status">
+        <p>Course categories could not be loaded right now.</p>
+        <SectionRetryButton />
+      </div>
+    );
+  }
+
+  if (categories.length === 0) {
+    return (
+      <div className={styles.emptyState}>
+        <p>No course categories published yet. Check back soon.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.grid}>
+      {categories.map((cat, i) => {
+        const count = cat._count.courses;
+        const Icon = CARD_ICONS[i % CARD_ICONS.length];
+
+        return (
+          <article key={cat.id} className={styles.card}>
+            <div className={styles.cover}>
+              {cat.imageUrl ? (
+                <img
+                  src={cat.imageUrl}
+                  alt={cat.imageAlt || cat.name}
+                  className={styles.coverImage}
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div className={styles.coverFallback}>
+                  <Icon size={36} aria-hidden="true" />
+                </div>
+              )}
+              <span className={styles.index}>{String(i + 1).padStart(2, "0")}</span>
+            </div>
+
+            <div className={styles.body}>
+              <span className={styles.chip}>
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <span className={styles.tagline}>
+                {cat.isFeatured ? "Featured Path" : "Learning Path"}
+              </span>
+              <h3 className={styles.title}>{cat.name}</h3>
+              <p className={styles.desc}>
+                {cat.shortDescription || "Explore guided practices and structured lessons."}
+              </p>
+              <span className={styles.countBadge}>
+                <BookOpen size={14} aria-hidden="true" />
+                {count} {count === 1 ? "Course" : "Courses"}
+              </span>
+              <Link
+                href={`/courses?category=${cat.slug}`}
+                className={`btnPrimary ${styles.link}`}
+              >
+                Explore Courses
+                <ArrowRight size={16} className={styles.arrow} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function FeaturedCourses() {
-  const [categories, setCategories] = useState<DbCategory[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/categories")
-      .then((res) => (res.ok ? res.json() : { categories: [] }))
-      .then((data) => {
-        if (!active) return;
-        const list: DbCategory[] = Array.isArray(data.categories) ? data.categories : [];
-        setCategories(list.filter((c) => c.isPublished));
-      })
-      .catch(() => {
-        if (active) setCategories([]);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
     <section className={`section ${styles.section}`}>
       <Background />
@@ -370,79 +431,9 @@ export default function FeaturedCourses() {
           ))}
         </ul>
 
-        {loading ? (
-          <div className={styles.grid} aria-busy="true" aria-label="Loading course categories">
-            {[0, 1, 2].map((n) => (
-              <div key={n} className={`${styles.card} ${styles.skeletonCard}`}>
-                <div className={styles.skeletonImg} />
-                <div className={styles.body}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
-                  <div className={styles.skeletonLine} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonMedium}`} />
-                  <div className={styles.skeletonBtn} />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : categories.length === 0 ? (
-          <div className={styles.emptyState}>
-            <p>No course categories published yet. Check back soon.</p>
-          </div>
-        ) : (
-          <div className={styles.grid}>
-            {categories.map((cat, i) => {
-              const count = cat._count?.courses ?? 0;
-              const Icon = CARD_ICONS[i % CARD_ICONS.length];
-
-              return (
-                <article key={cat.id} className={styles.card}>
-                  <div className={styles.cover}>
-                    {cat.imageUrl ? (
-                      <img
-                        src={cat.imageUrl}
-                        alt={cat.imageAlt || cat.name}
-                        className={styles.coverImage}
-                      />
-                    ) : (
-                      <div className={styles.coverFallback}>
-                        <Icon size={36} aria-hidden="true" />
-                      </div>
-                    )}
-                    <span className={styles.index}>{String(i + 1).padStart(2, "0")}</span>
-                  </div>
-
-                  <div className={styles.body}>
-                    <span className={styles.chip}>
-                      <Icon size={22} aria-hidden="true" />
-                    </span>
-
-                    <span className={styles.tagline}>
-                      {cat.isFeatured ? "Featured Path" : "Learning Path"}
-                    </span>
-                    <h3 className={styles.title}>{cat.name}</h3>
-                    <p className={styles.desc}>
-                      {cat.shortDescription || "Explore guided practices and structured lessons."}
-                    </p>
-
-                    <span className={styles.countBadge}>
-                      <BookOpen size={14} aria-hidden="true" />
-                      {count} {count === 1 ? "Course" : "Courses"}
-                    </span>
-
-                    <Link
-                      href={`/courses?category=${cat.slug}`}
-                      className={`btnPrimary ${styles.link}`}
-                    >
-                      Explore Courses
-                      <ArrowRight size={16} className={styles.arrow} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+        <Suspense fallback={<CategoriesSkeleton />}>
+          <CategoriesGrid />
+        </Suspense>
 
         <div className={styles.footerCta}>
           <Link href="/courses" className="btnSecondary">

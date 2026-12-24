@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { CourseLevel } from "@prisma/client";
@@ -116,6 +117,7 @@ export async function POST(request: Request) {
     },
   });
 
+  revalidateTag("homepage-course-categories", "max");
   await revalidatePublicSeo(course.isPublished && !course.noIndex ? [`/courses/${course.slug}`] : []);
   return NextResponse.json({ course }, { status: 201 });
 }
@@ -133,6 +135,7 @@ export async function PATCH(request: Request) {
     data: { isPublished: Boolean(isPublished) },
   });
 
+  revalidateTag("homepage-course-categories", "max");
   const changedPaths = new Set<string>();
   if (previous?.isPublished && !previous.noIndex && !previous.isArchived) changedPaths.add(`/courses/${previous.slug}`);
   if (updated.isPublished && !updated.noIndex && !updated.isArchived) changedPaths.add(`/courses/${updated.slug}`);
@@ -150,6 +153,7 @@ export async function DELETE(request: Request) {
   const course = await prisma.course.findUnique({ where: { id: courseId }, select: { slug: true, isPublished: true, noIndex: true, isArchived: true } });
   await prisma.course.delete({ where: { id: courseId } });
 
+  revalidateTag("homepage-course-categories", "max");
   await revalidatePublicSeo(course?.isPublished && !course.noIndex && !course.isArchived ? [`/courses/${course.slug}`] : []);
   return NextResponse.json({ ok: true });
 }

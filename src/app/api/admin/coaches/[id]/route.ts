@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
@@ -81,6 +82,7 @@ export async function PATCH(
       return coach;
     });
 
+    revalidateTag("homepage-life-coaches", "max");
     return NextResponse.json({ coach: updated });
   } catch (error) {
     console.error("PATCH /api/admin/coaches/[id] error:", error);
@@ -108,6 +110,7 @@ export async function DELETE(
     }
 
     await prisma.lifeCoach.delete({ where: { id } });
+    revalidateTag("homepage-life-coaches", "max");
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("DELETE /api/admin/coaches/[id] error:", error);

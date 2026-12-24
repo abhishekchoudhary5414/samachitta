@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -127,6 +128,7 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidateTag("homepage-social-media", "max");
     revalidatePath("/");
     return NextResponse.json({ post: created }, { status: 201 });
   } catch (error) {
@@ -170,6 +172,7 @@ export async function PATCH(req: Request) {
           instagramProfileUrl: body.instagramProfileUrl || null,
         },
       });
+      revalidateTag("homepage-social-media", "max");
       revalidatePath("/");
       return NextResponse.json({ settings });
     }
@@ -192,6 +195,7 @@ export async function PATCH(req: Request) {
       },
     });
 
+    revalidateTag("homepage-social-media", "max");
     revalidatePath("/");
     return NextResponse.json({ post: updated });
   } catch (error) {
@@ -216,6 +220,7 @@ export async function DELETE(req: Request) {
     }
 
     await prisma.socialMediaPost.delete({ where: { id } });
+    revalidateTag("homepage-social-media", "max");
     revalidatePath("/");
     return NextResponse.json({ deleted: true });
   } catch (error) {

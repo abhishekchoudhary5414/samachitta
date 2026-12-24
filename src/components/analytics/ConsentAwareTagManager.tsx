@@ -1,11 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
-import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, getPublicAnalyticsConfig } from "@/lib/analytics/analyticsConfig";
+import { ANALYTICS_CONSENT_EVENT, getPublicAnalyticsConfig } from "@/lib/analytics/analyticsConfig";
 import { hasAnalyticsConsent, initializeGtmDataLayer, pushGtmEvent } from "@/lib/analytics/googleTagManager";
 import { trackEvent } from "@/lib/analytics/trackEvent";
+
+const GoogleAnalytics = dynamic(
+  () => import("@next/third-parties/google").then((module) => module.GoogleAnalytics),
+  { ssr: false },
+);
+const GoogleTagManager = dynamic(
+  () => import("@next/third-parties/google").then((module) => module.GoogleTagManager),
+  { ssr: false },
+);
 
 const config = getPublicAnalyticsConfig();
 

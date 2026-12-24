@@ -7,33 +7,44 @@ import FloatingAssessmentButton from "@/components/assessment/FloatingAssessment
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import PageBreadcrumb from "@/components/PageBreadcrumb/PageBreadcrumb";
 import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getHomepageCategories } from "@/lib/homepage-data";
+import { Suspense } from "react";
 
-export default async function WebsiteLayout({
+async function SessionHeader() {
+  const session = await getSession();
+
+  return (
+    <Header
+      isAuthenticated={Boolean(session)}
+      userRole={session?.role ?? null}
+    />
+  );
+}
+
+async function CategoryFooter() {
+  const categories = await getHomepageCategories()
+    .then((items) => items.slice(0, 6).map(({ name, slug }) => ({ name, slug })))
+    .catch(() => []);
+
+  return <Footer categories={categories} />;
+}
+
+export default function WebsiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [session, categories] = await Promise.all([
-    getSession(),
-    prisma.courseCategory.findMany({
-      where: { isPublished: true },
-      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-      take: 6,
-      select: { name: true, slug: true },
-    }).catch(() => []),
-  ]);
-
   return (
     <>
       <AnnouncementBar />
-      <Header
-        isAuthenticated={Boolean(session)}
-        userRole={session?.role ?? null}
-      />
+      <Suspense fallback={<Header isAuthenticated={false} userRole={null} />}>
+        <SessionHeader />
+      </Suspense>
       <PageBreadcrumb />
       <main>{children}</main>
-      <Footer categories={categories} />
+      <Suspense fallback={<Footer categories={[]} />}>
+        <CategoryFooter />
+      </Suspense>
       <LeadMagnetPopup />
       <FloatingActions />
       <FloatingAssessmentButton />
