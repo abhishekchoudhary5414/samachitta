@@ -10,8 +10,8 @@ export interface ResultCategoryDef {
 export const DEFAULT_RESULT_CATEGORIES: ResultCategoryDef[] = [
   {
     key: "needs-attention",
-    minScore: 10,
-    maxScore: 19,
+    minScore: 7,
+    maxScore: 13,
     label: "Needs Attention",
     title: "Your Well-being Needs Attention",
     description:
@@ -19,8 +19,8 @@ export const DEFAULT_RESULT_CATEGORIES: ResultCategoryDef[] = [
   },
   {
     key: "below-balanced",
-    minScore: 20,
-    maxScore: 25,
+    minScore: 14,
+    maxScore: 18,
     label: "Below Balanced",
     title: "Your Well-being Could Improve",
     description:
@@ -28,8 +28,8 @@ export const DEFAULT_RESULT_CATEGORIES: ResultCategoryDef[] = [
   },
   {
     key: "generally-balanced",
-    minScore: 26,
-    maxScore: 32,
+    minScore: 19,
+    maxScore: 23,
     label: "Generally Balanced",
     title: "You Are Building a Healthy Balance",
     description:
@@ -37,8 +37,8 @@ export const DEFAULT_RESULT_CATEGORIES: ResultCategoryDef[] = [
   },
   {
     key: "positive-well-being",
-    minScore: 33,
-    maxScore: 40,
+    minScore: 24,
+    maxScore: 28,
     label: "Positive Well-being",
     title: "Positive Well-being",
     description:

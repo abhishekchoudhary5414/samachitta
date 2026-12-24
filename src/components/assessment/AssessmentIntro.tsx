@@ -141,7 +141,7 @@ export default function AssessmentIntro({
                 onChange={(event) => setMarketingConsent(event.target.checked)}
               />
               <span>
-                I agree to receive occasional SamaChitta wellbeing and course updates by email. This is optional and does not affect my assessment.
+                I agree to receive occasional SamaChitta wellbeing and course updates by email.
               </span>
             </label>
             <div className={styles.actions}>
@@ -218,7 +218,7 @@ export default function AssessmentIntro({
               onChange={(event) => setMarketingConsent(event.target.checked)}
             />
             <span>
-              I agree to receive occasional SamaChitta wellbeing and course updates by email. This is optional and does not affect my assessment.
+              I agree to receive occasional SamaChitta wellbeing and course updates by email.
             </span>
           </label>
 
