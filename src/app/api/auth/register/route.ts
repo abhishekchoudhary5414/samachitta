@@ -15,8 +15,9 @@ export async function POST(request: Request) {
     }
 
     const { name, email, password, dob, gender, timezone, countryCode, phone } = parsed.data;
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingEmail = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (existingEmail) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
         { status: 409 }
@@ -24,18 +25,26 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await hashPassword(password);
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        phone,
-        passwordHash,
-        dob: dob ? new Date(dob) : null,
-        gender: gender || null,
-        countryCode,
-        timezone,
-      },
-    });
+    let user;
+    try {
+      user = await prisma.user.create({
+        data: {
+          name,
+          email: normalizedEmail,
+          phone,
+          passwordHash,
+          dob: dob ? new Date(dob) : null,
+          gender: gender || null,
+          countryCode,
+          timezone,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "P2002") {
+        return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
+      }
+      throw error;
+    }
 
     const token = await signToken({
       userId: user.id,

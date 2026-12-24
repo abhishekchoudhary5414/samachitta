@@ -34,6 +34,7 @@
 
 /* ---------- Shared glass surfaces ---------- */
 .tabs,
+.createModeSwitch,
 .stats article,
 .chartCard,
 .tableWrap,
@@ -196,9 +197,10 @@
     display: flex;
     width: fit-content;
     max-width: 100%;
-    gap: 0.25rem;
-    padding: 0.3rem;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    overflow: visible;
     border-radius: var(--radius-full);
     scrollbar-width: none;
 }
@@ -229,6 +231,57 @@
     color: var(--background);
     background: var(--primary);
     box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.createModeSwitch {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    gap: 0.3rem;
+    padding: 0.3rem;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+}
+
+.createModeSwitch button {
+    display: inline-flex;
+    min-height: 2.45rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+    background: transparent;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.createModeSwitch button[aria-selected="true"] {
+    color: var(--background);
+    background: var(--secondary);
+    box-shadow: var(--shadow-sm);
+}
+
+.createModeSwitch button:not([aria-selected="true"]):hover {
+    color: var(--secondary);
+    background: var(--primary-soft);
+}
+
+.createPdfWorkspace {
+    display: grid;
+    justify-items: start;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.createPdfWorkspace > :last-child {
+    width: 100%;
 }
 
 /* ---------- Content ---------- */

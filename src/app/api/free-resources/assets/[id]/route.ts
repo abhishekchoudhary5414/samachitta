@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { getDriveFileMetadata, getDriveFileStream } from "@/lib/google/resource-drive";
+import { findBuilderImageAccess } from "@/lib/pdf-resource-access";
 
 export const runtime = "nodejs";
 
@@ -10,8 +11,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     prisma.freeResource.findFirst({ where: { thumbnailDriveId: id, status: "PUBLISHED" }, select: { id: true } }),
     prisma.resourceCategory.findFirst({ where: { thumbnailDriveId: id, isActive: true }, select: { id: true } }),
   ]);
-  if (!resource && !category) {
-    const session = await getSession();
+  const session = await getSession();
+  const builderImage = await findBuilderImageAccess(id, session?.role === "ADMIN");
+  if (!resource && !category && !builderImage) {
     const draft = session?.role === "ADMIN" ? await prisma.freeResource.findFirst({ where: { thumbnailDriveId: id }, select: { id: true } }) : null;
     if (!draft) return new Response("Not found", { status: 404 });
   }

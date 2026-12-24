@@ -139,7 +139,7 @@ export default function AdminLoginPage() {
                 id="admin-email"
                 type="email"
                 inputMode="email"
-                autoComplete="username"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

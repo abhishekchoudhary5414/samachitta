@@ -42,6 +42,8 @@ const cachedPrisma =
   "blog" in globalForPrisma.prisma &&
   "adminNotificationRead" in globalForPrisma.prisma &&
   "freeResource" in globalForPrisma.prisma &&
+  "pdfResourceDocument" in globalForPrisma.prisma &&
+  "pdfResourceVersion" in globalForPrisma.prisma &&
   "resourceCategory" in globalForPrisma.prisma &&
   "resourceLike" in globalForPrisma.prisma &&
   "aiSearchDiagnostic" in globalForPrisma.prisma &&

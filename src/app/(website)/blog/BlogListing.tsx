@@ -2,8 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Heart, Leaf, Search, SearchX, X } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, Leaf, Search, SearchX, X } from "lucide-react";
 import styles from "./blog.module.css";
+import LikeButton from "@/components/common/LikeButton";
+import DoubleTapLike from "@/components/common/DoubleTapLike";
 
 interface Category { id: string; name: string; slug: string }
 interface BlogRow {
@@ -24,28 +26,31 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [data, setData] = useState<BlogResponse>({ blogs: [], total: 0, page: 1, pageSize: 8, pages: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [busyId, setBusyId] = useState("");
 
   useEffect(() => {
     let active = true;
-    const params = new URLSearchParams({ page: String(page) });
+    const params = new URLSearchParams({ page: "1" });
     if (query) params.set("q", query);
     if (category) params.set("category", category);
-    setLoading(true);
-    setError("");
-    fetch(`/api/blogs?${params.toString()}`, { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Articles could not be loaded.");
-        return response.json() as Promise<BlogResponse>;
-      })
-      .then((result) => { if (active) setData(result); })
-      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Articles could not be loaded."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [query, category, page]);
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError("");
+      setPage(1);
+      void fetch(`/api/blogs?${params.toString()}`, { cache: "no-store" })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Articles could not be loaded.");
+          return response.json() as Promise<BlogResponse>;
+        })
+        .then((result) => { if (active) setData(result); })
+        .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Articles could not be loaded."); })
+        .finally(() => { if (active) setLoading(false); });
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [query, category]);
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,24 +58,27 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
     setQuery(queryInput.trim());
   };
 
-  const toggleLike = async (blog: BlogRow) => {
-    if (busyId) return;
-    setBusyId(blog.id);
+  const changeCategory = (slug: string) => { setCategory(slug); setPage(1); };
+  const showMore = async () => {
+    if (loadingMore) return;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    setError("");
+    const params = new URLSearchParams({ page: String(nextPage) });
+    if (query) params.set("q", query);
+    if (category) params.set("category", category);
     try {
-      const response = await fetch(`/api/blogs/${encodeURIComponent(blog.id)}/like`, { method: blog.liked ? "DELETE" : "POST" });
-      if (!response.ok) throw new Error("Your like could not be saved.");
-      const result = await response.json() as { liked: boolean; likeCount: number };
-      setData((current) => ({ ...current, blogs: current.blogs.map((item) => item.id === blog.id ? { ...item, liked: result.liked, likeCount: result.likeCount } : item) }));
+      const response = await fetch(`/api/blogs?${params.toString()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("More articles could not be loaded.");
+      const result = await response.json() as BlogResponse;
+      setData((current) => ({ ...result, blogs: [...current.blogs, ...result.blogs.filter((item) => !current.blogs.some((existing) => existing.id === item.id))] }));
+      setPage(nextPage);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Your like could not be saved.");
+      setError(reason instanceof Error ? reason.message : "More articles could not be loaded.");
     } finally {
-      setBusyId("");
+      setLoadingMore(false);
     }
   };
-
-  const changeCategory = (slug: string) => { setCategory(slug); setPage(1); };
-  const pageStart = data.total === 0 ? 0 : (page - 1) * data.pageSize + 1;
-  const pageEnd = Math.min(page * data.pageSize, data.total);
 
   return (
     <div className={styles.container}>
@@ -96,28 +104,29 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
           <div className={styles.grid}>
             {data.blogs.map((blog) => (
               <article key={blog.id} className={styles.card}>
-                <Link href={`/blog/${blog.slug}`} className={styles.cardMedia} aria-label={`Read ${blog.title}`}>
+                <DoubleTapLike label={blog.title} liked={blog.liked} targetId={`blog-${blog.id}`}><Link href={`/blog/${blog.slug}`} className={styles.cardMedia} aria-label={`Read ${blog.title}`}>
                   {blog.featuredImage ? <img src={blog.featuredImage} alt="" loading="lazy" decoding="async" className={styles.cardImg} /> : <span className={styles.cardFallback}><Leaf size={40} aria-hidden="true" /></span>}
-                </Link>
+                </Link></DoubleTapLike>
                 <div className={styles.cardBody}>
                   <div className={styles.meta}><span className={styles.tag}>{blog.category?.name || "Mindfulness"}</span>{blog.publishedAt && <time dateTime={blog.publishedAt} className={styles.date}><CalendarDays size={14} aria-hidden="true" />{new Date(blog.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time>}</div>
                   <h2 className={styles.cardTitle}><Link href={`/blog/${blog.slug}`}>{blog.title}</Link></h2>
                   <p className={styles.excerpt}>{blog.excerpt}</p>
                   <div className={styles.cardActions}>
                     <Link href={`/blog/${blog.slug}`} className={styles.readMore}>Read more <ArrowRight size={16} aria-hidden="true" /></Link>
-                    <button type="button" onClick={() => void toggleLike(blog)} disabled={busyId === blog.id} aria-pressed={blog.liked} aria-label={blog.liked ? `Unlike ${blog.title}` : `Like ${blog.title}`} className={`${styles.cardLike} ${blog.liked ? styles.cardLikeActive : ""}`}><Heart size={15} fill={blog.liked ? "currentColor" : "none"} aria-hidden="true" /><span>{blog.likeCount}</span></button>
+                    <LikeButton endpoint={`/api/blogs/${encodeURIComponent(blog.id)}/like`} targetId={`blog-${blog.id}`} initialLiked={blog.liked} initialCount={blog.likeCount} label={blog.title} showLabel className={styles.cardLike} onChange={(liked, likeCount) => setData((current) => ({ ...current, blogs: current.blogs.map((item) => item.id === blog.id ? { ...item, liked, likeCount } : item) }))} />
                   </div>
                 </div>
               </article>
             ))}
           </div>
-          <nav className={styles.pagination} aria-label="Blog pages">
-            <span className={styles.count}>Showing {pageStart}–{pageEnd} of {data.total} articles</span>
-            <div className={styles.pageControls}>
-              <button type="button" className={styles.pageBtn} onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1}><ChevronLeft size={17} aria-hidden="true" />Previous</button>
-              <span className={styles.pageNumber}>Page {page} of {Math.max(1, data.pages)}</span>
-              <button type="button" className={styles.pageBtn} onClick={() => setPage((current) => Math.min(data.pages, current + 1))} disabled={page >= data.pages}>Next<ChevronRight size={17} aria-hidden="true" /></button>
-            </div>
+          <nav className={styles.pagination} aria-label="Blog articles">
+            <span className={styles.count}>Showing {data.blogs.length} of {data.total} articles</span>
+            {data.blogs.length < data.total && (
+              <button type="button" className={styles.showMoreBtn} onClick={() => void showMore()} disabled={loadingMore}>
+                {loadingMore ? "Loading…" : "Show more"}
+                <ChevronDown size={17} aria-hidden="true" />
+              </button>
+            )}
           </nav>
         </>
       )}

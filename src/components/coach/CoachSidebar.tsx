@@ -14,12 +14,13 @@ import {
   Sparkles,
   User,
   Users,
+  MessageCircle,
   X,
   type LucideIcon,
 } from "lucide-react";
 import styles from "./CoachSidebar.module.css";
 
-export type CoachTab = "overview" | "students" | "availability" | "courses" | "notes" | "profile";
+export type CoachTab = "overview" | "students" | "messages" | "availability" | "courses" | "notes" | "profile";
 
 interface NavItem {
   id: CoachTab;
@@ -37,6 +38,7 @@ const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = [
     heading: "Mentorship",
     items: [
       { id: "students", label: "My Students", hint: "Assigned students & Meet", icon: Users },
+      { id: "messages", label: "Messages", hint: "Connect with assigned students", icon: MessageCircle },
       { id: "availability", label: "Availability", hint: "Weekly hours & slots", icon: Calendar },
       { id: "courses", label: "My Courses", hint: "Assigned programs", icon: BookOpen },
       { id: "notes", label: "Session Notes", hint: "Private coach notes", icon: NotebookPen },
@@ -183,6 +185,20 @@ interface Props {
 export default function CoachSidebar({ activeTab, onSelectTab, onLogout }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [messageUnread, setMessageUnread] = useState(0);
+
+  useEffect(() => {
+    const loadUnread = () => {
+      void fetch("/api/messages/conversations", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => setMessageUnread(typeof data?.totalUnread === "number" ? data.totalUnread : 0))
+        .catch(() => undefined);
+    };
+    loadUnread();
+    const onUpdated = (event: Event) => setMessageUnread(Number((event as CustomEvent<number>).detail) || 0);
+    window.addEventListener("messages-updated", onUpdated);
+    return () => window.removeEventListener("messages-updated", onUpdated);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -262,6 +278,9 @@ export default function CoachSidebar({ activeTab, onSelectTab, onLogout }: Props
                       <span className={styles.itemLabel}>{label}</span>
                       <span className={styles.itemHint}>{hint}</span>
                     </span>
+                    {id === "messages" && messageUnread > 0 && (
+                      <span className={styles.messageBadge} aria-label={`${messageUnread} unread messages`}>{messageUnread > 99 ? "99+" : messageUnread}</span>
+                    )}
                     <ChevronRight size={15} className={styles.chevron} aria-hidden="true" />
                   </button>
                 ))}

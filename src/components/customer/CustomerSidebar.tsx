@@ -15,8 +15,9 @@ import {
   PanelLeftOpen,
   Sparkles,
   Bookmark,
-  BookHeart,
+  MessageCircle,
   User,
+  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -26,10 +27,11 @@ export type CustomerTab =
   | "overview"
   | "courses"
   | "assessments"
-  | "free_resources"
-  | "blog_likes"
+  | "my_collection"
   | "bookings"
+  | "coaches"
   | "orders"
+  | "messages"
   | "notifications"
   | "profile";
 
@@ -50,18 +52,21 @@ export const NAV_GROUPS: ReadonlyArray<{ heading: string; items: NavItem[] }> = 
     items: [
       { id: "courses", label: "My Courses", hint: "Meditation & manifestation", icon: BookOpen },
       { id: "assessments", label: "Wellness Checkup", hint: "Scores, PDFs & checkups", icon: HeartPulse },
-      { id: "free_resources", label: "Free Resources", hint: "Guides, videos & saved ideas", icon: Bookmark },
-      { id: "blog_likes", label: "Liked Blogs", hint: "Articles saved for later", icon: BookHeart },
+      { id: "my_collection", label: "My Collection", hint: "All your liked content", icon: Bookmark },
     ],
   },
   {
     heading: "Your Schedule",
-    items: [{ id: "bookings", label: "My Sessions", hint: "Make time for stillness", icon: Calendar }],
+    items: [
+      { id: "bookings", label: "My Sessions", hint: "Make time for stillness", icon: Calendar },
+      { id: "coaches", label: "Life Coaches", hint: "My coaches & browse all", icon: Users },
+    ],
   },
   {
     heading: "My Account",
     items: [
       { id: "orders", label: "My Orders", hint: "Your purchase history", icon: CreditCard },
+      { id: "messages", label: "Messages", hint: "Connect with your coach", icon: MessageCircle },
       { id: "notifications", label: "Notifications", hint: "Updates & reminders", icon: Bell },
       { id: "profile", label: "My Profile", hint: "Your personal details", icon: User },
     ],
@@ -214,10 +219,12 @@ function SidebarNav({
   activeTab,
   collapsed,
   onSelect,
+  messageUnread,
 }: {
   activeTab: CustomerTab;
   collapsed: boolean;
   onSelect: (tab: CustomerTab) => void;
+  messageUnread: number;
 }) {
   const id = useId();
 
@@ -246,6 +253,9 @@ function SidebarNav({
                     <span className={styles.label}>{label}</span>
                     <span className={styles.hint}>{hint}</span>
                   </span>
+                  {tab === "messages" && messageUnread > 0 && (
+                    <span className={styles.messageBadge} aria-label={`${messageUnread} unread messages`}>{messageUnread > 99 ? "99+" : messageUnread}</span>
+                  )}
                   <ChevronRight size={16} className={styles.chevron} aria-hidden="true" />
                 </button>
               </li>
@@ -269,9 +279,23 @@ interface Props {
 export default function CustomerSidebar({ activeTab, onSelectTab, onLogout }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [messageUnread, setMessageUnread] = useState(0);
   const drawerId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const loadUnread = () => {
+      void fetch("/api/messages/conversations", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => setMessageUnread(typeof data?.totalUnread === "number" ? data.totalUnread : 0))
+        .catch(() => undefined);
+    };
+    loadUnread();
+    const onUpdated = (event: Event) => setMessageUnread(Number((event as CustomEvent<number>).detail) || 0);
+    window.addEventListener("messages-updated", onUpdated);
+    return () => window.removeEventListener("messages-updated", onUpdated);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -372,7 +396,7 @@ export default function CustomerSidebar({ activeTab, onSelectTab, onLogout }: Pr
           </button>
         </div>
 
-        <SidebarNav activeTab={activeTab} collapsed={collapsed} onSelect={handleSelect} />
+        <SidebarNav activeTab={activeTab} collapsed={collapsed} onSelect={handleSelect} messageUnread={messageUnread} />
 
         <button
           type="button"

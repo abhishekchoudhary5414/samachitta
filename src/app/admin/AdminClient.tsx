@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -31,6 +31,8 @@ import AdminEnrollments from "@/components/admin/AdminEnrollments";
 import LifeCoachManagement from "@/components/admin/LifeCoachManagement";
 import BlogManagement from "@/components/admin/BlogManagement";
 import AdminSocialMedia from "@/components/admin/AdminSocialMedia";
+import AdminAblyUsage from "@/components/admin/AdminAblyUsage";
+import AdminDirectChat from "@/components/admin/AdminDirectChat";
 import DriveStorage from "@/components/admin/DriveStorage";
 import AdminAnalytics from "@/components/admin/AdminAnalytics";
 import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
@@ -44,6 +46,7 @@ import SearchConsoleDashboard from "@/components/admin/google/SearchConsoleDashb
 import GoogleAnalyticsDashboard from "@/components/admin/google/GoogleAnalyticsDashboard";
 import GoogleAnalyticsAdminDashboard from "@/components/admin/google/GoogleAnalyticsAdminDashboard";
 import GoogleTagManagerDashboard from "@/components/admin/google/GoogleTagManagerDashboard";
+import MessagingPanel from "@/components/common/MessagingPanel";
 import styles from "./admin.module.css";
 
 interface AdminProps {
@@ -77,12 +80,25 @@ export default function AdminClient({
   emailLogs,
 }: AdminProps) {
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [freeResourceSubtab, setFreeResourceSubtab] = useState("list");
   const [courseEditorPreviousTab, setCourseEditorPreviousTab] = useState<AdminTab>("courses");
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [courses, setCourses] = useState(initialCourses);
   const [leads, setLeads] = useState(initialLeads);
   const [contacts, setContacts] = useState(initialContacts);
   const router = useRouter();
+
+  useEffect(() => {
+    const savedSubtab = window.sessionStorage.getItem("free_resources_subtab");
+    if (savedSubtab) setFreeResourceSubtab(savedSubtab);
+    const handleSubtab = (event: Event) => {
+      const next = (event as CustomEvent<string>).detail;
+      setFreeResourceSubtab(next);
+      window.sessionStorage.setItem("free_resources_subtab", next);
+    };
+    window.addEventListener("free-resources-subtab", handleSubtab);
+    return () => window.removeEventListener("free-resources-subtab", handleSubtab);
+  }, []);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -157,6 +173,10 @@ export default function AdminClient({
 
         {tab === "social_media" && <AdminSocialMedia />}
 
+        {tab === "ably_usage" && <AdminAblyUsage />}
+
+        {tab === "direct_chat" && <AdminDirectChat />}
+
           {tab === "drive" && <DriveStorage />}
 
           {tab === "analytics" && <AdminAnalytics />}
@@ -168,7 +188,7 @@ export default function AdminClient({
             />
           )}
 
-          {tab === "free_resources" && <AdminFreeResources />}
+          {tab === "free_resources" && <AdminFreeResources initialSubtab={freeResourceSubtab} />}
 
           {tab === "create_course" && (
             <AdminCourseCreator

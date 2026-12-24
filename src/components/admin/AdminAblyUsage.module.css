@@ -1,0 +1,770 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: linear-gradient(var(--cloud), var(--light-bg) 18rem);
+  color: var(--foreground);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(0.875rem, 3vw, 2rem);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  color: var(--secondary);
+}
+
+.header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-light);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.segment,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  color: var(--secondary);
+}
+
+.segment {
+  padding: 0.2rem;
+}
+
+.button {
+  padding: 0 0.9rem;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button select,
+.segment button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.segment button {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+}
+
+.segment button[aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--background);
+}
+
+.section :is(button, select, input):focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.statusGrid,
+.metricGrid,
+.chartGrid {
+  display: grid;
+  gap: 1rem;
+}
+
+.statusGrid {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.metricGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.chartGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.status,
+.metric,
+.card {
+  min-width: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  background: var(--glass-bg);
+  padding: 1.1rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.status p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--trunk);
+}
+
+.status[data-ok="true"] .dot {
+  background: var(--primary);
+  animation: ping 2.4s infinite;
+}
+
+.metric {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  text-align: left;
+  color: var(--text-light);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.metric strong {
+  font-size: clamp(1.25rem, 3vw, 1.9rem);
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+
+.metric:hover {
+  transform: translateY(-3px);
+}
+
+.metric[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0.5rem 1.5rem var(--primary-glow);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--secondary);
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.chart,
+.history {
+  width: 100%;
+  height: auto;
+}
+
+.history {
+  height: 5rem;
+}
+
+.chart text {
+  fill: var(--text-muted);
+  font-size: 8px;
+}
+
+.area {
+  fill: var(--primary-soft);
+}
+
+.line,
+.forecast,
+.limit {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.line {
+  stroke: var(--primary);
+}
+
+.forecast {
+  stroke: var(--secondary);
+  stroke-dasharray: 6 6;
+  animation: flow 1.5s linear infinite;
+}
+
+.limit {
+  stroke: var(--accent);
+}
+
+.point {
+  fill: var(--secondary);
+}
+
+.slider {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+
+.slider input {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.donut {
+  width: min(100%, 11rem);
+  margin: auto;
+}
+
+.donut circle {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 11;
+}
+
+.donut circle+circle {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s;
+}
+
+.card[data-level="medium"] .donut circle+circle {
+  stroke: var(--sun);
+}
+
+.card[data-level="high"] .donut circle+circle {
+  stroke: var(--trunk);
+}
+
+.donut text {
+  text-anchor: middle;
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
+.donut text:first-of-type {
+  fill: var(--secondary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.columns button {
+  min-width: 0;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--text-light);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.columns button[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--primary-soft);
+}
+
+.columns svg {
+  display: block;
+  width: 100%;
+  height: 7rem;
+  margin-bottom: 0.4rem;
+}
+
+.first {
+  fill: var(--primary);
+}
+
+.second {
+  fill: var(--accent);
+}
+
+.failed {
+  fill: var(--trunk);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.details div {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.75rem;
+}
+
+.details dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.details dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.9rem;
+  background: var(--glass-bg);
+  color: var(--text-light);
+}
+
+.skeleton {
+  display: grid;
+  gap: 1rem;
+}
+
+.skeleton span {
+  min-height: 5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(100deg, var(--glass-bg) 30%, var(--border) 50%, var(--glass-bg) 70%) 0 0 / 250% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeleton .metricGrid span {
+  min-height: 8rem;
+}
+
+.skeleton .chartGrid span {
+  min-height: 16rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  color: var(--secondary);
+}
+
+.compare {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+
+.compare svg {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 0.65rem;
+  border-radius: 5px;
+  background: var(--border);
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3rem;
+}
+
+.calendar button {
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text-light);
+  cursor: pointer;
+}
+
+.calendar button[data-state="past"] {
+  background: var(--accent-soft);
+}
+
+.calendar button[data-state="today"] {
+  background: var(--secondary);
+  color: var(--background);
+}
+
+.calendar button[aria-pressed="true"] {
+  border: 2px solid var(--primary);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.upcoming {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming li {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--secondary);
+}
+
+.upcoming li:first-child {
+  background: var(--secondary);
+  color: var(--background);
+}
+
+/* Scenery */
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 18rem;
+  pointer-events: none;
+}
+
+.sun {
+  fill: var(--sun);
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.cloud {
+  fill: var(--background);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.bird {
+  fill: none;
+  stroke: var(--rock-dark);
+  stroke-width: 2;
+  animation: drift 12s ease-in-out infinite alternate;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 19vw, 220px);
+}
+
+.hillFar {
+  fill: var(--cloud-shade);
+}
+
+.hillNear {
+  fill: var(--primary);
+  opacity: 0.55;
+}
+
+.water {
+  fill: var(--water);
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  animation: ripple 6s linear infinite;
+}
+
+.stalk {
+  stroke: var(--secondary);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: var(--secondary);
+}
+
+.sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.aura {
+  fill: var(--sun-glow);
+}
+
+.aura,
+.sunGlow,
+.breathe {
+  transform-box: fill-box;
+}
+
+.aura,
+.sunGlow {
+  transform-origin: center;
+}
+
+.aura {
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.breathe {
+  transform-origin: bottom center;
+  animation: inhale 8s ease-in-out infinite;
+}
+
+.robe,
+.legs {
+  fill: var(--secondary);
+}
+
+.arms {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+.hair {
+  fill: var(--trunk);
+}
+
+.petal {
+  fill: var(--foam);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.falling {
+  fill: var(--accent);
+  animation: fall 9s linear infinite;
+}
+
+g:nth-of-type(even)>.falling {
+  animation-delay: -4.5s;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@container (min-width: 40rem) {
+  .chartGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide,
+  .full {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 64rem) {
+  .metricGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .chartGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 30rem) {
+
+  .controls,
+  .controls>* {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .segment button {
+    flex: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 var(--primary-glow);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.7rem transparent;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+@keyframes breathe {
+
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes inhale {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(60px);
+  }
+}
+
+@keyframes ripple {
+  to {
+    transform: translateX(100px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translate(0, -20px);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(40px, 140px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .section *,
+  .section {
+    animation: none !important;
+    transition: none !important;
+  }
+}

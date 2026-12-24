@@ -9,11 +9,15 @@ import {
 import DashboardClient from "./DashboardClient";
 
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ chatEmail?: string | string[] }> }) {
   const session = await getSession();
   if (!session) {
     redirect("/login");
   }
+
+  const params = await searchParams;
+  const chatEmailParam = Array.isArray(params.chatEmail) ? params.chatEmail[0] : params.chatEmail;
+  const initialChatEmail = chatEmailParam?.trim().toLowerCase() || null;
 
   const [user, enrollments, bookings, orders] = await Promise.all([
     prisma.user.findUnique({
@@ -158,6 +162,7 @@ export default async function DashboardPage() {
       bookings={formattedBookings}
       orders={formattedOrders}
       pendingAssessment={pendingAssessment}
+      initialChatEmail={initialChatEmail}
     />
   );
 }

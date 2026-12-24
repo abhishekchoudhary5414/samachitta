@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookHeart, CalendarDays, Heart, Leaf } from "lucide-react";
 import styles from "./StudentLikedBlogs.module.css";
+import LikeButton from "@/components/common/LikeButton";
+import DoubleTapLike from "@/components/common/DoubleTapLike";
 
 interface LikedBlog {
   id: string;
@@ -76,10 +78,10 @@ export default function StudentLikedBlogs() {
         <div className={styles.grid}>
           {blogs.map(({ id, likedAt, blog }) => (
             <article className={styles.card} key={id}>
-              <Link href={`/blog/${blog.slug}`} className={styles.cover} aria-label={`Read ${blog.title}`}>
+              <DoubleTapLike label={blog.title} liked targetId={`liked-blog-${blog.id}`}><Link href={`/blog/${blog.slug}`} className={styles.cover} aria-label={`Read ${blog.title}`}>
                 {blog.featuredImage ? <img src={blog.featuredImage} alt="" loading="lazy" /> : <span className={styles.coverFallback}><Leaf size={34} aria-hidden="true" /></span>}
                 {blog.category && <span className={styles.category}>{blog.category.name}</span>}
-              </Link>
+              </Link></DoubleTapLike>
               <div className={styles.cardBody}>
                 <span className={styles.likedAt}><Heart size={13} fill="currentColor" aria-hidden="true" /> Liked {new Date(likedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                 <h3><Link href={`/blog/${blog.slug}`}>{blog.title}</Link></h3>
@@ -87,7 +89,7 @@ export default function StudentLikedBlogs() {
                 <div className={styles.cardFooter}>
                   {blog.publishedAt ? <span className={styles.published}><CalendarDays size={13} aria-hidden="true" />{new Date(blog.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span> : <span />}
                   <Link href={`/blog/${blog.slug}`} className={styles.readLink}>Read article <ArrowUpRight size={15} aria-hidden="true" /></Link>
-                  <button type="button" className={styles.unlike} onClick={() => void unlike(blog.id)} aria-label={`Remove ${blog.title} from liked articles`}><Heart size={15} fill="currentColor" aria-hidden="true" /></button>
+                  <LikeButton endpoint={`/api/blogs/${encodeURIComponent(blog.id)}/like`} targetId={`liked-blog-${blog.id}`} initialLiked initialCount={1} label={blog.title} onChange={(liked) => { if (!liked) void unlike(blog.id); }} className={styles.unlike} />
                 </div>
               </div>
             </article>

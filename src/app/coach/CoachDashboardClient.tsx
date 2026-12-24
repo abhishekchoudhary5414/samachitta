@@ -9,6 +9,7 @@ import CoachHeader from "@/components/coach/CoachHeader";
 import CoachOverview from "@/components/coach/sections/CoachOverview";
 import CoachProfile from "@/components/coach/sections/CoachProfile";
 import CoachAvailabilityManager from "@/components/coach/CoachAvailabilityManager";
+import MessagingPanel from "@/components/common/MessagingPanel";
 import styles from "./CoachDashboard.module.css";
 
 interface CoachData {
@@ -154,6 +155,7 @@ export default function CoachDashboardClient({ userName }: { userName: string })
         />
 
         <main className={styles.main}>
+          {tab === "messages" && <MessagingPanel role="LIFE_COACH" />}
           {loading ? (
             <p className={styles.muted}>Loading your dashboard...</p>
           ) : !coach ? (

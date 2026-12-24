@@ -155,7 +155,7 @@
 .clearBtn:focus-visible,
 .cardTitle a:focus-visible,
 .cardLike:focus-visible,
-.pageBtn:focus-visible {
+.showMoreBtn:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -311,37 +311,29 @@
 .cardLike:disabled { cursor: wait; opacity: 0.7; }
 .cardLikeActive { border-color: var(--accent); background: var(--accent-soft); }
 
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.pageControls { display: flex; align-items: center; gap: 0.6rem; }
-.pageNumber { color: var(--secondary); font-weight: 700; }
-.pageBtn {
+.showMoreBtn {
   display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.25rem;
+  border: 1.5px solid var(--primary);
   border-radius: var(--radius-full);
   background: var(--background);
   color: var(--secondary);
   font: inherit;
-  font-weight: 650;
+  font-weight: 750;
   cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
-.pageBtn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
-.pageBtn:disabled { cursor: not-allowed; opacity: 0.48; }
+.showMoreBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--primary);
+  color: var(--background);
+  box-shadow: 0 8px 20px var(--primary-glow);
+}
+.showMoreBtn:disabled { cursor: wait; opacity: 0.65; }
 
 .loading { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 .loading span { min-height: 320px; border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--light-bg), var(--primary-soft), var(--light-bg)); background-size: 200% 100%; animation: blogShimmer 1.3s ease-in-out infinite; }

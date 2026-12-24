@@ -18,6 +18,8 @@ import { ogImageUrl } from "@/lib/seo/metadata";
 import { NatureScene, LotusHorizon } from "../BlogScenery";
 import ShareButton from "./ShareButton"
 import LikeButton from "./LikeButton";
+import DoubleTapLike from "@/components/common/DoubleTapLike";
+import { getSession } from "@/lib/auth";
 import styles from "./blogDetail.module.css";
 
 export const dynamic = "force-dynamic";
@@ -76,6 +78,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function BlogDetailPage({ params }: { params: Params }) {
   const blog = await getBlog((await params).slug);
   if (!blog) notFound();
+
+  const session = await getSession();
+  const initialLiked = session?.role === "CUSTOMER"
+    ? Boolean(await prisma.blogLike.findUnique({
+        where: { userId_blogId: { userId: session.userId, blogId: blog.id } },
+      }))
+    : false;
 
   const related = await prisma.blog.findMany({
     where: {
@@ -156,7 +165,7 @@ export default async function BlogDetailPage({ params }: { params: Params }) {
                 </li>
               </ul>
               <div className={styles.articleActions}>
-                <LikeButton blogId={blog.id} initialCount={blog.likeCount} />
+                <LikeButton blogId={blog.id} initialCount={blog.likeCount} initialLiked={initialLiked} targetId={`blog-detail-${blog.id}`} />
                 <ShareButton title={blog.title} />
                 <Link href="/assessment/mental-wellness" className={styles.checkupBtn}>
                   <ClipboardCheck size={15} aria-hidden="true" />
@@ -167,12 +176,12 @@ export default async function BlogDetailPage({ params }: { params: Params }) {
           </header>
 
           {blog.featuredImage && (
-            <img
+            <DoubleTapLike label={blog.title} liked={initialLiked} targetId={`blog-detail-${blog.id}`}><img
               src={blog.featuredImage}
               alt={blog.title}
               decoding="async"
               className={styles.featuredImg}
-            />
+            /></DoubleTapLike>
           )}
 
           <div

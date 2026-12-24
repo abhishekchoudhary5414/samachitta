@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import CustomerSidebar, {
   type CustomerTab,
@@ -23,12 +23,14 @@ import MySessionsMeetings from "@/components/dashboard/MySessionsMeetings";
 import MyLifeCoaches from "@/components/dashboard/MyLifeCoaches";
 import StudentFreeResources from "@/components/dashboard/StudentFreeResources";
 import StudentLikedBlogs from "@/components/dashboard/StudentLikedBlogs";
+import StudentMyCollection from "@/components/dashboard/StudentMyCollection";
 import FindAndRequestCoach from "@/components/dashboard/FindAndRequestCoach";
 import AssessmentRunner, {
   type RunnerOption,
   type RunnerQuestion,
 } from "@/components/assessment/AssessmentRunner";
 import CoursePlayerClient from "@/app/dashboard/courses/[slug]/CoursePlayerClient";
+import MessagingPanel from "@/components/common/MessagingPanel";
 import styles from "./dashboard.module.css";
 
 interface DashboardProps {
@@ -51,6 +53,7 @@ interface DashboardProps {
     questions: RunnerQuestion[];
     answerOptions: RunnerOption[];
   } | null;
+  initialChatEmail?: string | null;
 }
 
 export default function DashboardClient({
@@ -59,10 +62,29 @@ export default function DashboardClient({
   bookings,
   orders,
   pendingAssessment,
+  initialChatEmail,
 }: DashboardProps) {
-  const [tab, setTab] = useState<CustomerTab>("overview");
+  const [tab, setTab] = useState<CustomerTab>(
+    initialChatEmail ? "messages" : "overview"
+  );
   const [activeCourseSlug, setActiveCourseSlug] = useState<string | null>(null);
+  const [messagingEmail, setMessagingEmail] = useState<string | null>(
+    initialChatEmail ?? null
+  );
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const pendingEmail = window.sessionStorage.getItem("pendingCoachChat");
+      if (pendingEmail) {
+        window.sessionStorage.removeItem("pendingCoachChat");
+        setMessagingEmail(pendingEmail);
+        setTab("messages");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -94,6 +116,8 @@ export default function DashboardClient({
               initialCompletedIds={activeEnrollment.completedLessonIds}
               onBack={() => setActiveCourseSlug(null)}
             />
+          ) : tab === "messages" ? (
+            <MessagingPanel role="CUSTOMER" initialEmail={messagingEmail} />
           ) : pendingAssessment ? (
             <AssessmentRunner
               title={pendingAssessment.title}
@@ -129,8 +153,12 @@ export default function DashboardClient({
                     loggedInUser={{ name: user.name, email: user.email }}
                   />
                   <MySessionsMeetings />
-                  <MyLifeCoaches />
-                  <FindAndRequestCoach />
+                  <MyLifeCoaches
+                    onChat={(email) => {
+                      setMessagingEmail(email);
+                      setTab("messages");
+                    }}
+                  />
                 </>
               )}
 
@@ -140,9 +168,18 @@ export default function DashboardClient({
                 />
               )}
 
-              {tab === "free_resources" && <StudentFreeResources />}
+              {tab === "my_collection" && <StudentMyCollection />}
 
-              {tab === "blog_likes" && <StudentLikedBlogs />}
+              {tab === "coaches" && (
+                <>
+                  <MyLifeCoaches
+                    onChat={(email) => {
+                      setMessagingEmail(email);
+                      setTab("messages");
+                    }}
+                  />
+                </>
+              )}
 
               {tab === "bookings" && (
                 <>

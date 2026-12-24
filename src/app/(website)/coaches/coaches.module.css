@@ -2,67 +2,36 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: linear-gradient(var(--cloud), var(--light-bg) 35rem, var(--background));
+    padding-top: var(--nav-height);
+    background: linear-gradient(var(--cloud), var(--background) 36rem, var(--light-bg));
+    color: var(--text-light);
 }
 
 .container {
-    display: grid;
-    gap: clamp(3.5rem, 8vw, 6rem);
-    width: min(100% - 2rem, var(--max-width));
+    position: relative;
+    z-index: 1;
+    width: min(100% - 2rem, 76rem);
     margin-inline: auto;
-    padding-block: clamp(2.5rem, 6vw, 5rem) 24vw;
 }
 
-/* Hero */
-.sky {
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 38rem;
-    pointer-events: none;
-}
-
-.hero {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-}
-
-.hero h1 {
-    max-width: 18ch;
-    margin: 0 auto 1rem;
+.page h1,
+.page h2,
+.page h3 {
+    margin: 0;
     color: var(--foreground);
-    font-size: clamp(2.3rem, 5.5vw, 4.2rem);
-    line-height: 1.1;
     text-wrap: balance;
 }
 
-.lead {
-    max-width: 36rem;
-    margin: 0 auto 1.5rem;
-    color: var(--text-light);
-    font-size: 1.05rem;
+.page p {
+    margin: 0;
     line-height: 1.7;
 }
 
-.button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    padding: 0.6rem 1.25rem;
-    border-radius: var(--radius-full);
-    background: var(--primary);
-    color: var(--background);
-    font-weight: 700;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.button:hover {
-    background: var(--secondary);
-    transform: translateY(-2px);
+.page ul,
+.page ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .page :is(a, summary):focus-visible {
@@ -70,225 +39,132 @@
     outline-offset: 3px;
 }
 
-.breathe {
-    margin-top: 1.25rem;
+/* Hero */
+.hero {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding-block: 3.5rem 4rem;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+    line-height: 1.05;
+}
+
+.hero p {
+    max-width: 36rem;
+    font-size: 1.05rem;
+}
+
+.button,
+.outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .6rem 1.3rem;
+    border: 1px solid var(--secondary);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform .25s, background-color .25s, box-shadow .25s;
+}
+
+.button {
+    background: var(--secondary);
+    color: var(--background);
+}
+
+.outline {
     color: var(--secondary);
+}
+
+.button:hover {
+    background: var(--foreground);
+    box-shadow: 0 .6rem 1.5rem var(--primary-glow);
+    transform: translateY(-2px);
+}
+
+.outline:hover {
+    background: var(--primary-soft);
+    transform: translateY(-2px);
+}
+
+/* Breathing */
+.breathe {
+    display: grid;
+    justify-items: center;
 }
 
 .breathe summary {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: .5rem;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    background: var(--glass-bg);
     cursor: pointer;
-    font-weight: 700;
 }
 
 .breathStage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.25rem;
-    padding: 1.25rem 0.75rem;
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    padding-top: 1rem;
 }
 
 .orb {
-    width: 4rem;
+    display: grid;
+    place-items: center;
+    width: 6rem;
     aspect-ratio: 1;
+    border: 2px solid var(--primary);
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 0.6rem var(--accent-soft);
-    animation: inhale 10s ease-in-out infinite;
+    background: var(--accent-soft);
+    color: var(--secondary);
+    animation: breathe 8s ease-in-out infinite;
 }
 
 .phases {
     display: grid;
-    font-size: 1.1rem;
 }
 
 .phases span {
     grid-area: 1 / 1;
-    animation: phase 10s infinite;
+    animation: phase 8s infinite;
 }
 
-.phases span+span {
-    opacity: 0;
-    animation-name: exhale;
+.phases span:last-child {
+    animation-delay: -4s;
 }
 
-/* Forest and animals */
-.trunk {
-    fill: var(--trunk);
+/* Sections and cards */
+.block {
+    padding-block: 2.5rem;
+    scroll-margin-top: var(--nav-height);
 }
 
-.bark {
-    fill: none;
-    stroke: var(--rock);
-    stroke-width: 2;
-    opacity: 0.6;
-}
-
-.leafDark {
-    fill: var(--secondary);
-}
-
-.leafMid {
-    fill: var(--primary);
-}
-
-.leafLight {
-    fill: color-mix(in srgb, var(--primary) 60%, var(--accent));
-}
-
-.sway {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: sway 7s ease-in-out infinite alternate;
-}
-
-.ripple {
-    fill: none;
-    stroke: var(--foam);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-dasharray: 60 20;
-    animation: flow 4s linear infinite;
-}
-
-.grass {
-    fill: var(--secondary);
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: sway 4s ease-in-out infinite alternate;
-}
-
-.float {
-    animation: float 6s ease-in-out infinite;
-}
-
-.halo {
-    fill: var(--sun-glow);
-}
-
-.hair {
-    fill: var(--trunk);
-}
-
-.skin {
-    fill: var(--skin);
-}
-
-.robe {
-    fill: var(--accent);
-}
-
-.legs {
-    fill: var(--trunk);
-}
-
-.arm {
-    fill: none;
-    stroke: var(--skin);
-    stroke-width: 7;
-    stroke-linecap: round;
-}
-
-/* Scenery */
-.sun {
-    fill: var(--sun);
-}
-
-.sunHalo {
-    fill: var(--sun-glow);
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pulse 7s ease-in-out infinite;
-}
-
-.cloud {
-    fill: var(--background);
-    opacity: 0.85;
-    animation: drift 18s ease-in-out infinite alternate;
-}
-
-.leaf {
-    fill: var(--primary);
-    opacity: 0.55;
-    transform-box: fill-box;
-    animation: fall 14s linear infinite;
-}
-
-g:nth-of-type(even)>.leaf {
-    animation-delay: -7s;
-}
-
-.birds {
-    fill: none;
-    stroke: var(--secondary);
-    stroke-width: 2.5;
-    animation: drift 12s ease-in-out infinite alternate;
-}
-
-.landscape {
-    position: absolute;
-    z-index: -1;
-    inset: auto 0 0;
-    display: block;
-    width: 100%;
-    height: auto;
-    pointer-events: none;
-}
-
-.hillFar {
-    fill: color-mix(in srgb, var(--secondary) 30%, var(--cloud-shade));
-}
-
-.hillNear {
-    fill: var(--primary);
-}
-
-.water {
-    fill: var(--water);
-}
-
-.waterDeep {
-    fill: var(--water-deep);
-}
-
-.rock {
-    fill: var(--rock);
-    stroke: var(--rock-dark);
-    stroke-width: 3;
-}
-
-/* Content */
 .heading {
-    margin-bottom: 1.75rem;
+    margin-bottom: 2rem;
     text-align: center;
 }
 
-.heading h2 {
-    margin-bottom: 0.4rem;
-    color: var(--foreground);
-    font-size: clamp(1.7rem, 3.5vw, 2.4rem);
-}
-
-.heading p {
-    color: var(--text-light);
+.heading h2,
+.cta h2 {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
 }
 
 .heading a {
     color: var(--secondary);
-    font-weight: 700;
-    text-decoration: underline;
-}
-
-.directory {
-    scroll-margin-top: 7rem;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
     gap: 1.25rem;
 }
 
@@ -296,366 +172,556 @@ g:nth-of-type(even)>.leaf {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    min-width: 0;
-    padding: 1.4rem;
-    border: 1px solid var(--border);
-    border-radius: 5rem var(--radius-lg) var(--radius-lg);
+    padding: 1.5rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8rem 8rem 1.5rem 1.5rem;
     background: var(--glass-bg);
-    color: var(--text-light);
-    line-height: 1.6;
-    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    backdrop-filter: blur(10px);
+    transition: transform .3s, box-shadow .3s;
 }
 
 .card:hover,
 .card:focus-within {
-    border-color: var(--primary);
-    box-shadow: 0 1rem 2.5rem var(--primary-glow);
-    transform: translateY(-5px);
+    transform: translateY(-6px);
+    box-shadow: 0 1.25rem 2.5rem var(--primary-glow);
 }
 
 .identity {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+    display: grid;
+    justify-items: center;
+    gap: .75rem;
+    text-align: center;
 }
 
 .identity h3 {
-    color: var(--foreground);
-    font-size: 1.2rem;
-}
-
-.identity p {
-    color: var(--secondary);
-    font-size: 0.85rem;
+    font-size: 1.6rem;
 }
 
 .avatar {
-    flex: 0 0 auto;
-    width: 5.5rem;
-    height: 5.5rem;
-    overflow: hidden;
-    border: 3px solid var(--accent);
-    border-radius: 50%;
-    background: var(--accent-soft);
-}
-
-.avatar img,
-.avatar>span {
     display: grid;
     place-items: center;
+    width: 7rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 4px solid var(--accent);
+    border-radius: 50%;
+    background: var(--primary-soft);
+}
+
+.avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.tags {
+.page .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    justify-content: center;
+    gap: .4rem;
 }
 
 .tags li {
-    padding: 0.2rem 0.7rem;
-    border-radius: var(--radius-full);
-    background: var(--accent-soft);
+    padding: .2rem .75rem;
+    border-radius: 999px;
+    background: var(--primary-soft);
     color: var(--secondary);
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: .85rem;
 }
 
 .facts {
     display: grid;
-    gap: 0.4rem;
-    margin: 0;
-    padding: 0.9rem 0 0;
-    border-top: 1px solid var(--border);
-    list-style: none;
-    font-size: 0.83rem;
+    gap: .5rem;
+    font-size: .92rem;
 }
 
 .facts li {
     display: flex;
-    gap: 0.5rem;
+    gap: .6rem;
+    align-items: flex-start;
 }
 
 .facts svg {
-    flex: 0 0 auto;
-    margin-top: 0.15rem;
+    flex: none;
+    margin-top: .2rem;
     color: var(--primary);
 }
 
 .actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    justify-content: center;
+    gap: .6rem;
     margin-top: auto;
+    padding-top: .5rem;
 }
 
-.textLink {
+.actions>* {
+    flex: 1 1 8rem;
+}
+
+.page .textLink {
+    flex-basis: 100%;
     color: var(--secondary);
-    font-weight: 700;
-    text-decoration: underline;
+    text-align: center;
+    font-weight: 600;
 }
 
 .empty {
     display: grid;
     justify-items: center;
     gap: 1rem;
-    padding: 2.5rem 1rem;
+    padding: 3rem 1.5rem;
     border: 1px dashed var(--primary);
-    border-radius: var(--radius-lg);
+    border-radius: 2rem;
     background: var(--glass-bg);
-    color: var(--secondary);
     text-align: center;
 }
 
-.steps {
+.page .steps {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    text-align: center;
+    gap: 1rem;
 }
 
 .steps li {
     display: grid;
     justify-items: center;
     align-content: start;
-    gap: 0.6rem;
-    padding: 1.5rem 1rem;
-    border-top: 2px solid var(--accent);
-    color: var(--text-light);
+    gap: .6rem;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--glass-bg);
+    text-align: center;
 }
 
-.steps svg {
-    color: var(--primary);
+.steps span {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    aspect-ratio: 1;
+    border-radius: 50% 0 50% 50%;
+    background: var(--accent-soft);
+    color: var(--secondary);
+    transition: transform .4s;
 }
 
-.steps h3 {
-    color: var(--foreground);
+.steps li:hover span {
+    transform: rotate(-45deg) scale(1.1);
+}
+
+.steps li:hover svg {
+    transform: rotate(45deg);
 }
 
 .cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    justify-items: center;
     gap: 1.25rem;
-    padding: clamp(1.4rem, 4vw, 2.5rem);
-    border-radius: var(--radius-lg);
-    background: var(--background);
-    box-shadow: 0 1rem 2.5rem var(--primary-soft);
-    color: var(--text-light);
+    margin-top: 2rem;
+    padding: 2rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    background: var(--glass-bg);
+    text-align: center;
 }
 
-.cta h2 {
-    color: var(--foreground);
-    font-size: 1.5rem;
+/* Scene */
+.sky {
+    position: absolute;
+    z-index: -1;
+    inset: var(--nav-height) 0 auto;
+    width: 100%;
+    height: 38rem;
+    pointer-events: none;
 }
 
-.deer {
-    fill: color-mix(in srgb, var(--trunk) 70%, var(--skin));
+.landscape {
+    display: block;
+    width: 100%;
+    height: clamp(17rem, 33.4vw, 40rem);
+    margin-top: 1rem;
 }
 
-.deerLeg,
-.antler {
-    fill: none;
-    stroke: var(--trunk);
+.sun {
+    fill: var(--sun);
+}
+
+.sunHalo {
+    fill: var(--sun-glow);
+    animation: breathe 6s ease-in-out infinite;
+}
+
+.rays {
+    stroke: var(--sun);
     stroke-width: 5;
+    stroke-linecap: round;
+    animation: spin 40s linear infinite;
+}
+
+.cloud {
+    fill: var(--background);
+    opacity: .85;
+    animation: drift 14s ease-in-out infinite alternate;
+}
+
+.bird {
+    fill: var(--secondary);
+    animation: flap .9s ease-in-out infinite alternate;
+}
+
+.flock {
+    animation: drift 9s ease-in-out infinite alternate;
+}
+
+.falling {
+    fill: var(--primary);
+    opacity: 0;
+    animation: fall 12s linear infinite;
+}
+
+g:nth-of-type(even)>.falling {
+    animation-delay: -6s;
+    fill: var(--accent);
+}
+
+.hillFar {
+    fill: var(--cloud-shade);
+}
+
+.snow {
+    fill: var(--background);
+}
+
+.hillMid {
+    fill: color-mix(in srgb, var(--primary) 50%, var(--cloud));
+}
+
+.hillNear {
+    fill: var(--primary);
+}
+
+.rock {
+    fill: var(--rock);
+}
+
+.fall,
+.water {
+    fill: var(--water);
+}
+
+.flow,
+.ripple {
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 34 22;
+    animation: flow 1.6s linear infinite;
+}
+
+.ripple {
+    animation-duration: 5s;
+}
+
+.foam {
+    fill: var(--foam);
+    animation: breathe 2s ease-in-out infinite;
+}
+
+.trunk {
+    fill: var(--trunk);
+}
+
+.bark {
+    fill: none;
+    stroke: var(--rock-dark);
+    stroke-width: 3;
     stroke-linecap: round;
 }
 
+.leafDark {
+    fill: var(--secondary);
+}
+
+.leafMid {
+    fill: color-mix(in srgb, var(--secondary) 45%, var(--primary));
+}
+
+.leafLight {
+    fill: color-mix(in srgb, var(--primary) 70%, var(--accent));
+}
+
+.sway {
+    animation: sway 6s ease-in-out infinite alternate;
+}
+
+/* Animals */
+.animal {
+    cursor: pointer;
+}
+
+.fur {
+    fill: var(--trunk);
+}
+
+.furShade {
+    fill: var(--rock-dark);
+}
+
 .antler {
-    stroke-width: 3;
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 3.5;
+    stroke-linecap: round;
 }
 
-.rabbit {
-    fill: var(--foam);
-    stroke: var(--rock);
-    stroke-width: 1.5;
-}
-
-.tail {
-    fill: var(--foam);
+.spots {
+    stroke: var(--foam);
+    stroke-width: 5;
+    stroke-linecap: round;
 }
 
 .eye {
     fill: var(--foreground);
 }
 
-.duck {
-    fill: var(--accent);
-    stroke: var(--trunk);
-    stroke-width: 1.5;
+.tail,
+.swan {
+    fill: var(--background);
+}
+
+.rabbit {
+    fill: var(--foam);
+}
+
+.blush {
+    fill: none;
+    stroke: var(--rock);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.wing {
+    fill: var(--cloud);
+    stroke: var(--cloud-shade);
+    stroke-width: 2;
 }
 
 .beak {
     fill: var(--sun);
 }
 
+.pad {
+    fill: var(--secondary);
+}
+
+.lotus {
+    fill: var(--skin);
+    stroke: var(--background);
+    stroke-width: 1.5;
+}
+
+.wings {
+    fill: var(--accent);
+}
+
 .graze {
-    transform-box: fill-box;
-    transform-origin: 0 100%;
-    animation: graze 6s ease-in-out infinite;
+    animation: graze 7s ease-in-out infinite;
 }
 
 .hop {
-    animation: hop 3s ease-in-out infinite;
+    animation: hop 4s ease-in-out infinite;
 }
 
 .swim {
-    animation: drift 9s ease-in-out infinite alternate;
+    animation: drift 7s ease-in-out infinite alternate;
 }
 
-.butterfly {
-    animation: flutter 8s ease-in-out infinite alternate;
+.flutter {
+    animation: flutter 9s ease-in-out infinite;
 }
 
-@keyframes graze {
-
-    40%,
-    60% {
-        transform: rotate(18deg);
-    }
+.animal:hover .graze {
+    animation: none;
 }
 
-@keyframes hop {
-
-    0%,
-    60%,
-    100% {
-        transform: translateY(0);
-    }
-
-    80% {
-        transform: translateY(-14px);
-    }
+.animal:hover .hop {
+    animation-duration: .8s;
 }
 
-@keyframes flutter {
+.animal:hover .swim {
+    animation-duration: 1.5s;
+}
+
+.sway,
+.graze,
+.hop,
+.bird,
+.rays,
+.sunHalo,
+.foam {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.sway {
+    transform-origin: bottom;
+}
+
+.graze {
+    transform-origin: left bottom;
+}
+
+@keyframes breathe {
     50% {
-        transform: translate(40px, -25px);
-    }
-
-    100% {
-        transform: translate(90px, 10px);
-    }
-}
-
-@keyframes drift {
-    to {
-        transform: translateX(70px);
-    }
-}
-
-@keyframes float {
-    50% {
-        transform: translateY(-7px);
-    }
-}
-
-@keyframes pulse {
-    50% {
-        transform: scale(1.08);
-        opacity: 0.6;
-    }
-}
-
-@keyframes sway {
-    from {
-        transform: rotate(-1.5deg);
-    }
-
-    to {
-        transform: rotate(1.5deg);
-    }
-}
-
-@keyframes flow {
-    to {
-        stroke-dashoffset: -80;
-    }
-}
-
-@keyframes fall {
-    from {
-        transform: translate(0, -30px) rotate(0);
-    }
-
-    to {
-        transform: translate(90px, 620px) rotate(360deg);
-    }
-}
-
-@keyframes inhale {
-
-    0%,
-    100% {
-        transform: scale(0.7);
-    }
-
-    40% {
-        transform: scale(1.15);
+        transform: scale(1.18);
     }
 }
 
 @keyframes phase {
 
     0%,
-    38% {
+    45% {
         opacity: 1;
     }
 
-    42%,
-    96% {
+    50%,
+    95% {
         opacity: 0;
-    }
-
-    100% {
-        opacity: 1;
     }
 }
 
-@keyframes exhale {
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-18px);
+    }
+
+    to {
+        transform: translateX(28px);
+    }
+}
+
+@keyframes flap {
+    to {
+        transform: scaleY(.35);
+    }
+}
+
+@keyframes fall {
+    10% {
+        opacity: .8;
+    }
+
+    to {
+        transform: translate(90px, 600px) rotate(540deg);
+        opacity: 0;
+    }
+}
+
+@keyframes flow {
+    to {
+        stroke-dashoffset: -56;
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-1.2deg);
+    }
+
+    to {
+        transform: rotate(1.2deg);
+    }
+}
+
+@keyframes graze {
 
     0%,
-    38% {
-        opacity: 0;
-    }
-
-    42%,
-    96% {
-        opacity: 1;
-    }
-
+    45%,
     100% {
-        opacity: 0;
+        transform: rotate(0);
+    }
+
+    60%,
+    85% {
+        transform: rotate(32deg);
     }
 }
 
-@media (max-width: 768px) {
-    .steps {
-        grid-template-columns: 1fr;
+@keyframes hop {
+
+    0%,
+    70%,
+    100% {
+        transform: translateY(0);
+    }
+
+    85% {
+        transform: translateY(-22px);
+    }
+}
+
+@keyframes flutter {
+    25% {
+        transform: translate(40px, -30px) scale(.8, 1);
+    }
+
+    50% {
+        transform: translate(80px, 0);
+    }
+
+    75% {
+        transform: translate(30px, 25px) scale(.8, 1);
+    }
+}
+
+@media (min-width: 640px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page .steps {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero {
+        padding-block: 5rem 6rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .cta {
-        justify-content: center;
-        text-align: center;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 2.5rem 3rem;
+        text-align: left;
+    }
+}
+
+@media (min-width: 1440px) {
+    .container {
+        width: min(100% - 4rem, 84rem);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .page *,
-    .page *::before {
+    .page * {
         animation: none !important;
         transition: none !important;
+    }
+
+    .falling,
+    .phases span:last-child {
+        display: none;
     }
 }

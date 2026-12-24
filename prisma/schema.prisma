@@ -50,6 +50,14 @@ enum FreeResourceStatus {
   PUBLISHED
 }
 
+enum PdfResourceStatus {
+  DRAFT
+  GENERATED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
 model User {
   id               String           @id @default(cuid())
   name             String
@@ -89,6 +97,14 @@ model User {
   resourceDownloads  ResourceDownload[]
   resourceVideoProgress ResourceVideoProgress[]
   resourceUploadSessions ResourceUploadSession[]
+  pdfResourceDocuments PdfResourceDocument[]
+  conversationsLow  Conversation[] @relation("ConversationLowUser")
+  conversationsHigh Conversation[] @relation("ConversationHighUser")
+  conversationsCreated Conversation[] @relation("ConversationCreator")
+  conversationParticipants ConversationParticipant[]
+  sentMessages      Message[] @relation("MessageSender")
+  messageReceipts   MessageReceipt[] @relation("ReceiptRecipient")
+  presence          UserPresence?
 
   @@index([email])
 }
@@ -946,6 +962,7 @@ model ResourceCategory {
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @updatedAt @map("updated_at")
   resources       FreeResource[]
+  pdfDocuments    PdfResourceDocument[]
 
   @@index([isActive, displayOrder])
   @@map("resource_categories")
@@ -1000,6 +1017,7 @@ model FreeResource {
   views               ResourceView[]
   downloads           ResourceDownload[]
   videoProgress       ResourceVideoProgress[]
+  pdfDocument         PdfResourceDocument?
 
   @@index([categoryId, status, displayOrder])
   @@index([status, publishedAt])
@@ -1058,7 +1076,7 @@ model ResourceVideoProgress {
   isCompleted     Boolean      @default(false) @map("is_completed")
   lastWatchedAt   DateTime     @default(now()) @map("last_watched_at")
   createdAt       DateTime     @default(now()) @map("created_at")
-  updatedAt       DateTime     @updatedAt @map("updated_at")
+  updatedAt       DateTime     @default(now()) @map("updated_at")
   student         User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
   resource        FreeResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
 
@@ -1082,6 +1100,144 @@ model ResourceUploadSession {
 
   @@index([adminId, expiresAt])
   @@map("resource_upload_sessions")
+}
+
+model PdfResourceDocument {
+  id                String            @id @default(cuid())
+  title             String
+  slug              String            @unique
+  subtitle          String?
+  shortDescription  String            @map("short_description")
+  author            String?
+  categoryId        String            @map("category_id")
+  tags              String[]          @default([])
+  coverDriveId      String?           @map("cover_drive_id")
+  thumbnailDriveId  String?           @map("thumbnail_drive_id")
+  images            Json              @default("[]")
+  markdown          String            @db.Text
+  template          String            @default("classic")
+  settings          Json              @default("{}")
+  status            PdfResourceStatus @default(DRAFT)
+  isDownloadable    Boolean           @default(true) @map("is_downloadable")
+  isFeatured        Boolean           @default(false) @map("is_featured")
+  fileDriveId       String?           @map("file_drive_id")
+  fileSize          BigInt?           @map("file_size")
+  pageCount         Int?              @map("page_count")
+  generatedAt       DateTime?         @map("generated_at")
+  resourceId        String?           @unique @map("resource_id")
+  createdBy         String            @map("created_by")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  category          ResourceCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  creator           User              @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  resource          FreeResource?     @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  versions          PdfResourceVersion[]
+
+  @@index([status, updatedAt])
+  @@index([categoryId, status])
+  @@map("pdf_resource_documents")
+}
+
+model PdfResourceVersion {
+  id          String             @id @default(cuid())
+  documentId  String             @map("document_id")
+  version     Int
+  markdown    String             @db.Text
+  template    String
+  settings    Json
+  fileDriveId String             @map("file_drive_id")
+  fileSize    BigInt             @map("file_size")
+  pageCount   Int                @map("page_count")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  document    PdfResourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, version])
+  @@index([documentId, createdAt])
+  @@map("pdf_resource_versions")
+}
+
+model Conversation {
+  id              String   @id @default(cuid())
+  userLowId       String   @map("user_low_id")
+  userHighId      String   @map("user_high_id")
+  createdById     String   @map("created_by_id")
+  lastMessageAt   DateTime? @map("last_message_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  userLow         User     @relation("ConversationLowUser", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHigh        User     @relation("ConversationHighUser", fields: [userHighId], references: [id], onDelete: Cascade)
+  createdBy       User     @relation("ConversationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  participants    ConversationParticipant[]
+  messages        Message[]
+
+  @@unique([userLowId, userHighId])
+  @@index([userLowId, lastMessageAt])
+  @@index([userHighId, lastMessageAt])
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String   @id @default(cuid())
+  conversationId String   @map("conversation_id")
+  userId         String   @map("user_id")
+  isPinned       Boolean  @default(false) @map("is_pinned")
+  isMuted        Boolean  @default(false) @map("is_muted")
+  isArchived     Boolean  @default(false) @map("is_archived")
+  joinedAt       DateTime @default(now()) @map("joined_at")
+  lastReadAt     DateTime? @map("last_read_at")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, isArchived, isPinned])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id                String   @id @default(cuid())
+  clientMessageId   String   @map("client_message_id")
+  conversationId    String   @map("conversation_id")
+  senderId           String   @map("sender_id")
+  content            String   @db.Text
+  replyToMessageId   String?  @map("reply_to_message_id")
+  isEdited           Boolean  @default(false) @map("is_edited")
+  editedAt           DateTime? @map("edited_at")
+  deletedAt          DateTime? @map("deleted_at")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  conversation       Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender             User @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo            Message? @relation("MessageReplies", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies            Message[] @relation("MessageReplies")
+  receipts           MessageReceipt[]
+
+  @@unique([senderId, clientMessageId])
+  @@index([conversationId, createdAt, id])
+  @@index([senderId, createdAt])
+  @@map("messages")
+}
+
+model MessageReceipt {
+  id          String   @id @default(cuid())
+  messageId   String   @map("message_id")
+  recipientId String   @map("recipient_id")
+  deliveredAt DateTime? @map("delivered_at")
+  readAt      DateTime? @map("read_at")
+  message     Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("ReceiptRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, recipientId])
+  @@index([recipientId, readAt, deliveredAt])
+  @@map("message_receipts")
+}
+
+model UserPresence {
+  userId      String   @id @map("user_id")
+  lastSeenAt  DateTime? @map("last_seen_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_presence")
 }
 
 model AnalyticsVisitor {

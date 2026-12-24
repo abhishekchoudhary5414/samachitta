@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
+  ChevronDown,
+  ChevronRight,
+  Plus,
+  Tag,
   BookOpen,
   CreditCard,
   Users,
@@ -26,6 +30,8 @@ import {
   BarChart3,
   Globe2,
   Settings2,
+  FileText,
+  MessageCircle,
 } from "lucide-react";
 import styles from "./AdminSidebar.module.css";
 
@@ -36,6 +42,7 @@ export type AdminTab =
   | "customers"
   | "leads"
   | "contacts"
+  | "messaging"
   | "clicks"
   | "notifications"
   | "email"
@@ -50,6 +57,8 @@ export type AdminTab =
   | "categories"
   | "coupons"
   | "social_media"
+  | "ably_usage"
+  | "direct_chat"
   | "seo"
   | "free_resources"
   | "search_console"
@@ -67,7 +76,12 @@ const NAV_GROUPS: Array<{
       { id: "overview", label: "Dashboard", icon: LayoutDashboard },
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
       { id: "drive", label: "Drive Storage", icon: Sparkles },
-      { id: "free_resources", label: "Free Resources", icon: FileStack },
+    ],
+  },
+  {
+    heading: "Free Resources",
+    items: [
+      { id: "free_resources", label: "Resources", icon: FileStack },
     ],
   },
   {
@@ -104,6 +118,8 @@ const NAV_GROUPS: Array<{
     heading: "Analytics",
     items: [
       { id: "analytics", label: "Internal Analytics", icon: LayoutDashboard },
+      { id: "ably_usage", label: "Ably Usage", icon: Sparkles },
+      { id: "direct_chat", label: "Direct Chat", icon: MessageSquare },
       { id: "seo", label: "SEO, AEO & GEO", icon: SearchCheck },
       { id: "search_console", label: "Google Search Console", icon: SearchCheck },
       { id: "google_analytics", label: "Google Analytics", icon: BarChart3 },
@@ -167,7 +183,18 @@ export default function AdminSidebar({
   onLogout: () => void;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [freeOpen, setFreeOpen] = useState(activeTab === "free_resources");
+  const [freeSubtab, setFreeSubtab] = useState("list");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [messageUnread, setMessageUnread] = useState(0);
+
+  useEffect(() => {
+    if (activeTab === "free_resources") {
+      const stored = window.sessionStorage.getItem("free_resources_subtab");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFreeSubtab(stored || "list");
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -177,6 +204,19 @@ export default function AdminSidebar({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
+
+  useEffect(() => {
+    const loadUnread = () => {
+      void fetch("/api/messages/conversations", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => setMessageUnread(typeof data?.totalUnread === "number" ? data.totalUnread : 0))
+        .catch(() => undefined);
+    };
+    loadUnread();
+    const onUpdated = (event: Event) => setMessageUnread(Number((event as CustomEvent<number>).detail) || 0);
+    window.addEventListener("messages-updated", onUpdated);
+    return () => window.removeEventListener("messages-updated", onUpdated);
+  }, []);
 
   const handleSelect = (tab: AdminTab) => {
     onSelectTab(tab);
@@ -264,20 +304,61 @@ export default function AdminSidebar({
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = effectiveTab === item.id;
+                  const isFree = item.id === "free_resources";
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelect(item.id)}
-                      className={`${styles.navBtn} ${isActive ? styles.isActive : ""}`}
-                      aria-current={isActive ? "page" : undefined}
-                      title={collapsed ? item.label : undefined}
-                    >
-                      <span className={styles.navIcon}>
-                        <Icon size={17} aria-hidden="true" />
-                      </span>
-                      <span className={styles.label}>{item.label}</span>
-                    </button>
+                    <div key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isFree) setFreeOpen((o) => !o);
+                          handleSelect(item.id);
+                        }}
+                        className={`${styles.navBtn} ${isActive ? styles.isActive : ""}`}
+                        aria-current={isActive ? "page" : undefined}
+                        title={collapsed ? item.label : undefined}
+                      >
+                        <span className={styles.navIcon}>
+                          <Icon size={17} aria-hidden="true" />
+                        </span>
+                        <span className={styles.label}>{item.label}</span>
+                        {item.id === "messaging" && messageUnread > 0 && (
+                          <span className={styles.messageBadge} aria-label={`${messageUnread} unread messages`}>{messageUnread > 99 ? "99+" : messageUnread}</span>
+                        )}
+                        {isFree && !collapsed && (
+                          <span style={{ marginLeft: "auto", display: "inline-flex" }}>
+                            {freeOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                          </span>
+                        )}
+                      </button>
+                      {isFree && freeOpen && !collapsed && (
+                        <div style={{ paddingLeft: "2.1rem", display: "flex", flexDirection: "column", gap: "0.2rem", marginTop: "0.2rem" }}>
+                          {[
+                            { label: "Overview", view: "overview", SubIcon: LayoutDashboard },
+                            { label: "Resources", view: "list", SubIcon: FileStack },
+                            { label: "Create Resource", view: "create", SubIcon: Plus },
+                            { label: "Categories", view: "categories", SubIcon: Tag },
+                          ].map(({ label, view, SubIcon }) => (
+                            <button
+                              key={view}
+                              type="button"
+                              onClick={() => {
+                                sessionStorage.setItem("free_resources_subtab", view);
+                                setFreeSubtab(view);
+                                handleSelect("free_resources");
+                                window.dispatchEvent(
+                                  new CustomEvent("free-resources-subtab", { detail: view })
+                                );
+                              }}
+                              className={`${styles.navBtn} ${freeSubtab === view ? styles.isActive : ""}`}
+                              style={{ fontSize: "0.82rem", padding: "0.35rem 0.65rem", gap: "0.5rem" }}
+                            >
+                              <SubIcon size={14} aria-hidden="true" />
+                              <span>{label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>

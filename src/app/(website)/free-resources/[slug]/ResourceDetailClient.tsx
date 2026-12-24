@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import ResourceCard, { type ResourceCardData } from "@/components/free-resources/ResourceCard";
 import styles from "./resource-detail.module.css";
+import LikeButton from "@/components/common/LikeButton";
+import DoubleTapLike from "@/components/common/DoubleTapLike";
 
 export interface ResourceDetailData extends ResourceCardData {
   detailedDescription: string;
@@ -530,21 +532,6 @@ export default function ResourceDetailClient({
     }
   };
 
-  const toggleLike = async () => {
-    if (!isAuthenticated) {
-      setShowLogin(true);
-      return;
-    }
-    const response = await sendLike(resource.id, liked ? "DELETE" : "POST");
-    if (response.status === 401) {
-      setShowLogin(true);
-    } else if (!response.ok) {
-      setMessage("We could not update your saved resources. Please try again.");
-    } else {
-      applyLike((await response.json()) as LikeResult);
-    }
-  };
-
   const updateProgress = (video: HTMLVideoElement, force = false) => {
     if (!isAuthenticated || !Number.isFinite(video.duration) || !video.duration) return;
     const seconds = Math.floor(video.currentTime);
@@ -590,7 +577,7 @@ export default function ResourceDetailClient({
           </header>
 
           {resource.thumbnailUrl && (
-            <div className={styles.thumbnail}>
+            <DoubleTapLike label={resource.title} liked={liked} targetId={`resource-detail-${resource.id}`}><div className={styles.thumbnail}>
               <Image
                 src={resource.thumbnailUrl}
                 alt={resource.imageAltText || resource.title}
@@ -598,7 +585,7 @@ export default function ResourceDetailClient({
                 priority
                 sizes="(max-width: 760px) 100vw, 1100px"
               />
-            </div>
+            </div></DoubleTapLike>
           )}
 
           <section className={styles.viewer} aria-label={isVideo ? "Video player" : "PDF viewer"}>
@@ -612,14 +599,7 @@ export default function ResourceDetailClient({
                   <ArrowDownToLine size={17} /> Download free file
                 </a>
               )}
-              <button
-                type="button"
-                className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
-                onClick={() => void toggleLike()}
-                aria-pressed={liked}
-              >
-                <Heart size={18} fill={liked ? "currentColor" : "none"} /> {liked ? "Liked" : "Like"} <span>{likes}</span>
-              </button>
+              <LikeButton endpoint={`/api/student/free-resources/${resource.id}/like`} targetId={`resource-detail-${resource.id}`} initialLiked={liked} initialCount={likes} label={resource.title} onUnauthorized={() => setShowLogin(true)} onChange={(nextLiked, count) => applyLike({ liked: nextLiked, likeCount: count })} className={styles.actionButton} />
               <button type="button" className={styles.actionButton} onClick={() => void share()}>
                 <Share2 size={18} /> Share
               </button>

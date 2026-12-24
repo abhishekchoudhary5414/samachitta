@@ -1,114 +1,1089 @@
+/* Colours come only from global.css variables. */
+
 .section {
-  background-color: var(--background);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.75rem;
-  margin-top: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  border-radius: 1.75rem;
+  background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 45%, var(--background) 100%);
+  color: var(--foreground);
 }
 
-.headerRow {
+.section svg {
+  display: block;
+}
+
+.section button,
+.section input,
+.section select {
+  font: inherit;
+}
+
+.section button {
+  cursor: pointer;
+}
+
+.section :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1rem, 3.5cqi, 2.5rem);
+}
+
+/* ---------- Header ---------- */
+.header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 1.25rem;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .titleWrap {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.875rem;
 }
 
 .headerIcon {
-  color: var(--primary);
-  font-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50% 0 50% 50%;
+  background: var(--secondary);
+  color: var(--background);
 }
 
 .heading {
-  font-size: 1.3rem;
-  color: var(--foreground);
+  margin: 0;
+  font-size: clamp(1.5rem, 4cqi, 2.25rem);
+  color: var(--secondary);
 }
 
-.muted {
-  color: var(--text-muted);
-  font-size: 0.94rem;
-}
-
-.emptyBox {
-  background-color: var(--light-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
+.intro {
+  margin: 0.25rem 0 0;
   color: var(--text-light);
-  font-size: 0.92rem;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.card {
-  background-color: var(--light-bg);
+.pill,
+.tab,
+.topic,
+.select,
+.search {
+  min-height: 2.75rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  color: var(--secondary);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  font-weight: 600;
+}
+
+.pill:hover,
+.topic:hover {
+  border-color: var(--primary);
+}
+
+/* ---------- Breathing guide: 12s cycle, 4s per phase ---------- */
+.breathBox {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  background: var(--glass-bg);
 }
 
-.top {
+.breathCircle {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 0.75rem var(--primary-soft);
+  color: var(--secondary);
+  animation: breathCircle 12s ease-in-out infinite;
+}
+
+.breathText {
+  display: grid;
+  margin: 0;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+.breathText span {
+  grid-area: 1 / 1;
+  text-align: center;
+  opacity: 0;
+  animation: phase 12s infinite;
+}
+
+.breathText span:nth-child(2) {
+  animation-delay: 4s;
+}
+
+.breathText span:nth-child(3) {
+  animation-delay: 8s;
+}
+
+/* ---------- Filters ---------- */
+.toolbar {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  margin-bottom: 0.75rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tab {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+}
+
+.tab[aria-pressed="true"],
+.topic[aria-pressed="true"] {
+  border-color: var(--secondary);
+  background: var(--secondary);
+  color: var(--background);
+}
+
+.count {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.75rem;
+}
+
+.search {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  flex-wrap: wrap;
+  padding: 0 1rem;
+}
+
+.search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+.select {
+  width: 100%;
+  padding: 0 1rem;
+}
+
+.topics {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.125rem 0.75rem;
+}
+
+.topic {
+  flex: none;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- Cards ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  animation: rise 0.5s ease both;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 1rem 2rem var(--primary-glow);
+}
+
+.assigned {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
 }
 
 .badge {
-  padding: 0.2rem 0.6rem;
-  background-color: var(--primary-soft);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
   color: var(--secondary);
-  border-radius: var(--radius-full);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.courseTag {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.name {
-  font-size: 1.1rem;
+.assigned .badge {
+  background: var(--accent);
   color: var(--foreground);
 }
 
-.designation {
-  font-size: 0.86rem;
-  font-weight: 600;
+.saveButton {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--primary);
+  transition: transform 0.2s;
+}
+
+.saveButton:hover {
+  background: var(--primary-soft);
+  transform: scale(1.1);
+}
+
+.saveButton[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0.25rem 0 0.75rem;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--background), 0 0 0 6px var(--accent);
+  color: var(--background);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--secondary);
+}
+
+.designation {
+  margin: 0.2rem 0 0;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.course {
+  margin: 0.5rem 0 0;
+  padding: 0.2rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--accent-soft);
+  font-size: 0.8rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.6rem;
+  color: var(--text-light);
+  font-size: 0.8rem;
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .bio {
-  font-size: 0.88rem;
+  margin: 0.75rem 0 0;
   color: var(--text-light);
-  line-height: 1.5;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.more {
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  text-decoration: underline;
+  padding: 0.4rem;
+}
+
+.specializations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.specializations span {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--light-bg);
+  font-size: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.chatButton,
+.profileLink {
+  display: inline-flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--secondary);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.chatButton {
+  background: var(--secondary);
+  color: var(--background);
+}
+
+.chatButton:hover {
+  background: var(--primary);
 }
 
 .profileLink {
-  margin-top: 0.4rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--primary);
+  color: var(--secondary);
 }
 
-@media (max-width: 720px) {
-  .grid {
-    grid-template-columns: 1fr;
+.profileLink:hover {
+  background: var(--primary-soft);
+}
+
+.profileLink svg {
+  transition: transform 0.2s;
+}
+
+.profileLink:hover svg {
+  transform: translateX(4px);
+}
+
+.emptyBox {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--primary);
+  border-radius: 1.25rem;
+  background: var(--glass-bg);
+  text-align: center;
+}
+
+.skeleton {
+  height: 22rem;
+  border-radius: 1.5rem;
+  background: var(--glass-bg);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* ---------- Sky ---------- */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+  top: -1rem;
+  right: -1rem;
+  width: clamp(5rem, 12cqi, 9rem);
+}
+
+.sunGlow {
+  fill: var(--sun-glow);
+  transform-origin: center;
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.sunCore {
+  fill: var(--sun);
+}
+
+.cloud {
+  position: absolute;
+  left: -11rem;
+  width: 10rem;
+}
+
+.cloudShape {
+  fill: var(--background);
+  stroke: var(--cloud-shade);
+  stroke-width: 2;
+}
+
+.cloudOne {
+  top: 6%;
+  animation: drift 55s linear infinite;
+}
+
+.cloudTwo {
+  top: 38%;
+  width: 7rem;
+  opacity: 0.8;
+  animation: drift 75s -30s linear infinite;
+}
+
+.bird {
+  position: absolute;
+  left: -5rem;
+  width: clamp(2.5rem, 6cqi, 4rem);
+  animation: fly 24s linear infinite;
+}
+
+.birdOne {
+  top: 3%;
+}
+
+.birdTwo {
+  top: 9%;
+  scale: 0.7;
+  animation-delay: -3s;
+}
+
+.birdThree {
+  top: 55%;
+  scale: 0.8;
+  animation-delay: -13s;
+}
+
+.birdBody {
+  fill: var(--secondary);
+}
+
+.wing {
+  fill: var(--primary);
+  transform-box: view-box;
+  transform-origin: 40px 28px;
+  animation: flap 0.7s ease-in-out infinite alternate;
+}
+
+.farWing {
+  fill: var(--secondary);
+  opacity: 0.6;
+}
+
+.eyeLight {
+  fill: var(--background);
+}
+
+.butterfly {
+  position: absolute;
+  width: clamp(2rem, 5cqi, 3.25rem);
+  animation: wander 14s ease-in-out infinite alternate;
+}
+
+.butterflyOne {
+  top: 28%;
+  left: 1%;
+}
+
+.butterflyTwo {
+  top: 66%;
+  right: 2%;
+  animation-delay: -7s;
+}
+
+.flutter {
+  transform-origin: 30px 27px;
+  animation: flutter 0.45s ease-in-out infinite alternate;
+}
+
+.wingUpper {
+  fill: var(--sun);
+}
+
+.wingLower {
+  fill: var(--accent);
+}
+
+.wingSpot {
+  fill: var(--trunk);
+}
+
+/* ---------- Meadow and animals ---------- */
+.meadow {
+  position: relative;
+  z-index: 1;
+  height: clamp(13rem, 26cqi, 19rem);
+  pointer-events: none;
+}
+
+.hills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hillFar {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+
+.hillNear {
+  fill: var(--primary);
+  opacity: 0.85;
+}
+
+.river {
+  fill: var(--water);
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2;
+  stroke-dasharray: 40 24;
+  animation: flow 4s linear infinite;
+}
+
+.animals {
+  position: absolute;
+  inset: auto 0 6%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 1%;
+}
+
+.animal {
+  overflow: visible;
+  height: auto;
+}
+
+.deer {
+  width: 17%;
+  max-width: 10rem;
+}
+
+.rabbit {
+  width: 11%;
+  max-width: 6rem;
+}
+
+.meditator {
+  width: 24%;
+  max-width: 12rem;
+}
+
+.frog {
+  width: 12%;
+  max-width: 6.5rem;
+}
+
+.swan {
+  width: 17%;
+  max-width: 9.5rem;
+  animation: glide 7s ease-in-out infinite alternate;
+}
+
+.fillTrunk {
+  fill: var(--trunk);
+}
+
+.fillSkin {
+  fill: var(--skin);
+}
+
+.fillFoam {
+  fill: var(--foam);
+}
+
+.eye {
+  fill: var(--foreground);
+}
+
+.legFar,
+.legNear {
+  stroke: var(--trunk);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.legFar {
+  opacity: 0.65;
+}
+
+.spots {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.antler {
+  fill: none;
+  stroke: var(--rock-dark);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.deerHead {
+  transform-box: view-box;
+  transform-origin: 100px 74px;
+  animation: graze 8s ease-in-out infinite;
+}
+
+.fur {
+  fill: var(--background);
+  stroke: var(--rock);
+  stroke-width: 1.5;
+}
+
+.feeler {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.hop {
+  animation: hop 3.5s ease-in-out infinite;
+}
+
+.ears {
+  transform-box: view-box;
+  transform-origin: 62px 36px;
+  animation: twitch 4s ease-in-out infinite;
+}
+
+.aura {
+  fill: var(--sun-glow);
+  transform-origin: center;
+  animation: pulse 12s ease-in-out infinite;
+}
+
+.rock {
+  fill: var(--rock);
+}
+
+.breathe {
+  transform-box: view-box;
+  transform-origin: 80px 140px;
+  animation: breathe 12s ease-in-out infinite;
+}
+
+.hair {
+  fill: var(--trunk);
+}
+
+.face {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.robe {
+  fill: var(--accent);
+}
+
+.arm {
+  fill: none;
+  stroke: var(--skin);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.legs {
+  fill: var(--secondary);
+}
+
+.lilyPad {
+  fill: var(--secondary);
+}
+
+.frogSkin {
+  fill: var(--primary);
+  stroke: var(--secondary);
+  stroke-width: 2;
+}
+
+.throat {
+  fill: var(--accent);
+  transform-origin: 50px 55px;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+.blink {
+  transform-origin: 50px 31px;
+  animation: blink 4s infinite;
+}
+
+.swanBody {
+  fill: var(--background);
+  stroke: var(--cloud-shade);
+  stroke-width: 2;
+}
+
+.swanWing {
+  fill: var(--cloud);
+  stroke: var(--cloud-shade);
+  stroke-width: 1.5;
+}
+
+.beak {
+  fill: var(--sun);
+}
+
+.wake {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.fish {
+  position: absolute;
+  bottom: 2%;
+  left: 62%;
+  width: clamp(2rem, 5cqi, 3.5rem);
+  opacity: 0;
+  animation: leap 6s ease-in-out infinite;
+}
+
+.fishBody {
+  fill: var(--sun);
+}
+
+.fishTail {
+  fill: var(--accent);
+}
+
+/* ---------- Motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: calc(100cqi + 22rem) 0;
+  }
+}
+
+@keyframes fly {
+  0% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: calc(50cqi + 3rem) 2rem;
+  }
+
+  100% {
+    translate: calc(100cqi + 10rem) -1rem;
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+
+@keyframes flutter {
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes wander {
+  33% {
+    translate: 1.5rem -3rem;
+  }
+
+  66% {
+    translate: -0.5rem 1rem;
+  }
+
+  100% {
+    translate: 1rem -2rem;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+
+@keyframes graze {
+
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+
+  60%,
+  80% {
+    transform: rotate(38deg);
+  }
+}
+
+@keyframes hop {
+
+  0%,
+  55%,
+  85%,
+  100% {
+    transform: translateY(0);
+  }
+
+  70% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes twitch {
+
+  0%,
+  80%,
+  100% {
+    transform: rotate(0);
+  }
+
+  90% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes breathe {
+
+  33%,
+  66% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes breathCircle {
+
+  0%,
+  100% {
+    transform: scale(0.75);
+  }
+
+  33%,
+  66% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes phase {
+  0% {
+    opacity: 0;
+  }
+
+  4%,
+  30% {
+    opacity: 1;
+  }
+
+  34%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes glide {
+  from {
+    translate: -0.75rem 0;
+  }
+
+  to {
+    translate: 0.5rem 2px;
+  }
+}
+
+@keyframes leap {
+
+  0%,
+  55% {
+    opacity: 0;
+    translate: 0 1rem;
+    rotate: -45deg;
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  72% {
+    translate: 1.5rem -4rem;
+    rotate: 0deg;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+    translate: 3rem 1rem;
+    rotate: 60deg;
+  }
+}
+
+/* Pause button stops scenery only; the breathing guide keeps running. */
+.paused .sky *,
+.paused .meadow * {
+  animation-play-state: paused;
+}
+
+/* ---------- Tablet and up (based on the section's own width) ---------- */
+@container (min-width: 40rem) {
+  .toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .butterflyOne {
+    left: 0.25%;
+  }
+}
+
+@container (min-width: 62rem) {
+  .toolbar {
+    grid-template-columns: auto 1fr 11rem 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sky *,
+  .meadow *,
+  .card,
+  .skeleton {
+    animation: none;
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .bird,
+  .cloud {
+    display: none;
   }
 }

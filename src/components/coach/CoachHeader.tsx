@@ -7,6 +7,7 @@ import {
   CalendarClock,
   Leaf,
   LayoutDashboard,
+  MessageCircle,
   NotebookPen,
   UserRound,
   Users,
@@ -21,6 +22,7 @@ const TAB_META: Record<
 > = {
   overview: { title: "Coach Overview", Icon: LayoutDashboard },
   students: { title: "My Assigned Students", Icon: Users },
+  messages: { title: "Messages", Icon: MessageCircle },
   availability: { title: "Availability", Icon: CalendarClock },
   courses: { title: "My Assigned Courses", Icon: BookOpen },
   notes: { title: "Private Session Notes", Icon: NotebookPen },

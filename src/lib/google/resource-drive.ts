@@ -16,10 +16,10 @@ async function getOrCreateResourceFolder(accessToken: string, name: string, pare
   return (await create.json() as { id: string }).id;
 }
 
-export async function uploadResourceToDrive(params: { buffer: Buffer; fileName: string; mimeType: string; folder: "PDFs" | "Videos" | "Thumbnails" | "Workbooks" | "Worksheets" | "eBooks" }) {
+export async function uploadResourceToDrive(params: { buffer: Buffer; fileName: string; mimeType: string; folder: "PDFs" | "Videos" | "Thumbnails" | "Covers" | "Content Images" | "Workbooks" | "Worksheets" | "eBooks" }) {
   const token = await getGoogleAccessToken();
   const root = await getOrCreateResourceFolder(token, "SamaChitta");
-  const resourceRoot = await getOrCreateResourceFolder(token, "Free-Resources", root);
+  const resourceRoot = await getOrCreateResourceFolder(token, "Free Resources", root);
   const folderId = await getOrCreateResourceFolder(token, params.folder, resourceRoot);
   const metadata = JSON.stringify({ name: params.fileName, parents: [folderId], mimeType: params.mimeType });
   const init = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size", {
@@ -41,12 +41,12 @@ export async function uploadResourceToDrive(params: { buffer: Buffer; fileName: 
   return { driveFileId: file.id };
 }
 
-export type ResourceDriveFolder = "PDFs" | "Videos" | "Thumbnails" | "Workbooks" | "Worksheets" | "eBooks";
+export type ResourceDriveFolder = "PDFs" | "Videos" | "Thumbnails" | "Covers" | "Content Images" | "Workbooks" | "Worksheets" | "eBooks";
 
 export async function beginResourceDriveUpload(params: { fileName: string; mimeType: string; totalBytes: number; folder: ResourceDriveFolder }) {
   const token = await getGoogleAccessToken();
   const root = await getOrCreateResourceFolder(token, "SamaChitta");
-  const resourceRoot = await getOrCreateResourceFolder(token, "Free-Resources", root);
+  const resourceRoot = await getOrCreateResourceFolder(token, "Free Resources", root);
   const folderId = await getOrCreateResourceFolder(token, params.folder, resourceRoot);
   const response = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size", {
     method: "POST",

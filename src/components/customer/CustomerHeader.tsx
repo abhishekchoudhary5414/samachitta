@@ -178,21 +178,25 @@ const TAB_CONTENT: Record<CustomerTab, { title: string; intro: string }> = {
     title: "Wellness Checkup",
     intro: "View your assessment scores, download PDFs, or take a new checkup.",
   },
-  free_resources: {
-    title: "Free Resources",
-    intro: "Save guides, revisit practices, and continue watching helpful videos.",
-  },
-  blog_likes: {
-    title: "Liked Blogs",
-    intro: "Return to thoughtful reads and ideas you have saved along the way.",
+  my_collection: {
+    title: "My Collection",
+    intro: "Your saved blogs and free resources.",
   },
   bookings: {
     title: "My Bookings",
     intro: "Protect this time for calm and personal growth.",
   },
+  coaches: {
+    title: "Life Coaches",
+    intro: "Connect with your assigned coaches or explore all coaches.",
+  },
   orders: {
     title: "My Orders",
     intro: "Every investment in yourself, in one place.",
+  },
+  messages: {
+    title: "Messages",
+    intro: "Connect privately with your assigned coach.",
   },
   notifications: {
     title: "Notifications",

@@ -5,9 +5,11 @@ import Link from "next/link";
 import { ArrowDownToLine, BarChart3, BookOpen, Check, ChevronLeft, ChevronRight, Eye, FileText, Flower2, FolderTree, Heart, Info, LayoutDashboard, Leaf, Library, Pencil, PlayCircle, Plus, RefreshCw, Search, Sparkles, Sprout, Trash2, Upload, X, type LucideIcon } from "lucide-react";
 import styles from "./AdminFreeResources.module.css";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
+import PdfResourceBuilder from "@/components/admin/PdfResourceBuilder/index";
 
 /* ---------- Types ---------- */
-type Section = "overview" | "resources" | "categories";
+type Section = "overview" | "resources" | "create" | "categories";
+type CreateMode = "manual" | "pdf";
 type UploadKind = "file" | "thumbnail";
 type UploadResult = Record<string, string | number | boolean>;
 
@@ -29,7 +31,8 @@ const NULLABLE = ["fileSize", "author", "usageInstructions", "thumbnailDriveId",
 
 const TABS: ReadonlyArray<{ id: Section; label: string; Icon: LucideIcon }> = [
   { id: "overview", label: "Overview", Icon: LayoutDashboard },
-  { id: "resources", label: "All resources", Icon: Library },
+  { id: "resources", label: "Resources", Icon: Library },
+  { id: "create", label: "Create resource", Icon: Plus },
   { id: "categories", label: "Categories", Icon: FolderTree },
 ];
 const STATS: ReadonlyArray<{ key: keyof Analytics["summary"]; label: string; Icon: LucideIcon }> = [
@@ -330,8 +333,9 @@ function NatureBackdrop() {
 }
 
 /* ---------- Component ---------- */
-export default function AdminFreeResources() {
-  const [section, setSection] = useState<Section>("overview");
+export default function AdminFreeResources({ initialSubtab = "list" }: { initialSubtab?: string } = {}) {
+  const initialSection: Section = initialSubtab === "categories" ? "categories" : initialSubtab === "create" || initialSubtab === "create_pdf" ? "create" : initialSubtab === "overview" ? "overview" : "resources";
+  const [section, setSection] = useState<Section>(initialSection);
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
@@ -345,6 +349,7 @@ export default function AdminFreeResources() {
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<Resource | null>(null);
   const [creating, setCreating] = useState(false);
+  const [createMode, setCreateMode] = useState<CreateMode>("manual");
   const [form, setForm] = useState(blankForm);
   const [categoryForm, setCategoryForm] = useState(blankCategory);
   const [saving, setSaving] = useState(false);
@@ -391,8 +396,14 @@ export default function AdminFreeResources() {
 
   const closeForm = () => { setEditing(null); setCreating(false); setForm(blankForm); };
   const openForm = (item: Resource | null) => {
-    setEditing(item); setCreating(!item); setSection("resources"); setError(""); setNotice("");
+    setEditing(item); setCreating(!item); setSection(item ? "resources" : "create"); setCreateMode("manual"); setError(""); setNotice("");
     setForm(item ? toForm(item) : { ...blankForm, categoryId: categories.find((category) => category.isActive)?.id || "" });
+  };
+
+  const returnToResourcesList = () => {
+    setCreateMode("manual");
+    setSection("resources");
+    closeForm();
   };
 
   const upload = async (event: ChangeEvent<HTMLInputElement>, kind: UploadKind) => {
@@ -430,6 +441,42 @@ export default function AdminFreeResources() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Resource could not be saved."); }
     finally { setSaving(false); }
   };
+
+  const openPdfBuilder = () => {
+    window.sessionStorage.setItem("free_resources_pdf_seed", JSON.stringify({
+      title: form.title,
+      slug: form.slug,
+      subtitle: "",
+      shortDescription: form.shortDescription,
+      author: form.author,
+      categoryId: form.categoryId,
+      tags: form.tags,
+      markdown: form.detailedDescription,
+      coverDriveId: form.thumbnailDriveId,
+      thumbnailDriveId: form.thumbnailDriveId,
+    }));
+    setEditing(null);
+    setCreating(false);
+    setCreateMode("pdf");
+    setError("");
+    setNotice("");
+    window.dispatchEvent(new CustomEvent("free-resources-subtab", { detail: "create_pdf" }));
+  };
+
+  const openManualCreate = () => {
+    if (createMode === "pdf" && !window.confirm("Switch to existing-file resource creation? Your PDF draft is autosaved.")) return;
+    setCreateMode("manual");
+    openForm(null);
+  };
+
+  useEffect(() => {
+    if (section !== "create") return;
+    const handlePdfMode = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === "create_pdf") setCreateMode("pdf");
+    };
+    window.addEventListener("free-resources-subtab", handlePdfMode);
+    return () => window.removeEventListener("free-resources-subtab", handlePdfMode);
+  }, [section]);
 
   const changeStatus = async (item: Resource, status: string) => {
     const response = await fetch(`/api/admin/free-resources/${item.id}`, jsonInit("PATCH", { status }));
@@ -489,6 +536,46 @@ export default function AdminFreeResources() {
     { title: "Most liked", Icon: Heart, rows: analytics.liked.map((row) => ({ id: row.id, title: row.title, slug: row.slug, value: row.likeCount })) },
   ] : [], [analytics]);
 
+  useEffect(() => {
+    const applySubtab = (value: string) => {
+      if (value === "create") {
+        setSection("create");
+        setCreateMode("manual");
+        setEditing(null);
+        setCreating(true);
+        setForm((current) => ({ ...blankForm, categoryId: categories.find((category) => category.isActive)?.id || current.categoryId }));
+      }
+      else if (value === "categories") { setSection("categories"); closeForm(); }
+      else if (value === "create_pdf") { setSection("create"); setCreateMode("pdf"); setEditing(null); setCreating(false); }
+      else if (value === "overview") { setSection("overview"); closeForm(); }
+      else if (value === "list") { setSection("resources"); closeForm(); }
+    };
+    if (initialSubtab !== "list") applySubtab(initialSubtab);
+    const listener = (event: Event) => applySubtab((event as CustomEvent<string>).detail);
+    window.addEventListener("free-resources-subtab", listener);
+    return () => window.removeEventListener("free-resources-subtab", listener);
+  }, [initialSubtab]);
+
+  const createPdfResource = () => {
+    if (!form.title.trim() && !form.shortDescription.trim() && !form.detailedDescription.trim()) {
+      window.sessionStorage.setItem("free_resources_subtab", "create_pdf");
+      window.dispatchEvent(new CustomEvent("free-resources-subtab", { detail: "create_pdf" }));
+      return;
+    }
+    window.sessionStorage.setItem("free_resources_pdf_seed", JSON.stringify({
+      title: form.title,
+      slug: form.slug,
+      shortDescription: form.shortDescription,
+      author: form.author,
+      categoryId: form.categoryId,
+      tags: form.tags,
+      markdown: form.detailedDescription,
+      coverDriveId: form.thumbnailDriveId,
+    }));
+    window.sessionStorage.setItem("free_resources_subtab", "create_pdf");
+    window.dispatchEvent(new CustomEvent("free-resources-subtab", { detail: "create_pdf" }));
+  };
+
   return <section className={styles.panel}>
     <NatureBackdrop />
     <div className={styles.body}>
@@ -508,8 +595,19 @@ export default function AdminFreeResources() {
       {error && <Banner kind="error" message={error} onClose={() => setError("")} />}
 
       <nav className={styles.tabs} aria-label="Free resource management">
-        {TABS.map(({ id, label, Icon }) => <button type="button" key={id} onClick={() => { setSection(id); closeForm(); }} aria-current={section === id ? "page" : undefined}><Icon size={16} />{label}</button>)}
+        {TABS.map(({ id, label, Icon }) => <button type="button" key={id} onClick={() => { if (id === "create") { openManualCreate(); return; } setSection(id); closeForm(); }} aria-current={section === id ? "page" : undefined}><Icon size={16} />{label}</button>)}
       </nav>
+
+      {section === "create" && (
+        <div className={styles.createModeSwitch} role="tablist" aria-label="Choose resource creation method">
+          <button type="button" role="tab" aria-selected={createMode === "manual"} onClick={openManualCreate}>
+            <Upload size={16} /> Upload existing resource
+          </button>
+          <button type="button" role="tab" aria-selected={createMode === "pdf"} onClick={openPdfBuilder}>
+            <FileText size={16} /> Create and generate PDF
+          </button>
+        </div>
+      )}
 
       {section === "overview" && <div className={styles.content}>
         <div className={styles.overviewTop}>
@@ -541,11 +639,11 @@ export default function AdminFreeResources() {
         </div>
       </div>}
 
-      {section === "resources" && <div className={styles.content}>
+      {(section === "resources" || (section === "create" && createMode === "manual")) && <div className={styles.content}>
         {isFormOpen ? <form className={styles.form} onSubmit={save}>
           <div className={styles.formHeading}>
-            <div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Resource files are uploaded to private Google Drive folders. Only published resources are served publicly.</p></div>
-            <button type="button" className={styles.secondary} onClick={closeForm}>Cancel</button>
+            <div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Upload an existing PDF, workbook, worksheet, eBook, or video. Use the other Create Resource tab to write and generate a branded PDF.</p></div>
+            <button type="button" className={styles.secondary} onClick={returnToResourcesList}>Back to resources</button>
           </div>
 
           <fieldset>
@@ -604,6 +702,7 @@ export default function AdminFreeResources() {
           <div className={styles.formActions}>
             <button type="submit" className={styles.primary} disabled={saving || Boolean(uploading)}>{saving ? "Saving…" : form.status === "PUBLISHED" ? "Save and publish" : "Save as draft"}</button>
             {form.slug && <Link className={styles.secondary} href={`/free-resources/${encodeURIComponent(form.slug)}`} target="_blank"><Eye size={16} /> Preview</Link>}
+            <button type="button" className={styles.secondary} onClick={createPdfResource}><FileText size={16} /> Create PDF in Builder</button>
           </div>
         </form> : <>
           <div className={styles.listTools}>
@@ -645,6 +744,11 @@ export default function AdminFreeResources() {
             <button type="button" disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>Next <ChevronRight size={17} /></button>
           </div>
         </>}
+      </div>}
+
+      {section === "create" && createMode === "pdf" && <div className={styles.createPdfWorkspace}>
+        <button type="button" className={styles.secondary} onClick={returnToResourcesList}><ChevronLeft size={16} /> Back to resources</button>
+        <PdfResourceBuilder categories={categories.filter((category) => category.isActive)} />
       </div>}
 
       {section === "categories" && <div className={styles.content}>

@@ -175,6 +175,66 @@
     margin-top: 1.5rem;
 }
 
+.usernameField {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.usernameField label {
+    color: var(--text-light);
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+
+.usernameField label span,
+.usernameField small {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.usernameField input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+}
+
+.usernameField input:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+.usernameField small,
+.usernameField p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.usernameField p {
+    color: var(--secondary);
+}
+
+.usernameSuggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.usernameSuggestions button {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--primary-soft);
+    color: var(--secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
 /* ---------- Tabs ---------- */
 
 .tabs {

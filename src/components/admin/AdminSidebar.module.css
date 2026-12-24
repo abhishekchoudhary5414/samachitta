@@ -590,3 +590,5 @@
     transition: none;
   }
 }
+
+.messageBadge{display:inline-grid;flex-shrink:0;place-items:center;min-width:1.45rem;height:1.45rem;margin-left:auto;padding:0 .32rem;border-radius:99px;background:var(--accent);color:var(--foreground);font-size:.7rem;font-weight:800}.nav{overflow-y:auto!important;scrollbar-gutter:stable}.nav::-webkit-scrollbar{width:.45rem}.nav::-webkit-scrollbar-thumb{border-radius:99px;background:var(--accent)}

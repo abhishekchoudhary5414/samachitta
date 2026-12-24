@@ -159,59 +159,71 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await hashPassword(String(password));
-
-    const coach = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          name: String(name).trim(),
-          email: normalizedEmail,
-          phone: String(phone).trim(),
-          passwordHash,
-          role: "LIFE_COACH",
-          status: "ACTIVE",
-          countryCode: normalizedCountry,
-          timezone: normalizedTimezone,
-        },
-      });
-
-      const createdCoach = await tx.lifeCoach.create({
-        data: {
-          userId: user.id,
-          designation: String(designation).trim(),
-          shortBio: String(shortBio).trim(),
-          biography: String(biography).trim(),
-          philosophy: philosophy ? String(philosophy).trim() : null,
-          profileImage: (profileImage || avatarUrl) ? String(profileImage || avatarUrl).trim() : null,
-          coverImage: coverImage ? String(coverImage).trim() : null,
-          phone: phone ? String(phone).trim() : null,
-          qualifications: qualifications ? String(qualifications).trim() : null,
-          certifications: certifications ? String(certifications).trim() : null,
-          experienceYears: Number(experienceYears) || 1,
-          specializations: Array.isArray(specializations) ? specializations : [],
-          languages: Array.isArray(languages) ? languages : ["English"],
-          status: "ACTIVE",
-          courses: {
-            create: (Array.isArray(courseIds) ? courseIds : []).map(
-              (courseId: string) => ({ courseId })
-            ),
+    let coach;
+    try {
+      coach = await prisma.$transaction(async (tx) => {
+        const user = await tx.user.create({
+          data: {
+            name: String(name).trim(),
+            email: normalizedEmail,
+            phone: String(phone).trim(),
+            passwordHash,
+            role: "LIFE_COACH",
+            status: "ACTIVE",
+            countryCode: normalizedCountry,
+            timezone: normalizedTimezone,
           },
-          weeklyAvailability: {
-            create: availability.days.map((day: number) => ({
-              dayOfWeek: day,
-              startLocal: availability.startLocal,
-              endLocal: availability.endLocal,
-              breakStartLocal: validClock(availability.breakStartLocal) ? availability.breakStartLocal : null,
-              breakEndLocal: validClock(availability.breakEndLocal) ? availability.breakEndLocal : null,
-              sessionMinutes: availability.sessionMinutes,
-              timezone: normalizedTimezone,
-              maxSessions: Number.isInteger(availability.maxSessionsPerDay) ? availability.maxSessionsPerDay : null,
-            })),
-          },
-        },
-      });
+        });
 
-      return createdCoach;
-    });
+        const createdCoach = await tx.lifeCoach.create({
+          data: {
+            userId: user.id,
+            designation: String(designation).trim(),
+            shortBio: String(shortBio).trim(),
+            biography: String(biography).trim(),
+            philosophy: philosophy ? String(philosophy).trim() : null,
+            profileImage: (profileImage || avatarUrl) ? String(profileImage || avatarUrl).trim() : null,
+            coverImage: coverImage ? String(coverImage).trim() : null,
+            phone: phone ? String(phone).trim() : null,
+            qualifications: qualifications ? String(qualifications).trim() : null,
+            certifications: certifications ? String(certifications).trim() : null,
+            experienceYears: Number(experienceYears) || 1,
+            specializations: Array.isArray(specializations) ? specializations : [],
+            languages: Array.isArray(languages) ? languages : ["English"],
+            status: "ACTIVE",
+            courses: {
+              create: (Array.isArray(courseIds) ? courseIds : []).map(
+                (courseId: string) => ({ courseId })
+              ),
+            },
+            weeklyAvailability: {
+              create: availability.days.map((day: number) => ({
+                dayOfWeek: day,
+                startLocal: availability.startLocal,
+                endLocal: availability.endLocal,
+                breakStartLocal: validClock(availability.breakStartLocal) ? availability.breakStartLocal : null,
+                breakEndLocal: validClock(availability.breakEndLocal) ? availability.breakEndLocal : null,
+                sessionMinutes: availability.sessionMinutes,
+                timezone: normalizedTimezone,
+                maxSessions: Number.isInteger(availability.maxSessionsPerDay) ? availability.maxSessionsPerDay : null,
+              })),
+            },
+          },
+        });
+
+        return createdCoach;
+      });
+    } catch (error) {
+      console.error("Transaction error:", error);
+      const code = error instanceof Error && "code" in error ? error.code : undefined;
+      const target = error instanceof Error && "meta" in error && error.meta && typeof error.meta === "object" && "target" in error.meta
+        ? String(error.meta.target)
+        : "";
+      if (code === "P2002" && /email/i.test(target)) {
+        return NextResponse.json({ error: "A user with this email already exists." }, { status: 409 });
+      }
+      throw error;
+    }
 
     await sendCoachWelcomeEmail({
       to: normalizedEmail,

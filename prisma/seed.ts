@@ -38,18 +38,6 @@ async function main() {
     },
   });
 
-  await prisma.user.upsert({
-    where: { email: "sarah@example.com" },
-    update: {},
-    create: {
-      name: "Sarah Jenkins",
-      email: "sarah@example.com",
-      passwordHash: customerPassword,
-      role: UserRole.CUSTOMER,
-      timezone: "America/Los_Angeles",
-    },
-  });
-
   // 2. Course Categories
   const catMeditation = await prisma.courseCategory.upsert({
     where: { slug: "meditation" },

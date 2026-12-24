@@ -6,11 +6,14 @@ import {
   BookOpen,
   Flower2,
   Languages,
-  Sparkles,
+  MessageCircle,
   Users,
 } from "lucide-react";
 import styles from "./MeetLifeCoaches.module.css";
 import CoachAvatar from "./CoachAvatar";
+import CoachChatLink from "./CoachChatLink";
+import { getSession } from "@/lib/auth";
+import { getCoachChatHref } from "@/lib/messaging";
 
 /* ---------- Shared shapes ---------- */
 const CLOUD = "M0 44Q-2 22 22 22Q28 0 54 6Q74 -8 92 12Q122 8 124 44Z";
@@ -164,13 +167,15 @@ export default async function MeetLifeCoaches() {
     where: { status: "ACTIVE" },
     orderBy: { createdAt: "asc" },
     include: {
-      user: { select: { name: true } },
+      user: { select: { name: true, email: true } },
       courses: {
         include: { course: { select: { id: true, title: true } } },
       },
       _count: { select: { assignments: true } },
     },
   });
+
+  const session = await getSession();
 
   if (coaches.length === 0) {
     return null;
@@ -204,6 +209,8 @@ export default async function MeetLifeCoaches() {
           {coaches.slice(0, 4).map((coach) => {
             const name = coach.user.name;
             const courseTitles = coach.courses.map((c) => c.course.title).join(", ");
+            const chatTarget = `/dashboard?chatEmail=${encodeURIComponent(coach.user.email)}`;
+            const chatHref = getCoachChatHref(coach.user.email, session?.role);
 
             return (
               <article key={coach.id} className={styles.card}>
@@ -250,13 +257,14 @@ export default async function MeetLifeCoaches() {
                       View Profile
                       <ArrowRight size={15} aria-hidden="true" />
                     </Link>
-                    <Link
-                      href={`/dashboard?requestCoach=${coach.id}`}
+                    <CoachChatLink
+                      href={chatHref}
+                      coachEmail={coach.user.email}
                       className={styles.requestBtn}
                     >
-                      <Sparkles size={14} aria-hidden="true" />
-                      Request This Coach
-                    </Link>
+                      <MessageCircle size={14} aria-hidden="true" />
+                      Chat Now
+                    </CoachChatLink>
                   </div>
                 </div>
               </article>

@@ -196,6 +196,20 @@
   scrollbar-width: thin;
 }
 
+.nav {
+  overflow-y: auto !important;
+  scrollbar-gutter: stable;
+}
+
+.nav::-webkit-scrollbar {
+  width: 0.45rem;
+}
+
+.nav::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--accent);
+}
+
 .group {
   animation: rise 0.45s ease backwards;
 }
@@ -818,4 +832,19 @@
   .brand:hover .mark {
     transform: none;
   }
+}
+
+.messageBadge {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 .32rem;
+  margin-left: auto;
+  border-radius: 99px;
+  background: var(--primary);
+  color: var(--background);
+  font-size: .7rem;
+  font-weight: 800;
 }
