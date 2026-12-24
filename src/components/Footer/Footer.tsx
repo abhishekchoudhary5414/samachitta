@@ -287,7 +287,7 @@ export default function Footer({
         <div className={styles.disclaimerWrap}>
           <div className="container">
             <p className={styles.disclaimer}>
-              <strong>Wellness Disclaimer:</strong> All meditation programs,
+              <strong>Disclaimer:</strong> All meditation programs,
               manifestation courses, and coaching sessions offered on SamaChitta
               are educational and personal wellness offerings. They are not
               intended to diagnose, treat, cure, or prevent any medical or mental

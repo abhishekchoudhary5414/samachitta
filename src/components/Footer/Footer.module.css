@@ -304,7 +304,7 @@
 
 .disclaimer {
   font-size: 0.9rem;
-  font-weight: 600;
+  /* font-weight: 600; */
   color: var(--secondary);
   line-height: 1.65;
   text-align: center;
@@ -313,7 +313,7 @@
 .bottomBar {
   padding: 1.1rem 0 calc(1.5rem + env(safe-area-inset-bottom, 0px));
   font-size: 0.92rem;
-  font-weight: 600;
+  /* font-weight: 600; */
   color: var(--secondary);
 }
 
