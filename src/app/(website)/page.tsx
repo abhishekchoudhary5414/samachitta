@@ -44,7 +44,7 @@ export default async function HomePage() {
       <FeaturedCourses />
       <MeetLifeCoaches />
       <WhyChooseUs />
-      <GuidedMeditationsSection meditations={meditations} />
+      {/* <GuidedMeditationsSection meditations={meditations} /> */}
       <Testimonials testimonials={testimonials} />
       <SocialMediaSection />
       <ContactSection />
