@@ -182,7 +182,7 @@ export default function Footer({
             <span className={styles.logoText}>SamaChitta</span>
           </Link>
           <p className={styles.brandDesc}>
-            Guiding individuals across the United States toward deeper calm,
+            Guiding individuals across the World toward deeper calm,
             mindful presence, and intentional living through online courses,
             guided meditations, and 1-on-1 coaching.
           </p>
