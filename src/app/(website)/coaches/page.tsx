@@ -246,7 +246,7 @@ export default async function CoachesPage({
 										)}
 										<ul className={styles.facts}>
 											<li><Sparkles size={15} aria-hidden="true" />{coach.experienceYears}+ years of experience</li>
-											<li><Users size={15} aria-hidden="true" />{coach._count.assignments} students guided</li>
+											<li><Users size={15} aria-hidden="true" />{(coach.studentsGuided ?? 0) + coach._count.assignments} students guided</li>
 											<li><Languages size={15} aria-hidden="true" />{coach.languages.join(", ")}</li>
 											{coach.courses.length > 0 && <li><Flower2 size={15} aria-hidden="true" />{coach.courses.map(({ course }) => course.title).join(", ")}</li>}
 										</ul>

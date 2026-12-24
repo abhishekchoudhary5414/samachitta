@@ -672,6 +672,7 @@ model LifeCoach {
 
   user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   courses         CoachCourse[]
+  studentsGuided  Int                      @default(0) @map("students_guided")
   assignments     CoachStudentAssignment[]
   sessionNotes    CoachSessionNote[]
   availability    CoachAvailability?

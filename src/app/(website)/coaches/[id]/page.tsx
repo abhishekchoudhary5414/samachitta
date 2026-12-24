@@ -73,7 +73,7 @@ async function Profile({ params }: Props) {
   const { name, email } = coach.user;
   const stats = [
     { Icon: Clock, value: `${coach.experienceYears}+`, label: "Years of experience" },
-    { Icon: Users, value: coach._count.assignments, label: "Students guided" },
+    { Icon: Users, value: (coach.studentsGuided ?? 0) + coach._count.assignments, label: "Students guided" },
     { Icon: Languages, value: coach.languages.join(", "), label: "Languages" },
   ];
   const details = [

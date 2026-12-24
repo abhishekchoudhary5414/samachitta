@@ -242,7 +242,7 @@ export default async function MeetLifeCoaches() {
                     </li>
                     <li>
                       <Users size={15} aria-hidden="true" />
-                      {coach._count.assignments} students guided
+                      {(coach.studentsGuided ?? 0) + coach._count.assignments} students guided
                     </li>
                     {courseTitles && (
                       <li className={styles.courses}>
