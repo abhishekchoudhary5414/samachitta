@@ -9,7 +9,7 @@ const EXPLORE = [
   { label: "Courses", href: "/courses" },
   { label: "Life Coaches", href: "/coaches" },
   { label: "Free Resources", href: "/free-resources" },
-  { label: "Blog", href: "/blog" },
+  { label: "Blogs", href: "/blog" },
   { label: "Contact Us", href: "/contact" },
 ];
 
