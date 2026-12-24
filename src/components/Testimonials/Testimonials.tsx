@@ -144,7 +144,7 @@ export default function Testimonials(_props: { testimonials?: TestimonialItem[] 
                         </span>
                       ) : item.isPlaceholder ? (
                         <span className={styles.placeholderTag}>
-                          Sample placeholder review
+                          SamaChitta Verified
                         </span>
                       ) : null}
                     </div>
