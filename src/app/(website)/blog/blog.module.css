@@ -335,10 +335,7 @@
 }
 .showMoreBtn:disabled { cursor: wait; opacity: 0.65; }
 
-.loading { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.loading span { min-height: 320px; border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--light-bg), var(--primary-soft), var(--light-bg)); background-size: 200% 100%; animation: blogShimmer 1.3s ease-in-out infinite; }
 .error { width: fit-content; margin: 0 auto; padding: 0.65rem 1rem; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--secondary); }
-@keyframes blogShimmer { to { background-position: -200% 0; } }
 
 .readMore svg {
   transition: transform 0.25s ease;
@@ -399,8 +396,6 @@
 @media (max-width: 640px) {
   .pagination { justify-content: center; text-align: center; }
   .pagination .count { width: 100%; }
-  .loading { grid-template-columns: 1fr; }
-  .loading span:nth-child(n + 2) { display: none; }
 }
 
 /* ---------- Empty state ---------- */

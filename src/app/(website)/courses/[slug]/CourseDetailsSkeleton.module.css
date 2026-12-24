@@ -1,0 +1,41 @@
+.page { background: var(--background); }
+.container { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr); align-items: start; gap: clamp(2rem, 5vw, 4rem); max-width: var(--max-width); margin: 0 auto; padding: 4rem 1rem; }
+.bone { display: block; background: linear-gradient(100deg, var(--primary-soft) 25%, var(--border) 48%, var(--primary-soft) 72%); background-size: 220% 100%; animation: courseDetailShimmer 1.7s ease-in-out infinite; border-radius: var(--radius-full); }
+.hero { background: linear-gradient(180deg, var(--cloud), var(--light-bg)); }
+.intro { display: grid; align-content: center; gap: 1rem; }
+.badge { width: 13rem; height: 1.6rem; }
+.title { width: min(38rem, 100%); height: clamp(2.2rem, 5vw, 3rem); }
+.text { width: 100%; height: 1rem; }
+.textShort { width: 72%; height: 1rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.5rem; }
+.fact { width: 7rem; height: 1rem; }
+.action { width: 11rem; height: 3rem; margin-top: 0.5rem; }
+.booking { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--glass-bg); box-shadow: var(--shadow-sm); }
+.cover { aspect-ratio: 4 / 3; border-radius: var(--radius-md); }
+.price { width: 45%; height: 1.8rem; }
+.enroll { width: 100%; height: 3rem; }
+.assurance { width: 70%; height: 0.9rem; }
+.nav { display: flex; justify-content: center; gap: 1.4rem; padding: 1.25rem; border-bottom: 1px solid var(--border); }
+.navItem { width: 6rem; height: 1rem; }
+.content .container { display: block; }
+.sectionTitle { width: min(19rem, 75vw); height: 1.8rem; margin: 0.75rem 0 1.5rem; }
+.contentLine { width: 100%; height: 1rem; margin: 0.85rem 0; }
+.contentShort { width: 62%; height: 1rem; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 2rem 0; }
+.feature { height: 8rem; border-radius: var(--radius-lg); }
+.modules { display: grid; gap: 0.75rem; }
+.module { height: 4rem; border-radius: var(--radius-md); }
+@keyframes courseDetailShimmer { to { background-position: -220% 0; } }
+@media (max-width: 800px) {
+  .container { grid-template-columns: 1fr; }
+  .booking { max-width: 32rem; width: 100%; margin: 0 auto; }
+  .features { grid-template-columns: 1fr; }
+  .nav { justify-content: flex-start; overflow: hidden; }
+  .nav > :nth-child(n + 4) { display: none; }
+}
+@media (max-width: 560px) {
+  .container { padding: 2.5rem 1rem; }
+  .facts { gap: 0.6rem; }
+  .fact { width: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }

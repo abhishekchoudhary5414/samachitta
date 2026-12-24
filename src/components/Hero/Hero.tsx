@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Cormorant_Garamond } from "next/font/google";
-import { ArrowRight, BookOpen, Calendar, Clock, Eye, Flower2, Sparkles, Sun, Users, Wind, type LucideIcon } from "lucide-react";
+import { BookOpen, Calendar, Clock, Eye, Flower2, Sparkles, Sun, Users, Wind, type LucideIcon } from "lucide-react";
 import HeroBackground from "./HeroBackground";
 import MeditationScene from "./MeditationScene";
 import styles from "./Hero.module.css";

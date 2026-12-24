@@ -88,7 +88,7 @@ function Firefly({ x, y, slow }: { x: number; y: number; slow: boolean }) {
 /** Background: turning mandala, drifting mist, sparkles and falling leaves. */
 function SkyScene() {
   return (
-    <svg className={styles.sky} viewBox="0 0 1440 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+    <svg data-ambient-motion className={styles.sky} viewBox="0 0 1440 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
       <g transform="translate(1240 170) scale(1.6)">
         <g className={styles.mandala}>
           {MANDALA_ANGLES.map((a) => (
@@ -139,7 +139,7 @@ function SkyScene() {
 /** Bottom: a rising sun, misty hills, pines, a lake with lotuses and fireflies. */
 function LandscapeScene() {
   return (
-    <svg className={styles.landscape} viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <svg data-ambient-motion className={styles.landscape} viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <circle className={styles.sunGlow} cx="720" cy="120" r="90" />
       <circle className={styles.sun} cx="720" cy="120" r="34" />
 

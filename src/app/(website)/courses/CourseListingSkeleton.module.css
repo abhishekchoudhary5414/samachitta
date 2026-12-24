@@ -1,0 +1,58 @@
+.page { background: var(--light-bg); }
+.bone {
+  display: block;
+  background: linear-gradient(100deg, var(--primary-soft) 25%, var(--border) 48%, var(--primary-soft) 72%);
+  background-size: 220% 100%;
+  animation: courseShimmer 1.7s ease-in-out infinite;
+  border-radius: var(--radius-full);
+}
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: 27rem;
+  padding: 4rem 1rem;
+  background: linear-gradient(180deg, var(--cloud) 0%, var(--light-bg) 100%);
+}
+.heroContent { display: grid; justify-items: center; gap: 1rem; width: min(52rem, 100%); }
+.eyebrow { width: 9rem; height: 1rem; }
+.heroTitle { width: min(42rem, 88vw); height: clamp(2.3rem, 5vw, 3.5rem); }
+.heroText { width: min(42rem, 90vw); height: 1rem; }
+.heroTextShort { width: min(30rem, 75vw); height: 1rem; }
+.cta { width: 11rem; height: 3rem; margin-top: 0.6rem; }
+.facts { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; width: 100%; margin-top: 1rem; }
+.fact { width: 10rem; height: 1rem; }
+.catalog { padding: clamp(3rem, 6vw, 5rem) 1rem; }
+.container { max-width: var(--max-width); margin: 0 auto; }
+.heading { display: grid; justify-items: center; gap: 0.8rem; margin-bottom: 2rem; }
+.catalogTitle { width: min(24rem, 80vw); height: 2rem; }
+.categories { display: flex; gap: 0.75rem; overflow: hidden; margin-bottom: 1.5rem; }
+.category { flex: 0 0 10rem; height: 5rem; border-radius: var(--radius-lg); }
+.filters { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
+.filter { height: 3rem; border-radius: var(--radius-md); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.card { overflow: hidden; border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--glass-bg); }
+.image { width: 100%; aspect-ratio: 16 / 10; border-radius: 0; }
+.cardBody { display: grid; gap: 0.75rem; padding: 1.25rem; }
+.tag { width: 6rem; height: 1.2rem; }
+.cardTitle { width: 82%; height: 1.4rem; }
+.cardText { width: 100%; height: 0.9rem; }
+.cardTextShort { width: 65%; height: 0.9rem; }
+.cardAction { width: 100%; height: 2.75rem; margin-top: 0.5rem; }
+@keyframes courseShimmer { to { background-position: -220% 0; } }
+@media (max-width: 800px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid > :nth-child(n + 5) { display: none; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .categories { flex-wrap: nowrap; }
+}
+@media (max-width: 560px) {
+  .hero { min-height: 23rem; }
+  .facts { gap: 0.65rem; }
+  .fact { width: 8rem; }
+  .grid { grid-template-columns: 1fr; }
+  .grid > :nth-child(n + 2) { display: none; }
+  .categories { gap: 0.5rem; }
+  .category { flex-basis: 8rem; height: 4.5rem; }
+  .filters { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }

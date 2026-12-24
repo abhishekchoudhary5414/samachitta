@@ -6,6 +6,7 @@ import { ArrowRight, CalendarDays, ChevronDown, Leaf, Search, SearchX, X } from 
 import styles from "./blog.module.css";
 import LikeButton from "@/components/common/LikeButton";
 import DoubleTapLike from "@/components/common/DoubleTapLike";
+import BlogCardSkeleton from "./BlogCardSkeleton";
 
 interface Category { id: string; name: string; slug: string }
 interface BlogRow {
@@ -26,39 +27,83 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
+  const [retryKey, setRetryKey] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [data, setData] = useState<BlogResponse>({ blogs: [], total: 0, page: 1, pageSize: 8, pages: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 15_000);
     const params = new URLSearchParams({ page: "1" });
     if (query) params.set("q", query);
     if (category) params.set("category", category);
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      setError("");
-      setPage(1);
-      void fetch(`/api/blogs?${params.toString()}`, { cache: "no-store" })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("Articles could not be loaded.");
-          return response.json() as Promise<BlogResponse>;
-        })
-        .then((result) => { if (active) setData(result); })
-        .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Articles could not be loaded."); })
-        .finally(() => { if (active) setLoading(false); });
-    }, 0);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [query, category]);
+    void fetch(`/api/blogs?${params.toString()}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Articles could not be loaded.");
+        return response.json() as Promise<BlogResponse>;
+      })
+      .then(setData)
+      .catch((reason: unknown) => {
+        if (reason instanceof Error && reason.name === "AbortError" && !timedOut) return;
+        if (timedOut) {
+          setError("Articles are taking too long to load. Please try again.");
+          return;
+        }
+        setError(reason instanceof Error ? reason.message : "Articles could not be loaded.");
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
+        if (timedOut || !controller.signal.aborted) setLoading(false);
+      });
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [query, category, retryKey]);
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const nextQuery = queryInput.trim();
+    if (nextQuery === query) return;
+    setLoading(true);
+    setError("");
     setPage(1);
-    setQuery(queryInput.trim());
+    setQuery(nextQuery);
   };
 
-  const changeCategory = (slug: string) => { setCategory(slug); setPage(1); };
+  const changeCategory = (slug: string) => {
+    if (slug === category) return;
+    setLoading(true);
+    setError("");
+    setCategory(slug);
+    setPage(1);
+  };
+
+  const clearFilters = () => {
+    if (query || category) {
+      setLoading(true);
+      setError("");
+    }
+    setQueryInput("");
+    setQuery("");
+    setCategory("");
+    setPage(1);
+  };
+
+  const retry = () => {
+    setLoading(true);
+    setError("");
+    setRetryKey((key) => key + 1);
+  };
   const showMore = async () => {
     if (loadingMore) return;
     const nextPage = page + 1;
@@ -96,9 +141,16 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
         </nav>
       </header>
 
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {loading ? <div className={styles.loading} aria-label="Loading articles"><span /><span /><span /></div> : data.blogs.length === 0 ? (
-        <div className={styles.emptyBox}><SearchX size={36} aria-hidden="true" /><p>No published articles match your filter yet.</p>{(query || category) && <button type="button" onClick={() => { setQueryInput(""); setQuery(""); changeCategory(""); }} className={styles.clearBtn}><X size={16} aria-hidden="true" />Clear filters</button>}</div>
+      {error && (
+        <div className={styles.error} role="alert">
+          <span>{error}</span>
+          <button type="button" className={styles.clearBtn} onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+      {loading ? <BlogCardSkeleton /> : data.blogs.length === 0 ? (
+        <div className={styles.emptyBox}><SearchX size={36} aria-hidden="true" /><p>No published articles match your filter yet.</p>{(query || category) && <button type="button" onClick={clearFilters} className={styles.clearBtn}><X size={16} aria-hidden="true" />Clear filters</button>}</div>
       ) : (
         <>
           <div className={styles.grid}>

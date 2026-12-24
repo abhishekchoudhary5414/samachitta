@@ -314,6 +314,7 @@ function Peacock({ x, y, scale }: { x: number; y: number; scale: number }) {
 export function SkyScene() {
   return (
     <svg
+      data-ambient-motion
       className={styles.sky}
       viewBox="0 0 1440 420"
       preserveAspectRatio="xMaxYMin slice"

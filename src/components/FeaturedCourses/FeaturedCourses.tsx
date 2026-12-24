@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getHomepageCategories } from "@/lib/homepage-data";
 import SectionRetryButton from "@/components/common/SectionRetryButton";
+import CourseCategorySkeleton from "./CourseCategorySkeleton";
 import {
   ArrowRight,
   BookOpen,
@@ -270,7 +271,7 @@ function Meadow() {
 
 function Background() {
   return (
-    <div className={styles.scene} aria-hidden="true">
+    <div className={styles.scene} data-ambient-motion aria-hidden="true">
       <div className={styles.sky}>
         <div className={styles.beams} />
         <Sun />
@@ -303,25 +304,6 @@ function Background() {
 }
 
 /* ---------- Section ---------- */
-
-function CategoriesSkeleton() {
-  return (
-    <div className={styles.grid} aria-busy="true" aria-label="Loading course categories">
-      {[0, 1, 2].map((n) => (
-        <div key={n} className={`${styles.card} ${styles.skeletonCard}`}>
-          <div className={styles.skeletonImg} />
-          <div className={styles.body}>
-            <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
-            <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
-            <div className={styles.skeletonLine} />
-            <div className={`${styles.skeletonLine} ${styles.skeletonMedium}`} />
-            <div className={styles.skeletonBtn} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 async function CategoriesGrid() {
   let categories: Awaited<ReturnType<typeof getHomepageCategories>>;
@@ -431,7 +413,7 @@ export default function FeaturedCourses() {
           ))}
         </ul>
 
-        <Suspense fallback={<CategoriesSkeleton />}>
+        <Suspense fallback={<CourseCategorySkeleton />}>
           <CategoriesGrid />
         </Suspense>
 

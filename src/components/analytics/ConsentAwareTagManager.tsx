@@ -35,6 +35,57 @@ export default function ConsentAwareTagManager() {
   }, []);
 
   useEffect(() => {
+    const scenes: HTMLElement[] = [];
+    const observed = new WeakSet<HTMLElement>();
+
+    const syncPausedState = (scene: HTMLElement) => {
+      scene.dataset.motionPaused = String(
+        document.hidden || scene.dataset.motionInViewport !== "true",
+      );
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const scene = entry.target as HTMLElement;
+          scene.dataset.motionInViewport = String(entry.isIntersecting);
+          syncPausedState(scene);
+        }
+      },
+      { rootMargin: "80px" },
+    );
+
+    const observeScene = (scene: HTMLElement) => {
+      if (observed.has(scene)) return;
+      observed.add(scene);
+      scenes.push(scene);
+      scene.dataset.motionInViewport = "false";
+      syncPausedState(scene);
+      observer.observe(scene);
+    };
+    const findScenes = (node: Element) => {
+      if (node.matches("[data-ambient-motion]")) observeScene(node as HTMLElement);
+      node.querySelectorAll<HTMLElement>("[data-ambient-motion]").forEach(observeScene);
+    };
+    document.querySelectorAll<HTMLElement>("[data-ambient-motion]").forEach(observeScene);
+    const mutationObserver = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (node instanceof Element) findScenes(node);
+        });
+      });
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    const onVisibilityChange = () => scenes.forEach(syncPausedState);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      observer.disconnect();
+      mutationObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     if (!consent || !pathname || pathname.startsWith("/admin") || pathname.startsWith("/dashboard") || pathname.startsWith("/coach")) return;
     if (config.gtmId) initializeGtmDataLayer();
     if (lastTrackedPath.current === pathname) return;

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { getGoogleAccessToken } from "@/lib/google/calendar";
@@ -287,6 +288,7 @@ export async function DELETE(req: Request) {
       }
       await deleteBlogImageFromDrive(driveFileId);
       await prisma.lifeCoach.update({ where: { id }, data: { profileImage: null } });
+      revalidateTag("homepage-life-coaches", "max");
       return NextResponse.json({ deleted: true });
     }
 
@@ -324,8 +326,11 @@ export async function DELETE(req: Request) {
     await deleteBlogImageFromDrive(driveFileId);
     if (source === "category") {
       await prisma.courseCategory.update({ where: { id }, data: { imageUrl: null } });
+      revalidateTag("homepage-course-categories", "max");
+      revalidateTag("public-courses", "max");
     } else if (source === "course") {
       await prisma.course.update({ where: { id }, data: { imageUrl: "" } });
+      revalidateTag("public-courses", "max");
     } else if (source === "freeResourceCategory") {
       await prisma.resourceCategory.update({ where: { id }, data: { thumbnailUrl: null, thumbnailDriveId: null } });
     } else if (source === "freeResourceThumbnail") {

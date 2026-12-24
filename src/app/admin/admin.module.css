@@ -17,6 +17,13 @@
   min-width: 0;
 }
 
+.panelLoading {
+  margin: 0;
+  padding: 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .header {
   display: flex;
   justify-content: space-between;

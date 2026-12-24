@@ -48,6 +48,7 @@ export async function PATCH(
 
     revalidateTag("city-landing-categories", "max");
     revalidateTag("homepage-course-categories", "max");
+    revalidateTag("public-courses", "max");
     await revalidatePublicSeo(updated.isPublished ? [`/courses/${updated.slug}`] : previous?.isPublished ? [`/courses/${updated.slug}`] : []);
 
     return NextResponse.json({ category: updated });
@@ -75,6 +76,7 @@ export async function DELETE(
     await prisma.courseCategory.delete({ where: { id } });
     revalidateTag("city-landing-categories", "max");
     revalidateTag("homepage-course-categories", "max");
+    revalidateTag("public-courses", "max");
     await revalidatePublicSeo(category?.isPublished ? [`/courses/${category.slug}`] : []);
     return NextResponse.json({ deleted: true });
   } catch (error) {

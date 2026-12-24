@@ -1,5 +1,5 @@
-import CommonLoader from "@/components/common/CommonLoader";
+import styles from "./loading.module.css";
 
 export default function Loading() {
-  return <CommonLoader label="Preparing account…" />;
+  return <div className={styles.status} role="status">Preparing account…</div>;
 }

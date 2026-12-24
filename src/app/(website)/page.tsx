@@ -9,7 +9,8 @@ import ContactSection from "@/components/ContactSection/ContactSection";
 import FinalCta from "@/components/FinalCta/FinalCta";
 import MeetLifeCoaches from "@/components/LifeCoaches/MeetLifeCoaches";
 import SocialMediaHomeSection from "@/components/SocialMedia/SocialMediaHomeSection";
-import HomeSectionSkeleton from "@/components/common/HomeSectionSkeleton";
+import CoachCardSkeleton from "@/components/LifeCoaches/CoachCardSkeleton";
+import SocialMediaSkeleton from "@/components/SocialMedia/SocialMediaSkeleton";
 
 export const metadata = pageMetadata("/");
 
@@ -19,12 +20,12 @@ export default function HomePage() {
       <Hero />
       <Introduction />
       <FeaturedCourses />
-      <Suspense fallback={<HomeSectionSkeleton kind="coaches" />}>
+      <Suspense fallback={<CoachCardSkeleton />}>
         <MeetLifeCoaches />
       </Suspense>
       <WhyChooseUs />
       <Testimonials />
-      <Suspense fallback={<HomeSectionSkeleton kind="social" />}>
+      <Suspense fallback={<SocialMediaSkeleton />}>
         <SocialMediaHomeSection />
       </Suspense>
       <ContactSection />

@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo/metadata";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { getPublicCourseCategories, getPublicCourses } from "@/lib/public-catalog";
 import type { CourseCategory, Course } from "@/types/course";
 import CoursesClient from "./CoursesClient";
 
@@ -11,15 +12,8 @@ export const metadata = pageMetadata("/courses");
 export default async function CoursesPage() {
   const session = await getSession();
   const [dbCategories, dbCourses, enrollments] = await Promise.all([
-    prisma.courseCategory.findMany({
-      where: { isPublished: true },
-      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-    }),
-    prisma.course.findMany({
-      where: { isPublished: true, isArchived: false, noIndex: false },
-      include: { category: true },
-      orderBy: { createdAt: "desc" },
-    }),
+    getPublicCourseCategories(),
+    getPublicCourses(),
     session
       ? prisma.enrollment.findMany({
           where: { userId: session.userId },
@@ -82,8 +76,8 @@ export default async function CoursesPage() {
       isPopular: false,
       seo: { metaTitle: c.title, metaDescription: c.subtitle || "", keywords: [] },
       tags: [],
-      createdAt: c.createdAt.toISOString(),
-      updatedAt: c.updatedAt.toISOString(),
+      createdAt: new Date(String(c.createdAt)).toISOString(),
+      updatedAt: new Date(String(c.updatedAt)).toISOString(),
       pricing: {
         type: effectiveCents === 0 ? "free" : "one-time",
         amount: effectiveCents / 100,

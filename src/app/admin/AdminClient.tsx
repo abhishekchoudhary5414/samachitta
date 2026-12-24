@@ -1,53 +1,51 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
-import AdminCourses, {
-  type AdminCourseRow,
-} from "@/components/admin/sections/AdminCourses";
-import AdminOrders, {
-  type AdminOrderRow,
-} from "@/components/admin/sections/AdminOrders";
-import AdminCustomers, {
-  type AdminCustomerRow,
-} from "@/components/admin/sections/AdminCustomers";
-import AdminLeads, {
-  type AdminLeadRow,
-} from "@/components/admin/sections/AdminLeads";
-import AdminContacts, {
-  type AdminContactRow,
-} from "@/components/admin/sections/AdminContacts";
-import AdminClickLogs, {
-  type AdminClickLogRow,
-} from "@/components/admin/sections/AdminClickLogs";
-import AdminNotifications from "@/components/admin/sections/AdminNotifications";
-import AdminEmail, {
-  type EmailLogRow,
-} from "@/components/admin/sections/AdminEmail";
-import SessionMeetingManagement from "@/components/admin/SessionMeetingManagement";
-import AdminEnrollments from "@/components/admin/AdminEnrollments";
-import LifeCoachManagement from "@/components/admin/LifeCoachManagement";
-import BlogManagement from "@/components/admin/BlogManagement";
-import AdminSocialMedia from "@/components/admin/AdminSocialMedia";
-import AdminAblyUsage from "@/components/admin/AdminAblyUsage";
-import AdminDirectChat from "@/components/admin/AdminDirectChat";
-import DriveStorage from "@/components/admin/DriveStorage";
-import AdminAnalytics from "@/components/admin/AdminAnalytics";
-import AdminCourseCreator from "@/components/admin/AdminCourseCreator";
-import AdminCategoryManager from "@/components/admin/AdminCategoryManager";
-import CouponManagement from "@/components/admin/CouponManagement";
-import SeoControlCenter from "@/components/admin/SeoControlCenter";
-import AdminFreeResources from "@/components/admin/AdminFreeResources";
-import AssessmentManagement from "@/components/admin/AssessmentManagement";
-import AdminOverview from "@/components/admin/sections/AdminOverview";
-import SearchConsoleDashboard from "@/components/admin/google/SearchConsoleDashboard";
-import GoogleAnalyticsDashboard from "@/components/admin/google/GoogleAnalyticsDashboard";
-import GoogleAnalyticsAdminDashboard from "@/components/admin/google/GoogleAnalyticsAdminDashboard";
-import GoogleTagManagerDashboard from "@/components/admin/google/GoogleTagManagerDashboard";
-import MessagingPanel from "@/components/common/MessagingPanel";
+import type { AdminCourseRow } from "@/components/admin/sections/AdminCourses";
+import type { AdminOrderRow } from "@/components/admin/sections/AdminOrders";
+import type { AdminCustomerRow } from "@/components/admin/sections/AdminCustomers";
+import type { AdminLeadRow } from "@/components/admin/sections/AdminLeads";
+import type { AdminContactRow } from "@/components/admin/sections/AdminContacts";
+import type { AdminClickLogRow } from "@/components/admin/sections/AdminClickLogs";
+import type { EmailLogRow } from "@/components/admin/sections/AdminEmail";
 import styles from "./admin.module.css";
+
+function AdminPanelLoading() {
+  return <p className={styles.panelLoading} role="status">Opening section…</p>;
+}
+
+const AdminCourses = dynamic(() => import("@/components/admin/sections/AdminCourses"), { loading: AdminPanelLoading });
+const AdminOrders = dynamic(() => import("@/components/admin/sections/AdminOrders"), { loading: AdminPanelLoading });
+const AdminCustomers = dynamic(() => import("@/components/admin/sections/AdminCustomers"), { loading: AdminPanelLoading });
+const AdminLeads = dynamic(() => import("@/components/admin/sections/AdminLeads"), { loading: AdminPanelLoading });
+const AdminContacts = dynamic(() => import("@/components/admin/sections/AdminContacts"), { loading: AdminPanelLoading });
+const AdminClickLogs = dynamic(() => import("@/components/admin/sections/AdminClickLogs"), { loading: AdminPanelLoading });
+const AdminNotifications = dynamic(() => import("@/components/admin/sections/AdminNotifications"), { loading: AdminPanelLoading });
+const AdminEmail = dynamic(() => import("@/components/admin/sections/AdminEmail"), { loading: AdminPanelLoading });
+const SessionMeetingManagement = dynamic(() => import("@/components/admin/SessionMeetingManagement"), { loading: AdminPanelLoading });
+const AdminEnrollments = dynamic(() => import("@/components/admin/AdminEnrollments"), { loading: AdminPanelLoading });
+const LifeCoachManagement = dynamic(() => import("@/components/admin/LifeCoachManagement"), { loading: AdminPanelLoading });
+const BlogManagement = dynamic(() => import("@/components/admin/BlogManagement"), { loading: AdminPanelLoading });
+const AdminSocialMedia = dynamic(() => import("@/components/admin/AdminSocialMedia"), { loading: AdminPanelLoading });
+const AdminAblyUsage = dynamic(() => import("@/components/admin/AdminAblyUsage"), { loading: AdminPanelLoading });
+const AdminDirectChat = dynamic(() => import("@/components/admin/AdminDirectChat"), { loading: AdminPanelLoading });
+const DriveStorage = dynamic(() => import("@/components/admin/DriveStorage"), { loading: AdminPanelLoading });
+const AdminAnalytics = dynamic(() => import("@/components/admin/AdminAnalytics"), { loading: AdminPanelLoading });
+const AdminCourseCreator = dynamic(() => import("@/components/admin/AdminCourseCreator"), { loading: AdminPanelLoading });
+const AdminCategoryManager = dynamic(() => import("@/components/admin/AdminCategoryManager"), { loading: AdminPanelLoading });
+const CouponManagement = dynamic(() => import("@/components/admin/CouponManagement"), { loading: AdminPanelLoading });
+const SeoControlCenter = dynamic(() => import("@/components/admin/SeoControlCenter"), { loading: AdminPanelLoading });
+const AdminFreeResources = dynamic(() => import("@/components/admin/AdminFreeResources"), { loading: AdminPanelLoading });
+const AssessmentManagement = dynamic(() => import("@/components/admin/AssessmentManagement"), { loading: AdminPanelLoading });
+const AdminOverview = dynamic(() => import("@/components/admin/sections/AdminOverview"), { loading: AdminPanelLoading });
+const SearchConsoleDashboard = dynamic(() => import("@/components/admin/google/SearchConsoleDashboard"), { loading: AdminPanelLoading });
+const GoogleAnalyticsDashboard = dynamic(() => import("@/components/admin/google/GoogleAnalyticsDashboard"), { loading: AdminPanelLoading });
+const GoogleAnalyticsAdminDashboard = dynamic(() => import("@/components/admin/google/GoogleAnalyticsAdminDashboard"), { loading: AdminPanelLoading });
+const GoogleTagManagerDashboard = dynamic(() => import("@/components/admin/google/GoogleTagManagerDashboard"), { loading: AdminPanelLoading });
 
 interface AdminProps {
   stats: {
@@ -90,14 +88,19 @@ export default function AdminClient({
 
   useEffect(() => {
     const savedSubtab = window.sessionStorage.getItem("free_resources_subtab");
-    if (savedSubtab) setFreeResourceSubtab(savedSubtab);
+    const frame = window.requestAnimationFrame(() => {
+      if (savedSubtab) setFreeResourceSubtab(savedSubtab);
+    });
     const handleSubtab = (event: Event) => {
       const next = (event as CustomEvent<string>).detail;
       setFreeResourceSubtab(next);
       window.sessionStorage.setItem("free_resources_subtab", next);
     };
     window.addEventListener("free-resources-subtab", handleSubtab);
-    return () => window.removeEventListener("free-resources-subtab", handleSubtab);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("free-resources-subtab", handleSubtab);
+    };
   }, []);
 
   const handleLogout = async () => {
