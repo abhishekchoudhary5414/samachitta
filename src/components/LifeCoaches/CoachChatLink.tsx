@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import type { MouseEvent, ReactNode } from "react";
 
 interface CoachChatLinkProps {
   href: string;
@@ -16,13 +17,17 @@ export default function CoachChatLink({
   className,
   children,
 }: CoachChatLinkProps) {
-  const handleClick = () => {
+  const router = useRouter();
+
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (href === "/dashboard" && typeof window !== "undefined") {
+      e.preventDefault();
       try {
         window.sessionStorage.setItem("pendingCoachChat", coachEmail.trim().toLowerCase());
       } catch {
         // Ignore storage errors
       }
+      router.push(href);
     }
   };
 

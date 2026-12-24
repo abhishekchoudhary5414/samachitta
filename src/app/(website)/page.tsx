@@ -4,7 +4,6 @@ import Hero from "@/components/Hero/Hero";
 import Introduction from "@/components/Introduction/Introduction";
 import FeaturedCourses from "@/components/FeaturedCourses/FeaturedCourses";
 import WhyChooseUs from "@/components/WhyChooseUs/WhyChooseUs";
-import HowItWorks from "@/components/HowItWorks/HowItWorks";
 import GuidedMeditationsSection, {
   MeditationItem,
 } from "@/components/GuidedMeditationsSection/GuidedMeditationsSection";
@@ -45,7 +44,6 @@ export default async function HomePage() {
       <FeaturedCourses />
       <MeetLifeCoaches />
       <WhyChooseUs />
-      <HowItWorks />
       <GuidedMeditationsSection meditations={meditations} />
       <Testimonials testimonials={testimonials} />
       <SocialMediaSection />
