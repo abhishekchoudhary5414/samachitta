@@ -16,9 +16,9 @@ const navLinks = [
   { label: "About", href: "/about" },
   { label: "Courses", href: "/courses" },
   { label: "Life Coaches", href: "/coaches" },
-  { label: "Blog", href: "/blog" },
   { label: "Free Resources", href: "/free-resources" },
-  { label: "Contact", href: "/contact" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 const PETAL_ANGLES = [0, 60, 120, 180, 240, 300];

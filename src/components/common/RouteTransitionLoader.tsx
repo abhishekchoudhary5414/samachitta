@@ -68,7 +68,7 @@ export default function RouteTransitionLoader() {
 
   return (
     <div ref={loaderRef} className={styles.wrapper} aria-hidden="true">
-      <CommonLoader label="Loading data…" />
+      <CommonLoader label="Relax Your Mind by SamaChitta" />
     </div>
   );
 }

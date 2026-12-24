@@ -6,12 +6,11 @@ import styles from "./Footer.module.css";
 const EXPLORE = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "All Courses", href: "/courses" },
-  { label: "Guided Meditations", href: "/meditations" },
+  { label: "Courses", href: "/courses" },
   { label: "Life Coaches", href: "/coaches" },
   { label: "Free Resources", href: "/free-resources" },
   { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/contact" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 const LEGAL = [
@@ -173,6 +172,8 @@ export default function Footer({
     <footer className={styles.footer}>
 
       <div className={`container ${styles.grid}`}>
+        <FooterNewsletter />
+
         <div className={styles.brandCol}>
           <Link href="/" className={styles.logo}>
             <span className={styles.logoMark}>
@@ -266,6 +267,7 @@ export default function Footer({
           </div>
         </div>
 
+
         {linkColumns.map(({ title, label, links }) => (
           <nav key={title} aria-label={label}>
             <h3 className={styles.colTitle}>{title}</h3>
@@ -278,7 +280,6 @@ export default function Footer({
             </ul>
           </nav>
         ))}
-        <FooterNewsletter />
       </div>
 
       <div className={styles.bottomSection}>
