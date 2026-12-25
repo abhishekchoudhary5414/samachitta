@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -25,6 +25,7 @@ import {
   Menu,
   X,
   SearchCheck,
+  Search,
   FileStack,
   ClipboardCheck,
   BarChart3,
@@ -75,7 +76,6 @@ const NAV_GROUPS: Array<{
     items: [
       { id: "overview", label: "Dashboard", icon: LayoutDashboard },
       { id: "assessments", label: "Assessments & Scores", icon: ClipboardCheck },
-      { id: "drive", label: "Drive Storage", icon: Sparkles },
     ],
   },
   {
@@ -107,11 +107,17 @@ const NAV_GROUPS: Array<{
   {
     heading: "Communication",
     items: [
+      { id: "direct_chat", label: "Direct Chat", icon: MessageSquare },
+      { id: "email", label: "Email & SMTP", icon: Mail },
+    ],
+  },
+  {
+    heading: "Audience & activity",
+    items: [
       { id: "leads", label: "Lead Magnet Data", icon: UserPlus },
       { id: "contacts", label: "Contact Data", icon: MessageSquare },
       { id: "clicks", label: "WhatsApp & Email Logs", icon: MousePointerClick },
       { id: "notifications", label: "Notifications", icon: Bell },
-      { id: "email", label: "Email & SMTP", icon: Mail },
     ],
   },
   {
@@ -119,14 +125,21 @@ const NAV_GROUPS: Array<{
     items: [
       { id: "analytics", label: "Internal Analytics", icon: LayoutDashboard },
       { id: "ably_usage", label: "Ably Usage", icon: Sparkles },
-      { id: "direct_chat", label: "Direct Chat", icon: MessageSquare },
       { id: "seo", label: "SEO, AEO & GEO", icon: SearchCheck },
       { id: "search_console", label: "Google Search Console", icon: SearchCheck },
       { id: "google_analytics", label: "Google Analytics", icon: BarChart3 },
       { id: "google_analytics_admin", label: "Google Analytics Admin", icon: Settings2 },
       { id: "google_tag_manager", label: "Google Tag Manager", icon: Globe2 },
+      { id: "drive", label: "Drive Storage", icon: Sparkles },
     ],
   },
+];
+
+const FREE_RESOURCE_SUBTABS = [
+  { label: "Overview", view: "overview", SubIcon: LayoutDashboard },
+  { label: "Resources", view: "list", SubIcon: FileStack },
+  { label: "Create Resource", view: "create", SubIcon: Plus },
+  { label: "Categories", view: "categories", SubIcon: Tag },
 ];
 
 /** Small animated landscape pinned to the bottom of the sidebar. */
@@ -187,6 +200,18 @@ export default function AdminSidebar({
   const [freeSubtab, setFreeSubtab] = useState("list");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [messageUnread, setMessageUnread] = useState(0);
+  const [navSearch, setNavSearch] = useState("");
+  const navSearchRef = useRef<HTMLInputElement>(null);
+
+  const searchTerm = navSearch.trim().toLocaleLowerCase();
+  const matchingFreeResourceSubtabs = FREE_RESOURCE_SUBTABS.filter((item) => item.label.toLocaleLowerCase().includes(searchTerm));
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: !searchTerm || group.heading.toLocaleLowerCase().includes(searchTerm)
+      ? group.items
+      : group.items.filter((item) => item.label.toLocaleLowerCase().includes(searchTerm)
+        || (item.id === "free_resources" && matchingFreeResourceSubtabs.length > 0)),
+  })).filter((group) => group.items.length > 0);
 
   useEffect(() => {
     if (activeTab === "free_resources") {
@@ -219,6 +244,7 @@ export default function AdminSidebar({
   }, []);
 
   const handleSelect = (tab: AdminTab) => {
+    setNavSearch("");
     onSelectTab(tab);
     setMobileOpen(false);
   };
@@ -289,7 +315,36 @@ export default function AdminSidebar({
         </div>
 
         <nav className={styles.nav} aria-label="Admin navigation">
-          {NAV_GROUPS.map((group) => {
+          <div className={styles.navSearch}>
+            <Search size={17} aria-hidden="true" />
+            <input
+              ref={navSearchRef}
+              className={styles.navSearchInput}
+              type="search"
+              value={navSearch}
+              onChange={(event) => setNavSearch(event.target.value)}
+              placeholder="Where do you want to go?"
+              aria-label="Search admin pages"
+            />
+            {navSearch && (
+              <button type="button" onClick={() => setNavSearch("")} aria-label="Clear admin page search">
+                <X size={15} aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.navSearchExpand}
+              aria-label="Expand sidebar to search admin pages"
+              title="Search admin pages"
+              onClick={() => {
+                setCollapsed(false);
+                window.requestAnimationFrame(() => navSearchRef.current?.focus());
+              }}
+            >
+              <Search size={17} aria-hidden="true" />
+            </button>
+          </div>
+          {visibleGroups.map((group) => {
             const effectiveTab = activeTab === "create_course" ? "courses" : activeTab;
             const groupActive = group.items.some((item) => item.id === effectiveTab);
             return (
@@ -330,14 +385,9 @@ export default function AdminSidebar({
                           </span>
                         )}
                       </button>
-                      {isFree && freeOpen && !collapsed && (
+                      {isFree && (freeOpen || (searchTerm && matchingFreeResourceSubtabs.length > 0)) && !collapsed && (
                         <div style={{ paddingLeft: "2.1rem", display: "flex", flexDirection: "column", gap: "0.2rem", marginTop: "0.2rem" }}>
-                          {[
-                            { label: "Overview", view: "overview", SubIcon: LayoutDashboard },
-                            { label: "Resources", view: "list", SubIcon: FileStack },
-                            { label: "Create Resource", view: "create", SubIcon: Plus },
-                            { label: "Categories", view: "categories", SubIcon: Tag },
-                          ].map(({ label, view, SubIcon }) => (
+                          {(searchTerm ? matchingFreeResourceSubtabs : FREE_RESOURCE_SUBTABS).map(({ label, view, SubIcon }) => (
                             <button
                               key={view}
                               type="button"
@@ -364,6 +414,9 @@ export default function AdminSidebar({
               </div>
             );
           })}
+          {searchTerm && visibleGroups.length === 0 && (
+            <p className={styles.navSearchEmpty} role="status">No admin pages match “{navSearch.trim()}”.</p>
+          )}
         </nav>
 
         <div className={styles.foot}>

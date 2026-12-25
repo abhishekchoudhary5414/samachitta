@@ -154,6 +154,73 @@
       var(--foreground) calc(100% - 1.25rem), transparent 100%);
 }
 
+.navSearch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  margin: 0 0.35rem 0.15rem 0;
+  padding: 0 0.7rem;
+  color: var(--on-dark);
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.navSearch:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+.navSearchInput {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0;
+  color: var(--background);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.navSearchInput::placeholder {
+  color: color-mix(in srgb, var(--background) 68%, transparent);
+}
+
+.navSearch > button,
+.navSearchExpand {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.navSearch > button:hover,
+.navSearchExpand:hover {
+  color: var(--accent);
+  background: var(--chip);
+}
+
+.navSearchExpand {
+  display: none;
+}
+
+.navSearchEmpty {
+  margin: 0.35rem 0.6rem;
+  color: var(--on-dark);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 .group {
   display: flex;
   flex-direction: column;
@@ -437,6 +504,27 @@
   .collapsed .navBtn {
     justify-content: center;
     padding-inline: 0;
+  }
+
+  .collapsed .navSearch {
+    justify-content: center;
+    margin-inline: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .collapsed .navSearch > svg,
+  .collapsed .navSearchInput,
+  .collapsed .navSearch > button {
+    display: none;
+  }
+
+  .collapsed .navSearchExpand {
+    display: inline-grid;
+    width: 2.8rem;
+    height: 2.8rem;
+    background: var(--chip);
   }
 
   .collapsed .navBtn.isActive::after,
