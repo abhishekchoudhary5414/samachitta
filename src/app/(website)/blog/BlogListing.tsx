@@ -35,8 +35,10 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
 
   useEffect(() => {
     const controller = new AbortController();
+    let disposed = false;
     let timedOut = false;
     const timeoutId = window.setTimeout(() => {
+      if (disposed) return;
       timedOut = true;
       controller.abort();
     }, 15_000);
@@ -51,8 +53,11 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
         if (!response.ok) throw new Error("Articles could not be loaded.");
         return response.json() as Promise<BlogResponse>;
       })
-      .then(setData)
+      .then((result) => {
+        if (!disposed && !timedOut) setData(result);
+      })
       .catch((reason: unknown) => {
+        if (disposed) return;
         if (reason instanceof Error && reason.name === "AbortError" && !timedOut) return;
         if (timedOut) {
           setError("Articles are taking too long to load. Please try again.");
@@ -62,11 +67,13 @@ export default function BlogListing({ categories }: { categories: Category[] }) 
       })
       .finally(() => {
         window.clearTimeout(timeoutId);
-        if (timedOut || !controller.signal.aborted) setLoading(false);
+        if (!disposed && (timedOut || !controller.signal.aborted)) setLoading(false);
       });
     return () => {
+      disposed = true;
       window.clearTimeout(timeoutId);
-      controller.abort();
+      // Ignore late responses on navigation; aborting here produces an
+      // unhandled AbortError in some development runtimes.
     };
   }, [query, category, retryKey]);
 

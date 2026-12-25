@@ -21,11 +21,13 @@ import {
   BookOpen,
   CalendarClock,
   CheckCircle2,
+  ClipboardPaste,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   Eye,
   FileText,
+  FileUp,
   FolderPlus,
   Hash,
   Heading2,
@@ -59,6 +61,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
+import { blogMarkdownToHtml } from "@/lib/blog-markdown";
 import styles from "./BlogManagement.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -582,6 +585,7 @@ function HorizontalBars({ data, name }: { data: Array<{ name: string; value: num
 export default function BlogManagement() {
   const uid = useId().replace(/:/g, "");
   const editorRef = useRef<HTMLDivElement>(null);
+  const markdownFileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const [blogs, setBlogs] = useState<BlogRow[]>([]);
@@ -602,6 +606,8 @@ export default function BlogManagement() {
   const [tab, setTab] = useState<Tab>("write");
   const [previewHtml, setPreviewHtml] = useState("");
   const [wordCount, setWordCount] = useState(0);
+  const [showMarkdownPaste, setShowMarkdownPaste] = useState(false);
+  const [markdownPaste, setMarkdownPaste] = useState("");
   const [newCategoryName, setNewCategoryName] = useState("");
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -649,6 +655,46 @@ export default function BlogManagement() {
   const setEditorHtml = (html: string) => {
     if (editorRef.current) editorRef.current.innerHTML = html;
     syncWords();
+  };
+
+  const applyMarkdown = (markdown: string, sourceName = "Markdown") => {
+    const content = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    if (!content.trim()) {
+      notify("error", "The Markdown content is empty.");
+      return false;
+    }
+    setEditorHtml(blogMarkdownToHtml(content));
+    const titleFromMarkdown = content.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    if (!form.title.trim() && titleFromMarkdown) {
+      setForm((previous) => ({ ...previous, title: titleFromMarkdown, slug: previous.slug || slugify(titleFromMarkdown) }));
+    }
+    setShowMarkdownPaste(false);
+    notify("success", `${sourceName} imported and formatted. Review the content before saving.`);
+    return true;
+  };
+
+  const handleMarkdownFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (!/\.(md|markdown)$/i.test(file.name)) {
+      notify("error", "Choose a .md or .markdown file.");
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      notify("error", "Markdown files must be 1 MB or smaller.");
+      return;
+    }
+    try {
+      applyMarkdown(await file.text(), file.name);
+    } catch {
+      notify("error", "Could not read that Markdown file.");
+    }
+  };
+
+  const handleMarkdownPaste = async () => {
+    if (applyMarkdown(markdownPaste, "Pasted Markdown")) setMarkdownPaste("");
   };
 
   const execCmd = (cmd: string, value?: string) => {
@@ -1140,6 +1186,44 @@ export default function BlogManagement() {
               <ImagePlus size={16} />
               <input type="file" accept="image/*" hidden onChange={pickImage("content")} />
             </label>
+          </div>
+
+          <div className={styles.markdownImport} aria-label="Import Markdown content">
+            <div className={styles.markdownImportActions}>
+              <button type="button" className={styles.secondaryBtn} onClick={() => markdownFileRef.current?.click()}>
+                <FileUp size={15} />
+                Import .md file
+              </button>
+              <input ref={markdownFileRef} type="file" accept=".md,.markdown,text/markdown" hidden onChange={handleMarkdownFile} aria-label="Choose a Markdown file" />
+              <button type="button" className={styles.secondaryBtn} aria-expanded={showMarkdownPaste} onClick={() => setShowMarkdownPaste((visible) => !visible)}>
+                <ClipboardPaste size={15} />
+                Paste Markdown
+              </button>
+              <span className={styles.markdownHint}>Import a .md file or paste Markdown; headings, links and lists are formatted for you.</span>
+            </div>
+            {showMarkdownPaste && (
+              <div className={styles.markdownPastePanel}>
+                <label htmlFor={`${uid}-markdown-paste`} className={styles.label}>Paste Markdown content</label>
+                <textarea
+                  id={`${uid}-markdown-paste`}
+                  className={styles.input}
+                  rows={8}
+                  value={markdownPaste}
+                  onChange={(event) => setMarkdownPaste(event.target.value)}
+                  placeholder={"# Article heading\n\nPaste your Markdown here…"}
+                  spellCheck
+                />
+                <div className={styles.markdownPasteActions}>
+                  <button type="button" className={styles.primaryBtn} onClick={() => void handleMarkdownPaste()} disabled={!markdownPaste.trim()}>
+                    <ClipboardPaste size={15} />
+                    Format and insert
+                  </button>
+                  <button type="button" className={styles.secondaryBtn} onClick={() => { setShowMarkdownPaste(false); setMarkdownPaste(""); }}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div ref={editorRef} contentEditable suppressContentEditableWarning className={cx(styles.editor, styles.prose)} data-placeholder="Start writing your story…" onInput={syncWords} role="textbox" aria-multiline="true" aria-label="Blog content editor" />
