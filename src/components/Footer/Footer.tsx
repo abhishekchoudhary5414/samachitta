@@ -157,7 +157,7 @@ export default function Footer({
 }) {
   const categoryLinks = categories.map((category) => ({
     label: category.name,
-    href: `/courses?category=${encodeURIComponent(category.slug)}`,
+    href: "/courses",
   }));
 
   const linkColumns = [

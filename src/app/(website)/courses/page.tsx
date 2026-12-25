@@ -4,12 +4,22 @@ import { getSession } from "@/lib/auth";
 import { getPublicCourseCategories, getPublicCourses } from "@/lib/public-catalog";
 import type { CourseCategory, Course } from "@/types/course";
 import CoursesClient from "./CoursesClient";
+import { permanentRedirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = pageMetadata("/courses");
 
-export default async function CoursesPage() {
+export default async function CoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  if (params.category !== undefined) {
+    permanentRedirect("/courses");
+  }
+
   const session = await getSession();
   const [dbCategories, dbCourses, enrollments] = await Promise.all([
     getPublicCourseCategories(),

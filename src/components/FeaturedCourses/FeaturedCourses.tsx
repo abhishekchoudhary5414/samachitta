@@ -370,7 +370,7 @@ async function CategoriesGrid() {
                 {count} {count === 1 ? "Course" : "Courses"}
               </span>
               <Link
-                href={`/courses?category=${cat.slug}`}
+                href="/courses"
                 className={`btnPrimary ${styles.link}`}
               >
                 Explore Courses

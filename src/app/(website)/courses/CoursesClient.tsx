@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import {
   ArrowDown,
   BookOpen,
@@ -89,17 +88,8 @@ export default function CoursesClient({
   enrolledCourseIds?: string[];
 }) {
   const enrolledSet = useMemo(() => new Set(enrolledCourseIds), [enrolledCourseIds]);
-  const searchParams = useSearchParams();
-  const urlCategory = searchParams.get("category");
-  const [selectedCategory, setSelectedCategory] = useState(
-    urlCategory || initialCategory
-  );
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
 
-  useEffect(() => {
-    if (urlCategory) {
-      setSelectedCategory(urlCategory);
-    }
-  }, [urlCategory]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [paused, setPaused] = useState(false);
