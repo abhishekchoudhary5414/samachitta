@@ -36,10 +36,8 @@ export async function GET(request: Request) {
     studentDownloads,
     guestLikes,
     studentLikes,
-    resourceViews,
-    resourceDownloads,
-    resourceLikes,
     publishedResources,
+    resourceTotals,
     categories,
   ] = await Promise.all([
     prisma.freeResource.count(),
@@ -56,33 +54,28 @@ export async function GET(request: Request) {
     prisma.resourceDownload.count({ where: { studentId: { not: "" }, ...downloadRange } }),
     prisma.resourceLike.count({ where: { anonymousVisitorId: { not: "" }, ...likeRange } }),
     prisma.resourceLike.count({ where: { studentId: { not: "" }, ...likeRange } }),
-    prisma.resourceView.groupBy({ by: ["resourceId"], _count: { _all: true } }),
-    prisma.resourceDownload.groupBy({ by: ["resourceId"], _count: { _all: true } }),
-    prisma.resourceLike.groupBy({ by: ["resourceId"], _count: { _all: true } }),
     prisma.freeResource.findMany({
       where: { status: "PUBLISHED" },
-      select: { id: true, title: true, slug: true },
+      select: { id: true, title: true, slug: true, viewCount: true, downloadCount: true, likeCount: true },
     }),
+    prisma.freeResource.findMany({ select: { viewCount: true, downloadCount: true, likeCount: true } }),
     prisma.resourceCategory.findMany({
       where: { isActive: true },
       orderBy: { displayOrder: "asc" },
       select: {
         id: true,
         name: true,
-        resources: { where: { status: "PUBLISHED" }, select: { id: true } },
+        resources: { where: { status: "PUBLISHED" }, select: { viewCount: true, downloadCount: true, likeCount: true } },
       },
     }),
   ]);
 
-  const viewCounts = new Map(resourceViews.map(({ resourceId, _count }) => [resourceId, _count._all]));
-  const downloadCounts = new Map(resourceDownloads.map(({ resourceId, _count }) => [resourceId, _count._all]));
-  const likeCounts = new Map(resourceLikes.map(({ resourceId, _count }) => [resourceId, _count._all]));
-  const ranked = publishedResources.map((resource) => ({
-    ...resource,
-    viewCount: viewCounts.get(resource.id) ?? 0,
-    downloadCount: downloadCounts.get(resource.id) ?? 0,
-    likeCount: likeCounts.get(resource.id) ?? 0,
-  }));
+  const ranked = publishedResources;
+  const allTimeTotals = resourceTotals.reduce((totals, resource) => ({
+    views: totals.views + resource.viewCount,
+    downloads: totals.downloads + resource.downloadCount,
+    likes: totals.likes + resource.likeCount,
+  }), { views: 0, downloads: 0, likes: 0 });
 
   const byDay = new Map<string, { views: number; downloads: number; likes: number }>();
   const addEvent = (date: Date, field: "views" | "downloads" | "likes") => {
@@ -102,9 +95,9 @@ export async function GET(request: Request) {
       drafts,
       pdfs,
       videos,
-      views: views.length,
-      downloads: downloads.length,
-      likes: likes.length,
+      views: range === "all" ? allTimeTotals.views : views.length,
+      downloads: range === "all" ? allTimeTotals.downloads : downloads.length,
+      likes: range === "all" ? allTimeTotals.likes : likes.length,
     },
     identityBreakdown: {
       guests: { views: guestViews, downloads: guestDownloads, likes: guestLikes },
@@ -120,9 +113,9 @@ export async function GET(request: Request) {
       id: category.id,
       name: category.name,
       resourceCount: category.resources.length,
-      views: category.resources.reduce((sum, resource) => sum + (viewCounts.get(resource.id) ?? 0), 0),
-      downloads: category.resources.reduce((sum, resource) => sum + (downloadCounts.get(resource.id) ?? 0), 0),
-      likes: category.resources.reduce((sum, resource) => sum + (likeCounts.get(resource.id) ?? 0), 0),
+      views: category.resources.reduce((sum, resource) => sum + resource.viewCount, 0),
+      downloads: category.resources.reduce((sum, resource) => sum + resource.downloadCount, 0),
+      likes: category.resources.reduce((sum, resource) => sum + resource.likeCount, 0),
     })),
   });
 }

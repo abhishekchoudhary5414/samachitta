@@ -13,6 +13,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/config";
 import JsonLd from "@/components/seo/JsonLd";
 import ResourceCard, { type ResourceCardData } from "@/components/free-resources/ResourceCard";
+import ResourceStatsRefresh from "@/components/free-resources/ResourceStatsRefresh";
 import { HeroScene, MeditationScene, SortSelect } from "./FreeResourcesClient";
 import styles from "./free-resources.module.css";
 
@@ -110,7 +111,10 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
 
   const queryLink = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams({ ...baseParams, ...(sort !== "latest" ? { sort } : {}) });
-    for (const [key, value] of Object.entries(overrides)) value ? next.set(key, value) : next.delete(key);
+    for (const [key, value] of Object.entries(overrides)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
     const qs = next.toString();
     return `/free-resources${qs ? `?${qs}` : ""}`;
   };
@@ -190,9 +194,11 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
         </div>
 
         {cards.length ? (
-          <div className={styles.grid}>
-            {cards.map((resource) => <ResourceCard key={resource.id} resource={resource} />)}
-          </div>
+          <ResourceStatsRefresh ids={cards.map((resource) => resource.id)}>
+            <div className={styles.grid}>
+              {cards.map((resource) => <ResourceCard key={resource.id} resource={resource} />)}
+            </div>
+          </ResourceStatsRefresh>
         ) : (
           <div className={styles.empty}>
             <SearchX size={34} />

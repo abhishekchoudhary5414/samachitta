@@ -27,7 +27,7 @@ describe("resource view recording", () => {
   let priorView: boolean;
   let createView: ReturnType<typeof vi.fn>;
   let tx: {
-    $queryRaw: ReturnType<typeof vi.fn>;
+    $executeRaw: ReturnType<typeof vi.fn>;
     freeResource: { findFirst: ReturnType<typeof vi.fn>; findUnique: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
     resourceView: { findFirst: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
   };
@@ -37,7 +37,7 @@ describe("resource view recording", () => {
     priorView = false;
     createView = vi.fn(async () => ({ id: "view-1" }));
     tx = {
-      $queryRaw: vi.fn(async () => []),
+      $executeRaw: vi.fn(async () => 1),
       freeResource: {
         findFirst: vi.fn(async () => ({ id: "resource-1", viewCount: count })),
         findUnique: vi.fn(async () => ({ viewCount: count })),
@@ -65,6 +65,17 @@ describe("resource view recording", () => {
     priorView = true;
     const result = await recordResourceView(tx as never, "resource-1", {
       studentId: "student-1",
+      visitorId: null,
+    });
+
+    expect(result).toEqual({ counted: false, viewCount: 12 });
+    expect(createView).not.toHaveBeenCalled();
+    expect(tx.freeResource.update).not.toHaveBeenCalled();
+  });
+
+  it("does not record views without a stable visitor or student identity", async () => {
+    const result = await recordResourceView(tx as never, "resource-1", {
+      studentId: null,
       visitorId: null,
     });
 

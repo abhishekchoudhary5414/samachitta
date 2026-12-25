@@ -478,9 +478,35 @@ export default function ResourceDetailClient({
   const lastProgressSent = useRef(0);
   const viewReported = useRef(false);
 
+  useEffect(() => {
+    let disposed = false;
+    void fetch(`/api/free-resources/stats?ids=${encodeURIComponent(resource.id)}`, {
+      cache: "no-store",
+    })
+      .then((response) => response.ok ? response.json() as Promise<{ resources: Array<{ viewCount: number; downloadCount: number; likeCount: number; liked: boolean }> }> : null)
+      .then((result) => {
+        if (disposed) return;
+        const latest = result?.resources[0];
+        if (!latest) return;
+        setViews(latest.viewCount);
+        setDownloads(latest.downloadCount);
+        setLikes(latest.likeCount);
+        setLiked(latest.liked);
+        window.dispatchEvent(new CustomEvent("free-resource-stats", {
+          detail: { id: resource.id, ...latest },
+        }));
+      })
+      .catch((error: unknown) => {
+        if (!disposed && error instanceof Error && error.name !== "AbortError") {
+          console.error("Could not refresh free resource statistics.", error);
+        }
+      });
+    return () => { disposed = true; };
+  }, [resource.id]);
+
   const isVideo = resource.resourceType === "VIDEO";
   const canViewResource = isVideo
-    ? Boolean(resource.videoUrl || resource.hasFile)
+    ? Boolean(resource.hasFile || (resource.videoSource === "YOUTUBE" && resource.videoUrl))
     : Boolean(resource.hasFile);
   const paragraphs = useMemo(() => resource.detailedDescription.split(/\n{2,}/).filter(Boolean), [resource.detailedDescription]);
 
@@ -497,15 +523,20 @@ export default function ResourceDetailClient({
           return;
         }
         const result = await response.json() as { viewCount?: number };
-        if (typeof result.viewCount === "number") setViews(result.viewCount);
+        if (typeof result.viewCount === "number") {
+          setViews(result.viewCount);
+          window.dispatchEvent(new CustomEvent("free-resource-stats", {
+            detail: { id: resource.id, viewCount: result.viewCount, downloadCount: downloads, likeCount: likes },
+          }));
+        }
       })
       .catch(() => { viewReported.current = false; });
-  }, [resource.id]);
+  }, [downloads, likes, resource.id]);
 
-  const updateLike = useCallback((nextLiked: boolean, count: number) => {
+  const updateLike = useCallback((nextLiked: boolean, count: number, confirmed: boolean) => {
     setLiked(nextLiked);
     setLikes(count);
-    setMessage(nextLiked ? "Added to your liked resources." : "Removed from your liked resources.");
+    if (confirmed) setMessage(nextLiked ? "Added to your liked resources." : "Removed from your liked resources.");
   }, []);
 
   // Resume video where the student stopped.
@@ -606,12 +637,10 @@ export default function ResourceDetailClient({
 
           <div className={styles.actionBar}>
             <div className={styles.primaryActions}>
-              {canViewResource && (
-                <a className={styles.actionButton} href="#resource-viewer">
-                  {isVideo ? <PlayCircle size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                  {isVideo ? "Watch resource" : "View resource"}
-                </a>
-              )}
+              <a className={styles.actionButton} href="#resource-viewer">
+                {isVideo && canViewResource ? <PlayCircle size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                {isVideo && canViewResource ? "Watch resource" : "View resource"}
+              </a>
               {resource.isDownloadable && !isVideo && resource.hasFile && (
                 <ResourceDownloadButton
                   resourceId={resource.id}

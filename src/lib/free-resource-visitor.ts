@@ -39,11 +39,16 @@ export async function recordResourceView(
     select: { id: true, viewCount: true },
   });
   if (!resource) return null;
+  // Every tracked request should have a stable identity. Never group unrelated
+  // cookie-less guests under a shared SQL NULL identity.
+  if (!identity.studentId && !identity.visitorId) {
+    return { counted: false, viewCount: resource.viewCount };
+  }
 
   const identityKey = identity.studentId
     ? `student:${identity.studentId}`
-    : `visitor:${identity.visitorId ?? "unknown"}`;
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${resourceId}), hashtext(${identityKey}))`;
+    : `visitor:${identity.visitorId}`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${resourceId}), hashtext(${identityKey}))`;
   const prior = await tx.resourceView.findFirst({
     where: {
       resourceId,

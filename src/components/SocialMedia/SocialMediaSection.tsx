@@ -320,6 +320,7 @@ export function SkyScene() {
       preserveAspectRatio="xMaxYMin slice"
       aria-hidden="true"
       focusable="false"
+      suppressHydrationWarning
     >
       <defs>
         <radialGradient id="nb-sun-glow">

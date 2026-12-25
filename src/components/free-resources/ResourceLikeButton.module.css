@@ -1,8 +1,13 @@
+.wrap { display: inline-flex; flex-direction: column; align-items: flex-start; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
 .button svg { flex: 0 0 auto; }
 .liked { color: var(--like); }
+.error { max-width: 14rem; margin-top: 0.35rem; color: var(--error); font-size: 0.72rem; line-height: 1.35; }
 .heartPulse { animation: heartPop 300ms cubic-bezier(.2,.8,.2,1); }
+.burst { position: relative; }
+.burst::after { position: absolute; z-index: 1; color: var(--like); content: "♥"; font-size: 2.25rem; line-height: 1; pointer-events: none; animation: heartBurst 420ms ease-out forwards; }
 .spinner { animation: spinner 0.8s linear infinite; }
 @keyframes heartPop { 0% { transform: scale(0.65); } 65% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes heartBurst { 0% { opacity: 0; transform: scale(0.45); } 25% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.7); } }
 @keyframes spinner { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .heartPulse, .spinner { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .heartPulse, .burst::after, .spinner { animation: none; } }

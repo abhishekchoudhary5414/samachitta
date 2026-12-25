@@ -57,7 +57,12 @@ export default function ResourceDownloadButton({
         URL.revokeObjectURL(objectUrl);
       }
       const count = Number(response.headers.get("x-resource-download-count"));
-      if (Number.isFinite(count)) onDownloaded?.(count);
+      if (Number.isFinite(count)) {
+        onDownloaded?.(count);
+        window.dispatchEvent(new CustomEvent("free-resource-download", {
+          detail: { resourceId, downloadCount: count },
+        }));
+      }
     } catch (reason) {
       await writable?.abort().catch(() => undefined);
       if (reason instanceof Error && reason.name !== "AbortError") {

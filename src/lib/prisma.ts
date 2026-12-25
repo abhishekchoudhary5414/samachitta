@@ -32,6 +32,22 @@ function hasAssessmentMarketingConsentField(client: PrismaClient | undefined): b
   );
 }
 
+function hasAnonymousResourceLikeField(client: PrismaClient | undefined): boolean {
+  if (!client) return false;
+  const runtimeDataModel = (
+    client as unknown as {
+      _runtimeDataModel?: {
+        models?: Record<string, { fields?: Array<{ name: string }> }>;
+      };
+    }
+  )._runtimeDataModel;
+  return Boolean(
+    runtimeDataModel?.models?.ResourceLike?.fields?.some(
+      (field) => field.name === "anonymousVisitorId"
+    )
+  );
+}
+
 const pool = globalForPrisma.pgPool ?? new Pool({
   connectionString,
   max: Number(process.env.DATABASE_POOL_MAX) || 5,
@@ -58,6 +74,7 @@ const cachedPrisma =
   "aiSearchQuery" in globalForPrisma.prisma &&
   "aiCitationObservation" in globalForPrisma.prisma &&
   "indexNowSubmission" in globalForPrisma.prisma &&
+  hasAnonymousResourceLikeField(globalForPrisma.prisma) &&
   hasAssessmentMarketingConsentField(globalForPrisma.prisma)
     ? globalForPrisma.prisma
     : undefined;

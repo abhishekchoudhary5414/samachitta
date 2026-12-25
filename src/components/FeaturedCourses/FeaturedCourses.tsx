@@ -271,7 +271,7 @@ function Meadow() {
 
 function Background() {
   return (
-    <div className={styles.scene} data-ambient-motion aria-hidden="true">
+    <div className={styles.scene} data-ambient-motion aria-hidden="true" suppressHydrationWarning>
       <div className={styles.sky}>
         <div className={styles.beams} />
         <Sun />

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, Bookmark, Clock3, Eye, Heart, PlayCircle, Sparkles } from "lucide-react";
+import { ArrowDownToLine, Bookmark, BookmarkCheck, Clock3, Eye, Heart, PlayCircle, Sparkles } from "lucide-react";
 import ResourceCard, { type ResourceCardData } from "@/components/free-resources/ResourceCard";
 import styles from "./StudentFreeResources.module.css";
 
@@ -48,7 +48,7 @@ export default function StudentFreeResources({ initialTab = "liked" }: { initial
     { label: "Videos in progress", count: summary.videosInProgress, Icon: PlayCircle },
   ];
   return <section className={styles.panel}>
-    <header className={styles.header}><span className={styles.icon}><Bookmark size={21} /></span><div><h2>Your Free Resources</h2><p>Keep useful guides and learning videos close as you explore.</p></div><Link href="/free-resources">Browse library</Link></header>
+    <header className={styles.header}><span className={styles.icon}>{tab === "liked" ? <BookmarkCheck size={21} /> : <Bookmark size={21} />}</span><div><h2>{tab === "liked" ? "My Collection" : "Your Free Resources"}</h2><p>Keep useful guides and learning videos close as you explore.</p></div><Link href="/free-resources">Browse library</Link></header>
     <div className={styles.summary}>{allCounts.map(({ label, count, Icon }) => <article key={label}><Icon size={18} /><span>{label}</span><strong>{count}</strong></article>)}</div>
     <nav className={styles.tabs} aria-label="Saved resource activity">{tabs.map(({ id, label, Icon }) => <button key={id} type="button" onClick={() => selectTab(id)} aria-current={tab === id ? "page" : undefined}><Icon size={16} />{label}</button>)}</nav>
     {error && <p className={styles.error} role="alert">{error}</p>}

@@ -31,7 +31,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const effectiveFile = input.fileDriveId !== undefined ? input.fileDriveId : current.fileDriveId;
   const effectiveVideoUrl = input.videoUrl !== undefined ? input.videoUrl : current.videoUrl;
   const effectiveVideoSource = input.videoSource !== undefined ? input.videoSource : current.videoSource;
-  const publishing = input.status === "PUBLISHED";
+  const publishing = (input.status ?? current.status) === "PUBLISHED";
   if (publishing && effectiveType === "VIDEO") {
     const youtubeVideo = effectiveVideoSource === "YOUTUBE" && Boolean(validYouTubeUrl(effectiveVideoUrl || ""));
     const driveVideo = Boolean(effectiveFile && effectiveVideoSource !== "YOUTUBE");

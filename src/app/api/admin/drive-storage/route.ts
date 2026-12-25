@@ -323,6 +323,22 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ deleted: true });
     }
 
+    if (source === "freeResourceFile") {
+      const resource = await prisma.freeResource.findFirst({
+        where: { id, fileDriveId: driveFileId },
+        select: { status: true },
+      });
+      if (!resource) {
+        return NextResponse.json({ error: "Resource file not found or has changed." }, { status: 404 });
+      }
+      if (resource.status === "PUBLISHED") {
+        return NextResponse.json(
+          { error: "Unpublish this resource or replace its file before deleting it." },
+          { status: 409 },
+        );
+      }
+    }
+
     await deleteBlogImageFromDrive(driveFileId);
     if (source === "category") {
       await prisma.courseCategory.update({ where: { id }, data: { imageUrl: null } });

@@ -29,23 +29,14 @@ export async function GET(request: Request) {
   const statusFilter = status && RESOURCE_STATUSES.includes(status as (typeof RESOURCE_STATUSES)[number]) ? status as (typeof RESOURCE_STATUSES)[number] : undefined;
   const typeFilter = type && RESOURCE_TYPES.includes(type as (typeof RESOURCE_TYPES)[number]) ? type as (typeof RESOURCE_TYPES)[number] : undefined;
   const where = { ...(statusFilter ? { status: statusFilter } : {}), ...(typeFilter ? { resourceType: typeFilter } : {}), ...(query ? { OR: [{ title: { contains: query, mode: "insensitive" as const } }, { slug: { contains: query, mode: "insensitive" as const } }] } : {}) };
-  const [total, resources, categories, resourceViews, resourceDownloads, resourceLikes] = await Promise.all([
+  const [total, resources, categories] = await Promise.all([
     prisma.freeResource.count({ where }),
     prisma.freeResource.findMany({ where, include: { category: { select: { id: true, name: true, slug: true } } }, orderBy: [{ displayOrder: "asc" }, { updatedAt: "desc" }], skip: (page - 1) * limit, take: limit }),
     prisma.resourceCategory.findMany({ where: { isActive: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] }),
-    prisma.resourceView.groupBy({ by: ["resourceId"], _count: { _all: true } }),
-    prisma.resourceDownload.groupBy({ by: ["resourceId"], _count: { _all: true } }),
-    prisma.resourceLike.groupBy({ by: ["resourceId"], _count: { _all: true } }),
   ]);
-  const views = new Map(resourceViews.map(({ resourceId, _count }) => [resourceId, _count._all]));
-  const downloads = new Map(resourceDownloads.map(({ resourceId, _count }) => [resourceId, _count._all]));
-  const likes = new Map(resourceLikes.map(({ resourceId, _count }) => [resourceId, _count._all]));
   return Response.json({
     resources: resources.map((item) => ({
       ...item,
-      viewCount: views.get(item.id) ?? 0,
-      downloadCount: downloads.get(item.id) ?? 0,
-      likeCount: likes.get(item.id) ?? 0,
       fileSize: item.fileSize?.toString() ?? null,
     })),
     categories,
