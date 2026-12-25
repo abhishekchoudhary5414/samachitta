@@ -2,80 +2,26 @@
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import {
-  AlertCircle,
-  Bold,
-  BookOpen,
-  CalendarClock,
-  CheckCircle2,
-  ClipboardPaste,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Eye,
-  FileText,
-  FileUp,
-  FolderPlus,
-  Hash,
-  Heading2,
-  Heading3,
-  Image as ImageIcon,
-  ImagePlus,
-  Italic,
-  Layers,
-  Link2,
-  List,
-  ListOrdered,
-  Loader2,
-  PenLine,
-  Pencil,
-  PieChart as PieIcon,
-  Plus,
-  Quote,
-  Redo2,
-  Rocket,
-  RotateCcw,
-  Save,
-  Search,
-  SearchCheck,
-  Tag,
-  Trash2,
-  TrendingUp,
-  Underline,
-  Undo2,
-  UploadCloud,
-  X,
-  type LucideIcon,
+  AlertCircle, ArrowLeft, ArrowRight, BarChart3, Bold, BookOpen, CalendarClock, Check, CheckCircle2,
+  ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Download, ExternalLink, Eye, FileText, FileUp, FolderPlus,
+  Heading2, Heading3, History, LayoutGrid, Monitor, RefreshCw, Rows3, Smartphone, Tablet, EyeOff, Send, CheckSquare, Square, Image as ImageIcon, ImagePlus, Italic, LibraryBig, Link2, List, ListOrdered,
+  Lock, Pencil, PenLine, Plus, Quote, Redo2, Rocket, RotateCcw, Save, Search, SearchCheck, Trash2,
+  Underline, Undo2, UploadCloud, Wand2, X, type LucideIcon,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 import { blogMarkdownToHtml } from "@/lib/blog-markdown";
+import { SITE_URL } from "@/lib/seo/config";
 import styles from "./BlogManagement.module.css";
 
-/* ------------------------------------------------------------------ */
-/* Types & constants                                                   */
-/* ------------------------------------------------------------------ */
+/* ---------- Types and constants ---------- */
 
 type Status = "DRAFT" | "PUBLISHED" | "SCHEDULED";
-type Tab = "write" | "seo" | "publish" | "preview";
 
-interface BlogCategory {
-  id: string;
-  name: string;
-  slug: string;
-}
+interface BlogCategory { id: string; name: string; slug: string }
 
 interface BlogRow {
   id: string;
@@ -91,50 +37,26 @@ interface BlogRow {
   metaDescription: string | null;
   canonicalUrl: string | null;
   scheduledAt: string | null;
-  publishedAt: string | null;
   createdAt: string;
   category: BlogCategory | null;
 }
 
-interface FormState {
-  title: string;
-  slug: string;
-  excerpt: string;
-  featuredImage: string;
-  categoryId: string;
-  tagsText: string;
-  status: Status;
-  scheduledAt: string;
-  metaTitle: string;
-  metaDescription: string;
-  canonicalUrl: string;
-}
-
-const EMPTY_FORM: FormState = {
-  title: "",
-  slug: "",
-  excerpt: "",
-  featuredImage: "",
-  categoryId: "",
-  tagsText: "",
-  status: "DRAFT",
-  scheduledAt: "",
-  metaTitle: "",
-  metaDescription: "",
-  canonicalUrl: "",
+const EMPTY_FORM = {
+  title: "", slug: "", excerpt: "", featuredImage: "", categoryId: "", tagsText: "",
+  status: "PUBLISHED" as Status, scheduledAt: "", metaTitle: "", metaDescription: "", canonicalUrl: "",
 };
 
-const STATUSES: Array<{ value: Status; label: string; icon: LucideIcon; badge: string }> = [
-  { value: "PUBLISHED", label: "Published", icon: CheckCircle2, badge: "badgePublished" },
-  { value: "DRAFT", label: "Draft", icon: FileText, badge: "badgeDraft" },
-  { value: "SCHEDULED", label: "Scheduled", icon: CalendarClock, badge: "badgeScheduled" },
+const STATUSES: Array<{ value: Status; label: string; icon: LucideIcon; hint: string }> = [
+  { value: "PUBLISHED", label: "Published", icon: CheckCircle2, hint: "Visible to everyone as soon as you save." },
+  { value: "SCHEDULED", label: "Scheduled", icon: CalendarClock, hint: "Goes live at the time you choose." },
+  { value: "DRAFT", label: "Draft", icon: FileText, hint: "Private. Only admins can see it." },
 ];
 
-const TABS: Array<{ value: Tab; label: string; icon: LucideIcon }> = [
-  { value: "write", label: "Write", icon: PenLine },
-  { value: "seo", label: "SEO", icon: SearchCheck },
-  { value: "publish", label: "Publish", icon: Rocket },
-  { value: "preview", label: "Preview", icon: Eye },
+const STEPS: Array<{ label: string; icon: LucideIcon }> = [
+  { label: "Write", icon: PenLine },
+  { label: "SEO", icon: SearchCheck },
+  { label: "Preview", icon: Eye },
+  { label: "Post", icon: Rocket },
 ];
 
 const TOOLS: Array<{ icon: LucideIcon; label: string; cmd: string; value?: string }> = [
@@ -150,449 +72,288 @@ const TOOLS: Array<{ icon: LucideIcon; label: string; cmd: string; value?: strin
   { icon: Redo2, label: "Redo", cmd: "redo" },
 ];
 
-const SORTS = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "title", label: "Title A–Z" },
+const PAGE_SIZES = [6, 12, 24];
+const DRAFT_KEY = "blog-studio-draft";
+const DEVICES: Array<{ value: "phone" | "tablet" | "full"; label: string; icon: LucideIcon }> = [
+  { value: "phone", label: "Phone", icon: Smartphone },
+  { value: "tablet", label: "Tablet", icon: Tablet },
+  { value: "full", label: "Desktop", icon: Monitor },
 ];
+const PALETTE = ["var(--primary)", "var(--water-deep)", "var(--accent)", "var(--secondary)", "var(--water)", "var(--sun)"];
 
-const PAGE_SIZES = [5, 10, 20];
+/* ---------- Helpers ---------- */
 
-const PALETTE = ["var(--primary)", "var(--secondary)", "var(--accent)", "var(--water)", "var(--water-deep)", "var(--sun)"];
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
-const cx = (...c: Array<string | false | undefined>) => c.filter(Boolean).join(" ");
-
-const slugify = (v: string) =>
-  v
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-const escapeHtml = (v: string) =>
-  v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-const countWords = (v: string) => v.trim().split(/\s+/).filter(Boolean).length;
-
+const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
+const slugify = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const escapeHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const splitTags = (v: string) => v.split(",").map((t) => t.trim()).filter(Boolean);
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const truncate = (v: string, n = 14) => (v.length > n ? `${v.slice(0, n - 1)}…` : v);
-
-function pageItems(current: number, total: number): Array<number | string> {
-  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
-  const pages = [...new Set([1, total, current - 1, current, current + 1])]
-    .filter((p) => p >= 1 && p <= total)
-    .sort((a, b) => a - b);
-  const out: Array<number | string> = [];
-  pages.forEach((p, i) => {
-    if (i > 0 && p - pages[i - 1] > 1) out.push(`gap-${p}`);
-    out.push(p);
-  });
-  return out;
-}
-
-function useCountUp(target: number, duration = 700) {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(target);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
-      setValue(target * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-  return Math.round(value);
-}
+/** ISO string to the local value expected by datetime-local */
+const toLocalInput = (iso: string) => {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
 
 async function compressImage(file: File): Promise<File> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const scale = img.width > 1600 ? 1600 / img.width : 1;
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return resolve(file);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(
-        (blob) =>
-          resolve(blob ? new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, { type: "image/webp" }) : file),
-        "image/webp",
-        0.82,
-      );
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(file);
-    };
-    img.src = url;
-  });
+  try {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / img.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.close();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", 0.82));
+    return blob ? new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, { type: "image/webp" }) : file;
+  } catch {
+    return file;
+  }
 }
 
-/* ------------------------------------------------------------------ */
-/* Animated nature + meditation scenery (sky + ground)                 */
-/* ------------------------------------------------------------------ */
+/** Page numbers with gaps, e.g. 1 … 4 5 6 … 12 */
+function pageItems(current: number, total: number): Array<number | string> {
+  const pages = [...new Set([1, current - 1, current, current + 1, total])]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+  return pages.flatMap((p, i) => (i && p - pages[i - 1] > 1 ? [`gap-${p}`, p] : [p]));
+}
 
-const SUN_RAYS = Array.from({ length: 12 }, (_, i) => {
-  const a = (i * 30 * Math.PI) / 180;
-  const f = (n: number) => +n.toFixed(1);
-  return {
-    x1: f(Math.cos(a) * 48),
-    y1: f(Math.sin(a) * 48),
-    x2: f(Math.cos(a) * 70),
-    y2: f(Math.sin(a) * 70),
-  };
+const csvCell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+
+const toPayload = (b: BlogRow) => ({
+  title: b.title, slug: b.slug, excerpt: b.excerpt, content: b.content, featuredImage: b.featuredImage,
+  categoryId: b.categoryId, tags: b.tags, status: b.status, scheduledAt: b.scheduledAt,
+  metaTitle: b.metaTitle || "", metaDescription: b.metaDescription || "", canonicalUrl: b.canonicalUrl || "",
 });
 
-const WATER_PATH = "M250 302 C420 288 780 288 950 302 V360 H250Z";
-const wavePath = (y: number) => `M150 ${y} q25 -10 50 0 ${"t50 0 ".repeat(18)}`;
-const LEAF_PATH = "M0 0 C6 -6 14 -4 16 4 C10 8 2 8 0 0Z";
+const sendPost = (body: unknown, id?: string) =>
+  fetch(id ? `/api/admin/blogs/${id}` : "/api/admin/blogs", {
+    method: id ? "PATCH" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
-function Cloud({ x, y, s, variant }: { x: number; y: number; s: number; variant: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g className={cx(styles.cloud, variant)}>
-        <ellipse cx="62" cy="40" rx="56" ry="11" className={styles.cloudShade} />
-        <ellipse cx="60" cy="30" rx="60" ry="22" className={styles.cloudBody} />
-        <circle cx="38" cy="20" r="22" className={styles.cloudBody} />
-        <circle cx="80" cy="14" r="26" className={styles.cloudBody} />
+/* ---------- Scenery ---------- */
+
+type At = { x: number; y: number; s?: number };
+const place = ({ x, y, s = 1 }: At) => `translate(${x} ${y}) scale(${s})`;
+
+const Cloud = (at: At) => (
+  <g transform={place(at)}>
+    <path className={styles.cloud} d="M20 60a26 26 0 0 1 8-50 38 38 0 0 1 68-6 30 30 0 0 1 36 28 15 15 0 0 1-6 28Z" />
+  </g>
+);
+
+const Bird = (at: At) => (
+  <g transform={place(at)}><path className={styles.bird} d="M0 6q10-12 20 0q10-12 20 0" /></g>
+);
+
+const Butterfly = (at: At) => (
+  <g transform={place(at)}>
+    <g className={styles.float}>
+      <g className={styles.flap}>
+        <path className={styles.wing} d="M0 0C-18-22-30-4-14 4-24 14-8 22 0 6 8 22 24 14 14 4 30-4 18-22 0 0Z" />
       </g>
+      <path className={styles.line} d="M0-4V12M0-4l-5-8M0-4l5-8" />
     </g>
-  );
-}
+  </g>
+);
 
-function Pine({ x, y, s, variant }: { x: number; y: number; s: number; variant?: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g className={cx(styles.sway, variant)}>
-        <rect x="-4" y="-14" width="8" height="18" className={styles.trunk} />
-        <path d="M0 -118 L-28 -62 H28Z" className={styles.pineTop} />
-        <path d="M0 -92 L-36 -30 H36Z" className={styles.pineMid} />
-        <path d="M0 -62 L-44 -8 H44Z" className={styles.pineBase} />
-      </g>
+const Pine = (at: At) => (
+  <g transform={place(at)}>
+    <g className={styles.sway}>
+      <path className={styles.trunk} d="M-5 0v-24h10V0Z" />
+      <path className={styles.leafDark} d="M0-130l-28 46h13l-27 38h16L-58-18H58L26-46h16L15-84h13Z" />
     </g>
-  );
-}
+  </g>
+);
 
-function Lotus({ x, y, s, variant }: { x: number; y: number; s: number; variant?: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g className={cx(styles.bob, variant)}>
-        <ellipse cx="0" cy="4" rx="20" ry="4.5" className={styles.pad} />
-        {[-55, 55, -28, 28, 0].map((r) => (
-          <ellipse key={r} cx="0" cy="-8" rx="5" ry="11" transform={`rotate(${r})`} className={styles.petal} />
-        ))}
-        <circle cx="0" cy="-4" r="3" className={styles.petalCore} />
-      </g>
-    </g>
-  );
-}
-
-function NatureBackground() {
-  const clipId = useId().replace(/:/g, "");
-
-  return (
-    <div className={styles.scene} aria-hidden="true">
-      <svg className={styles.sky} viewBox="0 0 1200 320" preserveAspectRatio="xMidYMin slice" focusable="false">
-        <g transform="translate(1010 95)">
-          <circle r="96" className={styles.sunGlow} />
-          <g className={styles.sunRays}>
-            {SUN_RAYS.map((r, i) => (
-              <line key={i} {...r} />
-            ))}
-          </g>
-          <circle r="34" className={styles.sunCore} />
-        </g>
-
-        <Cloud x={90} y={50} s={1} variant={styles.driftA} />
-        <Cloud x={470} y={110} s={0.75} variant={styles.driftB} />
-        <Cloud x={780} y={30} s={0.6} variant={styles.driftC} />
-
-        <g transform="translate(0 70)">
-          <path d="M0 0 q8 -9 16 0 q8 -9 16 0" className={cx(styles.bird, styles.birdA)} />
-        </g>
-        <g transform="translate(0 120)">
-          <path d="M0 0 q6 -7 12 0 q6 -7 12 0" className={cx(styles.bird, styles.birdB)} />
-        </g>
-
-        <g transform="translate(180 0)">
-          <path d={LEAF_PATH} className={styles.leaf} />
-        </g>
-        <g transform="translate(620 0)">
-          <path d={LEAF_PATH} className={cx(styles.leaf, styles.leafB)} />
-        </g>
-        <g transform="translate(900 0)">
-          <path d={LEAF_PATH} className={cx(styles.leaf, styles.leafC)} />
-        </g>
-      </svg>
-
-      <svg className={styles.ground} viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" focusable="false">
-        <defs>
-          <clipPath id={clipId}>
-            <path d={WATER_PATH} />
-          </clipPath>
-        </defs>
-
-        <path d="M0 210 L160 110 L260 180 L400 80 L560 200 L700 120 L860 200 L1000 100 L1200 210 V360 H0Z" className={styles.mountain} />
-        <path d="M0 215 C160 160 320 170 470 205 S760 150 920 190 S1110 170 1200 195 V360 H0Z" className={styles.hillBack} />
-        <path d="M0 240 C220 190 420 230 600 244 S980 196 1200 236 V360 H0Z" className={styles.hillMid} />
-
-        <path d={WATER_PATH} className={styles.water} />
-        <g clipPath={`url(#${clipId})`}>
-          <path d={wavePath(312)} className={cx(styles.wave, styles.waveA)} />
-          <path d={wavePath(326)} className={cx(styles.wave, styles.waveB)} />
-          <path d={wavePath(342)} className={cx(styles.wave, styles.waveC)} />
-        </g>
-
-        <path d="M0 268 C120 248 250 268 340 312 L340 360 H0Z" className={styles.grass} />
-        <path d="M1200 262 C1090 244 950 268 860 312 L860 360 H1200Z" className={styles.grass} />
-        <path d="M0 322 C150 304 280 326 370 346 V360 H0Z" className={styles.grassDark} />
-        <path d="M1200 318 C1050 300 920 324 830 346 V360 H1200Z" className={styles.grassDark} />
-
-        <Pine x={70} y={292} s={1.1} />
-        <Pine x={150} y={302} s={0.8} variant={styles.swayB} />
-        <Pine x={1130} y={288} s={1.15} variant={styles.swayB} />
-        <Pine x={1045} y={298} s={0.8} />
-
-        <path d="M548 310 C556 286 644 286 652 310Z" className={styles.rock} />
-        <path d="M600 310 C620 296 644 292 652 310Z" className={styles.rockDark} />
-
-        <g transform="translate(600 291) scale(1.25)">
-          <circle cx="0" cy="-48" r="56" className={styles.aura} />
-          <g className={styles.figure}>
-            <ellipse cx="0" cy="-5" rx="36" ry="10" className={styles.robe} />
-            <path d="M-17 -8 C-19 -34 -12 -50 0 -52 C12 -50 19 -34 17 -8Z" className={styles.robe} />
-            <path d="M-14 -40 Q-28 -20 -9 -11" className={styles.arm} />
-            <path d="M14 -40 Q28 -20 9 -11" className={styles.arm} />
-            <circle cx="-8" cy="-10" r="4" className={styles.skin} />
-            <circle cx="8" cy="-10" r="4" className={styles.skin} />
-            <circle cx="0" cy="-62" r="10" className={styles.skin} />
-            <path d="M-10 -64 Q0 -79 10 -64 Q0 -70 -10 -64Z" className={styles.hair} />
-          </g>
-        </g>
-
-        <Lotus x={420} y={326} s={1} />
-        <Lotus x={505} y={340} s={0.8} variant={styles.bobB} />
-        <Lotus x={705} y={334} s={0.9} variant={styles.bobB} />
-        <Lotus x={800} y={324} s={1.1} />
-        <Lotus x={880} y={342} s={0.7} variant={styles.bobB} />
-
-        <g className={styles.sparks}>
-          <circle cx="470" cy="250" r="2.5" />
-          <circle cx="540" cy="215" r="2" />
-          <circle cx="680" cy="235" r="2.5" />
-          <circle cx="760" cy="205" r="2" />
-          <circle cx="830" cy="255" r="2.5" />
-          <circle cx="395" cy="285" r="2" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Small presentational components                                     */
-/* ------------------------------------------------------------------ */
-
-/** Blooming lotus loader */
-function LotusLoader({ label, compact }: { label?: string; compact?: boolean }) {
-  return (
-    <div className={cx(styles.loader, compact && styles.loaderSm)} role="status" aria-live="polite">
-      <svg viewBox="0 0 120 90" focusable="false" aria-hidden="true">
-        <g transform="translate(60 66)">
-          <ellipse rx="34" ry="8" className={styles.ripple} />
-          <ellipse rx="34" ry="8" className={cx(styles.ripple, styles.rippleB)} />
-          {[-62, 62, -32, 32, 0].map((r, i) => (
-            <g key={r} transform={`rotate(${r})`}>
-              <ellipse cx="0" cy="-17" rx="9" ry="21" className={cx(styles.loaderPetal, styles[`lp${i}`])} />
-            </g>
-          ))}
-          <circle cy="-6" r="5" className={styles.loaderCore} />
-        </g>
-      </svg>
-      {label && <span className={styles.loaderText}>{label}</span>}
-    </div>
-  );
-}
-
-function ChartTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: Array<{ name?: string | number; value?: number | string; dataKey?: string | number }>;
-  label?: string | number;
-}) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className={styles.tooltip}>
-      {label !== undefined && <p className={styles.tooltipLabel}>{label}</p>}
-      {payload.map((p) => (
-        <p key={String(p.dataKey ?? p.name)} className={styles.tooltipRow}>
-          <span>{p.name}</span>
-          <strong>{p.value}</strong>
-        </p>
+const Tree = (at: At) => (
+  <g transform={place(at)}>
+    <path className={styles.trunk} d="M-9 0C-3-30-5-55-22-76l6-4L-3-60V-92h7v40l18-22 5 5C8-50 6-25 12 0Z" />
+    <g className={styles.sway}>
+      {[[-30, -90, 30], [28, -88, 32], [0, -122, 38], [-4, -88, 28]].map(([cx0, cy0, r]) => (
+        <circle key={`${cx0}${cy0}`} cx={cx0} cy={cy0} r={r} className={styles.crown} />
       ))}
+    </g>
+  </g>
+);
+
+const Bamboo = (at: At) => (
+  <g transform={place(at)}>
+    <g className={styles.sway}>
+      {[[0, 140], [18, 108], [-16, 90]].map(([x, h]) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <path className={styles.stalk} d={`M0 0V${-h}`} />
+          <path className={styles.leafDark} d={`M0 ${-h}q24-18 36-4-18 14-36 4ZM0 ${30 - h}q-24-18-36-4 18 14 36 4Z`} />
+        </g>
+      ))}
+    </g>
+  </g>
+);
+
+const Lotus = (at: At) => (
+  <g transform={place(at)}>
+    <g className={styles.float}>
+      <ellipse cy="5" rx="30" ry="7" className={styles.pad} />
+      {[-70, 70, -45, 45, -22, 22, 0].map((r) => (
+        <path key={r} d="M0 0C-9-8-8-22 0-30 8-22 9-8 0 0Z" transform={`rotate(${r})`} className={styles.petal} />
+      ))}
+    </g>
+  </g>
+);
+
+const Koi = (at: At) => (
+  <g transform={place(at)}>
+    <g className={styles.swim}>
+      <path className={styles.koi} d="M-22 0C-8-12 16-10 26 0 16 10-8 12-22 0l-14 10 4-10-4-10Z" />
+      <circle cx="17" cy="-2" r="2" className={styles.ink} />
+    </g>
+  </g>
+);
+
+const Meditator = (at: At) => (
+  <g transform={place(at)}>
+    {[78, 60].map((r) => <circle key={r} cy="-58" r={r} className={styles.breath} />)}
+    <path className={styles.rock} d="M-70 16C-62-8-30-12 0-12s64 4 72 28Z" />
+    <g className={styles.float}>
+      <path className={styles.legs} d="M-52-4c6-18 30-20 52-14 22-6 46-4 52 14-22 12-82 12-104 0Z" />
+      <path className={styles.robe} d="M-22-18c-3-30 4-50 22-54 18 4 25 24 22 54-14 7-30 7-44 0Z" />
+      <path className={styles.arm} d="M-18-58q-20 26-22 40l28 6M18-58q20 26 22 40l-28 6" />
+      <circle cx="-12" cy="-11" r="5" className={styles.skin} />
+      <circle cx="12" cy="-11" r="5" className={styles.skin} />
+      <path className={styles.skin} d="M-5-78h10v9H-5Z" />
+      <circle cy="-90" r="15" className={styles.skin} />
+      <path className={styles.hair} d="M-16-90c0-22 32-22 32 0-6-10-26-10-32 0Z" />
+      <circle cy="-108" r="7" className={styles.hair} />
+      <path className={styles.line} d="M-9-89q4 3 7 0M2-89q4 3 7 0M-4-82q4 3 8 0" />
+    </g>
+  </g>
+);
+
+/** Two compositions so nothing is ever cropped: narrow for phones, wide for larger screens */
+function Scene({ children }: { children: (width: number) => React.ReactNode }) {
+  return (
+    <>
+      {[480, 1200].map((w) => (
+        <svg key={w} className={cx(styles.scene, w === 480 ? styles.narrow : styles.wide)} viewBox={`0 0 ${w} 300`} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          {children(w)}
+        </svg>
+      ))}
+    </>
+  );
+}
+
+const SkyScene = () => (
+  <Scene>
+    {(w) => (
+      <>
+        <g transform={`translate(${w * 0.76} 92)`}>
+          {[80, 62, 46].map((r) => <circle key={r} r={r} className={styles.breath} />)}
+          <circle r="32" className={styles.sun} />
+        </g>
+        <Cloud x={w * 0.05} y={40} />
+        <Cloud x={w * 0.4} y={20} s={0.65} />
+        <Bird x={w * 0.3} y={90} />
+        <Bird x={w * 0.56} y={66} s={0.7} />
+        <g transform={`scale(${w / 1200} 1)`}>
+          <path className={styles.mountain} d="M0 300 210 120l130 110L560 80l220 170 170-130 250 180Z" />
+          <path className={styles.snow} d="m560 80 52 40-24-4-20 18-22-16-30 8ZM210 120l38 32-20-4-18 14-22-14-18 6Z" />
+          <path className={styles.hillFar} d="M0 250q200-70 420-20t420-10 360-10v90H0Z" />
+          <path className={styles.hillNear} d="M0 280q300-45 600-10t600-12v42H0Z" />
+        </g>
+        <Pine x={w * 0.1} y={285} s={0.8} />
+        <Pine x={w * 0.18} y={290} s={0.55} />
+        <Meditator x={w * 0.5} y={278} />
+        <Pine x={w * 0.88} y={285} s={0.75} />
+        <Butterfly x={w * 0.66} y={190} />
+      </>
+    )}
+  </Scene>
+);
+
+const GroundScene = () => (
+  <Scene>
+    {(w) => (
+      <>
+        <g transform={`scale(${w / 1200} 1)`}>
+          <path className={styles.hillFar} d="M0 170q240-90 480-30t440-20 280 20v160H0Z" />
+          <path className={styles.hillNear} d="M0 215q260-60 560-10t640-20v115H0Z" />
+          <path className={styles.water} d="M0 245q600-35 1200 0v55H0Z" />
+          {[262, 282].map((y) => <path key={y} className={styles.wave} d={`M0 ${y}q25-8 50 0${"t50 0".repeat(23)}`} />)}
+        </g>
+        <Tree x={w * 0.1} y={232} s={1.15} />
+        <Bamboo x={w * 0.9} y={240} />
+        <Pine x={w * 0.78} y={225} s={0.7} />
+        <Lotus x={w * 0.3} y={270} />
+        <Lotus x={w * 0.42} y={286} s={0.7} />
+        <Lotus x={w * 0.7} y={272} s={0.9} />
+        <Koi x={w * 0.54} y={275} />
+        <Butterfly x={w * 0.24} y={130} s={0.8} />
+        <Butterfly x={w * 0.68} y={150} s={0.6} />
+      </>
+    )}
+  </Scene>
+);
+
+/* ---------- Small components ---------- */
+
+const Sk = ({ className }: { className?: string }) => <span className={cx(styles.sk, className)} aria-hidden="true" />;
+
+function CardSkeleton({ label }: { label: string }) {
+  return (
+    <div className={styles.card} role="status" aria-label={label}>
+      <Sk className={styles.cover} />
+      <div className={styles.cardBody}>
+        <Sk className={styles.skTitle} />
+        <Sk className={styles.skLine} />
+        <Sk className={styles.skShort} />
+      </div>
     </div>
   );
 }
 
-function ChartCard({
-  title,
-  icon: Icon,
-  wide,
-  empty,
-  emptyText,
-  children,
-}: {
-  title: string;
-  icon: LucideIcon;
-  wide?: boolean;
-  empty: boolean;
-  emptyText: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, htmlFor, note, children }: { label: string; htmlFor?: string; note?: string; children: React.ReactNode }) {
   return (
-    <article className={cx(styles.chartCard, wide && styles.wide)}>
-      <h3 className={styles.cardTitle}>
-        <Icon size={17} />
-        {title}
-      </h3>
-      {empty ? (
-        <p className={styles.empty}>
-          <BookOpen size={18} />
-          {emptyText}
-        </p>
-      ) : (
-        <div className={styles.chartBox}>{children}</div>
-      )}
-    </article>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  active,
-  onClick,
-}: {
-  label: string;
-  value: number;
-  icon: LucideIcon;
-  active: boolean;
-  onClick: () => void;
-}) {
-  const animated = useCountUp(value);
-  return (
-    <button type="button" className={cx(styles.kpiCard, active && styles.kpiActive)} aria-pressed={active} onClick={onClick}>
-      <span className={styles.kpiIcon}>
-        <Icon size={18} />
-      </span>
-      <span className={styles.kpiLabel}>{label}</span>
-      <strong className={styles.kpiValue}>{animated.toLocaleString()}</strong>
-    </button>
-  );
-}
-
-function Field({ label, htmlFor, hint, children, className }: { label: string; htmlFor?: string; hint?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cx(styles.field, className)}>
-      <label htmlFor={htmlFor} className={styles.label}>
-        {label}
-        {hint}
-      </label>
+    <div className={styles.field}>
+      <div className={styles.labelRow}>
+        <label htmlFor={htmlFor}>{label}</label>
+        {note && <small>{note}</small>}
+      </div>
       {children}
     </div>
   );
 }
 
-function Counter({ value, min, max }: { value: number; min: number; max: number }) {
-  const ok = value >= min && value <= max;
-  return <span className={cx(styles.counter, ok ? styles.counterOk : styles.counterWarn)}>{value}/{max}</span>;
-}
-
-function DonutChart({ data, centerLabel }: { data: Array<{ name: string; value: number }>; centerLabel: string }) {
-  const total = data.reduce((s, d) => s + d.value, 0);
+function ChartCard({ title, empty, children }: { title: string; empty: boolean; children: React.ReactElement }) {
   return (
-    <div className={styles.donut}>
-      <div className={styles.donutChart}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={data} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="88%" paddingAngle={3} stroke="none">
-              {data.map((d, i) => (
-                <Cell key={d.name} fill={PALETTE[i % PALETTE.length]} />
-              ))}
-            </Pie>
-            <Tooltip content={<ChartTooltip />} />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className={styles.donutCenter}>
-          <strong>{total}</strong>
-          <span>{centerLabel}</span>
+    <article className={styles.chartCard}>
+      <h3>{title}</h3>
+      {empty ? <p className={styles.muted}>Nothing to chart yet.</p> : (
+        <div className={styles.chartBox}>
+          <ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>
         </div>
-      </div>
-      <ul className={styles.legend}>
-        {data.map((d, i) => (
-          <li key={d.name}>
-            <span className={cx(styles.swatch, styles[`tone${i % PALETTE.length}`])} />
-            {d.name}
-            <strong>{Math.round((d.value / total) * 100)}%</strong>
-          </li>
-        ))}
-      </ul>
-    </div>
+      )}
+    </article>
   );
 }
 
-function HorizontalBars({ data, name }: { data: Array<{ name: string; value: number }>; name: string }) {
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-        <XAxis type="number" tickLine={false} axisLine={false} allowDecimals={false} />
-        <YAxis dataKey="name" type="category" width={86} tickLine={false} axisLine={false} tickFormatter={(v: string) => truncate(v)} />
-        <Tooltip content={<ChartTooltip />} cursor={false} />
-        <Bar dataKey="value" name={name} radius={[0, 6, 6, 0]} maxBarSize={22}>
-          {data.map((d, i) => (
-            <Cell key={d.name} fill={PALETTE[i % PALETTE.length]} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Main component                                                      */
-/* ------------------------------------------------------------------ */
+/* ---------- Main component ---------- */
 
 export default function BlogManagement() {
   const uid = useId().replace(/:/g, "");
+  const topRef = useRef<HTMLElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
-  const markdownFileRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const rangeRef = useRef<Range | null>(null);
 
   const [blogs, setBlogs] = useState<BlogRow[]>([]);
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // list controls
+  const [view, setView] = useState<"library" | "composer">("library");
+  const [insights, setInsights] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | Status>("ALL");
   const [catFilter, setCatFilter] = useState("ALL");
@@ -600,27 +361,40 @@ export default function BlogManagement() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
 
-  // editor
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("write");
+  const [step, setStep] = useState(0);
+  const [content, setContent] = useState({ words: 0, hasImage: false });
   const [previewHtml, setPreviewHtml] = useState("");
-  const [wordCount, setWordCount] = useState(0);
-  const [showMarkdownPaste, setShowMarkdownPaste] = useState(false);
-  const [markdownPaste, setMarkdownPaste] = useState("");
-  const [newCategoryName, setNewCategoryName] = useState("");
+  const [showPaste, setShowPaste] = useState(false);
+  const [paste, setPaste] = useState("");
+  const [linkUrl, setLinkUrl] = useState<string | null>(null);
+  const [newCategory, setNewCategory] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const [busy, setBusy] = useState({ featured: false, inline: false, category: false, importing: false, saving: false });
   const [deleteTarget, setDeleteTarget] = useState<BlogRow | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [flash, setFlash] = useState({ list: false, step: false });
+  const [busyIds, setBusyIds] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [bulkDelete, setBulkDelete] = useState(false);
+  const [layout, setLayout] = useState<"grid" | "rows">("grid");
+  const [device, setDevice] = useState<(typeof DEVICES)[number]["value"]>("full");
+  const [recovery, setRecovery] = useState<{ form: typeof EMPTY_FORM; html: string; editingId: string | null } | null>(null);
+  const timers = useRef<Partial<Record<"list" | "step", number>>>({});
 
-  const setField = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+  const setField = <K extends keyof typeof EMPTY_FORM>(key: K, value: (typeof EMPTY_FORM)[K]) =>
+    setForm((p) => ({ ...p, [key]: value }));
+  const setFlag = (key: keyof typeof busy, value: boolean) => setBusy((p) => ({ ...p, [key]: value }));
+  const notify = useCallback((ok: boolean, text: string) => setNotice({ ok, text }), []);
+  /** Short skeleton between views, steps and pages */
+  const pulse = useCallback((key: "list" | "step") => {
+    window.clearTimeout(timers.current[key]);
+    setFlash((p) => ({ ...p, [key]: true }));
+    timers.current[key] = window.setTimeout(() => setFlash((p) => ({ ...p, [key]: false })), 450);
   }, []);
-
-  const notify = useCallback((type: "success" | "error", text: string) => setNotice({ type, text }), []);
+  const scrollTop = () => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   useEffect(() => {
     if (!notice) return;
@@ -629,88 +403,242 @@ export default function BlogManagement() {
   }, [notice]);
 
   const loadData = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await fetch("/api/admin/blogs");
-      if (res.ok) {
-        const data = await res.json();
-        setBlogs(data.blogs || []);
-        setCategories(data.categories || []);
-      }
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setBlogs(data.blogs || []);
+      setCategories(data.categories || []);
+    } catch {
+      notify(false, "Could not load posts. Refresh the page to try again.");
     } finally {
       setLoading(false);
+    }
+  }, [notify]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    setPage(1);
+    setSelected([]);
+  }, [search, statusFilter, catFilter, sort, pageSize]);
+  useEffect(() => pulse("list"), [search, statusFilter, catFilter, sort, pageSize, page, layout, view, pulse]);
+
+  /* ----- Autosave and recovery ----- */
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (saved) setRecovery(JSON.parse(saved));
+    } catch {
+      /* storage unavailable */
     }
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!form.title && !content.words && !content.hasImage) return;
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, editingId, html: editorRef.current?.innerHTML || "" }));
+      } catch {
+        /* storage full or unavailable */
+      }
+    }, 800);
+    return () => clearTimeout(t);
+  }, [form, content, editingId]);
 
-  useEffect(() => setPage(1), [search, statusFilter, catFilter, sort, pageSize]);
+  const dropDraft = () => {
+    setRecovery(null);
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+  };
 
-  /* ---------- editor helpers ---------- */
+  /* ----- Editor ----- */
 
-  const syncWords = () => setWordCount(countWords(editorRef.current?.innerText || ""));
+  const syncContent = () => {
+    const html = editorRef.current?.innerHTML || "";
+    const text = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim();
+    setContent({ words: text ? text.split(/\s+/).length : 0, hasImage: html.includes("<img") });
+  };
 
   const setEditorHtml = (html: string) => {
     if (editorRef.current) editorRef.current.innerHTML = html;
-    syncWords();
+    rangeRef.current = null;
+    syncContent();
   };
 
-  const applyMarkdown = (markdown: string, sourceName = "Markdown") => {
-    const content = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-    if (!content.trim()) {
-      notify("error", "The Markdown content is empty.");
-      return false;
-    }
-    setEditorHtml(blogMarkdownToHtml(content));
-    const titleFromMarkdown = content.match(/^#\s+(.+)$/m)?.[1]?.trim();
-    if (!form.title.trim() && titleFromMarkdown) {
-      setForm((previous) => ({ ...previous, title: titleFromMarkdown, slug: previous.slug || slugify(titleFromMarkdown) }));
-    }
-    setShowMarkdownPaste(false);
-    notify("success", `${sourceName} imported and formatted. Review the content before saving.`);
-    return true;
+  const saveRange = () => {
+    const sel = window.getSelection();
+    if (sel?.rangeCount && editorRef.current?.contains(sel.anchorNode)) rangeRef.current = sel.getRangeAt(0).cloneRange();
   };
 
-  const handleMarkdownFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    input.value = "";
-    if (!file) return;
-    if (!/\.(md|markdown)$/i.test(file.name)) {
-      notify("error", "Choose a .md or .markdown file.");
-      return;
-    }
-    if (file.size > 1024 * 1024) {
-      notify("error", "Markdown files must be 1 MB or smaller.");
-      return;
-    }
-    try {
-      applyMarkdown(await file.text(), file.name);
-    } catch {
-      notify("error", "Could not read that Markdown file.");
-    }
-  };
-
-  const handleMarkdownPaste = async () => {
-    if (applyMarkdown(markdownPaste, "Pasted Markdown")) setMarkdownPaste("");
-  };
-
-  const execCmd = (cmd: string, value?: string) => {
+  const exec = (cmd: string, value?: string) => {
     editorRef.current?.focus();
+    if (rangeRef.current) {
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(rangeRef.current);
+    }
     document.execCommand(cmd, false, value);
-    syncWords();
+    saveRange();
+    syncContent();
   };
+
+  const insertLink = () => {
+    if (linkUrl?.trim()) exec("createLink", linkUrl.trim());
+    setLinkUrl(null);
+  };
+
+  const applyMarkdown = (markdown: string) => {
+    const md = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    if (!md.trim()) return notify(false, "The Markdown content is empty.");
+    setEditorHtml(blogMarkdownToHtml(md));
+    const title = md.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    if (title) setForm((p) => (p.title.trim() ? p : { ...p, title, slug: p.slug || slugify(title) }));
+    setShowPaste(false);
+    setPaste("");
+    notify(true, "Markdown imported. Check the formatting before you continue.");
+  };
+
+  const importFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!/\.(md|markdown)$/i.test(file.name)) return notify(false, "Choose a .md or .markdown file.");
+    if (file.size > 1024 * 1024) return notify(false, "Markdown files must be 1 MB or smaller.");
+    setFlag("importing", true);
+    try {
+      applyMarkdown(await file.text());
+    } catch {
+      notify(false, "Could not read that Markdown file.");
+    } finally {
+      setFlag("importing", false);
+    }
+  };
+
+  const upload = async (file: File, target: "featured" | "inline") => {
+    setFlag(target, true);
+    try {
+      const compressed = await compressImage(file);
+      const fd = new FormData();
+      fd.append("file", compressed);
+      fd.append("altText", form.title || compressed.name);
+      if (editingId) fd.append("blogId", editingId);
+      const res = await fetch("/api/admin/blogs/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) return notify(false, data.error || "Image upload failed.");
+      if (target === "featured") setField("featuredImage", data.image.imageUrl);
+      else exec("insertHTML", `<figure><img src="${escapeHtml(data.image.imageUrl)}" alt="${escapeHtml(form.title || "Blog image")}" loading="lazy" /></figure>`);
+      notify(true, "Image uploaded to Google Drive.");
+    } catch {
+      notify(false, "Image upload failed. Try again.");
+    } finally {
+      setFlag(target, false);
+    }
+  };
+
+  const pickImage = (target: "featured" | "inline") => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) upload(file, target);
+  };
+
+  const addCategory = async () => {
+    if (!newCategory.trim() || busy.category) return;
+    setFlag("category", true);
+    try {
+      const res = await fetch("/api/admin/blogs/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newCategory.trim() }),
+      });
+      if (!res.ok) throw new Error();
+      const { category } = await res.json();
+      setCategories((p) => [...p, category]);
+      setField("categoryId", category.id);
+      setNewCategory("");
+      notify(true, `Category "${category.name}" added.`);
+    } catch {
+      notify(false, "Could not create the category.");
+    } finally {
+      setFlag("category", false);
+    }
+  };
+
+  /* ----- Steps ----- */
+
+  const tags = useMemo(() => splitTags(form.tagsText), [form.tagsText]);
+
+  const missing: Array<Array<{ id: string; label: string }>> = [
+    [
+      !form.title.trim() && { id: "title", label: "Title" },
+      !form.slug.trim() && { id: "slug", label: "URL slug" },
+      !form.excerpt.trim() && { id: "excerpt", label: "Excerpt" },
+      !content.words && !content.hasImage && { id: "content", label: "Story content" },
+    ],
+    [
+      !form.metaTitle.trim() && { id: "mt", label: "Meta title" },
+      !form.metaDescription.trim() && { id: "md", label: "Meta description" },
+      !!form.canonicalUrl && !/^https?:\/\/\S+$/.test(form.canonicalUrl) && { id: "cu", label: "Valid canonical URL" },
+    ],
+    [],
+    [
+      form.status === "SCHEDULED" && !(new Date(form.scheduledAt).getTime() > Date.now()) && { id: "sch", label: "A future date and time" },
+    ],
+  ].map((list) => list.filter(Boolean) as Array<{ id: string; label: string }>);
+
+  const canReach = (i: number) => !!editingId || missing.slice(0, i).every((m) => !m.length);
+
+  const goTo = (i: number) => {
+    if (!canReach(i)) return;
+    if (i === 2) setPreviewHtml(editorRef.current?.innerHTML || "");
+    setStep(i);
+    pulse("step");
+    scrollTop();
+  };
+
+  const seoChecks = [
+    { ok: form.metaTitle.length >= 30 && form.metaTitle.length <= 60, label: "Meta title is 30 to 60 characters" },
+    { ok: form.metaDescription.length >= 70 && form.metaDescription.length <= 155, label: "Meta description is 70 to 155 characters" },
+    { ok: !!form.featuredImage, label: "Featured image for social previews" },
+    { ok: content.words >= 300, label: "Story has 300 words or more" },
+    { ok: tags.length > 0, label: "At least one tag" },
+  ];
+  const seoScore = seoChecks.filter((c) => c.ok).length;
+
+  const fillSeo = () =>
+    setForm((p) => ({
+      ...p,
+      metaTitle: p.metaTitle || p.title.slice(0, 60),
+      metaDescription: p.metaDescription || p.excerpt.slice(0, 155),
+      canonicalUrl: p.canonicalUrl || (p.slug ? `${SITE_URL}/blog/${encodeURIComponent(p.slug)}` : ""),
+    }));
+
+  /* ----- Post actions ----- */
 
   const resetForm = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
     setEditorHtml("");
-    setTab("write");
+    setStep(0);
+    setShowPaste(false);
+    setPaste("");
+    setLinkUrl(null);
+    dropDraft();
   };
 
-  const handleEdit = (b: BlogRow) => {
+  const openComposer = () => {
+    if (editingId) resetForm();
+    setView("composer");
+    pulse("step");
+    scrollTop();
+  };
+
+  const editPost = (b: BlogRow) => {
+    setRecovery(null);
+    pulse("step");
     setEditingId(b.id);
     setForm({
       title: b.title,
@@ -720,173 +648,143 @@ export default function BlogManagement() {
       categoryId: b.categoryId || "",
       tagsText: b.tags.join(", "),
       status: b.status,
-      scheduledAt: b.scheduledAt ? b.scheduledAt.slice(0, 16) : "",
+      scheduledAt: b.scheduledAt ? toLocalInput(b.scheduledAt) : "",
       metaTitle: b.metaTitle || "",
       metaDescription: b.metaDescription || "",
       canonicalUrl: b.canonicalUrl || "",
     });
     setEditorHtml(b.content);
-    setTab("write");
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setStep(0);
+    setView("composer");
+    scrollTop();
   };
 
-  const startNew = () => {
-    resetForm();
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const openTab = (next: Tab) => {
-    if (next === "preview") setPreviewHtml(editorRef.current?.innerHTML || "");
-    setTab(next);
-  };
-
-  const handleTitleChange = (val: string) => {
-    setForm((prev) => ({ ...prev, title: val, slug: editingId ? prev.slug : slugify(val) }));
-  };
-
-  const handleUpload = async (file: File, target: "featured" | "content") => {
-    setUploading(true);
+  const save = async (status: Status) => {
+    setFlag("saving", true);
     try {
-      const compressed = await compressImage(file);
-      const fd = new FormData();
-      fd.append("file", compressed);
-      fd.append("altText", form.title || compressed.name);
-      if (editingId) fd.append("blogId", editingId);
-
-      const res = await fetch("/api/admin/blogs/upload", { method: "POST", body: fd });
+      const { tagsText, ...rest } = form;
+      const res = await sendPost({
+          ...rest,
+          status,
+          tags: splitTags(tagsText),
+          content: editorRef.current?.innerHTML || "",
+          featuredImage: form.featuredImage || null,
+          categoryId: form.categoryId || null,
+          scheduledAt: status === "SCHEDULED" ? new Date(form.scheduledAt).toISOString() : null,
+        }, editingId ?? undefined);
       const data = await res.json();
-      if (!res.ok) return notify("error", data.error || "Image upload failed.");
-
-      if (target === "featured") {
-        setField("featuredImage", data.image.imageUrl);
-      } else {
-        editorRef.current?.focus();
-        document.execCommand(
-          "insertHTML",
-          false,
-          `<figure><img src="${escapeHtml(data.image.imageUrl)}" alt="${escapeHtml(form.title || "Blog image")}" loading="lazy" /></figure>`,
-        );
-        syncWords();
-      }
-      notify("success", "Image compressed & uploaded to Google Drive.");
-    } catch {
-      notify("error", "Image upload failed.");
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const pickImage = (target: "featured" | "content") => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (file) handleUpload(file, target);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file?.type.startsWith("image/")) handleUpload(file, "featured");
-  };
-
-  const handleCreateCategory = async () => {
-    if (!newCategoryName.trim()) return;
-    const res = await fetch("/api/admin/blogs/categories", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newCategoryName }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setCategories((prev) => [...prev, data.category]);
-      setField("categoryId", data.category.id);
-      setNewCategoryName("");
-      notify("success", `Category "${data.category.name}" added.`);
-    } else {
-      notify("error", "Could not create category.");
-    }
-  };
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.title.trim() || !form.slug.trim() || !form.excerpt.trim()) {
-      setTab("write");
-      return notify("error", "Title, slug and excerpt are required.");
-    }
-    if (form.status === "SCHEDULED" && !form.scheduledAt) {
-      setTab("publish");
-      return notify("error", "Pick a date and time to schedule this post.");
-    }
-
-    setSaving(true);
-    try {
-      const payload = {
-        title: form.title,
-        slug: form.slug,
-        excerpt: form.excerpt,
-        content: editorRef.current?.innerHTML || "",
-        featuredImage: form.featuredImage || null,
-        categoryId: form.categoryId || null,
-        tags: form.tagsText.split(",").map((t) => t.trim()).filter(Boolean),
-        status: form.status,
-        scheduledAt: form.status === "SCHEDULED" ? form.scheduledAt : null,
-        metaTitle: form.metaTitle,
-        metaDescription: form.metaDescription,
-        canonicalUrl: form.canonicalUrl,
-      };
-
-      const res = await fetch(editingId ? `/api/admin/blogs/${editingId}` : "/api/admin/blogs", {
-        method: editingId ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) return notify("error", data.error || "Failed to save blog.");
-
-      notify("success", editingId ? "Blog updated successfully." : "Blog created.");
+      if (!res.ok) return notify(false, data.error || "Could not save the post.");
+      notify(true, status === "PUBLISHED" ? "Post published." : status === "SCHEDULED" ? "Post scheduled." : "Draft saved.");
       resetForm();
+      setView("library");
+      scrollTop();
+      setLoading(true);
       await loadData();
     } catch {
-      notify("error", "Failed to save blog.");
+      notify(false, "Could not save the post. Try again.");
     } finally {
-      setSaving(false);
+      setFlag("saving", false);
     }
   };
 
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
+  const uploading = busy.featured || busy.inline || busy.importing;
+
+  const handleShortcut = (e: React.KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
+    e.preventDefault();
+    if (busy.saving || uploading) return;
+    if (editingId && missing.every((m) => !m.length)) save(form.status);
+    else if (!editingId && form.title.trim() && form.slug.trim() && form.excerpt.trim()) save("DRAFT");
+    else notify(false, "Fill in the required fields before saving.");
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (stepBusy || uploading || missing[step].length) return;
+    if (step < 3) goTo(step + 1);
+    else if (missing.every((m) => !m.length)) save(form.status);
+    else notify(false, "Some earlier steps are incomplete. Check Write and SEO.");
+  };
+
+  const removePosts = async (ids: string[]) => {
+    setBusyIds(ids);
     try {
-      const res = await fetch(`/api/admin/blogs/${deleteTarget.id}`, { method: "DELETE" });
-      if (!res.ok) notify("error", "Failed to delete blog.");
-      else {
-        notify("success", "Blog deleted.");
-        if (editingId === deleteTarget.id) resetForm();
-      }
-      setDeleteTarget(null);
+      const results = await Promise.allSettled(ids.map(async (id) => {
+        const res = await fetch(`/api/admin/blogs/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+      }));
+      const failed = results.filter((r) => r.status === "rejected").length;
+      if (editingId && ids.includes(editingId)) resetForm();
+      setSelected([]);
       await loadData();
+      notify(!failed, failed ? `${failed} of ${ids.length} could not be deleted.` : ids.length > 1 ? `${ids.length} posts deleted.` : "Post deleted.");
     } finally {
-      setDeleting(false);
+      setBusyIds([]);
     }
   };
 
-  /* ---------- derived data ---------- */
+  const runOnCard = async (id: string, task: () => Promise<Response>, done: string) => {
+    setBusyIds([id]);
+    try {
+      const res = await task();
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
+      await loadData();
+      notify(true, done);
+    } catch (e) {
+      notify(false, (e as Error).message || "That did not work. Try again.");
+    } finally {
+      setBusyIds([]);
+    }
+  };
 
-  const tags = useMemo(() => form.tagsText.split(",").map((t) => t.trim()).filter(Boolean), [form.tagsText]);
+  const togglePublish = (b: BlogRow) => {
+    const status: Status = b.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
+    runOnCard(b.id, () => sendPost({ ...toPayload(b), status, scheduledAt: null }, b.id), status === "DRAFT" ? "Post unpublished." : "Post published.");
+  };
 
-  const seo = useMemo(() => {
-    const effTitle = (form.metaTitle || form.title || "Your Blog Title").trim();
-    const effDesc = (form.metaDescription || form.excerpt || "Your blog meta description will appear here.").trim();
-    const checks = [
-      { ok: effTitle.length >= 30 && effTitle.length <= 60, label: `Meta title length (${effTitle.length}) — aim for 30–60` },
-      { ok: effDesc.length >= 70 && effDesc.length <= 155, label: `Meta description length (${effDesc.length}) — aim for 70–155` },
-      { ok: Boolean(form.featuredImage), label: form.featuredImage ? "Featured image set for OpenGraph" : "Add a featured image for social previews" },
-      { ok: wordCount >= 300, label: `Content length (${wordCount} words) — aim for 300+` },
-      { ok: tags.length > 0, label: tags.length ? "Keywords / tags configured" : "Add comma-separated tags / keywords" },
-    ];
-    const passed = checks.filter((c) => c.ok).length;
-    return { effTitle, effDesc, checks, passed, pct: (passed / checks.length) * 100 };
-  }, [form.metaTitle, form.metaDescription, form.title, form.excerpt, form.featuredImage, wordCount, tags]);
+  const duplicate = (b: BlogRow) =>
+    runOnCard(b.id, () => sendPost({
+      ...toPayload(b), title: `${b.title} (copy)`, slug: `${b.slug}-copy-${Date.now().toString(36)}`,
+      status: "DRAFT", scheduledAt: null, featuredImage: null, canonicalUrl: "",
+    }), "Draft copy created.");
+
+  const copyLink = async (slug: string) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/blog/${slug}`);
+      notify(true, "Link copied.");
+    } catch {
+      notify(false, "Could not copy the link.");
+    }
+  };
+
+  const exportCsv = () => {
+    const lines = [["Title", "Slug", "Status", "Category", "Tags", "Created"], ...filtered.map((b) =>
+      [b.title, b.slug, b.status, b.category?.name || "", b.tags.join("; "), formatDate(b.createdAt)])];
+    const url = URL.createObjectURL(new Blob([lines.map((l) => l.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "blog-posts.csv" });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const refresh = async () => {
+    setLoading(true);
+    await loadData();
+  };
+
+  const restoreDraft = () => {
+    if (!recovery) return;
+    setForm(recovery.form);
+    setEditingId(recovery.editingId);
+    setEditorHtml(recovery.html);
+    setStep(0);
+    setRecovery(null);
+    setView("composer");
+    pulse("step");
+  };
+
+  const toggleSelect = (id: string) => setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
+  /* ----- Derived data ----- */
 
   const stats = useMemo(() => {
     const count: Record<Status, number> = { PUBLISHED: 0, DRAFT: 0, SCHEDULED: 0 };
@@ -894,586 +792,504 @@ export default function BlogManagement() {
     const tagMap = new Map<string, number>();
     const now = new Date();
     const months = Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
-      return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleString(undefined, { month: "short" }), created: 0, published: 0 };
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleString(undefined, { month: "short" }), created: 0 };
     });
-
     blogs.forEach((b) => {
       count[b.status] += 1;
       const cat = b.category?.name || "Uncategorized";
       cats.set(cat, (cats.get(cat) || 0) + 1);
       b.tags.forEach((t) => tagMap.set(t, (tagMap.get(t) || 0) + 1));
       const d = new Date(b.createdAt);
-      const m = months.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
-      if (m) {
-        m.created += 1;
-        if (b.status === "PUBLISHED") m.published += 1;
-      }
+      const month = months.find((m) => m.key === `${d.getFullYear()}-${d.getMonth()}`);
+      if (month) month.created += 1;
     });
-
     const top = (m: Map<string, number>) =>
       [...m].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 6);
-
-    return {
-      count,
-      months,
-      categories: top(cats),
-      tags: top(tagMap),
-      statusData: STATUSES.map((s) => ({ name: s.label, value: count[s.value] })).filter((d) => d.value > 0),
-    };
+    return { count, months, categories: top(cats), tags: top(tagMap) };
   }, [blogs]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const rows = blogs.filter(
-      (b) =>
+    return blogs
+      .filter((b) =>
         (!q || b.title.toLowerCase().includes(q)) &&
         (statusFilter === "ALL" || b.status === statusFilter) &&
-        (catFilter === "ALL" || b.categoryId === catFilter),
-    );
-    return rows.sort((a, b) =>
-      sort === "title"
-        ? a.title.localeCompare(b.title)
-        : (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) * (sort === "oldest" ? 1 : -1),
-    );
+        (catFilter === "ALL" || b.categoryId === catFilter))
+      .sort((a, b) =>
+        sort === "title"
+          ? a.title.localeCompare(b.title)
+          : (Date.parse(a.createdAt) - Date.parse(b.createdAt)) * (sort === "oldest" ? 1 : -1));
   }, [blogs, search, statusFilter, catFilter, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const current = Math.min(page, totalPages);
-  const startIdx = (current - 1) * pageSize;
-  const rows = filtered.slice(startIdx, startIdx + pageSize);
-  const hasFilters = Boolean(search) || statusFilter !== "ALL" || catFilter !== "ALL";
-  const initialLoading = loading && blogs.length === 0;
+  const rows = filtered.slice((current - 1) * pageSize, current * pageSize);
+  const pageIds = rows.map((b) => b.id);
+  const allSelected = !!pageIds.length && pageIds.every((id) => selected.includes(id));
+  const listBusy = loading || flash.list;
+  const stepBusy = busy.saving || flash.step;
+  const statusData = STATUSES.map((s) => ({ name: s.label, value: stats.count[s.value] })).filter((d) => d.value);
 
-  const clearFilters = () => {
-    setSearch("");
-    setStatusFilter("ALL");
-    setCatFilter("ALL");
-  };
+  const finalLabel = editingId ? "Update post"
+    : form.status === "PUBLISHED" ? "Publish post"
+    : form.status === "SCHEDULED" ? "Schedule post" : "Save draft";
 
-  /* ---------- render ---------- */
+  const ringBars = (data: Array<{ name: string; value: number }>) => (
+    <BarChart data={data} layout="vertical">
+      <XAxis type="number" hide allowDecimals={false} />
+      <YAxis type="category" dataKey="name" width={90} tickLine={false} axisLine={false} />
+      <Tooltip cursor={false} />
+      <Bar dataKey="value" name="Posts" radius={8} maxBarSize={18}>
+        {data.map((d, i) => <Cell key={d.name} fill={PALETTE[i % PALETTE.length]} />)}
+      </Bar>
+    </BarChart>
+  );
+
+  const input = (id: string, value: string, onChange: (v: string) => void, placeholder: string) => (
+    <input id={`${uid}-${id}`} className={styles.input} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+  );
+
+  /* ---------- Render ---------- */
 
   return (
-    <section className={styles.section} aria-labelledby="blog-mgmt-heading" aria-busy={loading}>
-      <NatureBackground />
-
-      <header className={styles.headerRow}>
-        <div className={styles.titleWrap}>
-          <span className={styles.titleIcon}>
-            <BookOpen size={22} />
-          </span>
+    <section ref={topRef} className={styles.section} aria-labelledby={`${uid}-heading`}>
+      <div className={styles.hero}>
+        <header className={styles.header}>
           <div>
-            <h2 id="blog-mgmt-heading" className={styles.heading}>
-              Blog Management
-            </h2>
-            <p className={styles.subtitle}>Share mindful stories with your community</p>
+            <h2 id={`${uid}-heading`}>Blog studio</h2>
+            <p>Share mindful stories with your community.</p>
           </div>
-        </div>
-        <button type="button" className={styles.primaryBtn} onClick={startNew}>
-          <Plus size={16} />
-          New Post
-        </button>
-      </header>
+          <nav className={styles.switch} aria-label="Blog sections">
+            <button type="button" className={cx(view === "library" && styles.on)} onClick={() => setView("library")}>
+              <LibraryBig size={17} /> Posts
+            </button>
+            <button type="button" className={cx(view === "composer" && styles.on)} onClick={openComposer}>
+              <Plus size={17} /> {editingId ? "New post" : "Add blog"}
+            </button>
+            {editingId && view === "library" && (
+              <button type="button" onClick={() => setView("composer")}><Pencil size={17} /> Resume edit</button>
+            )}
+          </nav>
+        </header>
+        <SkyScene />
+      </div>
 
-      {notice && (
-        <div className={cx(styles.toast, notice.type === "success" ? styles.toastSuccess : styles.toastError)} role="status">
-          {notice.type === "success" ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-          <span>{notice.text}</span>
-          <button type="button" className={styles.toastClose} onClick={() => setNotice(null)} aria-label="Dismiss message">
-            <X size={15} />
-          </button>
-        </div>
-      )}
-
-      {/* ---------- Stats & charts ---------- */}
-      {initialLoading ? (
-        <div className={styles.loaderPanel}>
-          <LotusLoader label="Gathering your stories…" />
-          <div className={styles.kpiGrid}>
-            {Array.from({ length: 4 }, (_, i) => (
-              <span key={i} className={styles.skeleton} />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className={styles.kpiGrid}>
-            <StatCard label="All Posts" value={blogs.length} icon={BookOpen} active={statusFilter === "ALL"} onClick={() => setStatusFilter("ALL")} />
-            {STATUSES.map((s) => (
-              <StatCard key={s.value} label={s.label} value={stats.count[s.value]} icon={s.icon} active={statusFilter === s.value} onClick={() => setStatusFilter(s.value)} />
-            ))}
-          </div>
-
-          <div className={styles.chartsGrid}>
-            <ChartCard wide title="Publishing Activity" icon={TrendingUp} empty={blogs.length === 0} emptyText="Create your first post to see activity.">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={stats.months} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id={`${uid}-created`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" className={styles.stopPrimaryTop} />
-                      <stop offset="100%" className={styles.stopPrimaryEnd} />
-                    </linearGradient>
-                    <linearGradient id={`${uid}-published`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" className={styles.stopWaterTop} />
-                      <stop offset="100%" className={styles.stopWaterEnd} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                  <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-                  <Tooltip content={<ChartTooltip />} />
-                  <Area name="Created" dataKey="created" type="monotone" stroke="var(--primary)" strokeWidth={2.5} fill={`url(#${uid}-created)`} />
-                  <Area name="Published" dataKey="published" type="monotone" stroke="var(--water-deep)" strokeWidth={2.5} fill={`url(#${uid}-published)`} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Status Mix" icon={PieIcon} empty={stats.statusData.length === 0} emptyText="No posts yet.">
-              <DonutChart data={stats.statusData} centerLabel="posts" />
-            </ChartCard>
-
-            <ChartCard title="Top Tags" icon={Hash} empty={stats.tags.length === 0} emptyText="No tags used yet.">
-              <HorizontalBars data={stats.tags} name="Posts" />
-            </ChartCard>
-
-            <ChartCard wide title="Posts by Category" icon={Layers} empty={stats.categories.length === 0} emptyText="No categories yet.">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stats.categories} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" tickLine={false} axisLine={false} tickFormatter={(v: string) => truncate(v)} />
-                  <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-                  <Tooltip content={<ChartTooltip />} cursor={false} />
-                  <Bar dataKey="value" name="Posts" radius={[6, 6, 0, 0]} maxBarSize={40}>
-                    {stats.categories.map((c, i) => (
-                      <Cell key={c.name} fill={PALETTE[i % PALETTE.length]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-          </div>
-        </>
-      )}
-
-      {/* ---------- Editor ---------- */}
-      <form ref={formRef} onSubmit={handleSave} noValidate className={styles.editorCard}>
-        {(saving || uploading) && (
-          <div className={styles.overlay}>
-            <LotusLoader compact label={saving ? "Saving your post…" : "Compressing & uploading…"} />
+      <div className={styles.shell}>
+        {recovery && view === "library" && (
+          <div className={styles.banner}>
+            <History size={20} />
+            <span>Unsaved work found: <strong>{recovery.form.title || "Untitled post"}</strong></span>
+            <button type="button" className={styles.primaryBtn} onClick={restoreDraft}>Restore</button>
+            <button type="button" className={styles.ghostBtn} onClick={dropDraft}>Delete it</button>
           </div>
         )}
 
-        <div className={styles.editorHead}>
-          <h3 className={styles.subHeading}>
-            {editingId ? <Pencil size={18} /> : <PenLine size={18} />}
-            {editingId ? "Edit Blog Post" : "Create New Blog Post"}
-          </h3>
-          <div className={styles.tabs} role="tablist" aria-label="Editor sections">
-            {TABS.map(({ value, label, icon: Icon }) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={tab === value}
-                className={cx(styles.tab, tab === value && styles.tabActive)}
-                onClick={() => openTab(value)}
-              >
-                <Icon size={15} />
-                {label}
-              </button>
-            ))}
+        {notice && (
+          <div className={cx(styles.toast, !notice.ok && styles.toastError)} role="status">
+            {notice.ok ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+            <span>{notice.text}</span>
+            <button type="button" className={styles.iconBtn} onClick={() => setNotice(null)} aria-label="Dismiss"><X size={16} /></button>
           </div>
+        )}
+
+        {/* ===== Library ===== */}
+        <div hidden={view !== "library"} className={styles.stack}>
+          <div className={styles.stats}>
+            {loading ? Array.from({ length: 4 }, (_, i) => <Sk key={i} className={styles.skStat} />) : (
+              [{ value: "ALL" as const, label: "All posts", icon: BookOpen }, ...STATUSES].map(({ value, label, icon: Icon }) => (
+                <button key={value} type="button" className={cx(styles.stat, statusFilter === value && styles.on)} aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>
+                  <Icon size={20} />
+                  <strong>{value === "ALL" ? blogs.length : stats.count[value]}</strong>
+                  <span>{label}</span>
+                </button>
+              ))
+            )}
+          </div>
+
+          <button type="button" className={styles.ghostBtn} aria-expanded={insights} onClick={() => setInsights((v) => !v)}>
+            <BarChart3 size={16} /> {insights ? "Hide insights" : "Show insights"}
+          </button>
+
+          {insights && (
+            <div className={styles.charts}>
+              {loading ? Array.from({ length: 4 }, (_, i) => <Sk key={i} className={styles.skChart} />) : (
+                <>
+                  <ChartCard title="Posts created" empty={!blogs.length}>
+                    <AreaChart data={stats.months} margin={{ left: -24, right: 8, top: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="label" tickLine={false} axisLine={false} />
+                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
+                      <Tooltip />
+                      <Area dataKey="created" name="Created" type="monotone" stroke="var(--primary)" fill="var(--primary-glow)" />
+                    </AreaChart>
+                  </ChartCard>
+                  <ChartCard title="Status mix" empty={!statusData.length}>
+                    <PieChart>
+                      <Pie data={statusData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={3}>
+                        {statusData.map((d, i) => <Cell key={d.name} fill={PALETTE[i]} />)}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ChartCard>
+                  <ChartCard title="Top tags" empty={!stats.tags.length}>{ringBars(stats.tags)}</ChartCard>
+                  <ChartCard title="Categories" empty={!stats.categories.length}>{ringBars(stats.categories)}</ChartCard>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className={styles.filters}>
+            <label className={styles.search}>
+              <Search size={17} />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title" aria-label="Search posts" />
+            </label>
+            <select className={styles.input} value={catFilter} onChange={(e) => setCatFilter(e.target.value)} aria-label="Category">
+              <option value="ALL">All categories</option>
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <select className={styles.input} value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="title">Title A to Z</option>
+            </select>
+          </div>
+
+          <div className={styles.tools}>
+            <button type="button" className={styles.ghostBtn} onClick={() => setSelected(allSelected ? [] : pageIds)} disabled={!rows.length}>
+              {allSelected ? <CheckSquare size={16} /> : <Square size={16} />} Select page
+            </button>
+            {selected.length > 0 && (
+              <button type="button" className={cx(styles.ghostBtn, styles.danger)} onClick={() => setBulkDelete(true)} disabled={!!busyIds.length}>
+                <Trash2 size={16} /> Delete {selected.length}
+              </button>
+            )}
+            <span className={styles.spacer} />
+            <button type="button" className={styles.iconBtn} onClick={refresh} disabled={loading} title="Refresh" aria-label="Refresh posts"><RefreshCw size={17} /></button>
+            <button type="button" className={styles.iconBtn} onClick={exportCsv} disabled={!filtered.length} title="Export CSV" aria-label="Export CSV"><Download size={17} /></button>
+            <button type="button" className={styles.iconBtn} onClick={() => setLayout(layout === "grid" ? "rows" : "grid")} title="Change layout" aria-label="Change layout">
+              {layout === "grid" ? <Rows3 size={17} /> : <LayoutGrid size={17} />}
+            </button>
+          </div>
+
+          {listBusy ? (
+            <div className={cx(styles.grid, layout === "rows" && styles.rows)}>{Array.from({ length: Math.min(rows.length || 3, 6) }, (_, i) => <CardSkeleton key={i} label="Loading posts" />)}</div>
+          ) : !rows.length ? (
+            <div className={styles.empty}>
+              <BookOpen size={32} />
+              <p>{blogs.length ? "No posts match your filters." : "No posts yet. Write your first story."}</p>
+              <button type="button" className={styles.primaryBtn} onClick={blogs.length ? () => { setSearch(""); setStatusFilter("ALL"); setCatFilter("ALL"); } : openComposer}>
+                {blogs.length ? <><RotateCcw size={16} /> Clear filters</> : <><Plus size={16} /> Add blog</>}
+              </button>
+            </div>
+          ) : (
+            <div className={cx(styles.grid, layout === "rows" && styles.rows)}>
+              {rows.map((b) => {
+                if (busyIds.includes(b.id)) return <CardSkeleton key={b.id} label="Updating post" />;
+                const meta = STATUSES.find((s) => s.value === b.status)!;
+                return (
+                  <article key={b.id} className={cx(styles.card, selected.includes(b.id) && styles.picked)}>
+                    <div className={styles.cover}>
+                      {b.featuredImage ? <img src={b.featuredImage} alt="" loading="lazy" /> : <ImageIcon size={28} />}
+                      <span className={styles.badge}><meta.icon size={13} /> {meta.label}</span>
+                      <button type="button" className={styles.pick} onClick={() => toggleSelect(b.id)} aria-pressed={selected.includes(b.id)} aria-label={`Select ${b.title}`}>
+                        {selected.includes(b.id) ? <CheckSquare size={18} /> : <Square size={18} />}
+                      </button>
+                    </div>
+                    <div className={styles.cardBody}>
+                      <h3>{b.title}</h3>
+                      <p className={styles.muted}>{b.category?.name || "Uncategorized"}, {formatDate(b.createdAt)}</p>
+                      <div className={styles.cardActions}>
+                        <button type="button" className={styles.ghostBtn} onClick={() => editPost(b)} disabled={busy.saving || uploading}><Pencil size={15} /> Edit</button>
+                        {b.status === "PUBLISHED" && (
+                          <>
+                            <a className={styles.iconBtn} href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" title="View" aria-label="View post"><ExternalLink size={17} /></a>
+                            <button type="button" className={styles.iconBtn} onClick={() => copyLink(b.slug)} title="Copy link" aria-label="Copy link"><Copy size={17} /></button>
+                          </>
+                        )}
+                        <button type="button" className={styles.iconBtn} onClick={() => togglePublish(b)} disabled={!!busyIds.length} title={b.status === "PUBLISHED" ? "Unpublish" : "Publish now"} aria-label={b.status === "PUBLISHED" ? "Unpublish" : "Publish now"}>
+                          {b.status === "PUBLISHED" ? <EyeOff size={17} /> : <Send size={17} />}
+                        </button>
+                        <button type="button" className={styles.iconBtn} onClick={() => duplicate(b)} disabled={!!busyIds.length} title="Duplicate" aria-label="Duplicate post"><CopyPlus size={17} /></button>
+                        <button type="button" className={cx(styles.iconBtn, styles.danger)} onClick={() => setDeleteTarget(b)} disabled={!!busyIds.length} title="Delete" aria-label="Delete post"><Trash2 size={17} /></button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {!loading && filtered.length > 0 && (
+            <nav className={styles.pager} aria-label="Pagination">
+              <span className={styles.muted}>{(current - 1) * pageSize + 1}–{Math.min(current * pageSize, filtered.length)} of {filtered.length}</span>
+              <div className={styles.pages}>
+                <button type="button" className={styles.iconBtn} disabled={current === 1} onClick={() => setPage(current - 1)} aria-label="Previous page"><ChevronLeft size={18} /></button>
+                {pageItems(current, totalPages).map((p) => typeof p === "string" ? <span key={p}>…</span> : (
+                  <button key={p} type="button" className={cx(styles.iconBtn, p === current && styles.on)} aria-current={p === current ? "page" : undefined} onClick={() => setPage(p)}>{p}</button>
+                ))}
+                <button type="button" className={styles.iconBtn} disabled={current === totalPages} onClick={() => setPage(current + 1)} aria-label="Next page"><ChevronRight size={18} /></button>
+              </div>
+              <select className={styles.input} value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} aria-label="Posts per page">
+                {PAGE_SIZES.map((n) => <option key={n} value={n}>{n} per page</option>)}
+              </select>
+            </nav>
+          )}
         </div>
 
-        {/* Write */}
-        <div className={styles.panel} hidden={tab !== "write"}>
-          <div className={styles.twoCol}>
-            <Field label="Title" htmlFor={`${uid}-title`}>
-              <input id={`${uid}-title`} type="text" placeholder="A mindful morning routine" value={form.title} onChange={(e) => handleTitleChange(e.target.value)} className={styles.input} />
-            </Field>
-            <Field label="URL Slug" htmlFor={`${uid}-slug`}>
-              <input id={`${uid}-slug`} type="text" placeholder="auto-generated-from-title" value={form.slug} onChange={(e) => setField("slug", e.target.value)} className={styles.input} />
-            </Field>
-          </div>
-
-          <Field label="Excerpt" htmlFor={`${uid}-excerpt`}>
-            <textarea id={`${uid}-excerpt`} placeholder="Short description shown in blog lists" value={form.excerpt} onChange={(e) => setField("excerpt", e.target.value)} rows={2} className={styles.input} />
-          </Field>
-
-          <div className={styles.twoCol}>
-            <Field label="Featured Image">
-              {form.featuredImage ? (
-                <div className={styles.thumbWrap}>
-                  <img src={form.featuredImage} alt="Featured preview" className={styles.thumb} />
-                  <button type="button" className={styles.thumbRemove} onClick={() => setField("featuredImage", "")} aria-label="Remove featured image">
-                    <X size={14} />
+        {/* ===== Composer ===== */}
+        <form hidden={view !== "composer"} className={styles.composer} onSubmit={handleSubmit} onKeyDown={handleShortcut} noValidate>
+          <ol className={styles.steps}>
+            {STEPS.map(({ label, icon: Icon }, i) => {
+              const done = i < step && !missing[i].length;
+              return (
+                <li key={label} className={cx(done && styles.done, i === step && styles.on)}>
+                  <button type="button" onClick={() => goTo(i)} disabled={!canReach(i) || busy.saving} aria-current={i === step ? "step" : undefined}>
+                    <span>{done ? <Check size={18} /> : canReach(i) ? <Icon size={18} /> : <Lock size={16} />}</span>
+                    {label}
                   </button>
+                </li>
+              );
+            })}
+          </ol>
+
+          {stepBusy && (
+            <div className={styles.panel} role="status" aria-label={busy.saving ? "Saving post" : "Loading step"}>
+              <Sk className={styles.skHero} />
+              <Sk className={styles.skTitle} />
+              <Sk className={styles.skLine} />
+              <Sk className={styles.skShort} />
+            </div>
+          )}
+
+          {/* Step 1: Write (stays mounted so the editor keeps its content) */}
+          <div className={styles.panel} hidden={step !== 0 || stepBusy}>
+            <Field label="Title" htmlFor={`${uid}-title`}>
+              {input("title", form.title, (v) => setForm((p) => ({ ...p, title: v, slug: editingId ? p.slug : slugify(v) })), "A mindful morning routine")}
+            </Field>
+            <Field label="URL slug" htmlFor={`${uid}-slug`}>
+              {input("slug", form.slug, (v) => setField("slug", v), "a-mindful-morning-routine")}
+            </Field>
+            <Field label="Excerpt" htmlFor={`${uid}-excerpt`}>
+              <textarea id={`${uid}-excerpt`} className={styles.input} rows={3} value={form.excerpt} onChange={(e) => setField("excerpt", e.target.value)} placeholder="Short description shown in blog lists" />
+            </Field>
+
+            <Field label="Featured image">
+              {busy.featured ? (
+                <div role="status" aria-label="Uploading image"><Sk className={styles.skHero} /></div>
+              ) : form.featuredImage ? (
+                <div className={styles.featured}>
+                  <img src={form.featuredImage} alt="Featured preview" />
+                  <button type="button" className={styles.iconBtn} onClick={() => setField("featuredImage", "")} aria-label="Remove image"><X size={16} /></button>
                 </div>
               ) : (
                 <label
-                  className={cx(styles.dropzone, dragging && styles.dropActive)}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
+                  className={cx(styles.drop, dragging && styles.on)}
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                   onDragLeave={() => setDragging(false)}
-                  onDrop={handleDrop}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file?.type.startsWith("image/")) upload(file, "featured");
+                  }}
                 >
-                  <UploadCloud size={26} />
-                  <span className={styles.dropText}>Drop an image or click to upload</span>
-                  <small>Auto-compressed to WebP & saved to Google Drive</small>
-                  <input type="file" accept="image/*" hidden onChange={pickImage("featured")} />
+                  <UploadCloud size={30} />
+                  <span>Tap or drop an image to upload</span>
+                  <input type="file" accept="image/*" className={styles.srOnly} onChange={pickImage("featured")} />
                 </label>
               )}
             </Field>
 
-            <div className={styles.stack}>
+            <div className={styles.two}>
               <Field label="Category" htmlFor={`${uid}-cat`}>
-                <select id={`${uid}-cat`} value={form.categoryId} onChange={(e) => setField("categoryId", e.target.value)} className={styles.input}>
-                  <option value="">Select Category</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                {busy.category ? (
+                  <div role="status" aria-label="Adding category"><Sk className={styles.skInput} /></div>
+                ) : (
+                  <select id={`${uid}-cat`} className={styles.input} value={form.categoryId} onChange={(e) => setField("categoryId", e.target.value)}>
+                    <option value="">Select a category</option>
+                    {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                )}
               </Field>
-              <div className={styles.inlineRow}>
-                <input type="text" placeholder="New category name" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} className={styles.input} aria-label="New category name" />
-                <button type="button" onClick={handleCreateCategory} className={styles.secondaryBtn}>
-                  <FolderPlus size={15} />
-                  Add
-                </button>
-              </div>
-              <Field label="Tags / Keywords" htmlFor={`${uid}-tags`}>
-                <input id={`${uid}-tags`} type="text" placeholder="meditation, breathwork, calm" value={form.tagsText} onChange={(e) => setField("tagsText", e.target.value)} className={styles.input} />
-              </Field>
-              {tags.length > 0 && (
-                <div className={styles.chips}>
-                  {tags.map((t) => (
-                    <span key={t} className={styles.chip}>
-                      <Tag size={12} />
-                      {t}
-                    </span>
-                  ))}
+              <Field label="New category" htmlFor={`${uid}-newcat`}>
+                <div className={styles.row}>
+                  <input id={`${uid}-newcat`} className={styles.input} value={newCategory} onChange={(e) => setNewCategory(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCategory(); } }} placeholder="Breathwork" />
+                  <button type="button" className={styles.ghostBtn} onClick={addCategory} disabled={busy.category || !newCategory.trim()}><FolderPlus size={16} /> Add</button>
                 </div>
+              </Field>
+            </div>
+
+            <Field label="Tags" htmlFor={`${uid}-tags`} note="Separate with commas">
+              {input("tags", form.tagsText, (v) => setField("tagsText", v), "meditation, breathwork, calm")}
+              {tags.length > 0 && <div className={styles.chips}>{tags.map((t, i) => <span key={`${t}-${i}`}>{t}</span>)}</div>}
+            </Field>
+
+            <Field label="Story" note={`${content.words} words, about ${Math.max(1, Math.round(content.words / 200))} min read`}>
+              <div className={styles.editorWrap}>
+                <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
+                  {TOOLS.map(({ icon: Icon, label, cmd, value }) => (
+                    <button key={label} type="button" className={styles.iconBtn} title={label} aria-label={label} onMouseDown={(e) => e.preventDefault()} onClick={() => exec(cmd, value)}>
+                      <Icon size={17} />
+                    </button>
+                  ))}
+                  <button type="button" className={styles.iconBtn} title="Insert link" aria-label="Insert link" onMouseDown={(e) => e.preventDefault()} onClick={() => { saveRange(); setLinkUrl(""); }}><Link2 size={17} /></button>
+                  <label className={styles.iconBtn} title="Insert image">
+                    <ImagePlus size={17} />
+                    <input type="file" accept="image/*" className={styles.srOnly} onChange={pickImage("inline")} disabled={busy.inline} aria-label="Insert image" />
+                  </label>
+                  <label className={styles.iconBtn} title="Import Markdown file">
+                    <FileUp size={17} />
+                    <input type="file" accept=".md,.markdown,text/markdown" className={styles.srOnly} onChange={importFile} aria-label="Import Markdown file" />
+                  </label>
+                  <button type="button" className={styles.iconBtn} title="Paste Markdown" aria-label="Paste Markdown" aria-expanded={showPaste} onClick={() => setShowPaste((v) => !v)}><ClipboardPaste size={17} /></button>
+                </div>
+
+                {linkUrl !== null && (
+                  <div className={styles.drawer}>
+                    <input className={styles.input} type="url" autoFocus value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); insertLink(); } }} placeholder="Select text, then paste a link" aria-label="Link URL" />
+                    <button type="button" className={styles.ghostBtn} onClick={insertLink}><Link2 size={15} /> Add link</button>
+                  </div>
+                )}
+                {showPaste && (
+                  <div className={styles.drawer}>
+                    <textarea className={styles.input} rows={6} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Paste Markdown here" aria-label="Markdown content" />
+                    <button type="button" className={styles.ghostBtn} onClick={() => applyMarkdown(paste)} disabled={!paste.trim()}><Check size={15} /> Format and insert</button>
+                  </div>
+                )}
+
+                {busy.importing && <div className={styles.drawer} role="status" aria-label="Importing file"><Sk className={styles.skLine} /><Sk className={styles.skShort} /></div>}
+                <div
+                  id={`${uid}-content`} ref={editorRef} contentEditable suppressContentEditableWarning
+                  className={cx(styles.editor, styles.prose)} data-placeholder="Start writing your story"
+                  onInput={() => { syncContent(); saveRange(); }} onKeyUp={saveRange} onMouseUp={saveRange} onBlur={saveRange}
+                  role="textbox" aria-multiline="true" aria-label="Story content"
+                />
+                {busy.inline && <div className={styles.drawer} role="status" aria-label="Uploading image"><Sk className={styles.skHero} /></div>}
+              </div>
+            </Field>
+          </div>
+
+          {/* Step 2: SEO */}
+          {step === 1 && !stepBusy && (
+            <div className={styles.panel}>
+              <div className={styles.score}>
+                <div>
+                  <strong>SEO score {seoScore} of {seoChecks.length}</strong>
+                  <progress value={seoScore} max={seoChecks.length} />
+                </div>
+                <button type="button" className={styles.ghostBtn} onClick={fillSeo}><Wand2 size={16} /> Fill from post</button>
+              </div>
+              <Field label="Meta title" htmlFor={`${uid}-mt`} note={`${form.metaTitle.length}/60`}>
+                {input("mt", form.metaTitle, (v) => setField("metaTitle", v), "30 to 60 characters")}
+              </Field>
+              <Field label="Meta description" htmlFor={`${uid}-md`} note={`${form.metaDescription.length}/155`}>
+                <textarea id={`${uid}-md`} className={styles.input} rows={3} value={form.metaDescription} onChange={(e) => setField("metaDescription", e.target.value)} placeholder="70 to 155 characters" />
+              </Field>
+              <Field label="Canonical URL" htmlFor={`${uid}-cu`} note="Optional">
+                {input("cu", form.canonicalUrl, (v) => setField("canonicalUrl", v), "https://")}
+              </Field>
+              <div className={styles.serp}>
+                <small>www.samachitta.com/blog/{form.slug}</small>
+                <strong>{form.metaTitle || form.title}</strong>
+                <p>{form.metaDescription || form.excerpt}</p>
+              </div>
+              <ul className={styles.checks}>
+                {seoChecks.map((c) => (
+                  <li key={c.label} className={cx(c.ok && styles.done)}>
+                    {c.ok ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />} {c.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Step 3: Preview */}
+          {step === 2 && !stepBusy && (
+            <>
+            <div className={styles.devices} role="group" aria-label="Preview size">
+              {DEVICES.map(({ value, label, icon: Icon }) => (
+                <button key={value} type="button" className={cx(styles.ghostBtn, device === value && styles.on)} aria-pressed={device === value} onClick={() => setDevice(value)}><Icon size={16} /> {label}</button>
+              ))}
+            </div>
+            <article className={cx(styles.panel, styles.preview, styles[device])}>
+              {form.featuredImage && <img src={form.featuredImage} alt="" />}
+              <h1>{form.title}</h1>
+              <p className={styles.muted}>{form.excerpt}</p>
+              <div className={styles.prose} dangerouslySetInnerHTML={{ __html: previewHtml }} />
+            </article>
+            </>
+          )}
+
+          {/* Step 4: Post */}
+          {step === 3 && !stepBusy && (
+            <div className={styles.panel}>
+              <div className={styles.options} role="radiogroup" aria-label="Publishing status">
+                {STATUSES.map(({ value, label, icon: Icon, hint }) => (
+                  <button key={value} type="button" role="radio" aria-checked={form.status === value} className={cx(styles.option, form.status === value && styles.on)} onClick={() => setField("status", value)}>
+                    <Icon size={22} />
+                    <strong>{label}</strong>
+                    <span>{hint}</span>
+                  </button>
+                ))}
+              </div>
+              {form.status === "SCHEDULED" && (
+                <Field label="Publish on" htmlFor={`${uid}-sch`}>
+                  <input id={`${uid}-sch`} type="datetime-local" className={styles.input} value={form.scheduledAt} onChange={(e) => setField("scheduledAt", e.target.value)} />
+                </Field>
               )}
             </div>
-          </div>
+          )}
 
-          <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
-            {TOOLS.map(({ icon: Icon, label, cmd, value }, i) => (
-              <React.Fragment key={label}>
-                {(i === 2 || i === 5 || i === 8) && <span className={styles.sep} />}
-                <button type="button" className={styles.toolBtn} title={label} aria-label={label} onMouseDown={(e) => e.preventDefault()} onClick={() => execCmd(cmd, value)}>
-                  <Icon size={16} />
-                </button>
-              </React.Fragment>
-            ))}
-            <button
-              type="button"
-              className={styles.toolBtn}
-              title="Insert link"
-              aria-label="Insert link"
-              onClick={() => {
-                const url = window.prompt("Enter link URL:");
-                if (url) execCmd("createLink", url);
-              }}
-            >
-              <Link2 size={16} />
-            </button>
-            <label className={styles.toolBtn} title="Insert image" aria-label="Insert image">
-              <ImagePlus size={16} />
-              <input type="file" accept="image/*" hidden onChange={pickImage("content")} />
-            </label>
-          </div>
-
-          <div className={styles.markdownImport} aria-label="Import Markdown content">
-            <div className={styles.markdownImportActions}>
-              <button type="button" className={styles.secondaryBtn} onClick={() => markdownFileRef.current?.click()}>
-                <FileUp size={15} />
-                Import .md file
-              </button>
-              <input ref={markdownFileRef} type="file" accept=".md,.markdown,text/markdown" hidden onChange={handleMarkdownFile} aria-label="Choose a Markdown file" />
-              <button type="button" className={styles.secondaryBtn} aria-expanded={showMarkdownPaste} onClick={() => setShowMarkdownPaste((visible) => !visible)}>
-                <ClipboardPaste size={15} />
-                Paste Markdown
-              </button>
-              <span className={styles.markdownHint}>Import a .md file or paste Markdown; headings, links and lists are formatted for you.</span>
-            </div>
-            {showMarkdownPaste && (
-              <div className={styles.markdownPastePanel}>
-                <label htmlFor={`${uid}-markdown-paste`} className={styles.label}>Paste Markdown content</label>
-                <textarea
-                  id={`${uid}-markdown-paste`}
-                  className={styles.input}
-                  rows={8}
-                  value={markdownPaste}
-                  onChange={(event) => setMarkdownPaste(event.target.value)}
-                  placeholder={"# Article heading\n\nPaste your Markdown here…"}
-                  spellCheck
-                />
-                <div className={styles.markdownPasteActions}>
-                  <button type="button" className={styles.primaryBtn} onClick={() => void handleMarkdownPaste()} disabled={!markdownPaste.trim()}>
-                    <ClipboardPaste size={15} />
-                    Format and insert
-                  </button>
-                  <button type="button" className={styles.secondaryBtn} onClick={() => { setShowMarkdownPaste(false); setMarkdownPaste(""); }}>
-                    Cancel
-                  </button>
-                </div>
+          <footer className={styles.actions}>
+            {missing[step].length > 0 && (
+              <div className={styles.missing} role="status">
+                <AlertCircle size={16} />
+                <span>Still needed:</span>
+                {missing[step].map((m) => (
+                  <button key={m.id} type="button" onClick={() => document.getElementById(`${uid}-${m.id}`)?.focus()}>{m.label}</button>
+                ))}
               </div>
             )}
-          </div>
-
-          <div ref={editorRef} contentEditable suppressContentEditableWarning className={cx(styles.editor, styles.prose)} data-placeholder="Start writing your story…" onInput={syncWords} role="textbox" aria-multiline="true" aria-label="Blog content editor" />
-          <p className={styles.editorMeta}>
-            {wordCount} words · ~{Math.max(1, Math.round(wordCount / 200))} min read
-          </p>
-        </div>
-
-        {/* SEO */}
-        <div className={styles.panel} hidden={tab !== "seo"}>
-          <div className={styles.seoPanel}>
-            <div className={styles.seoTop}>
-              <svg className={styles.ring} viewBox="0 0 44 44" aria-hidden="true">
-                <circle cx="22" cy="22" r="18" pathLength="100" className={styles.ringTrack} />
-                <circle cx="22" cy="22" r="18" pathLength="100" strokeDasharray={`${seo.pct} 100`} className={styles.ringValue} />
-              </svg>
-              <div>
-                <strong>
-                  SEO Score: {seo.passed}/{seo.checks.length}
-                </strong>
-                <p className={styles.hint}>OpenGraph & search preview</p>
-              </div>
-            </div>
-
-            <div className={styles.ogCard}>
-              {form.featuredImage ? (
-                <img src={form.featuredImage} alt={seo.effTitle} className={styles.ogImg} />
+            <div className={styles.actionRow}>
+              {step > 0 ? (
+                <button type="button" className={styles.ghostBtn} onClick={() => goTo(step - 1)} disabled={busy.saving}><ArrowLeft size={16} /> Back</button>
               ) : (
-                <span className={styles.ogImg}>
-                  <ImageIcon size={22} />
-                </span>
+                <button type="button" className={styles.ghostBtn} onClick={() => { resetForm(); setView("library"); }} disabled={uploading || busy.saving}><X size={16} /> {editingId ? "Cancel" : "Discard"}</button>
               )}
-              <div className={styles.ogBody}>
-                <span className={styles.ogUrl}>www.samachitta.com/blog/{form.slug || "your-slug"}</span>
-                <strong className={styles.ogTitle}>{seo.effTitle}</strong>
-                <p className={styles.ogDesc}>{seo.effDesc}</p>
-              </div>
-            </div>
-
-            <ul className={styles.seoList}>
-              {seo.checks.map((c) => (
-                <li key={c.label} className={c.ok ? styles.seoOk : styles.seoWarn}>
-                  {c.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
-                  {c.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <Field label="SEO Meta Title" htmlFor={`${uid}-mt`} hint={<Counter value={form.metaTitle.length} min={30} max={60} />}>
-            <input id={`${uid}-mt`} type="text" placeholder="Recommended 30–60 characters" value={form.metaTitle} onChange={(e) => setField("metaTitle", e.target.value)} className={styles.input} />
-          </Field>
-          <Field label="SEO Meta Description" htmlFor={`${uid}-md`} hint={<Counter value={form.metaDescription.length} min={70} max={155} />}>
-            <textarea id={`${uid}-md`} rows={2} placeholder="Recommended 70–155 characters" value={form.metaDescription} onChange={(e) => setField("metaDescription", e.target.value)} className={styles.input} />
-          </Field>
-          <Field label="Canonical URL" htmlFor={`${uid}-cu`}>
-            <input id={`${uid}-cu`} type="url" placeholder="https://…" value={form.canonicalUrl} onChange={(e) => setField("canonicalUrl", e.target.value)} className={styles.input} />
-          </Field>
-        </div>
-
-        {/* Publish */}
-        <div className={styles.panel} hidden={tab !== "publish"}>
-          <Field label="Status">
-            <div className={styles.statusPills} role="radiogroup" aria-label="Publishing status">
-              {STATUSES.map(({ value, label, icon: Icon }) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.status === value}
-                  className={cx(styles.pill, form.status === value && styles.pillActive)}
-                  onClick={() => setField("status", value)}
-                >
-                  <Icon size={15} />
-                  {label}
+              {!editingId && step < 3 && (
+                <button type="button" className={styles.ghostBtn} onClick={() => save("DRAFT")} disabled={busy.saving || uploading || !form.title.trim() || !form.slug.trim() || !form.excerpt.trim()}>
+                  <Save size={16} /> Save draft
                 </button>
-              ))}
+              )}
+              <button key={step < 3 ? "next" : "finish"} type="submit" className={styles.primaryBtn} disabled={stepBusy || uploading || missing[step].length > 0}>
+                {missing[step].length > 0 && <Lock size={15} />}
+                {step < 3 ? <>Next: {STEPS[step + 1].label} <ArrowRight size={16} /></> : <><Rocket size={16} /> {finalLabel}</>}
+              </button>
             </div>
-          </Field>
-          {form.status === "SCHEDULED" && (
-            <Field label="Publish on" htmlFor={`${uid}-sch`}>
-              <input id={`${uid}-sch`} type="datetime-local" value={form.scheduledAt} onChange={(e) => setField("scheduledAt", e.target.value)} className={styles.input} />
-            </Field>
-          )}
-          <p className={styles.summary}>
-            {form.status === "PUBLISHED" && "This post will be visible to everyone as soon as you save."}
-            {form.status === "DRAFT" && "Drafts stay private — only admins can see them."}
-            {form.status === "SCHEDULED" && "The post goes live automatically at the chosen time."}
-          </p>
-        </div>
-
-        {/* Preview */}
-        <div className={styles.panel} hidden={tab !== "preview"}>
-          <article className={styles.previewCard}>
-            {form.featuredImage && <img src={form.featuredImage} alt="" className={styles.previewHero} />}
-            <h2>{form.title || "Untitled Blog"}</h2>
-            <p className={styles.muted}>{form.excerpt}</p>
-            <div className={styles.prose} dangerouslySetInnerHTML={{ __html: previewHtml }} />
-          </article>
-        </div>
-
-        <div className={styles.actionsRow}>
-          <button type="submit" disabled={saving} className={styles.primaryBtn}>
-            {saving ? <Loader2 size={16} className={styles.spin} /> : <Save size={16} />}
-            {saving ? "Saving..." : editingId ? "Update Blog" : "Save Blog Post"}
-          </button>
-          {(editingId || form.title) && (
-            <button type="button" onClick={resetForm} className={styles.secondaryBtn}>
-              <RotateCcw size={15} />
-              {editingId ? "Cancel Edit" : "Reset"}
-            </button>
-          )}
-        </div>
-      </form>
-
-      {/* ---------- Blog list ---------- */}
-      <div className={styles.filters}>
-        <label className={styles.searchBox}>
-          <Search size={16} />
-          <input type="search" placeholder="Search blogs by title…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search blogs" />
-          {search && (
-            <button type="button" className={styles.clearBtn} onClick={() => setSearch("")} aria-label="Clear search">
-              <X size={14} />
-            </button>
-          )}
-        </label>
-        <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className={styles.input} aria-label="Filter by category">
-          <option value="ALL">All Categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} className={styles.input} aria-label="Sort blogs">
-          {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+          </footer>
+        </form>
       </div>
 
-      {initialLoading ? (
-        <div className={styles.skeletonList}>
-          {Array.from({ length: 3 }, (_, i) => (
-            <span key={i} className={cx(styles.skeleton, styles.skeletonRow)} />
-          ))}
-        </div>
-      ) : rows.length === 0 ? (
-        <div className={styles.emptyState}>
-          <BookOpen size={28} />
-          <p>{blogs.length === 0 ? "No blogs yet — write your first post above." : "No blogs match your filters."}</p>
-          {hasFilters && (
-            <button type="button" className={styles.secondaryBtn} onClick={clearFilters}>
-              <RotateCcw size={15} />
-              Clear filters
-            </button>
-          )}
-        </div>
-      ) : (
-        <>
-          <div className={styles.list}>
-            {rows.map((b) => {
-              const meta = STATUSES.find((s) => s.value === b.status)!;
-              return (
-                <article key={b.id} className={cx(styles.blogCard, editingId === b.id && styles.blogEditing)}>
-                  {b.featuredImage ? (
-                    <img src={b.featuredImage} alt="" className={styles.blogThumb} loading="lazy" />
-                  ) : (
-                    <span className={styles.blogThumb}>
-                      <ImageIcon size={22} />
-                    </span>
-                  )}
-                  <div className={styles.blogInfo}>
-                    <strong className={styles.blogTitle}>{b.title}</strong>
-                    <span className={styles.blogMeta}>
-                      <span className={cx(styles.badge, styles[meta.badge])}>
-                        <meta.icon size={12} />
-                        {meta.label}
-                      </span>
-                      <span>{b.category?.name || "Uncategorized"}</span>
-                      <span>{formatDate(b.createdAt)}</span>
-                    </span>
-                    <span className={styles.subText}>/{b.slug}</span>
-                  </div>
-                  <div className={styles.rowActions}>
-                    {b.status === "PUBLISHED" && (
-                      <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className={styles.iconBtn} aria-label="View blog">
-                        <ExternalLink size={16} />
-                      </a>
-                    )}
-                    <button type="button" onClick={() => handleEdit(b)} className={styles.iconBtn} aria-label="Edit blog">
-                      <Pencil size={16} />
-                    </button>
-                    <button type="button" onClick={() => setDeleteTarget(b)} className={cx(styles.iconBtn, styles.deleteBtn)} aria-label="Delete blog">
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          <nav className={styles.pager} aria-label="Blog pagination">
-            <span className={styles.pageInfo}>
-              {startIdx + 1}–{Math.min(startIdx + pageSize, filtered.length)} of {filtered.length}
-            </span>
-            <div className={styles.pagerControls}>
-              <button type="button" className={styles.pageBtn} disabled={current === 1} onClick={() => setPage(current - 1)} aria-label="Previous page">
-                <ChevronLeft size={16} />
-              </button>
-              <span className={styles.pageNumbers}>
-                {pageItems(current, totalPages).map((p) =>
-                  typeof p === "string" ? (
-                    <span key={p} className={styles.gap}>
-                      …
-                    </span>
-                  ) : (
-                    <button key={p} type="button" className={cx(styles.pageBtn, p === current && styles.pageActive)} aria-current={p === current ? "page" : undefined} onClick={() => setPage(p)}>
-                      {p}
-                    </button>
-                  ),
-                )}
-              </span>
-              <span className={styles.pageCompact}>
-                Page {current} / {totalPages}
-              </span>
-              <button type="button" className={styles.pageBtn} disabled={current === totalPages} onClick={() => setPage(current + 1)} aria-label="Next page">
-                <ChevronRight size={16} />
-              </button>
-              <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} className={styles.pageSize} aria-label="Rows per page">
-                {PAGE_SIZES.map((n) => (
-                  <option key={n} value={n}>
-                    {n} / page
-                  </option>
-                ))}
-              </select>
-            </div>
-          </nav>
-        </>
-      )}
+      <div className={styles.ground}><GroundScene /></div>
 
       <ConfirmModal
-        open={Boolean(deleteTarget)}
-        title="Delete Blog Post"
-        message={`Are you sure you want to delete "${deleteTarget?.title || "this blog"}" and its associated Google Drive images?`}
-        loading={deleting}
-        onConfirm={handleDelete}
+        open={!!deleteTarget}
+        title="Delete blog post"
+        message={`Delete "${deleteTarget?.title ?? ""}" and its Google Drive images?`}
+        loading={false}
+        onConfirm={() => { const id = deleteTarget?.id; setDeleteTarget(null); if (id) removePosts([id]); }}
         onCancel={() => setDeleteTarget(null)}
+      />
+      <ConfirmModal
+        open={bulkDelete}
+        title="Delete selected posts"
+        message={`Delete ${selected.length} selected posts and their Google Drive images?`}
+        loading={false}
+        onConfirm={() => { setBulkDelete(false); removePosts(selected); }}
+        onCancel={() => setBulkDelete(false)}
       />
     </section>
   );
