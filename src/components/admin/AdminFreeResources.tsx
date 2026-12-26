@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, BarChart3, BookOpen, Check, ChevronLeft, ChevronRight, Eye, FileText, Flower2, FolderTree, Heart, Info, LayoutDashboard, Leaf, Library, Pencil, PlayCircle, Plus, RefreshCw, Search, Sparkles, Sprout, Trash2, Upload, X, type LucideIcon } from "lucide-react";
+import { ArrowDownToLine, BarChart3, BookOpen, Check, ChevronLeft, ChevronRight, Eye, FileText, Flower2, FolderTree, Heart, Info, Leaf, Library, Pencil, PlayCircle, Plus, RefreshCw, Search, Sparkles, Sprout, Trash2, Upload, X, type LucideIcon } from "lucide-react";
 import styles from "./AdminFreeResources.module.css";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 import PdfResourceBuilder from "@/components/admin/PdfResourceBuilder/index";
 
 /* ---------- Types ---------- */
 type Section = "overview" | "resources" | "create" | "categories";
-type CreateMode = "manual" | "pdf";
+type CreateMode = "choose" | "manual" | "pdf";
 type UploadKind = "file" | "thumbnail";
 type UploadResult = Record<string, string | number | boolean>;
 
@@ -30,10 +30,8 @@ const kinds = ["PDF", "VIDEO", "WORKBOOK", "WORKSHEET", "EBOOK"];
 const NULLABLE = ["fileSize", "author", "usageInstructions", "thumbnailDriveId", "thumbnailUrl", "fileDriveId", "videoUrl", "originalFileName", "mimeType", "metaTitle", "metaDescription", "primaryKeyword", "imageAltText", "ogTitle", "ogDescription", "canonicalUrl"] as const;
 
 const TABS: ReadonlyArray<{ id: Section; label: string; Icon: LucideIcon }> = [
-  { id: "overview", label: "Overview", Icon: LayoutDashboard },
   { id: "resources", label: "Resources", Icon: Library },
-  { id: "create", label: "Create resource", Icon: Plus },
-  { id: "categories", label: "Categories", Icon: FolderTree },
+  { id: "create", label: "Add resources", Icon: Plus },
 ];
 const STATS: ReadonlyArray<{ key: keyof Analytics["summary"]; label: string; Icon: LucideIcon }> = [
   { key: "total", label: "Total resources", Icon: FileText },
@@ -349,7 +347,7 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<Resource | null>(null);
   const [creating, setCreating] = useState(false);
-  const [createMode, setCreateMode] = useState<CreateMode>("manual");
+  const [createMode, setCreateMode] = useState<CreateMode>("choose");
   const [form, setForm] = useState(blankForm);
   const [categoryForm, setCategoryForm] = useState(blankCategory);
   const [saving, setSaving] = useState(false);
@@ -400,10 +398,11 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
     setForm(item ? toForm(item) : { ...blankForm, categoryId: categories.find((category) => category.isActive)?.id || "" });
   };
 
-  const returnToResourcesList = () => {
-    setCreateMode("manual");
-    setSection("resources");
-    closeForm();
+  const returnToCreateMethods = () => {
+    setEditing(null);
+    setCreating(false);
+    setCreateMode("choose");
+    setSection("create");
   };
 
   const upload = async (event: ChangeEvent<HTMLInputElement>, kind: UploadKind) => {
@@ -436,7 +435,7 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
       const response = await fetch(editing ? `/api/admin/free-resources/${editing.id}` : "/api/admin/free-resources", jsonInit(editing ? "PATCH" : "POST", body));
       const data = await readJson<object>(response);
       if (!response.ok) throw new Error(data.error || "Resource could not be saved.");
-      setNotice(editing ? "Resource updated." : "Resource created."); closeForm();
+      setNotice(editing ? "Resource updated." : "Resource created."); closeForm(); setSection("resources");
       await reload();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Resource could not be saved."); }
     finally { setSaving(false); }
@@ -465,7 +464,6 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
 
   const openManualCreate = () => {
     if (createMode === "pdf" && !window.confirm("Switch to existing-file resource creation? Your PDF draft is autosaved.")) return;
-    setCreateMode("manual");
     openForm(null);
   };
 
@@ -540,10 +538,9 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
     const applySubtab = (value: string) => {
       if (value === "create") {
         setSection("create");
-        setCreateMode("manual");
+        setCreateMode("choose");
         setEditing(null);
-        setCreating(true);
-        setForm((current) => ({ ...blankForm, categoryId: categories.find((category) => category.isActive)?.id || current.categoryId }));
+        setCreating(false);
       }
       else if (value === "categories") { setSection("categories"); closeForm(); }
       else if (value === "create_pdf") { setSection("create"); setCreateMode("pdf"); setEditing(null); setCreating(false); }
@@ -587,7 +584,6 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
         </div>
         <div className={styles.headerActions}>
           <button type="button" className={styles.secondary} onClick={() => void refresh()} disabled={refreshing}><RefreshCw size={16} className={refreshing ? styles.spin : undefined} /> Refresh</button>
-          <button type="button" className={styles.primary} onClick={() => openForm(null)}><Plus size={18} /> Add resource</button>
         </div>
       </header>
 
@@ -595,19 +591,37 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
       {error && <Banner kind="error" message={error} onClose={() => setError("")} />}
 
       <nav className={styles.tabs} aria-label="Free resource management">
-        {TABS.map(({ id, label, Icon }) => <button type="button" key={id} onClick={() => { if (id === "create") { openManualCreate(); return; } setSection(id); closeForm(); }} aria-current={section === id ? "page" : undefined}><Icon size={16} />{label}</button>)}
+        {TABS.map(({ id, label, Icon }) => <button type="button" key={id} onClick={() => {
+          if (id === "create") returnToCreateMethods();
+          else { setSection("resources"); closeForm(); }
+        }} aria-current={(id === "create" ? section === "create" : section !== "create") ? "page" : undefined}><Icon size={16} />{label}</button>)}
       </nav>
 
-      {section === "create" && (
-        <div className={styles.createModeSwitch} role="tablist" aria-label="Choose resource creation method">
-          <button type="button" role="tab" aria-selected={createMode === "manual"} onClick={openManualCreate}>
-            <Upload size={16} /> Upload existing resource
+      {section === "create" && createMode === "choose" && <section className={styles.methodChooser} aria-labelledby="resource-method-heading">
+        <div className={styles.methodChooserHeading}>
+          <span className={styles.eyebrow}><Plus size={14} /> Add to your library</span>
+          <h2 id="resource-method-heading">How would you like to add a resource?</h2>
+          <p>Choose a method to get started. You can add a ready-made file or create a new branded PDF.</p>
+        </div>
+        <div className={styles.methodGrid}>
+          <button type="button" className={styles.methodCard} onClick={openManualCreate}>
+            <span className={styles.methodIcon}><Upload size={22} /></span>
+            <span className={styles.methodCopy}>
+              <strong>Upload an existing resource</strong>
+              <span>Add a PDF, workbook, worksheet, eBook, or video file.</span>
+              <span className={styles.methodAction}>Continue with upload <ChevronRight size={16} /></span>
+            </span>
           </button>
-          <button type="button" role="tab" aria-selected={createMode === "pdf"} onClick={openPdfBuilder}>
-            <FileText size={16} /> Create and generate PDF
+          <button type="button" className={styles.methodCard} onClick={openPdfBuilder}>
+            <span className={styles.methodIcon}><FileText size={22} /></span>
+            <span className={styles.methodCopy}>
+              <strong>Create a PDF resource</strong>
+              <span>Write and design a resource, then generate a branded PDF.</span>
+              <span className={styles.methodAction}>Open PDF builder <ChevronRight size={16} /></span>
+            </span>
           </button>
         </div>
-      )}
+      </section>}
 
       {section === "overview" && <div className={styles.content}>
         <div className={styles.overviewTop}>
@@ -658,8 +672,8 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
       {(section === "resources" || (section === "create" && createMode === "manual")) && <div className={styles.content}>
         {isFormOpen ? <form className={styles.form} onSubmit={save}>
           <div className={styles.formHeading}>
-            <div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Upload an existing PDF, workbook, worksheet, eBook, or video. Use the other Create Resource tab to write and generate a branded PDF.</p></div>
-            <button type="button" className={styles.secondary} onClick={returnToResourcesList}>Back to resources</button>
+            <div><h2>{editing ? "Edit resource" : "Create a resource"}</h2><p>Upload an existing PDF, workbook, worksheet, eBook, or video, or use the PDF builder to create a branded resource.</p></div>
+            <button type="button" className={styles.secondary} onClick={returnToCreateMethods}>All add methods</button>
           </div>
 
           <fieldset>
@@ -721,16 +735,34 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
             <button type="button" className={styles.secondary} onClick={createPdfResource}><FileText size={16} /> Create PDF in Builder</button>
           </div>
         </form> : <>
-          <div className={styles.listTools}>
-            <div className={styles.search}><Search size={17} /><input aria-label="Search resources" placeholder="Search resources" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} /></div>
-            <select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setPage(1); setStatusFilter(event.target.value); }}><option value="">All statuses</option><option value="PUBLISHED">Published</option><option value="DRAFT">Draft</option></select>
-            <select aria-label="Filter by type" value={typeFilter} onChange={(event) => { setPage(1); setTypeFilter(event.target.value); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind}>{kind}</option>)}</select>
-          </div>
-
-          <div className={styles.bulk}>
-            <label><input type="checkbox" checked={resources.length > 0 && selected.length === resources.length} onChange={(event) => setSelected(event.target.checked ? resources.map((item) => item.id) : [])} /> Select page ({selected.length})</label>
-            <button type="button" disabled={!selected.length} onClick={() => void bulkStatus("PUBLISHED")}>Bulk publish</button>
-            <button type="button" disabled={!selected.length} onClick={() => void bulkStatus("DRAFT")}>Bulk unpublish</button>
+          <div className={styles.resourceToolbar}>
+            <div className={styles.resourceToolbarHeading}>
+              <div>
+                <h2>All resources</h2>
+                <p>{total} {total === 1 ? "resource" : "resources"} found</p>
+              </div>
+              <div className={styles.resourceHeadingActions}>
+                <div className={styles.resourceUtilityActions}>
+                  <button type="button" onClick={() => { setSection("overview"); closeForm(); }}><BarChart3 size={15} /> Analytics</button>
+                  <button type="button" onClick={() => { setSection("categories"); closeForm(); }}><FolderTree size={15} /> Categories</button>
+                </div>
+                <label className={styles.selectAll}>
+                  <input type="checkbox" checked={resources.length > 0 && selected.length === resources.length} onChange={(event) => setSelected(event.target.checked ? resources.map((item) => item.id) : [])} />
+                  Select page
+                </label>
+              </div>
+            </div>
+            <div className={styles.listTools}>
+              <div className={styles.search}><Search size={17} /><input aria-label="Search resources" placeholder="Search resources" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} /></div>
+              <select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setPage(1); setStatusFilter(event.target.value); }}><option value="">All statuses</option><option value="PUBLISHED">Published</option><option value="DRAFT">Draft</option></select>
+              <select aria-label="Filter by type" value={typeFilter} onChange={(event) => { setPage(1); setTypeFilter(event.target.value); }}><option value="">All types</option>{kinds.map((kind) => <option key={kind}>{kind}</option>)}</select>
+            </div>
+            {selected.length > 0 && <div className={styles.bulk} role="region" aria-label="Bulk actions">
+              <span><strong>{selected.length}</strong> selected</span>
+              <button type="button" onClick={() => void bulkStatus("PUBLISHED")}>Publish</button>
+              <button type="button" onClick={() => void bulkStatus("DRAFT")}>Unpublish</button>
+              <button type="button" onClick={() => setSelected([])}>Clear</button>
+            </div>}
           </div>
 
           <div className={styles.tableWrap}>
@@ -763,7 +795,7 @@ export default function AdminFreeResources({ initialSubtab = "list" }: { initial
       </div>}
 
       {section === "create" && createMode === "pdf" && <div className={styles.createPdfWorkspace}>
-        <button type="button" className={styles.secondary} onClick={returnToResourcesList}><ChevronLeft size={16} /> Back to resources</button>
+        <button type="button" className={styles.secondary} onClick={returnToCreateMethods}><ChevronLeft size={16} /> All add methods</button>
         <PdfResourceBuilder categories={categories.filter((category) => category.isActive)} />
       </div>}
 

@@ -4,10 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
-  ChevronDown,
-  ChevronRight,
-  Plus,
-  Tag,
   BookOpen,
   CreditCard,
   Users,
@@ -31,8 +27,6 @@ import {
   BarChart3,
   Globe2,
   Settings2,
-  FileText,
-  MessageCircle,
 } from "lucide-react";
 import styles from "./AdminSidebar.module.css";
 
@@ -135,13 +129,6 @@ const NAV_GROUPS: Array<{
   },
 ];
 
-const FREE_RESOURCE_SUBTABS = [
-  { label: "Overview", view: "overview", SubIcon: LayoutDashboard },
-  { label: "Resources", view: "list", SubIcon: FileStack },
-  { label: "Create Resource", view: "create", SubIcon: Plus },
-  { label: "Categories", view: "categories", SubIcon: Tag },
-];
-
 /** Small animated landscape pinned to the bottom of the sidebar. */
 function SidebarScene() {
   return (
@@ -196,30 +183,18 @@ export default function AdminSidebar({
   onLogout: () => void;
 }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [freeOpen, setFreeOpen] = useState(activeTab === "free_resources");
-  const [freeSubtab, setFreeSubtab] = useState("list");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [messageUnread, setMessageUnread] = useState(0);
   const [navSearch, setNavSearch] = useState("");
   const navSearchRef = useRef<HTMLInputElement>(null);
 
   const searchTerm = navSearch.trim().toLocaleLowerCase();
-  const matchingFreeResourceSubtabs = FREE_RESOURCE_SUBTABS.filter((item) => item.label.toLocaleLowerCase().includes(searchTerm));
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
     items: !searchTerm || group.heading.toLocaleLowerCase().includes(searchTerm)
       ? group.items
-      : group.items.filter((item) => item.label.toLocaleLowerCase().includes(searchTerm)
-        || (item.id === "free_resources" && matchingFreeResourceSubtabs.length > 0)),
+      : group.items.filter((item) => item.label.toLocaleLowerCase().includes(searchTerm)),
   })).filter((group) => group.items.length > 0);
-
-  useEffect(() => {
-    if (activeTab === "free_resources") {
-      const stored = window.sessionStorage.getItem("free_resources_subtab");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFreeSubtab(stored || "list");
-    }
-  }, [activeTab]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -359,13 +334,11 @@ export default function AdminSidebar({
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = effectiveTab === item.id;
-                  const isFree = item.id === "free_resources";
                   return (
                     <div key={item.id}>
                       <button
                         type="button"
                         onClick={() => {
-                          if (isFree) setFreeOpen((o) => !o);
                           handleSelect(item.id);
                         }}
                         className={`${styles.navBtn} ${isActive ? styles.isActive : ""}`}
@@ -379,35 +352,7 @@ export default function AdminSidebar({
                         {item.id === "messaging" && messageUnread > 0 && (
                           <span className={styles.messageBadge} aria-label={`${messageUnread} unread messages`}>{messageUnread > 99 ? "99+" : messageUnread}</span>
                         )}
-                        {isFree && !collapsed && (
-                          <span style={{ marginLeft: "auto", display: "inline-flex" }}>
-                            {freeOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                          </span>
-                        )}
                       </button>
-                      {isFree && (freeOpen || (searchTerm && matchingFreeResourceSubtabs.length > 0)) && !collapsed && (
-                        <div style={{ paddingLeft: "2.1rem", display: "flex", flexDirection: "column", gap: "0.2rem", marginTop: "0.2rem" }}>
-                          {(searchTerm ? matchingFreeResourceSubtabs : FREE_RESOURCE_SUBTABS).map(({ label, view, SubIcon }) => (
-                            <button
-                              key={view}
-                              type="button"
-                              onClick={() => {
-                                sessionStorage.setItem("free_resources_subtab", view);
-                                setFreeSubtab(view);
-                                handleSelect("free_resources");
-                                window.dispatchEvent(
-                                  new CustomEvent("free-resources-subtab", { detail: view })
-                                );
-                              }}
-                              className={`${styles.navBtn} ${freeSubtab === view ? styles.isActive : ""}`}
-                              style={{ fontSize: "0.82rem", padding: "0.35rem 0.65rem", gap: "0.5rem" }}
-                            >
-                              <SubIcon size={14} aria-hidden="true" />
-                              <span>{label}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   );
                 })}
