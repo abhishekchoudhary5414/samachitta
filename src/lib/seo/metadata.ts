@@ -11,7 +11,7 @@ export function pageMetadata(path: string, overrides: Partial<{ title: string; d
   const defaults = PAGE_SEO[path] ?? { title: SITE_NAME, description: "Online meditation and wellness education from SamaChitta." };
   const title = overrides.title ?? defaults.title;
   const description = overrides.description ?? defaults.description;
-  const canonical = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+  const canonical = path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
   const image = overrides.image
     ? ogImageUrl(title, description, overrides.image)
     : `${SITE_URL}/images/og-image.png`;

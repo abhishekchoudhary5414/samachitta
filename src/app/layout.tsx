@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/config";
+import siteContact from "@/data/site-contact.json";
 import JsonLd from "@/components/seo/JsonLd";
 import ConsentAwareTagManager from "@/components/analytics/ConsentAwareTagManager";
 import "./global.css";
@@ -35,6 +36,7 @@ const verification = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: "SamaChitta | Manage Stress with Meditation & Mindfulness",
     template: "%s | SamaChitta",
@@ -53,7 +55,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     siteName: SITE_NAME,
     title: "SamaChitta | Manage Stress with Calm Practices",
     description: SITE_DESCRIPTION,
@@ -90,8 +92,26 @@ export default function RootLayout({
         <JsonLd data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo.png` }, areaServed: "Online services for learners in supported locations", knowsAbout: ["Meditation", "Mindfulness", "Manifestation", "Breathwork", "Online wellness education"] },
-            { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-US" },
+            {
+              "@type": "Organization",
+              "@id": `${SITE_URL}/#organization`,
+              name: SITE_NAME,
+              url: `${SITE_URL}/`,
+              description: SITE_DESCRIPTION,
+              logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo.png` },
+              sameAs: Object.values(siteContact.socialLinks),
+              areaServed: "Online services for learners in supported locations",
+              knowsAbout: ["Meditation", "Mindfulness", "Manifestation", "Breathwork", "Online wellness education"],
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              name: SITE_NAME,
+              alternateName: "Sama Chitta",
+              url: `${SITE_URL}/`,
+              publisher: { "@id": `${SITE_URL}/#organization` },
+              inLanguage: "en-US",
+            },
           ],
         }} />
         <ConsentAwareTagManager />

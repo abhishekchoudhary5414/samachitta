@@ -71,15 +71,6 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
-      "@id": ORG_ID,
-      name: "SamaChitta",
-      url: SITE_URL,
-      description: DESCRIPTION,
-      areaServed: "Online services in supported locations",
-      knowsAbout: ["Meditation", "Manifestation", "Breathwork", "Mindfulness", "Journaling"],
-    },
-    {
       "@type": "AboutPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
