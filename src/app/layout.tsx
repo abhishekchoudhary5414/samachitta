@@ -6,9 +6,6 @@ import JsonLd from "@/components/seo/JsonLd";
 import ConsentAwareTagManager from "@/components/analytics/ConsentAwareTagManager";
 import "./global.css";
 
-
-
-
 const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
@@ -26,7 +23,8 @@ const jakarta = Plus_Jakarta_Sans({
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 const bingSiteVerification = process.env.BING_SITE_VERIFICATION?.trim();
 const verification = {
-  ...(googleSiteVerification && /^[A-Za-z0-9_-]{20,100}$/.test(googleSiteVerification)
+  ...(googleSiteVerification &&
+  /^[A-Za-z0-9_-]{20,100}$/.test(googleSiteVerification)
     ? { google: googleSiteVerification }
     : {}),
   ...(bingSiteVerification && /^[A-Fa-f0-9]{32}$/.test(bingSiteVerification)
@@ -89,31 +87,43 @@ export default function RootLayout({
   return (
     <html lang="en-US" className={`${playfair.variable} ${jakarta.variable}`}>
       <body>
-        <JsonLd data={{
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              "@id": `${SITE_URL}/#organization`,
-              name: SITE_NAME,
-              url: `${SITE_URL}/`,
-              description: SITE_DESCRIPTION,
-              logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo.png` },
-              sameAs: Object.values(siteContact.socialLinks),
-              areaServed: "Online services for learners in supported locations",
-              knowsAbout: ["Meditation", "Mindfulness", "Manifestation", "Breathwork", "Online wellness education"],
-            },
-            {
-              "@type": "WebSite",
-              "@id": `${SITE_URL}/#website`,
-              name: SITE_NAME,
-              alternateName: "Sama Chitta",
-              url: `${SITE_URL}/`,
-              publisher: { "@id": `${SITE_URL}/#organization` },
-              inLanguage: "en-US",
-            },
-          ],
-        }} />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": `${SITE_URL}/#organization`,
+                name: SITE_NAME,
+                url: `${SITE_URL}/`,
+                description: SITE_DESCRIPTION,
+                logo: {
+                  "@type": "ImageObject",
+                  url: `${SITE_URL}/logo/logo.png`,
+                },
+                sameAs: Object.values(siteContact.socialLinks),
+                areaServed:
+                  "Online services for learners in supported locations",
+                knowsAbout: [
+                  "Meditation",
+                  "Mindfulness",
+                  "Manifestation",
+                  "Breathwork",
+                  "Online wellness education",
+                ],
+              },
+              {
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                name: SITE_NAME,
+                alternateName: "Sama Chitta",
+                url: `${SITE_URL}/`,
+                publisher: { "@id": `${SITE_URL}/#organization` },
+                inLanguage: "en-US",
+              },
+            ],
+          }}
+        />
         <ConsentAwareTagManager />
         {children}
       </body>
