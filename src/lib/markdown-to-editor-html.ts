@@ -42,9 +42,14 @@ export function parseMarkdownTable(
   lines: string[],
   startIndex: number,
 ): { rows: string[][]; nextIndex: number } | null {
-  if (startIndex + 1 >= lines.length) return null;
+  const nextNonEmptyIndex = (index: number) => {
+    while (index < lines.length && !lines[index].trim()) index += 1;
+    return index;
+  };
+  const separatorIndex = nextNonEmptyIndex(startIndex + 1);
+  if (separatorIndex >= lines.length) return null;
   const header = splitTableRow(lines[startIndex]);
-  const separator = splitTableRow(lines[startIndex + 1]);
+  const separator = splitTableRow(lines[separatorIndex]);
   if (
     !header ||
     !separator ||
@@ -55,14 +60,16 @@ export function parseMarkdownTable(
   }
 
   const rows = [header];
-  let nextIndex = startIndex + 2;
+  let nextIndex = separatorIndex + 1;
   while (nextIndex < lines.length) {
-    const row = splitTableRow(lines[nextIndex]);
-    if (!lines[nextIndex].trim() || !row) break;
+    const rowIndex = nextNonEmptyIndex(nextIndex);
+    if (rowIndex >= lines.length) break;
+    const row = splitTableRow(lines[rowIndex]);
+    if (!row || (rowIndex > nextIndex && row.length !== header.length)) break;
     rows.push(
       Array.from({ length: header.length }, (_, cellIndex) => row[cellIndex] || ""),
     );
-    nextIndex += 1;
+    nextIndex = rowIndex + 1;
   }
 
   return { rows, nextIndex };
