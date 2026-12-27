@@ -1,1 +1,1 @@
-export { default } from "./PdfResourceBuilder";
+export { default, Donut, slugify } from "./PdfResourceBuilder";

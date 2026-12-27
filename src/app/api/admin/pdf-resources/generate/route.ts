@@ -22,7 +22,6 @@ type PdfResourceDocumentRecord = {
   template: string;
   settings: unknown;
   status: string;
-  coverDriveId: string | null;
   images: unknown;
   createdBy: string;
   fileDriveId: string | null;
@@ -72,30 +71,29 @@ export async function POST(request: Request) {
     while ((markdownImageMatch = markdownImagePattern.exec(document.markdown))) {
       if (markdownImageMatch[1]) markdownImageIds.push(markdownImageMatch[1]);
     }
-    const imageIds = Array.from(new Set([document.coverDriveId, ...markdownImageIds].filter((value): value is string => Boolean(value))));
-    if (imageIds.length > 21) return Response.json({ error: "A PDF may reference at most 20 content images and one cover image." }, { status: 400 });
+    const imageIds = Array.from(new Set(markdownImageIds));
+    if (imageIds.length > 20) return Response.json({ error: "A PDF may reference at most 20 content images." }, { status: 400 });
     const imageValues: unknown[] = Array.isArray(document.images) ? document.images : [];
     const storedImageIds = new Set(
       imageValues
         .filter((image: unknown): image is { driveFileId: string } => typeof image === "object" && image !== null && "driveFileId" in image && typeof (image as { driveFileId?: unknown }).driveFileId === "string")
         .map((image) => image.driveFileId)
     );
-    if (imageIds.some((id) => id !== document.coverDriveId && !storedImageIds.has(id))) return Response.json({ error: "A Markdown image reference is not attached to this document." }, { status: 400 });
+    if (imageIds.some((id) => !storedImageIds.has(id))) return Response.json({ error: "A Markdown image reference is not attached to this document." }, { status: 400 });
     const imageEntries = await Promise.all(imageIds.map(async (id) => {
       const response = await getDriveFileStream(id);
       if (!response.ok) throw new Error("An image could not be retrieved from Drive.");
       const metadata = await getDriveFileMetadata(id);
       const mime = metadata.mimeType || response.headers.get("content-type") || "";
-      if (!/^image\/(png|jpeg)$/.test(mime)) throw new Error("A document image has an unsupported format; upload PNG or JPEG.");
+      if (!/^image\/(png|jpeg|webp)$/.test(mime)) throw new Error("A document image has an unsupported format; upload PNG, JPEG, or WebP.");
       const lengthHeader = response.headers.get("content-length");
       if (lengthHeader && Number(lengthHeader) > 8 * 1024 * 1024) throw new Error("Document image exceeds the 8 MB size limit.");
       const bytes = Buffer.from(await response.arrayBuffer());
       if (bytes.byteLength > 8 * 1024 * 1024) throw new Error("Document image exceeds the 8 MB size limit.");
-      const format = mime === "image/jpeg" ? "jpeg" : "png";
+      const format = mime === "image/jpeg" ? "jpeg" : mime === "image/webp" ? "webp" : "png";
       return [id, `data:image/${format};base64,${bytes.toString("base64")}`] as const;
     }));
     const images = Object.fromEntries(imageEntries);
-    const coverImage = document.coverDriveId ? images[document.coverDriveId] : undefined;
     const storedImages: Array<{ driveFileId: string; caption: string }> = imageValues
       .filter((image: unknown): image is { driveFileId: string; caption: string } => typeof image === "object" && image !== null && "driveFileId" in image && typeof (image as { driveFileId?: unknown }).driveFileId === "string" && "caption" in image && typeof (image as { caption?: unknown }).caption === "string")
       .map((image) => ({ driveFileId: image.driveFileId, caption: image.caption }));
@@ -111,7 +109,7 @@ export async function POST(request: Request) {
     } catch {
       logoImage = undefined;
     }
-    const pdf = generateResourcePdf({ title: document.title, subtitle: document.subtitle, author: document.author, markdown: document.markdown, template: document.template as (typeof PDF_TEMPLATES)[number], settings, coverImage, images, imageCaptions, logo: logoImage });
+    const pdf = generateResourcePdf({ title: document.title, subtitle: document.subtitle, author: document.author, markdown: document.markdown, template: document.template as (typeof PDF_TEMPLATES)[number], settings, images, imageCaptions, logo: logoImage });
     const maxBytes = Math.max(1, Number(process.env.FREE_RESOURCE_MAX_UPLOAD_BYTES) || 2 * 1024 * 1024 * 1024); if (pdf.buffer.byteLength > maxBytes) return Response.json({ error: "Generated PDF exceeds the configured Drive upload limit." }, { status: 413 });
     const uploaded = await uploadResourceToDrive({ buffer: pdf.buffer, fileName: `${document.slug}.pdf`, mimeType: "application/pdf", folder: "PDFs" });
     const size = BigInt(pdf.buffer.byteLength);

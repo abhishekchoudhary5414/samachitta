@@ -53,6 +53,7 @@ enum FreeResourceStatus {
 enum PdfResourceStatus {
   DRAFT
   GENERATED
+  SCHEDULED
   PUBLISHED
   UNPUBLISHED
   ARCHIVED
@@ -1123,6 +1124,7 @@ model PdfResourceDocument {
   template          String            @default("classic")
   settings          Json              @default("{}")
   status            PdfResourceStatus @default(DRAFT)
+  scheduledAt       DateTime?         @map("scheduled_at") @db.Timestamptz(3)
   isDownloadable    Boolean           @default(true) @map("is_downloadable")
   isFeatured        Boolean           @default(false) @map("is_featured")
   fileDriveId       String?           @map("file_drive_id")
@@ -1139,6 +1141,7 @@ model PdfResourceDocument {
   versions          PdfResourceVersion[]
 
   @@index([status, updatedAt])
+  @@index([status, scheduledAt])
   @@index([categoryId, status])
   @@map("pdf_resource_documents")
 }

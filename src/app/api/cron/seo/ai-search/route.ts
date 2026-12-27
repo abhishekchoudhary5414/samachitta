@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { publishPdfResourceDocument } from "@/lib/pdf-resource-publication";
 import { runAiSearchDiagnostics } from "@/lib/seo/aiSearchDiagnostics";
 import { revalidatePublicSeo } from "@/lib/seo/revalidate";
 
@@ -42,6 +43,26 @@ export async function POST(request: Request) {
       });
       await revalidatePublicSeo(dueBlogs.map((blog) => `/blog/${blog.slug}`));
     }
+    const duePdfDocuments = await prisma.pdfResourceDocument.findMany({
+      where: { status: "SCHEDULED", scheduledAt: { lte: nowAt } },
+      select: { id: true },
+      take: 100,
+      orderBy: { scheduledAt: "asc" },
+    });
+    let scheduledPdfsPublished = 0;
+    const failedPdfIds: string[] = [];
+    for (const document of duePdfDocuments) {
+      try {
+        await publishPdfResourceDocument(document.id);
+        scheduledPdfsPublished += 1;
+      } catch (error) {
+        failedPdfIds.push(document.id);
+        console.error("Scheduled PDF publication failed.", {
+          documentId: document.id,
+          error,
+        });
+      }
+    }
     const result = await runAiSearchDiagnostics();
     const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60_000);
     await Promise.all([
@@ -50,7 +71,7 @@ export async function POST(request: Request) {
       prisma.indexNowSubmission.deleteMany({ where: { submittedAt: { lt: new Date(Date.now() - 365 * 24 * 60 * 60_000) } } }),
       prisma.aiCitationObservation.deleteMany({ where: { observedAt: { lt: new Date(Date.now() - 365 * 24 * 60 * 60_000) } } }),
     ]);
-    return NextResponse.json({ ok: true, checkedAt: result.checkedAt, scheduledBlogsPublished: dueBlogs.length, retentionDays: 90 });
+    return NextResponse.json({ ok: true, checkedAt: result.checkedAt, scheduledBlogsPublished: dueBlogs.length, scheduledPdfsPublished, failedPdfIds, retentionDays: 90 });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Scheduled AI search diagnostic failed." }, { status: 502 });
   } finally {
