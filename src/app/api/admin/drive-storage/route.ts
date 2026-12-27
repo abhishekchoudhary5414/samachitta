@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { getGoogleAccessToken } from "@/lib/google/calendar";
 import { deleteBlogImageFromDrive } from "@/lib/google/drive";
+import { resourceThumbnailUrl } from "@/lib/free-resource-presentation";
 
 function extractDriveFileId(url: string | null): string | null {
   if (!url) return null;
@@ -88,13 +89,24 @@ export async function GET() {
         },
       }),
       prisma.resourceCategory.findMany({
-        where: { thumbnailUrl: { not: null } },
+        where: {
+          OR: [
+            { thumbnailUrl: { not: null } },
+            { thumbnailDriveId: { not: null } },
+          ],
+        },
         orderBy: { createdAt: "desc" },
         take: 24,
         select: { id: true, name: true, slug: true, thumbnailUrl: true, thumbnailDriveId: true, createdAt: true },
       }),
       prisma.freeResource.findMany({
-        where: { thumbnailUrl: { not: null } },
+        where: {
+          OR: [
+            { thumbnailUrl: { not: null } },
+            { thumbnailDriveId: { not: null } },
+            { fileDriveId: { not: null } },
+          ],
+        },
         orderBy: { createdAt: "desc" },
         take: 24,
         select: { id: true, title: true, slug: true, thumbnailUrl: true, thumbnailDriveId: true, fileDriveId: true, originalFileName: true, mimeType: true, fileSize: true, resourceType: true, createdAt: true },
@@ -156,12 +168,13 @@ export async function GET() {
       ...freeResourceCategories
         .map((frCategory) => {
           const driveId = frCategory.thumbnailDriveId || extractDriveFileId(frCategory.thumbnailUrl);
-          if (!driveId || !frCategory.thumbnailUrl) return null;
+          const imageUrl = resourceThumbnailUrl(frCategory.thumbnailUrl, driveId);
+          if (!driveId || !imageUrl) return null;
           return {
             id: frCategory.id,
             source: "freeResourceCategory" as const,
             driveFileId: driveId,
-            imageUrl: frCategory.thumbnailUrl,
+            imageUrl,
             altText: frCategory.name,
             createdAt: frCategory.createdAt,
             blog: null,
@@ -172,11 +185,14 @@ export async function GET() {
         .filter((item): item is NonNullable<typeof item> => item !== null),
       ...freeResources.flatMap((fr) => {
         const items = [] as Array<Record<string, unknown> & { id: string; source: string; driveFileId: string; imageUrl: string; altText: string | null; createdAt: Date; blog: null; categoryName: string | null; courseTitle: string | null }>;
-        if (fr.thumbnailUrl) {
-          const thumbnailId = fr.thumbnailDriveId || extractDriveFileId(fr.thumbnailUrl);
-          if (thumbnailId) items.push({ id: fr.id, source: "freeResourceThumbnail", driveFileId: thumbnailId, imageUrl: fr.thumbnailUrl, altText: fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource: ${fr.title}`, courseTitle: null });
+        const thumbnailId = fr.thumbnailDriveId || extractDriveFileId(fr.thumbnailUrl);
+        const thumbnailUrl = resourceThumbnailUrl(fr.thumbnailUrl, thumbnailId);
+        if (thumbnailId && thumbnailUrl) {
+          items.push({ id: fr.id, source: "freeResourceThumbnail", driveFileId: thumbnailId, imageUrl: thumbnailUrl, altText: fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource: ${fr.title}`, courseTitle: null });
         }
-        if (fr.fileDriveId) items.push({ id: fr.id, source: "freeResourceFile", driveFileId: fr.fileDriveId, imageUrl: fr.thumbnailUrl || "", altText: fr.originalFileName || fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource ${fr.resourceType}: ${fr.title}`, courseTitle: null });
+        if (fr.fileDriveId) {
+          items.push({ id: fr.id, source: "freeResourceFile", driveFileId: fr.fileDriveId, imageUrl: thumbnailUrl || "", altText: fr.originalFileName || fr.title, createdAt: fr.createdAt, blog: null, categoryName: `Free resource ${fr.resourceType}: ${fr.title}`, courseTitle: null });
+        }
         return items;
       }),
       ...coachProfiles
