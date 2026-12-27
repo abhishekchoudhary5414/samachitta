@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ChangeEvent,
   type ClipboardEvent as ReactClipboardEvent,
   type DragEvent,
   type KeyboardEvent,
@@ -134,6 +133,7 @@ const SEO_STOP_WORDS = new Set([
 const MD_FILE = /\.(md|markdown)$/i;
 const MD_ACCEPT = ".md,.markdown,text/markdown";
 const IMAGE_TYPES = "image/png,image/jpeg,image/webp";
+const IMAGE_TYPE_SET = new Set(IMAGE_TYPES.split(","));
 const STATUSES = [
   "DRAFT",
   "GENERATED",
@@ -945,6 +945,28 @@ export default function PdfResourceBuilder({
     update("markdown", from[from.length - 1]);
   };
   const onEditorPaste = (event: ReactClipboardEvent<HTMLDivElement>) => {
+    const pastedImage =
+      Array.from(event.clipboardData.items)
+        .find(
+          (item) =>
+            item.kind === "file" && IMAGE_TYPE_SET.has(item.type),
+        )
+        ?.getAsFile() ||
+      Array.from(event.clipboardData.files).find((file) =>
+        IMAGE_TYPE_SET.has(file.type),
+      );
+
+    if (pastedImage) {
+      event.preventDefault();
+      if (busy) {
+        fail("Wait for the current upload to finish before adding another image.");
+        return;
+      }
+      saveEditorRange();
+      void uploadImage(pastedImage, "content");
+      return;
+    }
+
     event.preventDefault();
     const text = event.clipboardData.getData("text/plain");
     runCommand(
@@ -1116,11 +1138,10 @@ export default function PdfResourceBuilder({
     }));
   };
   const uploadImage = async (
-    e: ChangeEvent<HTMLInputElement>,
+    file: File | undefined,
     usage: "cover" | "content",
+    input?: HTMLInputElement,
   ) => {
-    const input = e.target;
-    const file = input.files?.[0];
     if (!file) return;
     setBusy(usage === "cover" ? "cover" : "image");
     try {
@@ -1155,7 +1176,7 @@ export default function PdfResourceBuilder({
       fail(err);
     } finally {
       setBusy("");
-      input.value = "";
+      if (input) input.value = "";
     }
   };
   const removeCoverImage = () =>
@@ -1852,7 +1873,13 @@ export default function PdfResourceBuilder({
                         type="file"
                         accept={IMAGE_TYPES}
                         disabled={!!busy || locked}
-                        onChange={(e) => void uploadImage(e, "cover")}
+                        onChange={(e) =>
+                          void uploadImage(
+                            e.target.files?.[0],
+                            "cover",
+                            e.target,
+                          )
+                        }
                       />
                     </label>
                     {draft.coverDriveId && (
@@ -2135,7 +2162,13 @@ export default function PdfResourceBuilder({
                         type="file"
                         accept={IMAGE_TYPES}
                         disabled={!!busy || locked}
-                        onChange={(e) => void uploadImage(e, "content")}
+                        onChange={(e) =>
+                          void uploadImage(
+                            e.target.files?.[0],
+                            "content",
+                            e.target,
+                          )
+                        }
                       />
                     </label>
                     <label title="Import Markdown file">
