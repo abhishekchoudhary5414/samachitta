@@ -8,7 +8,11 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { RESOURCE_VISITOR_COOKIE, validateResourceVisitorId } from "@/lib/free-resource-visitor";
+import {
+  RESOURCE_VISITOR_COOKIE,
+  resourceLikeIdentityFilter,
+  validateResourceVisitorId,
+} from "@/lib/free-resource-visitor";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/config";
 import { resourceThumbnailUrl } from "@/lib/free-resource-presentation";
@@ -78,14 +82,13 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
   ]);
   const visitorId = validateResourceVisitorId(cookieStore.get(RESOURCE_VISITOR_COOKIE)?.value);
 
-  const likeRows = resources.length && session?.role === "CUSTOMER"
-    ? await prisma.resourceLike.findMany({
-        where: { studentId: session.userId, resourceId: { in: resources.map((r) => r.id) } },
-        select: { resourceId: true },
-      })
-    : resources.length && visitorId
+  const userId = session?.userId ?? null;
+  const likeRows = resources.length && (userId || visitorId)
       ? await prisma.resourceLike.findMany({
-          where: { anonymousVisitorId: visitorId, resourceId: { in: resources.map((r) => r.id) } },
+          where: {
+            resourceId: { in: resources.map((resource) => resource.id) },
+            ...resourceLikeIdentityFilter(userId, visitorId),
+          },
           select: { resourceId: true },
         })
       : [];

@@ -535,6 +535,7 @@ export default function PdfResourceBuilder({
   });
   const [lastSaved, setLastSaved] = useState("");
   const [savedSnapshot, setSavedSnapshot] = useState("");
+  const [generatedSnapshot, setGeneratedSnapshot] = useState("");
   const editorRef = useRef<HTMLDivElement>(null);
   const editorRangeRef = useRef<Range | null>(null);
   const editorMarkdownRef = useRef<string | null>(null);
@@ -627,6 +628,7 @@ export default function PdfResourceBuilder({
       setScheduleInput(scheduledAt ? toLocalDateTimeInput(scheduledAt) : "");
       setHistory({ past: [], next: [] });
       setLastSaved("");
+      setGeneratedSnapshot("");
       setExactPdf({
         visible: false,
         snapshot: next.fileDriveId ? snapshot(next) : "",
@@ -726,6 +728,7 @@ export default function PdfResourceBuilder({
         document: Doc & { fileSize: string };
       }>(`${API}/generate`, "POST", { id: saved.id });
       setDraft((d) => ({ ...d, status: r.status, fileDriveId: r.fileDriveId }));
+      setGeneratedSnapshot(snapshot(data));
       say(
         `PDF generated: ${r.pageCount} pages, ${Math.max(1, Math.round(Number(r.fileSize) / 1024))} KB`,
       );
@@ -854,18 +857,23 @@ export default function PdfResourceBuilder({
       fail("Choose a future date and time to schedule publication.");
       return;
     }
-    const generated = await generate(draft);
-    if (!generated) return;
+    const generatedId =
+      draft.id &&
+      draft.fileDriveId &&
+      generatedSnapshot === snapshot(draft)
+        ? draft.id
+        : (await generate(draft))?.id;
+    if (!generatedId) return;
     if (scheduled)
       await setStatus(
-        generated.id,
+        generatedId,
         "SCHEDULED",
         `PDF scheduled for ${at.toLocaleString()}.`,
         at.toISOString(),
       );
     else
       await setStatus(
-        generated.id,
+        generatedId,
         "PUBLISHED",
         "PDF published to Free Resources.",
       );
@@ -2601,8 +2609,8 @@ export default function PdfResourceBuilder({
                 <Send size={18} /> Save, schedule, or publish
               </h3>
               <p className={styles.meta}>
-                Your PDF is generated with the latest content before it is
-                scheduled or published.
+                An exact PDF preview is reused when its content is unchanged;
+                otherwise, the latest PDF is generated before publishing.
               </p>
               {draft.status === "SCHEDULED" && (
                 <p className={styles.notice} role="status">

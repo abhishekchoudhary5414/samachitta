@@ -4,7 +4,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { RESOURCE_VISITOR_COOKIE, validateResourceVisitorId } from "@/lib/free-resource-visitor";
+import {
+  RESOURCE_VISITOR_COOKIE,
+  resourceLikeIdentityFilter,
+  validateResourceVisitorId,
+} from "@/lib/free-resource-visitor";
 import { getPublicResource, publicResourceSelect, serializeResource } from "@/lib/resources";
 import { SITE_URL } from "@/lib/seo/config";
 import { ogImageUrl } from "@/lib/seo/metadata";
@@ -98,15 +102,17 @@ export default async function FreeResourceDetailPage({ params }: { params: Param
   if (!resource) notFound();
 
   const [session, cookieStore] = await Promise.all([getSession(), cookies()]);
+  const userId = session?.userId ?? null;
   const studentId = session?.role === "CUSTOMER" ? session.userId : null;
-  const visitorId = studentId
-    ? null
-    : validateResourceVisitorId(cookieStore.get(RESOURCE_VISITOR_COOKIE)?.value);
+  const visitorId = validateResourceVisitorId(cookieStore.get(RESOURCE_VISITOR_COOKIE)?.value);
   const progressKey = { studentId_resourceId: { studentId: studentId ?? "", resourceId: resource.id } };
 
-  const [studentLike, related, courseRecommendations, progress, guestLike] = await Promise.all([
-    studentId
-      ? prisma.resourceLike.findUnique({ where: progressKey, select: { id: true } })
+  const [userLike, related, courseRecommendations, progress, guestLike] = await Promise.all([
+    userId
+      ? prisma.resourceLike.findUnique({
+          where: { studentId_resourceId: { studentId: userId, resourceId: resource.id } },
+          select: { id: true },
+        })
       : null,
     prisma.freeResource.findMany({
       where: { status: "PUBLISHED", categoryId: resource.category.id, id: { not: resource.id } },
@@ -131,17 +137,17 @@ export default async function FreeResourceDetailPage({ params }: { params: Param
       : null,
   ]);
 
-  const relatedLikedRows = related.length && (studentId || visitorId)
+  const relatedLikedRows = related.length && (userId || visitorId)
     ? await prisma.resourceLike.findMany({
         where: {
           resourceId: { in: related.map((item) => item.id) },
-          ...(studentId ? { studentId } : { anonymousVisitorId: visitorId }),
+          ...resourceLikeIdentityFilter(userId, visitorId),
         },
         select: { resourceId: true },
       })
     : [];
   const relatedLikedIds = new Set(relatedLikedRows.map((row) => row.resourceId));
-  const detail = { ...serializeResource(resource), liked: Boolean(studentLike || guestLike) } as ResourceDetailData;
+  const detail = { ...serializeResource(resource), liked: Boolean(userLike || guestLike) } as ResourceDetailData;
   const relatedCards = related.map((item) => ({ ...serializeResource(item), liked: relatedLikedIds.has(item.id) })) as ResourceCardData[];
 
   return (

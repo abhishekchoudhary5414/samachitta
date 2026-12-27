@@ -39,13 +39,11 @@ export async function POST(request: Request) {
       role: user.role,
     });
 
-    if (user.role === "CUSTOMER") {
-      const visitorId = parseResourceVisitorId(request);
-      if (visitorId) {
-        await prisma.$transaction((tx) =>
-          migrateGuestResourceActivity(tx, visitorId, user.id),
-        );
-      }
+    const visitorId = parseResourceVisitorId(request);
+    if (visitorId) {
+      await prisma.$transaction((tx) =>
+        migrateGuestResourceActivity(tx, visitorId, user.id),
+      );
     }
 
     const response = NextResponse.json({

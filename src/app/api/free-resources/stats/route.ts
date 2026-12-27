@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { parseResourceVisitorId } from "@/lib/free-resource-visitor";
+import {
+  parseResourceVisitorId,
+  resourceLikeIdentityFilter,
+} from "@/lib/free-resource-visitor";
 
 export async function GET(request: Request) {
   const ids = [...new Set((new URL(request.url).searchParams.get("ids") || "").split(",").filter(Boolean))];
@@ -15,12 +18,13 @@ export async function GET(request: Request) {
     }),
     getSession(),
   ]);
-  const visitorId = session?.role === "CUSTOMER" ? null : parseResourceVisitorId(request);
-  const likedRows = resources.length && (session?.role === "CUSTOMER" || visitorId)
+  const visitorId = parseResourceVisitorId(request);
+  const userId = session?.userId ?? null;
+  const likedRows = resources.length && (userId || visitorId)
     ? await prisma.resourceLike.findMany({
         where: {
           resourceId: { in: resources.map((resource) => resource.id) },
-          ...(session?.role === "CUSTOMER" ? { studentId: session.userId } : { anonymousVisitorId: visitorId }),
+          ...resourceLikeIdentityFilter(userId, visitorId),
         },
         select: { resourceId: true },
       })

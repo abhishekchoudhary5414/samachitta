@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { publicResourceSelect, serializeResource } from "@/lib/resources";
 import { getSession } from "@/lib/auth";
-import { parseResourceVisitorId } from "@/lib/free-resource-visitor";
+import {
+  parseResourceVisitorId,
+  resourceLikeIdentityFilter,
+} from "@/lib/free-resource-visitor";
 
 const sortable = new Set(["latest", "popular", "downloads", "likes", "oldest"]);
 
@@ -33,10 +36,15 @@ export async function GET(request: NextRequest) {
     getSession(),
   ]);
   const visitorId = parseResourceVisitorId(request);
-  const likedIds = resources.length && session?.role === "CUSTOMER"
-    ? await prisma.resourceLike.findMany({ where: { studentId: session.userId, resourceId: { in: resources.map((resource) => resource.id) } }, select: { resourceId: true } })
-    : resources.length && visitorId
-      ? await prisma.resourceLike.findMany({ where: { anonymousVisitorId: visitorId, resourceId: { in: resources.map((resource) => resource.id) } }, select: { resourceId: true } })
+  const userId = session?.userId ?? null;
+  const likedIds = resources.length && (userId || visitorId)
+    ? await prisma.resourceLike.findMany({
+        where: {
+          resourceId: { in: resources.map((resource) => resource.id) },
+          ...resourceLikeIdentityFilter(userId, visitorId),
+        },
+        select: { resourceId: true },
+      })
       : [];
   const liked = new Set(likedIds.map((entry) => entry.resourceId));
   return NextResponse.json(

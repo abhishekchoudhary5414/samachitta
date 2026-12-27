@@ -25,6 +25,18 @@ export function parseResourceVisitorId(request: Request): string | null {
   return validateResourceVisitorId(cookieValue);
 }
 
+export function resourceLikeIdentityFilter(
+  userId: string | null,
+  visitorId: string | null,
+): Prisma.ResourceLikeWhereInput {
+  return {
+    OR: [
+      ...(userId ? [{ studentId: userId }] : []),
+      ...(visitorId ? [{ anonymousVisitorId: visitorId }] : []),
+    ],
+  };
+}
+
 export function createResourceVisitorId(): string {
   return randomUUID();
 }
