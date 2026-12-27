@@ -171,6 +171,7 @@
 }
 
 .closeBtn:focus-visible,
+.stepButton:focus-visible,
 .chip:focus-visible,
 .linkBtn:focus-visible,
 .inlineBtn:focus-visible,
@@ -296,44 +297,46 @@
 /* ------------------------------ Stepper ------------------------------ */
 
 .stepper {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
   margin: 0;
-  padding: 0.85rem 1.25rem;
+  padding: 0.75rem 1.25rem;
   list-style: none;
   border-bottom: 1px solid var(--border);
-  background-color: var(--background);
+  background: var(--light-bg);
 }
 
 .stepItem {
-  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.stepButton {
+  position: relative;
+  width: 100%;
+  min-height: 4.25rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
+  gap: 0.65rem;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  color: inherit;
+  text-align: left;
+  cursor: default;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
-.stepItem:last-child {
-  flex: 0 0 auto;
+.stepButton:not(:disabled) {
+  cursor: pointer;
 }
 
-.stepItem:not(:last-child)::after {
-  content: "";
-  flex: 1;
-  height: 3px;
-  border-radius: var(--radius-full);
-  background-color: var(--border);
-  background-image: linear-gradient(var(--primary), var(--primary));
-  background-repeat: no-repeat;
-  background-size: 0% 100%;
-  transition: background-size 0.4s ease;
-}
-
-.stepItem[data-state="done"]:not(:last-child)::after {
-  background-size: 100% 100%;
+.stepButton:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
 }
 
 .stepBadge {
@@ -341,15 +344,53 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 1px solid var(--border);
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--radius-full);
-  background-color: var(--background);
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  background: var(--light-bg);
+  color: var(--text-muted);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
 }
 
-.stepItem[data-state="current"] {
+.stepCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stepLabel {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: inherit;
+  line-height: 1.15;
+}
+
+.stepHint {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepNumber {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.55rem;
+  color: var(--border);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.stepItem[data-state="current"] .stepButton {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0.45rem 1.15rem var(--primary-glow);
   color: var(--foreground);
 }
 
@@ -357,7 +398,14 @@
   border-color: var(--primary);
   background-color: var(--primary);
   color: var(--background);
+  transform: scale(1.04);
   box-shadow: 0 0 0 4px var(--primary-glow);
+}
+
+.stepItem[data-state="done"] .stepButton {
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  background: var(--background);
+  color: var(--foreground);
 }
 
 .stepItem[data-state="done"] .stepBadge {
@@ -870,16 +918,33 @@ textarea.input {
     padding: 1rem;
   }
 
-  .stepLabel {
+  .stepper {
+    gap: 0.35rem;
+    padding-inline: 1rem;
+  }
+
+  .stepButton {
+    min-height: 3.75rem;
+    justify-content: center;
+    padding: 0.55rem 0.35rem;
+  }
+
+  .stepCopy {
+    align-items: center;
+  }
+
+  .stepHint,
+  .stepNumber {
     display: none;
   }
 
-  .stepItem[data-state="current"] .stepLabel {
-    display: inline;
+  .stepBadge {
+    width: 2rem;
+    height: 2rem;
   }
 
-  .stepper {
-    padding-inline: 1rem;
+  .stepLabel {
+    font-size: 0.72rem;
   }
 
   .footer {

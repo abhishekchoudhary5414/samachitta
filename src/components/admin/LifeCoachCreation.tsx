@@ -336,20 +336,38 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
             </button>
           </header>
 
-          <ol className={styles.stepper} aria-label="Progress">
-            {STEPS.map(({ label, icon: Icon }, index) => (
-              <li
-                key={label}
-                className={styles.stepItem}
-                data-state={index < step ? "done" : index === step ? "current" : "todo"}
-                aria-current={index === step ? "step" : undefined}
-              >
-                <span className={styles.stepBadge}>
-                  {index < step ? <Check size={15} aria-hidden="true" /> : <Icon size={15} aria-hidden="true" />}
-                </span>
-                <span className={styles.stepLabel}>{label}</span>
-              </li>
-            ))}
+          <ol className={styles.stepper} aria-label="Coach setup progress">
+            {STEPS.map(({ label, hint, icon: Icon }, index) => {
+              const state = index < step ? "done" : index === step ? "current" : "todo";
+              return (
+                <li key={label} className={styles.stepItem} data-state={state}>
+                  <button
+                    type="button"
+                    className={styles.stepButton}
+                    disabled={index > step}
+                    aria-current={index === step ? "step" : undefined}
+                    onClick={() => {
+                      if (index < step) {
+                        setError(null);
+                        setStep(index);
+                        bodyRef.current?.scrollTo({ top: 0 });
+                      }
+                    }}
+                  >
+                    <span className={styles.stepBadge}>
+                      {state === "done" ? <Check size={16} aria-hidden="true" /> : <Icon size={16} aria-hidden="true" />}
+                    </span>
+                    <span className={styles.stepCopy}>
+                      <span className={styles.stepLabel}>{label}</span>
+                      <span className={styles.stepHint}>{hint}</span>
+                    </span>
+                    <span className={styles.stepNumber} aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
 
           <div ref={bodyRef} className={styles.body}>
