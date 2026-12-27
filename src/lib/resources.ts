@@ -1,5 +1,6 @@
 import type { FreeResourceStatus as FreeResourceStatusType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { resourceThumbnailUrl } from "@/lib/free-resource-presentation";
 
 export const RESOURCE_TYPES = ["PDF", "VIDEO", "WORKBOOK", "WORKSHEET", "EBOOK"] as const;
 export const RESOURCE_STATUSES = ["DRAFT", "PUBLISHED"] as const;
@@ -17,7 +18,7 @@ export function publicResourceSelect() {
   return {
     id: true, title: true, slug: true, shortDescription: true, detailedDescription: true,
     resourceType: true, author: true, benefits: true, usageInstructions: true, tags: true,
-    thumbnailUrl: true, videoUrl: true,
+    thumbnailUrl: true, thumbnailDriveId: true, videoUrl: true,
     videoSource: true, fileDriveId: true, originalFileName: true, mimeType: true, fileSize: true,
     pageCount: true, durationSeconds: true, isDownloadable: true, isFeatured: true,
     publishedAt: true, createdAt: true, updatedAt: true, viewCount: true,
@@ -33,16 +34,35 @@ export function isPublicResource(resource: { status: FreeResourceStatusType; isI
 }
 
 export async function getPublicResource(slug: string) {
-  return prisma.freeResource.findFirst({
+  const resource = await prisma.freeResource.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: publicResourceSelect(),
   });
+  if (!resource) return null;
+  return {
+    ...resource,
+    thumbnailUrl: resourceThumbnailUrl(
+      resource.thumbnailUrl,
+      resource.thumbnailDriveId,
+    ),
+  };
 }
 
-export function serializeResource<T extends { fileSize?: bigint | null; fileDriveId?: string | null }>(resource: T) {
-  const { fileDriveId, ...publicResource } = resource;
+export function serializeResource<
+  T extends {
+    fileSize?: bigint | null;
+    fileDriveId?: string | null;
+    thumbnailUrl?: string | null;
+    thumbnailDriveId?: string | null;
+  },
+>(resource: T) {
+  const { fileDriveId, thumbnailDriveId, thumbnailUrl, ...publicResource } =
+    resource;
   return {
     ...publicResource,
+    ...(thumbnailUrl !== undefined || thumbnailDriveId !== undefined
+      ? { thumbnailUrl: resourceThumbnailUrl(thumbnailUrl ?? null, thumbnailDriveId ?? null) }
+      : {}),
     ...(fileDriveId !== undefined ? { hasFile: Boolean(fileDriveId) } : {}),
     ...(resource.fileSize !== undefined ? { fileSize: resource.fileSize?.toString() ?? null } : {}),
   };

@@ -8,6 +8,7 @@ import styles from "./ResourceCard.module.css";
 import DoubleTapLike from "@/components/common/DoubleTapLike";
 import ResourceLikeButton from "./ResourceLikeButton";
 import ResourceDownloadButton from "./ResourceDownloadButton";
+import { formatResourceFileSize } from "@/lib/free-resource-presentation";
 
 export interface ResourceCardData {
   id: string; title: string; slug: string; shortDescription: string; resourceType: string; thumbnailUrl: string | null; imageAltText?: string | null;
@@ -18,7 +19,6 @@ export interface ResourceCardData {
 
 const TYPE_LABELS: Record<string, string> = { PDF: "PDF Guide", VIDEO: "Video", WORKBOOK: "Workbook", WORKSHEET: "Worksheet", EBOOK: "eBook" };
 const formatDuration = (value: number | null) => value ? `${Math.floor(value / 60)} min${value % 60 ? ` ${value % 60} sec` : ""}` : null;
-const formatSize = (value: string | null) => value ? `${Math.max(1, Math.round(Number(value) / 1024 / 1024))} MB` : null;
 
 export default function ResourceCard({ resource, onUnlike }: { resource: ResourceCardData; onUnlike?: () => void }) {
   const [liked, setLiked] = useState(Boolean(resource.liked));
@@ -30,6 +30,7 @@ export default function ResourceCard({ resource, onUnlike }: { resource: Resourc
   const date = resource.likedAt
     ? `Saved ${formattedDate(resource.likedAt)}`
     : resource.publishedAt ? formattedDate(resource.publishedAt) : "Free resource";
+  const fileSize = formatResourceFileSize(resource.fileSize);
 
   const share = async () => {
     const url = new URL(href, window.location.origin).toString();
@@ -84,7 +85,7 @@ export default function ResourceCard({ resource, onUnlike }: { resource: Resourc
         <div className={styles.stats}>
           {resource.pageCount ? <span><FileText size={14} />{resource.pageCount} pages</span> : null}
           {formatDuration(resource.durationSeconds) ? <span><Clock3 size={14} />{formatDuration(resource.durationSeconds)}</span> : null}
-          {formatSize(resource.fileSize) ? <span><BookOpen size={14} />{formatSize(resource.fileSize)}</span> : null}
+          {fileSize ? <span><BookOpen size={14} />{fileSize}</span> : null}
           <span><Heart size={14} aria-hidden="true" />{likeCount}</span>
           <span><Eye size={14} aria-hidden="true" />{viewCount}</span>
           {resource.isDownloadable && <span><Download size={14} aria-hidden="true" />{downloadCount}</span>}

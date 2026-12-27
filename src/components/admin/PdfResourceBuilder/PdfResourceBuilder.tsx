@@ -67,9 +67,9 @@ import {
 } from "../../../lib/pdf-resource-builder";
 import {
   resourceHtmlToMarkdown,
-  resourceMarkdownToHtml,
   type MarkdownBlock,
 } from "../../../lib/pdf-resource-markdown";
+import { markdownToEditorHtml } from "../../../lib/markdown-to-editor-html";
 import { compressResourceImage } from "../../../lib/resource-image-compression";
 import { PDF_TEMPLATE_OPTIONS } from "./pdfTemplates";
 import styles from "./PdfResourceBuilder.module.css";
@@ -552,7 +552,7 @@ export default function PdfResourceBuilder({
       editorNodeRef.current !== editor ||
       editorMarkdownRef.current !== draft.markdown
     ) {
-      editor.innerHTML = resourceMarkdownToHtml(draft.markdown);
+      editor.innerHTML = markdownToEditorHtml(draft.markdown, "resource");
       editorMarkdownRef.current = draft.markdown;
       editorNodeRef.current = editor;
     }
@@ -1916,8 +1916,9 @@ export default function PdfResourceBuilder({
                       <article
                         className={`${styles.rendered} ${styles.importPreview}`}
                         dangerouslySetInnerHTML={{
-                          __html: resourceMarkdownToHtml(
+                          __html: markdownToEditorHtml(
                             normalizeMarkdown(pastedMarkdown),
+                            "resource",
                           ),
                         }}
                       />

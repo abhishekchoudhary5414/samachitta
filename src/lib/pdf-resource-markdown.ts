@@ -1,7 +1,9 @@
+import { parseMarkdownTable } from "./markdown-to-editor-html";
+
 export type MarkdownBlock = { type: "heading" | "paragraph" | "list" | "quote" | "rule" | "code" | "table" | "pagebreak" | "image"; level?: number; text?: string; ordered?: boolean; rows?: string[][]; alt?: string; src?: string };
 
 export function parseResourceMarkdown(markdown: string): MarkdownBlock[] {
-  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  const lines = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
   const blocks: MarkdownBlock[] = [];
   let paragraph: string[] = [];
   let code: string[] = [];
@@ -19,10 +21,12 @@ export function parseResourceMarkdown(markdown: string): MarkdownBlock[] {
     if (/^\s*>/.test(line)) { flush(); blocks.push({ type: "quote", text: line.replace(/^\s*>\s?/, "") }); continue; }
     const image = line.match(/^\s*!\[([^\]]*)\]\((drive:[^)]+)\)\s*$/);
     if (image) { flush(); blocks.push({ type: "image", alt: image[1], src: image[2].slice(6) }); continue; }
-    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
-      flush(); const tableLines = [line]; i += 2;
-      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { tableLines.push(lines[i]); i += 1; }
-      const rows = tableLines.map((row) => row.split("|").slice(1, -1).map((cell) => cell.trim())); i -= 1; blocks.push({ type: "table", rows }); continue;
+    const table = parseMarkdownTable(lines, i);
+    if (table) {
+      flush();
+      blocks.push({ type: "table", rows: table.rows });
+      i = table.nextIndex - 1;
+      continue;
     }
     if (/^\s*(?:[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)/.test(line)) { flush(); const ordered = /^\s*\d/.test(line); blocks.push({ type: "list", ordered, text: line.replace(/^\s*(?:[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)/, (match) => /\[[xX]\]/.test(match) ? "☑ " : "") }); continue; }
     paragraph.push(line.trim());
@@ -30,125 +34,6 @@ export function parseResourceMarkdown(markdown: string): MarkdownBlock[] {
   flush();
   if (inCode && code.length) blocks.push({ type: "code", text: code.join("\n") });
   return blocks;
-}
-
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character] || character);
-
-function renderEditorInline(markdown: string) {
-  const protectedHtml: string[] = [];
-  const protect = (html: string) => {
-    const token = `\u0000${protectedHtml.length}\u0000`;
-    protectedHtml.push(html);
-    return token;
-  };
-
-  let text = markdown
-    .replace(/`([^`]+)`/g, (_match, code: string) =>
-      protect(`<code>${escapeHtml(code)}</code>`),
-    )
-    .replace(
-      /!\[([^\]]*)\]\((drive:[A-Za-z0-9_-]+)\)/g,
-      (_match, alt: string, source: string) => {
-        const id = source.slice(6);
-        return protect(
-          `<figure><img data-drive-id="${escapeHtml(id)}" src="/api/free-resources/assets/${encodeURIComponent(id)}" alt="${escapeHtml(alt)}" /></figure>`,
-        );
-      },
-    )
-    .replace(
-      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      (_match, label: string, href: string) =>
-        protect(
-          `<a href="${escapeHtml(href)}" rel="noopener noreferrer">${escapeHtml(label)}</a>`,
-        ),
-    );
-
-  text = escapeHtml(text)
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/__(.+?)__/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/_(.+?)_/g, "<em>$1</em>")
-    .replace(/~~(.+?)~~/g, "<s>$1</s>");
-
-  return text.replace(/\u0000(\d+)\u0000/g, (_match, index: string) =>
-    protectedHtml[Number(index)] || "",
-  );
-}
-
-/** Convert the resource Markdown subset into safe, editable browser markup. */
-export function resourceMarkdownToHtml(markdown: string) {
-  const blocks = parseResourceMarkdown(markdown);
-  const html: string[] = [];
-
-  for (let index = 0; index < blocks.length; index += 1) {
-    const block = blocks[index];
-    const text = renderEditorInline(block.text || "");
-
-    if (block.type === "list") {
-      const ordered = !!block.ordered;
-      const items: string[] = [];
-      while (
-        index < blocks.length &&
-        blocks[index].type === "list" &&
-        !!blocks[index].ordered === ordered
-      ) {
-        items.push(`<li>${renderEditorInline(blocks[index].text || "")}</li>`);
-        index += 1;
-      }
-      index -= 1;
-      const tag = ordered ? "ol" : "ul";
-      html.push(`<${tag}>${items.join("")}</${tag}>`);
-      continue;
-    }
-
-    switch (block.type) {
-      case "heading": {
-        const level = Math.min(Math.max(block.level || 1, 1), 4);
-        html.push(`<h${level}>${text}</h${level}>`);
-        break;
-      }
-      case "paragraph":
-        html.push(`<p>${text}</p>`);
-        break;
-      case "quote":
-        html.push(`<blockquote><p>${text}</p></blockquote>`);
-        break;
-      case "rule":
-        html.push("<hr />");
-        break;
-      case "pagebreak":
-        html.push('<hr data-pagebreak="true" />');
-        break;
-      case "code":
-        html.push(`<pre><code>${escapeHtml(block.text || "")}</code></pre>`);
-        break;
-      case "image": {
-        const id = block.src || "";
-        html.push(
-          `<figure><img data-drive-id="${escapeHtml(id)}" src="/api/free-resources/assets/${encodeURIComponent(id)}" alt="${escapeHtml(block.alt || "")}" /></figure>`,
-        );
-        break;
-      }
-      case "table": {
-        const rows = block.rows || [];
-        const tableRows = rows.map((row, rowIndex) => {
-          const tag = rowIndex === 0 ? "th" : "td";
-          return `<tr>${row.map((cell) => `<${tag}>${renderEditorInline(cell)}</${tag}>`).join("")}</tr>`;
-        });
-        html.push(`<table><tbody>${tableRows.join("")}</tbody></table>`);
-        break;
-      }
-    }
-  }
-
-  return html.join("");
 }
 
 /** Serialize the safe editor DOM back to the Markdown consumed by PDF generation. */

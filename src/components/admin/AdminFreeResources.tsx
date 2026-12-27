@@ -1369,15 +1369,6 @@ export default function AdminFreeResources({
               />{" "}
               Refresh
             </button>
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={() => setCalm((v) => !v)}
-              aria-pressed={calm}
-            >
-              {calm ? <Play size={16} /> : <Pause size={16} />}
-              {calm ? "Play motion" : "Pause motion"}
-            </button>
           </div>
         </div>
       </header>

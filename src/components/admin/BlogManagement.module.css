@@ -809,6 +809,24 @@
   overflow-x: auto;
 }
 
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--light-bg);
+  font-weight: 600;
+}
+
 /* ---------- SEO, preview, post ---------- */
 .score {
   display: flex;

@@ -13,7 +13,7 @@ import {
   Underline, Undo2, UploadCloud, Wand2, X, type LucideIcon,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
-import { blogMarkdownToHtml } from "@/lib/blog-markdown";
+import { markdownToEditorHtml } from "@/lib/markdown-to-editor-html";
 import { SITE_URL } from "@/lib/seo/config";
 import styles from "./BlogManagement.module.css";
 
@@ -494,7 +494,7 @@ export default function BlogManagement() {
   const applyMarkdown = (markdown: string) => {
     const md = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
     if (!md.trim()) return notify(false, "The Markdown content is empty.");
-    setEditorHtml(blogMarkdownToHtml(md));
+    setEditorHtml(markdownToEditorHtml(md, "blog"));
     const title = md.match(/^#\s+(.+)$/m)?.[1]?.trim();
     if (title) setForm((p) => (p.title.trim() ? p : { ...p, title, slug: p.slug || slugify(title) }));
     setShowPaste(false);

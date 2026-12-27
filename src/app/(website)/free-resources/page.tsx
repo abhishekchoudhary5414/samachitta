@@ -11,6 +11,7 @@ import { getSession } from "@/lib/auth";
 import { RESOURCE_VISITOR_COOKIE, validateResourceVisitorId } from "@/lib/free-resource-visitor";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/config";
+import { resourceThumbnailUrl } from "@/lib/free-resource-presentation";
 import JsonLd from "@/components/seo/JsonLd";
 import ResourceCard, { type ResourceCardData } from "@/components/free-resources/ResourceCard";
 import ResourceStatsRefresh from "@/components/free-resources/ResourceStatsRefresh";
@@ -92,7 +93,9 @@ export default async function FreeResourcesPage({ searchParams }: { searchParams
 
   const cards: ResourceCardData[] = resources.map((item) => ({
     id: item.id, title: item.title, slug: item.slug, shortDescription: item.shortDescription,
-    resourceType: item.resourceType, thumbnailUrl: item.thumbnailUrl, imageAltText: item.imageAltText,
+    resourceType: item.resourceType,
+    thumbnailUrl: resourceThumbnailUrl(item.thumbnailUrl, item.thumbnailDriveId),
+    imageAltText: item.imageAltText,
     hasFile: Boolean(item.fileDriveId), videoUrl: item.videoUrl, videoSource: item.videoSource,
     originalFileName: item.originalFileName,
     pageCount: item.pageCount, durationSeconds: item.durationSeconds, fileSize: item.fileSize?.toString() || null,
