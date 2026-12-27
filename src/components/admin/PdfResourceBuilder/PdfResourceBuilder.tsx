@@ -117,6 +117,20 @@ type Doc = Omit<Draft, "id" | "tags"> & {
 const API = "/api/admin/pdf-resources";
 const LOGO = "/logo/logo.svg";
 const WORD_GOAL = 600;
+const SEO_STOP_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "for",
+  "from",
+  "how",
+  "in",
+  "of",
+  "on",
+  "the",
+  "to",
+  "with",
+]);
 const MD_FILE = /\.(md|markdown)$/i;
 const MD_ACCEPT = ".md,.markdown,text/markdown";
 const IMAGE_TYPES = "image/png,image/jpeg,image/webp";
@@ -569,6 +583,12 @@ export default function PdfResourceBuilder({
   );
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
+  const updateTitle = (title: string) =>
+    setDraft((d) => ({
+      ...d,
+      title,
+      slug: !d.slug || d.slug === slugify(d.title) ? slugify(title) : d.slug,
+    }));
   const setSetting = (
     key: keyof PdfSettings,
     value: string | number | boolean,
@@ -815,12 +835,8 @@ export default function PdfResourceBuilder({
     return !problem;
   };
   const goToStep = (target: number) => {
-    if (
-      target < 0 ||
-      target >= STEPS.length ||
-      (target > 0 && !validateContent())
-    )
-      return;
+    if (target < 0 || target >= STEPS.length) return;
+    if (target > 1 && !validateContent()) return;
     setActiveStep(target);
   };
   const saveAsDraft = async () => {
@@ -1182,26 +1198,64 @@ export default function PdfResourceBuilder({
   const checks = seoChecks(draft);
   const passed = checks.filter(([, ok]) => ok).length;
   const score = Math.round((passed / checks.length) * 100);
-  /** Fills gaps only from the person's own content; it never invents claims. */
-  const fixSeo = () =>
+  /** Fills gaps from the resource content without inventing claims. */
+  const autofillSeo = () => {
     setDraft((d) => {
-      const text = d.markdown
-        .split("\n")
-        .filter((l) => l.trim() && !/^([#>|!<`-]|\d+\.)/.test(l.trim()))
-        .join(" ")
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-        .replace(/[*_`]/g, "");
-      const good =
+      const content = d.markdown.replace(/```[\s\S]*?```/g, "");
+      const titleFromContent =
+        content.match(/^#\s+(.+)$/m)?.[1]?.trim() ||
+        content.match(/^##?\s+(.+)$/m)?.[1]?.trim() ||
+        "";
+      const title = d.title.trim() || toPlainText(titleFromContent);
+      const plainText = toPlainText(content).replace(/\s+/g, " ").trim();
+      const descriptionIsOptimized =
         d.shortDescription.length >= 120 && d.shortDescription.length <= 160;
+      const suggestedDescription =
+        plainText.length > 160
+          ? plainText.slice(0, 160).replace(/\s+\S*$/, "").trim()
+          : plainText;
+      const headings = Array.from(
+        content.matchAll(/^#{1,3}\s+(.+)$/gm),
+        (match) => toPlainText(match[1]).trim(),
+      );
+      const titleKeywords = (title.match(/[a-z0-9]{3,}/gi) || []).filter(
+        (word) => !SEO_STOP_WORDS.has(word.toLowerCase()),
+      );
+      const focusKeyword = titleKeywords.slice(0, 2).join(" ");
+      const tags = splitTags(d.tags);
+      const tagKeys = new Set(tags.map((tag) => tag.toLowerCase()));
+      for (const candidate of [
+        focusKeyword,
+        title,
+        ...headings,
+        ...titleKeywords.slice(2),
+      ]) {
+        if (tags.length >= 3) break;
+        const normalizedCandidate = candidate.replace(/\s+/g, " ").trim();
+        const tag =
+          normalizedCandidate.length > 40
+            ? normalizedCandidate.slice(0, 40).replace(/\s+\S*$/, "")
+            : normalizedCandidate;
+        const key = tag.toLowerCase();
+        if (tag && !tagKeys.has(key)) {
+          tags.push(tag);
+          tagKeys.add(key);
+        }
+      }
+
       return {
         ...d,
-        slug: d.id ? d.slug : slugify(d.title).slice(0, 60).replace(/-$/, ""),
+        title,
+        slug: d.slug || slugify(title).slice(0, 60).replace(/-$/, ""),
         shortDescription:
-          good || text.length < 120
+          descriptionIsOptimized || suggestedDescription.length < 5
             ? d.shortDescription
-            : text.slice(0, 160).replace(/\s+\S*$/, ""),
+            : suggestedDescription,
+        tags: tags.join(", "),
       };
     });
+    say("SEO fields filled from your content. Review them before saving.");
+  };
 
   /* ---------- Document dashboard ---------- */
   const sorted = [...documents].sort((a, b) =>
@@ -1724,17 +1778,7 @@ export default function PdfResourceBuilder({
                     Resource title
                     <input
                       value={draft.title}
-                      onChange={(e) => {
-                        const title = e.target.value;
-                        setDraft((d) => ({
-                          ...d,
-                          title,
-                          slug:
-                            !d.slug || d.slug === slugify(d.title)
-                              ? slugify(title)
-                              : d.slug,
-                        }));
-                      }}
+                      onChange={(e) => updateTitle(e.target.value)}
                     />
                   </label>
                   <label>
@@ -2242,7 +2286,34 @@ export default function PdfResourceBuilder({
                         </button>
                       </div>
                     ))}
-                    {busy === "image" && <span>Uploading image…</span>}
+                    {busy === "image" && (
+                      <div
+                        className={styles.imageUploadSkeleton}
+                        role="status"
+                        aria-live="polite"
+                        aria-busy="true"
+                      >
+                        <span
+                          className={styles.imageSkeletonPreview}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={styles.imageSkeletonDetails}
+                          aria-hidden="true"
+                        >
+                          <span className={styles.imageSkeletonLine} />
+                          <span className={styles.imageSkeletonShort} />
+                        </span>
+                        <span className={styles.imageUploadLabel}>
+                          Compressing and uploading image…
+                        </span>
+                        <LoaderCircle
+                          size={18}
+                          className={styles.spin}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -2379,6 +2450,87 @@ export default function PdfResourceBuilder({
 
           {activeStep === 1 && (
             <section className={styles.panel} aria-label="SEO check">
+              <div className={styles.seoHeader}>
+                <div>
+                  <h3>
+                    <Search size={18} /> Search appearance
+                  </h3>
+                  <p className={styles.meta}>
+                    Edit the title, URL, description, and keywords shown in
+                    search results.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={autofillSeo}
+                  disabled={locked}
+                >
+                  <Wand2 size={15} /> Autofill from content
+                </button>
+              </div>
+              <div className={`${styles.metaGrid} ${styles.seoFields}`}>
+                <label>
+                  Resource title / SEO title
+                  <input
+                    value={draft.title}
+                    maxLength={180}
+                    disabled={locked}
+                    onChange={(e) => updateTitle(e.target.value)}
+                    aria-describedby="pdf-seo-title-hint"
+                  />
+                  <span id="pdf-seo-title-hint" className={styles.fieldHint}>
+                    {draft.title.length} characters · 30–60 recommended.
+                    Also used as the resource title.
+                  </span>
+                </label>
+                <label>
+                  URL slug
+                  <input
+                    value={draft.slug}
+                    maxLength={120}
+                    disabled={locked}
+                    onChange={(e) => update("slug", slugify(e.target.value))}
+                  />
+                  <span className={styles.fieldHint}>
+                    Used in the public resource URL.
+                  </span>
+                </label>
+                <label className={styles.wide}>
+                  Resource description / SEO description
+                  <textarea
+                    rows={3}
+                    value={draft.shortDescription}
+                    maxLength={320}
+                    disabled={locked}
+                    onChange={(e) =>
+                      update("shortDescription", e.target.value)
+                    }
+                    aria-describedby="pdf-seo-description-hint"
+                  />
+                  <span
+                    id="pdf-seo-description-hint"
+                    className={styles.fieldHint}
+                  >
+                    {draft.shortDescription.length}/160 characters · 120–160
+                    recommended. Also shown on the resource page.
+                  </span>
+                </label>
+                <label className={styles.wide}>
+                  Tags and focus keyword
+                  <input
+                    value={draft.tags}
+                    maxLength={1200}
+                    disabled={locked}
+                    onChange={(e) => update("tags", e.target.value)}
+                    placeholder="mindfulness, breathing, stress relief"
+                  />
+                  <span className={styles.fieldHint}>
+                    Separate tags with commas. The first tag is the focus
+                    keyword.
+                  </span>
+                </label>
+              </div>
               <div className={styles.charts}>
                 <Donut
                   title="SEO score"
@@ -2404,14 +2556,6 @@ export default function PdfResourceBuilder({
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={fixSeo}
-                disabled={locked}
-              >
-                <Wand2 size={15} /> Improve description and slug
-              </button>
             </section>
           )}
 
