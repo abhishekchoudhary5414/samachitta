@@ -8,6 +8,7 @@ import { getSitemapDescriptors } from "@/lib/dynamic-sitemaps";
 import { SEO_CATEGORY_SLUGS } from "@/data/seo/seoConfig";
 import { getSeoLandingPath, getSeoSitemapPages } from "@/lib/seo/generateSeoContent";
 import { duplicateMetadataPageCount, findDuplicateMetadata } from "@/lib/seo/duplicateMetadata";
+import { ogImageUrl } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function GET() {
     prisma.courseCategory.findMany({ select: { id: true, name: true, slug: true, shortDescription: true, description: true, seoTitle: true, seoDescription: true, isPublished: true, updatedAt: true } }),
     prisma.blog.findMany({ select: { title: true, slug: true, excerpt: true, metaTitle: true, metaDescription: true, canonicalUrl: true, featuredImage: true, status: true, updatedAt: true } }),
     prisma.lifeCoach.findMany({ where: { status: "ACTIVE" }, select: { id: true, user: { select: { name: true } }, updatedAt: true } }),
-    prisma.freeResource.findMany({ select: { id: true, title: true, slug: true, shortDescription: true, metaTitle: true, metaDescription: true, canonicalUrl: true, thumbnailUrl: true, isIndexable: true, status: true, updatedAt: true } }),
+    prisma.freeResource.findMany({ select: { id: true, title: true, slug: true, shortDescription: true, metaTitle: true, metaDescription: true, ogTitle: true, ogDescription: true, canonicalUrl: true, thumbnailUrl: true, isIndexable: true, status: true, updatedAt: true } }),
     prisma.courseCategory.findMany({
       where: { isPublished: true },
       select: { name: true, slug: true },
@@ -46,14 +47,18 @@ export async function GET() {
 
   const coursePages = publicCourses.map((course) => {
     const title = course.metaTitle || course.title;
+    const description = course.metaDescription || course.subtitle || course.description.slice(0, 155);
     const url = course.canonicalUrl || `${SITE_URL}/courses/${encodeURIComponent(course.slug)}`;
-    return { title, path: `/courses/${course.slug}`, url, type: "Course", metaTitle: title, metaDescription: course.metaDescription || course.subtitle || course.description.slice(0, 155), canonicalUrl: url, hasOgImage: Boolean(course.ogImage || course.imageUrl), indexable: true, status: "Published", updatedAt: course.updatedAt.toISOString() };
+    const image = ogImageUrl(title, description, course.ogImage || course.imageUrl);
+    return { title, path: `/courses/${course.slug}`, url, type: "Course", metaTitle: title, metaDescription: description, canonicalUrl: url, hasOgImage: Boolean(image), indexable: true, status: "Published", updatedAt: course.updatedAt.toISOString() };
   });
 
   const blogPages = publicBlogs.map((blog) => {
     const title = blog.metaTitle || blog.title;
+    const description = blog.metaDescription || blog.excerpt;
     const url = blog.canonicalUrl || `${SITE_URL}/blog/${encodeURIComponent(blog.slug)}`;
-    return { title, path: `/blog/${blog.slug}`, url, type: "Blog", metaTitle: title, metaDescription: blog.metaDescription || blog.excerpt, canonicalUrl: url, hasOgImage: Boolean(blog.featuredImage), indexable: true, status: "Published", updatedAt: blog.updatedAt.toISOString() };
+    const image = ogImageUrl(title, description, blog.featuredImage);
+    return { title, path: `/blog/${blog.slug}`, url, type: "Blog", metaTitle: title, metaDescription: description, canonicalUrl: url, hasOgImage: Boolean(image), indexable: true, status: "Published", updatedAt: blog.updatedAt.toISOString() };
   });
 
   const coachPages = coaches.map((coach) => {
@@ -64,8 +69,10 @@ export async function GET() {
 
   const resourcePages = publicResources.map((resource) => {
     const title = resource.metaTitle || resource.title;
+    const description = resource.metaDescription || resource.shortDescription;
     const url = resource.canonicalUrl || `${SITE_URL}/free-resources/${encodeURIComponent(resource.slug)}`;
-    return { title, path: `/free-resources/${resource.slug}`, url, type: "Free resource", metaTitle: title, metaDescription: resource.metaDescription || resource.shortDescription, canonicalUrl: url, hasOgImage: Boolean(resource.thumbnailUrl), indexable: true, status: "Published", updatedAt: resource.updatedAt.toISOString() };
+    const image = ogImageUrl(resource.ogTitle || title, resource.ogDescription || description, resource.thumbnailUrl);
+    return { title, path: `/free-resources/${resource.slug}`, url, type: "Free resource", metaTitle: title, metaDescription: description, canonicalUrl: url, hasOgImage: Boolean(image), indexable: true, status: "Published", updatedAt: resource.updatedAt.toISOString() };
   });
 
   const cityPageCount = getCityLandingLocationCount() * cityCategories.length;

@@ -25,6 +25,7 @@ import {
   Leaf,
   PlayCircle,
   Share2,
+  Tag,
   User,
   Wind,
 } from "lucide-react";
@@ -39,6 +40,7 @@ import styles from "./resource-detail.module.css";
 export interface ResourceDetailData extends ResourceCardData {
   detailedDescription: string;
   author: string | null;
+  tags: string[];
   benefits: string[];
   usageInstructions: string | null;
   videoUrl: string | null;
@@ -334,6 +336,7 @@ export default function ResourceDetailClient({
     (isVideo && resource.videoSource === "YOUTUBE" && resource.videoUrl),
   );
   const instructions = resource.usageInstructions?.trim();
+  const tags = resource.tags.map((tag) => tag.trim()).filter(Boolean);
   const hasDetails = resource.benefits.length > 0 || Boolean(instructions);
 
   return (
@@ -384,6 +387,21 @@ export default function ResourceDetailClient({
                 </span>
               )}
             </div>
+            {tags.length > 0 && (
+              <div className={styles.resourceTags} role="group" aria-label="Resource tags">
+                <span className={styles.tagsLabel}>
+                  <Tag size={14} aria-hidden="true" />
+                  Tags
+                </span>
+                <ul className={styles.tagList}>
+                  {tags.map((tag) => (
+                    <li key={tag} className={styles.tag}>
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </header>
 
           <div className={styles.actionBar}>
