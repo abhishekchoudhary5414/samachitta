@@ -4,7 +4,6 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronDown,
   Clock,
   Flower2,
   Headphones,
@@ -23,75 +22,13 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
+import CountryCallingCodeSelect from "@/components/common/CountryCallingCodeSelect";
+import { isValidPhoneNumber, normalizePhoneNumber } from "@/lib/phone";
 import siteContact from "@/data/site-contact.json";
 import styles from "./ContactSection.module.css";
 
 const CONTACT_EMAIL = siteContact.email;
 const MAX_MESSAGE = 1000;
-
-// [ISO code, country name, dial code]: 50 countries, the original five first, then A-Z.
-const COUNTRY_DATA: [string, string, string][] = [
-  ["US", "United States", "+1"],
-  ["CA", "Canada", "+1"],
-  ["GB", "United Kingdom", "+44"],
-  ["AU", "Australia", "+61"],
-  ["IN", "India", "+91"],
-  ["AR", "Argentina", "+54"],
-  ["AT", "Austria", "+43"],
-  ["BD", "Bangladesh", "+880"],
-  ["BE", "Belgium", "+32"],
-  ["BR", "Brazil", "+55"],
-  ["CL", "Chile", "+56"],
-  ["CN", "China", "+86"],
-  ["CO", "Colombia", "+57"],
-  ["DK", "Denmark", "+45"],
-  ["EG", "Egypt", "+20"],
-  ["FI", "Finland", "+358"],
-  ["FR", "France", "+33"],
-  ["DE", "Germany", "+49"],
-  ["GR", "Greece", "+30"],
-  ["HK", "Hong Kong", "+852"],
-  ["ID", "Indonesia", "+62"],
-  ["IE", "Ireland", "+353"],
-  ["IL", "Israel", "+972"],
-  ["IT", "Italy", "+39"],
-  ["JP", "Japan", "+81"],
-  ["KE", "Kenya", "+254"],
-  ["MY", "Malaysia", "+60"],
-  ["MX", "Mexico", "+52"],
-  ["NP", "Nepal", "+977"],
-  ["NL", "Netherlands", "+31"],
-  ["NZ", "New Zealand", "+64"],
-  ["NG", "Nigeria", "+234"],
-  ["NO", "Norway", "+47"],
-  ["PK", "Pakistan", "+92"],
-  ["PH", "Philippines", "+63"],
-  ["PL", "Poland", "+48"],
-  ["PT", "Portugal", "+351"],
-  ["RU", "Russia", "+7"],
-  ["SA", "Saudi Arabia", "+966"],
-  ["SG", "Singapore", "+65"],
-  ["ZA", "South Africa", "+27"],
-  ["KR", "South Korea", "+82"],
-  ["ES", "Spain", "+34"],
-  ["LK", "Sri Lanka", "+94"],
-  ["SE", "Sweden", "+46"],
-  ["CH", "Switzerland", "+41"],
-  ["TH", "Thailand", "+66"],
-  ["TR", "Turkey", "+90"],
-  ["AE", "United Arab Emirates", "+971"],
-  ["VN", "Vietnam", "+84"],
-];
-
-// Regional-indicator letters turn an ISO code into its flag emoji.
-const flagOf = (iso: string) =>
-  String.fromCodePoint(...[...iso].map((c) => 0x1f1a5 + c.charCodeAt(0)));
-
-const COUNTRIES = COUNTRY_DATA.map(([iso, name, dial]) => ({
-  iso,
-  dial,
-  label: `${flagOf(iso)} ${name} (${dial})`,
-}));
 
 const SERVICES: { label: string; Icon: LucideIcon }[] = [
   { label: "Meditation Course", Icon: Flower2 },
@@ -429,13 +366,18 @@ export default function ContactSection() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const normalizedPhone = normalizePhoneNumber(phone, countryIso);
+  const phoneValid = isValidPhoneNumber(phone, countryIso);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!normalizedPhone) {
+      setStatus("error");
+      setErrorMsg("Enter a valid phone number for the selected country.");
+      return;
+    }
     setStatus("loading");
     setErrorMsg("");
-
-    const dial = COUNTRIES.find((c) => c.iso === countryIso)?.dial ?? "+1";
 
     try {
       const res = await fetch("/api/contact", {
@@ -445,7 +387,8 @@ export default function ContactSection() {
           name,
           email,
           subject: service,
-          message: `Phone: ${dial} ${phone}\n\n${message}`,
+          phone: normalizedPhone,
+          message,
         }),
       });
       const data = await res.json();
@@ -466,7 +409,7 @@ export default function ContactSection() {
   };
 
   const loading = status === "loading";
-  const filled = [name, phone, email, message].map((v) => v.trim() !== "");
+  const filled = [name.trim() !== "", phoneValid, email.trim() !== "", message.trim() !== ""];
   const done = filled.filter(Boolean).length;
 
   return (
@@ -592,21 +535,11 @@ export default function ContactSection() {
                 <div className={styles.field}>
                   <label htmlFor="home-phone">Phone Number</label>
                   <div className={styles.phoneRow}>
-                    <div className={styles.control}>
-                      <select
-                        aria-label="Country code"
-                        value={countryIso}
-                        onChange={(e) => setCountryIso(e.target.value)}
-                        className={styles.codeSelect}
-                      >
-                        {COUNTRIES.map((c) => (
-                          <option key={c.iso} value={c.iso}>
-                            {c.label}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown size={18} className={styles.chevron} aria-hidden="true" />
-                    </div>
+                    <CountryCallingCodeSelect
+                      value={countryIso}
+                      onChange={setCountryIso}
+                      className={styles.countryPicker}
+                    />
                     <div className={styles.control}>
                       <Phone size={18} className={styles.fieldIcon} aria-hidden="true" />
                       <input
@@ -614,10 +547,10 @@ export default function ContactSection() {
                         type="tel"
                         inputMode="tel"
                         autoComplete="tel-national"
-                        maxLength={15}
                         required
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                        aria-invalid={Boolean(phone) && !phoneValid}
+                        onChange={(e) => setPhone(e.target.value)}
                         placeholder="Phone number"
                       />
                     </div>

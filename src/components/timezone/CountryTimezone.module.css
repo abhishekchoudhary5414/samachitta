@@ -176,9 +176,11 @@
 .options {
   position: absolute;
   top: calc(100% + 0.35rem);
-  right: 0;
+  right: auto;
   left: 0;
   z-index: 20;
+  width: max(100%, 19rem);
+  max-width: calc(100vw - 2rem);
   max-height: min(17rem, 50svh);
   margin: 0;
   padding: 0.35rem;
@@ -214,6 +216,12 @@
 .option small {
   color: var(--text-muted);
   font-size: 0.75rem;
+}
+
+.option > span:nth-of-type(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .flag {

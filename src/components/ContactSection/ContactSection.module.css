@@ -828,6 +828,18 @@ a.infoItem:focus-visible {
   gap: 0.65rem;
 }
 
+.countryPicker {
+  width: 100%;
+  align-self: start;
+}
+
+.countryPicker button {
+  min-height: 3.25rem;
+  padding: 0.85rem 0.65rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
 /* ---------- Service chips (radio group) ---------- */
 .services {
   min-width: 0;

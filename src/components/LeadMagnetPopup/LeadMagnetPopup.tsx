@@ -3,62 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CheckCircle2, Flower2, LoaderCircle, Mail, Moon, Phone, Sparkles, User, X } from "lucide-react";
+import CountryCallingCodeSelect from "@/components/common/CountryCallingCodeSelect";
+import { getCountryDialCode, isValidPhoneNumber, normalizePhoneNumber } from "@/lib/phone";
 import styles from "./LeadMagnetPopup.module.css";
 
 const STORAGE_KEY = "serena_lead_magnet_dismissed";
-
-const COUNTRIES = [
-  { iso: "US", flag: "🇺🇸", dial: "+1" },
-  { iso: "CA", flag: "🇨🇦", dial: "+1" },
-  { iso: "GB", flag: "🇬🇧", dial: "+44" },
-  { iso: "AU", flag: "🇦🇺", dial: "+61" },
-  { iso: "IN", flag: "🇮🇳", dial: "+91" },
-  { iso: "DE", flag: "🇩🇪", dial: "+49" },
-  { iso: "FR", flag: "🇫🇷", dial: "+33" },
-  { iso: "ES", flag: "🇪🇸", dial: "+34" },
-  { iso: "IT", flag: "🇮🇹", dial: "+39" },
-  { iso: "NL", flag: "🇳🇱", dial: "+31" },
-  { iso: "BE", flag: "🇧🇪", dial: "+32" },
-  { iso: "CH", flag: "🇨🇭", dial: "+41" },
-  { iso: "AT", flag: "🇦🇹", dial: "+43" },
-  { iso: "SE", flag: "🇸🇪", dial: "+46" },
-  { iso: "NO", flag: "🇳🇴", dial: "+47" },
-  { iso: "DK", flag: "🇩🇰", dial: "+45" },
-  { iso: "FI", flag: "🇫🇮", dial: "+358" },
-  { iso: "IE", flag: "🇮🇪", dial: "+353" },
-  { iso: "PT", flag: "🇵🇹", dial: "+351" },
-  { iso: "PL", flag: "🇵🇱", dial: "+48" },
-  { iso: "GR", flag: "🇬🇷", dial: "+30" },
-  { iso: "CZ", flag: "🇨🇿", dial: "+420" },
-  { iso: "RO", flag: "🇷🇴", dial: "+40" },
-  { iso: "HU", flag: "🇭🇺", dial: "+36" },
-  { iso: "NZ", flag: "🇳🇿", dial: "+64" },
-  { iso: "SG", flag: "🇸🇬", dial: "+65" },
-  { iso: "JP", flag: "🇯🇵", dial: "+81" },
-  { iso: "KR", flag: "🇰🇷", dial: "+82" },
-  { iso: "CN", flag: "🇨🇳", dial: "+86" },
-  { iso: "HK", flag: "🇭🇰", dial: "+852" },
-  { iso: "TW", flag: "🇹🇼", dial: "+886" },
-  { iso: "MY", flag: "🇲🇾", dial: "+60" },
-  { iso: "TH", flag: "🇹🇭", dial: "+66" },
-  { iso: "PH", flag: "🇵🇭", dial: "+63" },
-  { iso: "ID", flag: "🇮🇩", dial: "+62" },
-  { iso: "VN", flag: "🇻🇳", dial: "+84" },
-  { iso: "AE", flag: "🇦🇪", dial: "+971" },
-  { iso: "SA", flag: "🇸🇦", dial: "+966" },
-  { iso: "IL", flag: "🇮🇱", dial: "+972" },
-  { iso: "TR", flag: "🇹🇷", dial: "+90" },
-  { iso: "ZA", flag: "🇿🇦", dial: "+27" },
-  { iso: "NG", flag: "🇳🇬", dial: "+234" },
-  { iso: "KE", flag: "🇰🇪", dial: "+254" },
-  { iso: "EG", flag: "🇪🇬", dial: "+20" },
-  { iso: "MX", flag: "🇲🇽", dial: "+52" },
-  { iso: "BR", flag: "🇧🇷", dial: "+55" },
-  { iso: "AR", flag: "🇦🇷", dial: "+54" },
-  { iso: "CL", flag: "🇨🇱", dial: "+56" },
-  { iso: "CO", flag: "🇨🇴", dial: "+57" },
-  { iso: "PE", flag: "🇵🇪", dial: "+51" },
-];
 
 const SERVICES = [
   { name: "Meditation Course", Icon: Flower2 },
@@ -100,11 +49,11 @@ export default function LeadMagnetPopup() {
   const close = () => dialog.current?.close();
   const update = (patch: Partial<typeof EMPTY>) => setForm((current) => ({ ...current, ...patch }));
 
-  const dial = COUNTRIES.find((c) => c.iso === form.iso)!.dial;
-  const phonePattern = dial === "+1" ? "[0-9]{10}" : "[0-9]{6,14}";
+  const dial = getCountryDialCode(form.iso);
+  const normalizedPhone = normalizePhoneNumber(form.phone, form.iso);
   const filled = [
     form.name.trim().length > 1,
-    new RegExp(`^${phonePattern}$`).test(form.phone),
+    isValidPhoneNumber(form.phone, form.iso),
     /^\S+@\S+\.\S+$/.test(form.email),
     form.service !== "",
   ];
@@ -113,13 +62,18 @@ export default function LeadMagnetPopup() {
     e.preventDefault();
     setStatus("loading");
     setError("");
-    const { iso, phone, ...rest } = form;
+    if (!normalizedPhone) {
+      setStatus("idle");
+      setError("Enter a valid phone number for the selected country.");
+      return;
+    }
+    const { iso, ...rest } = form;
 
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...rest, country: iso, phone: `${dial}${phone}` }),
+        body: JSON.stringify({ ...rest, country: iso, phone: normalizedPhone }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -173,15 +127,11 @@ export default function LeadMagnetPopup() {
 
             <div className={styles.field}>
               <Phone size={18} aria-hidden="true" />
-              <select aria-label="Country code" value={form.iso} onChange={(e) => update({ iso: e.target.value })}>
-                {COUNTRIES.map((c) => (
-                  <option key={c.iso} value={c.iso}>{c.flag} {c.iso} {c.dial}</option>
-                ))}
-              </select>
-              <input required type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Phone number"
-                aria-label="Phone number" pattern={phonePattern}
-                title={dial === "+1" ? "Enter a 10-digit phone number" : "Enter 6 to 14 digits"}
-                value={form.phone} onChange={(e) => update({ phone: e.target.value.replace(/\D/g, "") })} />
+              <CountryCallingCodeSelect value={form.iso} onChange={(iso) => update({ iso })} className={styles.countryPicker} />
+              <input required type="tel" inputMode="tel" autoComplete="tel-national" placeholder="Phone number"
+                aria-label="Phone number" aria-invalid={Boolean(form.phone) && !filled[1]}
+                title={dial ? `Enter a valid ${form.iso} phone number (${dial})` : "Select a valid country"}
+                value={form.phone} onChange={(e) => update({ phone: e.target.value.replace(/[^\d+().\s-]/g, "") })} />
               {filled[1] && <Check size={18} aria-hidden="true" />}
             </div>
 

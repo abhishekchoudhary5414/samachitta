@@ -47,7 +47,8 @@ import {
   type CoachRow,
   type CourseOption,
 } from "./LifeCoach/coach-shared";
-import CountryDialCodeSelect from "@/components/common/CountryDialCodeSelect";
+import CountryCallingCodeSelect from "@/components/common/CountryCallingCodeSelect";
+import { normalizePhoneNumber } from "@/lib/phone";
 import { compressImage } from "@/components/admin/compressImages";
 import styles from "./LifeCoachCreation.module.css";
 
@@ -203,7 +204,7 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
   const isEdit = Boolean(coach);
   const titleId = useId();
   const [form, setForm] = useState<CoachForm>(() => (coach ? coachToForm(coach) : INITIAL_COACH_FORM));
-  const [dialCode, setDialCode] = useState("+1");
+  const [phoneCountry, setPhoneCountry] = useState(coach?.user.countryCode || "US");
   const [avatarUrl, setAvatarUrl] = useState(
     coach?.profileImage || (coach as { avatarUrl?: string | null } | undefined)?.avatarUrl || ""
   );
@@ -271,13 +272,15 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
     }
     const problem = validateStep(step, form);
     if (problem) return fail(problem);
+    const phone = normalizePhoneNumber(form.phone, phoneCountry);
+    if (!phone) return fail("Enter a valid phone number for the selected country.");
 
     setError(null);
     setSubmitting(true);
     const { ok, data } = await sendJson(
       coach ? `/api/admin/coaches/${coach.id}` : "/api/admin/coaches",
       coach ? "PATCH" : "POST",
-      { ...buildCoachPayload(form, isEdit), profileImage: avatarUrl || null }
+      { ...buildCoachPayload(form, isEdit), phone, profileImage: avatarUrl || null }
     );
 
     if (!ok) {
@@ -465,10 +468,10 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
                       </Field>
                       <Field label="Phone number" icon={Phone}>
                         <div style={{ display: "flex", gap: "0.5rem" }}>
-                          <CountryDialCodeSelect
-                            value={dialCode}
-                            onChange={setDialCode}
-                            className={styles.input}
+                          <CountryCallingCodeSelect
+                            value={phoneCountry}
+                            onChange={setPhoneCountry}
+                            label="Phone country"
                             style={{ width: "160px", flexShrink: 0 }}
                           />
                           <input

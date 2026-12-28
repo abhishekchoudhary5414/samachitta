@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2, Pencil, Search, UserPlus, X } from "lucide-react";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
+import CountryCallingCodeSelect from "@/components/common/CountryCallingCodeSelect";
 import { getCountryOptions } from "@/lib/country-timezone";
+import { normalizePhoneNumber } from "@/lib/phone";
 import styles from "../LifeCoachManagement.module.css";
 
 /* ===== Types & constants ===== */
@@ -672,6 +674,7 @@ interface CoachFormDrawerProps {
 export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormDrawerProps) {
     const isEdit = Boolean(coach);
     const [form, setForm] = useState<CoachForm>(() => (coach ? coachToForm(coach) : INITIAL_COACH_FORM));
+    const [phoneCountry, setPhoneCountry] = useState(coach?.user.countryCode || "US");
     const [step, setStep] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -700,12 +703,17 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
             goNext();
             return;
         }
+        const phone = normalizePhoneNumber(form.phone, phoneCountry);
+        if (!phone) {
+            setError("Enter a valid phone number for the selected country.");
+            return;
+        }
         setError(null);
         setSubmitting(true);
         const { ok, data } = await sendJson(
             coach ? `/api/admin/coaches/${coach.id}` : "/api/admin/coaches",
             coach ? "PATCH" : "POST",
-            buildCoachPayload(form, isEdit)
+            { ...buildCoachPayload(form, isEdit), phone }
         );
         setSubmitting(false);
 
@@ -781,6 +789,11 @@ export function CoachFormDrawer({ coach, courses, onClose, onSaved }: CoachFormD
                             <input type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} required className={styles.input} />
                         </Field>
                         <Field label="Phone number">
+                            <CountryCallingCodeSelect
+                                value={phoneCountry}
+                                onChange={setPhoneCountry}
+                                label="Phone country"
+                            />
                             <input type="tel" value={form.phone} onChange={(e) => setField("phone", e.target.value)} required className={styles.input} />
                         </Field>
                         {!isEdit && (

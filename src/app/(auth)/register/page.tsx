@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import CountryTimezoneSelector from "@/components/timezone/CountryTimezoneSelector";
 import { LakeScene, SkyScene } from "./NatureScenes";
-import CountryDialCodeSelect from "@/components/common/CountryDialCodeSelect";
+import CountryCallingCodeSelect from "@/components/common/CountryCallingCodeSelect";
+import { isValidPhoneNumber, normalizePhoneNumber } from "@/lib/phone";
 import styles from "./Register.module.css";
 
 type FieldName = "name" | "email" | "phone" | "dob" | "gender" | "password" | "confirm";
@@ -65,12 +66,10 @@ const RULES = [
 const STRENGTH = ["", "Weak", "Weak", "Fair", "Good", "Strong"];
 const isStrongPassword = (p: string) => RULES.every((r) => r.test(p));
 
-const phoneDigits = (p: string) => p.replace(/\D/g, "").length;
-
-const validate = (v: Values): Record<FieldName, string> => ({
+const validate = (v: Values, phoneCountry: string): Record<FieldName, string> => ({
   name: v.name.trim().length < 2 ? "Please enter your full name." : "",
   email: EMAIL_RE.test(v.email.trim()) ? "" : "Please enter a valid email address.",
-  phone: phoneDigits(v.phone) >= 7 && phoneDigits(v.phone) <= 15 ? "" : "Please enter a valid phone number (7 to 15 digits).",
+  phone: isValidPhoneNumber(v.phone, phoneCountry) ? "" : "Please enter a valid phone number for the selected country code.",
   dob: !v.dob ? "Please select your date of birth." : v.dob > TODAY || v.dob < "1900-01-01" ? "Please enter a valid date of birth." : "",
   gender: !v.gender ? "Please select your gender." : "",
   password: isStrongPassword(v.password) ? "" : "Please meet every password requirement.",
@@ -214,7 +213,7 @@ function PasswordChecklist({ id, password }: { id: string; password: string }) {
 
 export default function RegisterPage() {
   const [values, setValues] = useState<Values>({ name: "", email: "", phone: "", dob: "", gender: "", password: "", confirm: "" });
-  const [dialCode, setDialCode] = useState("+1");
+  const [phoneCountry, setPhoneCountry] = useState("US");
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [countryCode, setCountryCode] = useState("");
   const [timezone, setTimezone] = useState("");
@@ -227,7 +226,7 @@ export default function RegisterPage() {
   const cardRef = useRef<HTMLElement | null>(null);
   const mounted = useRef(false);
 
-  const errors = validate(values);
+  const errors = validate(values, phoneCountry);
   const last = STEPS.length - 1;
   const fieldError = (f: FieldName) => (touched[f] ? errors[f] : "");
   const fieldValid = (f: FieldName) => Boolean(touched[f] && values[f] && !errors[f]);
@@ -308,7 +307,7 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: values.name.trim(),
           email: values.email.trim(),
-          phone: `${dialCode} ${values.phone.trim()}`,
+          phone: normalizePhoneNumber(values.phone, phoneCountry) || "",
           dob: values.dob,
           gender: values.gender,
           password: values.password,
@@ -336,7 +335,7 @@ export default function RegisterPage() {
   const review: { label: string; value: string }[] = [
     { label: "Name", value: values.name.trim() },
     { label: "Email", value: values.email.trim() },
-    { label: "Phone", value: `${dialCode} ${values.phone.trim()}` },
+    { label: "Phone", value: normalizePhoneNumber(values.phone, phoneCountry) || values.phone.trim() },
   ];
 
   return (
@@ -434,9 +433,11 @@ export default function RegisterPage() {
                       autoComplete="tel-national"
                       placeholder="Phone number"
                       prefix={
-                        <div className={styles.dialWrap} role="group" aria-label="Country dial code">
-                          <CountryDialCodeSelect value={dialCode} onChange={setDialCode} className={styles.dial} />
-                        </div>
+                        <CountryCallingCodeSelect
+                          value={phoneCountry}
+                          onChange={setPhoneCountry}
+                          className={styles.dialPicker}
+                        />
                       }
                     />
                   </div>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { normalizePhoneNumber } from "@/lib/phone";
 
 export async function PATCH(
   req: Request,
@@ -32,6 +33,11 @@ export async function PATCH(
     if (body.profileImage !== undefined || body.avatarUrl !== undefined)
       coachData.profileImage = String(body.profileImage ?? body.avatarUrl ?? "").trim() || null;
 
+    const normalizedPhone = body.phone === undefined ? undefined : normalizePhoneNumber(String(body.phone));
+    if (body.phone !== undefined && !normalizedPhone) {
+      return NextResponse.json({ error: "Enter a valid international coach phone number." }, { status: 400 });
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const coach = await tx.lifeCoach.update({
         where: { id },
@@ -42,7 +48,7 @@ export async function PATCH(
       if (body.name !== undefined) userData.name = String(body.name).trim();
       if (body.email !== undefined)
         userData.email = String(body.email).trim().toLowerCase();
-      if (body.phone !== undefined) userData.phone = String(body.phone).trim();
+      if (normalizedPhone) userData.phone = normalizedPhone;
       if (body.countryCode !== undefined)
         userData.countryCode = String(body.countryCode).trim().toUpperCase();
       if (body.timezone !== undefined) userData.timezone = String(body.timezone).trim();

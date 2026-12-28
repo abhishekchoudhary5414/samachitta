@@ -13,8 +13,12 @@ export async function POST(request: Request) {
       );
     }
 
+    const { phone, ...contact } = parsed.data;
     await prisma.contactMessage.create({
-      data: parsed.data,
+      data: {
+        ...contact,
+        message: phone ? `Phone: ${phone}\n\n${contact.message}` : contact.message,
+      },
     });
 
     return NextResponse.json({ ok: true }, { status: 201 });

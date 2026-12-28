@@ -8,6 +8,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircle";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { normalizePhoneNumber } from "@/lib/phone";
 import styles from "./AssessmentIntro.module.css";
 
 export interface ParticipantInfo {
@@ -48,7 +49,8 @@ export default function AssessmentIntro({
       setError("Please enter a valid email address.");
       return;
     }
-    if (phone.trim().length < 7) {
+    const normalizedPhone = normalizePhoneNumber(phone);
+    if (!normalizedPhone) {
       setError("Please enter a valid phone number.");
       return;
     }
@@ -56,7 +58,7 @@ export default function AssessmentIntro({
     onStart({
       name: name.trim(),
       email: email.trim(),
-      phone: phone.trim(),
+      phone: normalizedPhone,
       marketingConsent,
     });
   };

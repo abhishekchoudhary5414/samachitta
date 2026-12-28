@@ -319,6 +319,12 @@
     animation: panelIn 350ms var(--ease) both;
 }
 
+.panel:has(.dialPicker[data-open="true"]),
+.panel:has(.zones [data-open="true"]) {
+    position: relative;
+    z-index: 2;
+}
+
 .panel[hidden] {
     display: none;
 }
@@ -483,12 +489,13 @@
     align-items: stretch;
 }
 
-.dialWrap {
+.dialPicker {
+    flex: none;
+    width: 8rem;
     min-width: 0;
 }
 
-.dialWrap select,
-.dial {
+.dialPicker button {
     width: 100%;
     min-height: 3.25rem;
     padding: 0 0.6rem;
@@ -503,13 +510,11 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dialWrap select:hover,
-.dial:hover {
+.dialPicker button:hover {
     border-color: var(--primary);
 }
 
-.dialWrap select:focus,
-.dial:focus {
+.dialPicker button:focus-visible {
     border-color: var(--secondary);
     box-shadow: var(--ring);
 }
@@ -1145,7 +1150,7 @@
     .control input,
     .choice,
     .choiceMark,
-    .dial,
+    .dialPicker,
     .icon,
     .toggle,
     .tab,

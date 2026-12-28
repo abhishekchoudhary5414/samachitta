@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, hashPassword } from "@/lib/auth";
 import { sendCoachWelcomeEmail } from "@/lib/mail/coach-emails";
 import { isTimezoneInCountry } from "@/lib/country-timezone";
+import { normalizePhoneNumber } from "@/lib/phone";
 
 export async function GET() {
   try {
@@ -134,8 +135,9 @@ export async function POST(req: Request) {
     if (!/^[A-Z]{2}$/.test(normalizedCountry) || !isTimezoneInCountry(normalizedCountry, normalizedTimezone)) {
       return NextResponse.json({ error: "Select a valid coach country and matching time zone." }, { status: 400 });
     }
-    if (!phone || String(phone).trim().length < 5) {
-      return NextResponse.json({ error: "Coach phone number is required." }, { status: 400 });
+    const normalizedPhone = typeof phone === "string" ? normalizePhoneNumber(phone) : null;
+    if (!normalizedPhone) {
+      return NextResponse.json({ error: "Enter a valid international coach phone number." }, { status: 400 });
     }
     if (!availability || !Array.isArray(availability.days) || availability.days.length === 0) {
       return NextResponse.json({ error: "Choose at least one weekly availability day." }, { status: 400 });
@@ -167,7 +169,7 @@ export async function POST(req: Request) {
           data: {
             name: String(name).trim(),
             email: normalizedEmail,
-            phone: String(phone).trim(),
+            phone: normalizedPhone,
             passwordHash,
             role: "LIFE_COACH",
             status: "ACTIVE",
@@ -185,7 +187,7 @@ export async function POST(req: Request) {
             philosophy: philosophy ? String(philosophy).trim() : null,
             profileImage: (profileImage || avatarUrl) ? String(profileImage || avatarUrl).trim() : null,
             coverImage: coverImage ? String(coverImage).trim() : null,
-            phone: phone ? String(phone).trim() : null,
+            phone: normalizedPhone,
             qualifications: qualifications ? String(qualifications).trim() : null,
             certifications: certifications ? String(certifications).trim() : null,
             experienceYears: Number(experienceYears) || 1,
