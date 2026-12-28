@@ -24,6 +24,7 @@ import {
   Search,
   FileStack,
   ClipboardCheck,
+  ShieldCheck,
   BarChart3,
   Globe2,
   Settings2,
@@ -59,7 +60,8 @@ export type AdminTab =
   | "search_console"
   | "google_analytics"
   | "google_analytics_admin"
-  | "google_tag_manager";
+  | "google_tag_manager"
+  | "google_oauth_verification";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -124,6 +126,7 @@ const NAV_GROUPS: Array<{
       { id: "google_analytics", label: "Google Analytics", icon: BarChart3 },
       { id: "google_analytics_admin", label: "Google Analytics Admin", icon: Settings2 },
       { id: "google_tag_manager", label: "Google Tag Manager", icon: Globe2 },
+      { id: "google_oauth_verification", label: "Google OAuth Verification", icon: ShieldCheck },
       { id: "drive", label: "Drive Storage", icon: Sparkles },
     ],
   },

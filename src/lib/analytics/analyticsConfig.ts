@@ -15,6 +15,10 @@ const GOOGLE_VERIFICATION_PATTERN = /^[A-Za-z0-9_-]{20,100}$/;
 const BING_VERIFICATION_PATTERN = /^[A-Fa-f0-9]{32}$/;
 const GA4_PROPERTY_ID_PATTERN = /^\d{1,20}$/;
 
+export function isValidGoogleSiteVerification(value: string | undefined): boolean {
+  return GOOGLE_VERIFICATION_PATTERN.test(value?.trim() || "");
+}
+
 export function isValidGa4PropertyId(value: string): boolean {
   return GA4_PROPERTY_ID_PATTERN.test(value.trim());
 }
@@ -35,7 +39,10 @@ export function getPublicAnalyticsConfig(): PublicAnalyticsConfig {
   let siteUrl = "https://www.samachitta.com";
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.protocol === "https:" || parsed.hostname === "localhost") {
+    const hostname = parsed.hostname.toLowerCase();
+    if (hostname === "samachitta.com" || hostname === "www.samachitta.com") {
+      siteUrl = "https://www.samachitta.com";
+    } else if (parsed.protocol === "https:" || hostname === "localhost") {
       siteUrl = parsed.origin;
     }
   } catch {
@@ -43,12 +50,12 @@ export function getPublicAnalyticsConfig(): PublicAnalyticsConfig {
   }
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "";
   const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
-  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim() || "";
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
   const bingVerification = process.env.BING_SITE_VERIFICATION?.trim() || "";
 
   return {
     siteUrl,
-    googleVerificationConfigured: GOOGLE_VERIFICATION_PATTERN.test(googleVerification),
+    googleVerificationConfigured: isValidGoogleSiteVerification(googleVerification),
     bingVerificationConfigured: BING_VERIFICATION_PATTERN.test(bingVerification),
     gtmId: GTM_PATTERN.test(gtmId) ? gtmId : null,
     gaMeasurementId: GA_PATTERN.test(gaMeasurementId) ? gaMeasurementId : null,

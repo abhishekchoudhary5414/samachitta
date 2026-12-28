@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/config";
+import { isValidGoogleSiteVerification } from "@/lib/analytics/analyticsConfig";
 import siteContact from "@/data/site-contact.json";
 import JsonLd from "@/components/seo/JsonLd";
 import ConsentAwareTagManager from "@/components/analytics/ConsentAwareTagManager";
@@ -23,8 +24,7 @@ const jakarta = Plus_Jakarta_Sans({
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 const bingSiteVerification = process.env.BING_SITE_VERIFICATION?.trim();
 const verification = {
-  ...(googleSiteVerification &&
-  /^[A-Za-z0-9_-]{20,100}$/.test(googleSiteVerification)
+  ...(isValidGoogleSiteVerification(googleSiteVerification)
     ? { google: googleSiteVerification }
     : {}),
   ...(bingSiteVerification && /^[A-Fa-f0-9]{32}$/.test(bingSiteVerification)

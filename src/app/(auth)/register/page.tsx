@@ -525,6 +525,11 @@ export default function RegisterPage() {
           <p className={styles.signin}>
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
+          <p className={styles.legalNotice}>
+            By creating an account, you agree to our{" "}
+            <Link href="/terms">Terms &amp; Conditions</Link> and acknowledge our{" "}
+            <Link href="/privacy-policy">Privacy Policy</Link>.
+          </p>
           <p className={styles.explore}>
             <Link href="/">
               <Home size={14} aria-hidden="true" />

@@ -476,6 +476,24 @@
     text-decoration-color: currentColor;
 }
 
+.legalNotice {
+    margin: 0.85rem 0 0;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.legalNotice a {
+    color: var(--secondary);
+    text-underline-offset: 3px;
+}
+
+.legalNotice a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
 /* ---------- Keyframes ---------- */
 
 @keyframes cardIn {

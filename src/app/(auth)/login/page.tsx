@@ -267,6 +267,10 @@ export default function LoginPage() {
           <p className={styles.register}>
             New to SamaChitta? <Link href="/register">Create an account</Link>
           </p>
+          <p className={styles.legalNotice}>
+            Review our <Link href="/privacy-policy">Privacy Policy</Link> and{" "}
+            <Link href="/terms">Terms &amp; Conditions</Link>.
+          </p>
         </section>
       </main>
     </div>

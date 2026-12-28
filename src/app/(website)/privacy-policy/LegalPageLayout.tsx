@@ -206,6 +206,8 @@ export interface LegalSection {
   title: string;
   icon: LegalIconKey;
   paragraphs: string[];
+  items?: string[];
+  links?: Array<{ label: string; href: string }>;
 }
 
 interface LegalPageLayoutProps {
@@ -270,7 +272,7 @@ export default function LegalPageLayout({
             </li>
             <li className={styles.chip}>
               <Leaf size={16} />
-              Never sold or rented
+              Clear, practical information
             </li>
           </ul>
         </div>
@@ -319,11 +321,34 @@ export default function LegalPageLayout({
                     <h2 className={styles.cardTitle}>{section.title}</h2>
                   </div>
                 </div>
-                {section.paragraphs.map((text) => (
-                  <p key={text} className={styles.text}>
+                {section.paragraphs.map((text, paragraphIndex) => (
+                  <p key={`${id}-paragraph-${paragraphIndex}`} className={styles.text}>
                     {text}
                   </p>
                 ))}
+                {section.items && (
+                  <ul className={styles.policyList}>
+                    {section.items.map((item, itemIndex) => (
+                      <li key={`${id}-item-${itemIndex}`}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                {section.links && (
+                  <ul className={styles.resourceLinks}>
+                    {section.links.map(({ label, href }) => (
+                      <li key={href}>
+                        <a
+                          className={styles.resourceLink}
+                          href={href}
+                          target={href.startsWith("https://") ? "_blank" : undefined}
+                          rel={href.startsWith("https://") ? "noreferrer" : undefined}
+                        >
+                          {label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             );
           })}
