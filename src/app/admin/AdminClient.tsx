@@ -47,6 +47,7 @@ const GoogleAnalyticsDashboard = dynamic(() => import("@/components/admin/google
 const GoogleAnalyticsAdminDashboard = dynamic(() => import("@/components/admin/google/GoogleAnalyticsAdminDashboard"), { loading: AdminPanelLoading });
 const GoogleTagManagerDashboard = dynamic(() => import("@/components/admin/google/GoogleTagManagerDashboard"), { loading: AdminPanelLoading });
 const GoogleOAuthVerification = dynamic(() => import("@/components/admin/google/GoogleOAuthVerification"), { loading: AdminPanelLoading });
+const AdminApiStatus = dynamic(() => import("@/components/admin/sections/AdminApiStatus"), { loading: AdminPanelLoading });
 
 interface AdminProps {
   stats: {
@@ -274,6 +275,8 @@ export default function AdminClient({
           {tab === "google_tag_manager" && <GoogleTagManagerDashboard />}
 
           {tab === "google_oauth_verification" && <GoogleOAuthVerification />}
+
+          {tab === "api_status" && <AdminApiStatus />}
         </main>
       </div>
     </div>

@@ -25,6 +25,7 @@ import {
   FileStack,
   ClipboardCheck,
   ShieldCheck,
+  Activity,
   BarChart3,
   Globe2,
   Settings2,
@@ -61,7 +62,8 @@ export type AdminTab =
   | "google_analytics"
   | "google_analytics_admin"
   | "google_tag_manager"
-  | "google_oauth_verification";
+  | "google_oauth_verification"
+  | "api_status";
 
 const NAV_GROUPS: Array<{
   heading: string;
@@ -105,6 +107,12 @@ const NAV_GROUPS: Array<{
     items: [
       { id: "direct_chat", label: "Direct Chat", icon: MessageSquare },
       { id: "email", label: "Email & SMTP", icon: Mail },
+    ],
+  },
+  {
+    heading: "System",
+    items: [
+      { id: "api_status", label: "API Status", icon: Activity },
     ],
   },
   {

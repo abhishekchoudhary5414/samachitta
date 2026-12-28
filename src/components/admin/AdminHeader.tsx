@@ -36,6 +36,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   google_analytics_admin: "Google Analytics Admin",
   google_tag_manager: "Google Tag Manager",
   google_oauth_verification: "Google OAuth Verification",
+  api_status: "API Status",
 };
 
 const formatCount = (n: number) => n.toLocaleString("en-US");
