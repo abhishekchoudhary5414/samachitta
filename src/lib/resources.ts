@@ -16,7 +16,7 @@ export function safeText(value: unknown, max = 5000): string {
 
 export function publicResourceSelect() {
   return {
-    id: true, title: true, slug: true, shortDescription: true, detailedDescription: true,
+    id: true, title: true, slug: true, subtitle: true, shortDescription: true, detailedDescription: true,
     resourceType: true, author: true, benefits: true, usageInstructions: true, tags: true,
     thumbnailUrl: true, thumbnailDriveId: true, videoUrl: true,
     videoSource: true, fileDriveId: true, originalFileName: true, mimeType: true, fileSize: true,

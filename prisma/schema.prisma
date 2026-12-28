@@ -975,6 +975,7 @@ model FreeResource {
   categoryId          String              @map("category_id")
   title               String
   slug                String              @unique
+  subtitle            String?
   shortDescription    String              @map("short_description")
   detailedDescription String              @map("detailed_description")
   resourceType        FreeResourceType    @map("resource_type")

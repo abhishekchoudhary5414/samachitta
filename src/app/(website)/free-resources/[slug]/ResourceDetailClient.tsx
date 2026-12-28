@@ -38,6 +38,7 @@ import DoubleTapLike from "@/components/common/DoubleTapLike";
 import styles from "./resource-detail.module.css";
 
 export interface ResourceDetailData extends ResourceCardData {
+  subtitle: string | null;
   detailedDescription: string;
   author: string | null;
   tags: string[];
@@ -361,6 +362,9 @@ export default function ResourceDetailClient({
               <span className={styles.free}>Free</span>
             </div>
             <h1>{resource.title}</h1>
+            {resource.subtitle && (
+              <p className={styles.subtitle}>{resource.subtitle}</p>
+            )}
             <p className={styles.summary}>{resource.shortDescription}</p>
             <div className={styles.byline}>
               <span>

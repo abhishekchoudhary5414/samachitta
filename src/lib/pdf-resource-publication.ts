@@ -59,6 +59,7 @@ export async function publishPdfResourceDocument(id: string) {
     const resourceData = {
       title: document.title,
       slug: publishedSlug,
+      subtitle: document.subtitle,
       shortDescription: document.shortDescription,
       detailedDescription:
         document.markdown.slice(0, 20_000) || document.shortDescription,

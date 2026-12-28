@@ -6,6 +6,7 @@ import { RESOURCE_STATUSES, RESOURCE_TYPES, safeText, slugify, validYouTubeUrl }
 
 const schema = z.object({
   title: z.string().trim().min(2).max(180), slug: z.string().trim().min(2).max(120), categoryId: z.string().min(1),
+  subtitle: z.string().trim().max(250).optional().nullable(),
   shortDescription: z.string().trim().min(5).max(320), detailedDescription: z.string().trim().min(5).max(20000),
   resourceType: z.enum(RESOURCE_TYPES),
   author: z.string().trim().max(120).optional().nullable(), benefits: z.array(z.string().max(250)).max(30).default([]), usageInstructions: z.string().max(6000).optional().nullable(), tags: z.array(z.string().max(40)).max(30).default([]),
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
       ...data,
       ...(data.videoSource === "YOUTUBE" ? { videoUrl: validYouTubeUrl(data.videoUrl || "") } : {}),
       slug: cleanSlug,
+      subtitle: data.subtitle || null,
       author: data.author || null,
       usageInstructions: data.usageInstructions || null,
       thumbnailDriveId: data.thumbnailDriveId || null,

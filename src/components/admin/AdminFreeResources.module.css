@@ -254,6 +254,76 @@
 .start {
   justify-self: start;
 }
+.formStepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uploadStep {
+  min-width: 0;
+}
+.uploadStepButton {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--background);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: default;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.uploadStepButton:not(:disabled) {
+  cursor: pointer;
+}
+.uploadStepButton:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.uploadStepBadge {
+  display: inline-grid;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--light-bg);
+}
+.uploadStep[data-state="current"] .uploadStepButton {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--secondary);
+}
+.uploadStep[data-state="current"] .uploadStepBadge {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--background);
+}
+.uploadStep[data-state="done"] .uploadStepButton {
+  border-color: var(--primary);
+  color: var(--secondary);
+}
+.uploadStep[data-state="done"] .uploadStepBadge {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.formStage {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  scroll-margin-top: 1rem;
+}
 
 /* Controls */
 .primary,
@@ -600,6 +670,51 @@ button.stat:hover,
   height: 0.6rem;
   accent-color: var(--primary);
 }
+.uploadTask {
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  color: var(--text-light);
+  background: var(--light-bg);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.uploadSkeleton {
+  display: grid;
+  gap: 0.4rem;
+}
+.uploadSkeleton span {
+  display: block;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--border) 25%,
+    var(--light-bg) 50%,
+    var(--border) 75%
+  );
+  background-size: 200% 100%;
+  animation: uploadShimmer 1.4s ease-in-out infinite;
+}
+.uploadSkeleton span:nth-child(2) {
+  width: 82%;
+}
+.uploadSkeleton span:nth-child(3) {
+  width: 56%;
+}
+.uploadTask progress {
+  width: 100%;
+  height: 0.55rem;
+  accent-color: var(--primary);
+}
+@keyframes uploadShimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
 .serp {
   display: grid;
   gap: 0.2rem;
@@ -622,6 +737,72 @@ button.stat:hover,
   max-height: 11rem;
   border-radius: 0.8rem;
   object-fit: cover;
+}
+.resourcePreview {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--background);
+}
+.previewImage,
+.previewImagePlaceholder {
+  display: grid;
+  width: 100%;
+  min-height: 12rem;
+  place-items: center;
+  background: var(--light-bg);
+  object-fit: cover;
+}
+.previewImagePlaceholder {
+  color: var(--primary);
+}
+.previewCopy {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+.previewPills,
+.previewTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.previewPills span,
+.previewTags li {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.previewCopy h3 {
+  color: var(--foreground);
+  font-size: 1.25rem;
+}
+.previewSubtitle {
+  color: var(--secondary);
+  font-weight: 600;
+}
+.previewDescription {
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.previewTags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.publishWarning {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: 0.86rem;
 }
 
 /* Listing */
@@ -875,6 +1056,28 @@ button.stat:hover,
   }
   .formActions > * {
     flex: 1 1 100%;
+  }
+  .formStepper {
+    gap: 0.35rem;
+  }
+  .uploadStepButton {
+    min-height: 4rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.4rem 0.2rem;
+    font-size: 0.72rem;
+  }
+  .uploadStepBadge {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .resourcePreview {
+    grid-template-columns: 1fr;
+  }
+  .previewImage,
+  .previewImagePlaceholder {
+    min-height: 10rem;
+    max-height: 16rem;
   }
   .trend .axis {
     font-size: 18px;

@@ -3,11 +3,13 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
   type ReactNode,
 } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDownToLine,
@@ -48,11 +50,13 @@ import PdfResourceBuilder, {
   slugify,
 } from "@/components/admin/PdfResourceBuilder/index";
 import { compressResourceImage } from "@/lib/resource-image-compression";
+import { compressPdf } from "@/lib/pdf-compression";
 
 /* ---------- Types ---------- */
 type Section = "overview" | "resources" | "create" | "categories";
 type CreateMode = "choose" | "manual" | "pdf";
 type UploadKind = "file" | "thumbnail";
+type UploadPhase = "compressing" | "uploading";
 type UploadResult = Record<string, string | number | boolean>;
 type Category = {
   id: string;
@@ -85,6 +89,7 @@ type Analytics = {
 type ResourceForm = {
   title: string;
   slug: string;
+  subtitle: string;
   shortDescription: string;
   detailedDescription: string;
   categoryId: string;
@@ -151,6 +156,7 @@ const API = "/api/admin/free-resources";
 const blankForm: ResourceForm = {
   title: "",
   slug: "",
+  subtitle: "",
   shortDescription: "",
   detailedDescription: "",
   categoryId: "",
@@ -192,6 +198,7 @@ const blankCategory = {
 const KINDS = ["PDF", "VIDEO", "WORKBOOK", "WORKSHEET", "EBOOK"];
 /** Optional text fields that are sent as null when empty. */
 const NULLABLE = [
+  "subtitle",
   "fileSize",
   "author",
   "usageInstructions",
@@ -246,6 +253,12 @@ const TABS: ReadonlyArray<[Section, string, LucideIcon]> = [
   ["overview", "Analytics", BarChart3],
   ["categories", "Categories", FolderTree],
 ];
+const UPLOAD_STEPS: ReadonlyArray<[string, LucideIcon]> = [
+  ["Content", FileText],
+  ["SEO", Search],
+  ["Preview", Eye],
+  ["Publish", Check],
+];
 const SORTS = {
   order: { label: "Default order", compare: () => 0 },
   title: {
@@ -272,6 +285,47 @@ const splitList = (text: string, separator: string) =>
 const formatDate = (value: string) => new Date(value).toLocaleDateString();
 const cx = (...names: Array<string | false | undefined>) =>
   names.filter(Boolean).join(" ");
+
+function UploadTask({
+  kind,
+  phase,
+  progress,
+}: {
+  kind: UploadKind;
+  phase: UploadPhase;
+  progress: number;
+}) {
+  const isPdf = kind === "file";
+  const message =
+    phase === "compressing"
+      ? isPdf
+        ? "Optimizing PDF before upload…"
+        : "Optimizing thumbnail…"
+      : `Uploading ${isPdf ? "file" : "thumbnail"} to Google Drive…`;
+
+  return (
+    <div
+      className={styles.uploadTask}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <span className={styles.uploadSkeleton} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span>{message}</span>
+      {phase === "uploading" && (
+        <progress
+          max={100}
+          {...(progress > 0 ? { value: progress } : {})}
+          aria-label={`${message}${progress > 0 ? ` ${progress}%` : ""}`}
+        />
+      )}
+    </div>
+  );
+}
 const publicHref = (slug: string) =>
   `/free-resources/${encodeURIComponent(slug)}`;
 const jsonInit = (method: string, body: unknown): RequestInit => ({
@@ -798,10 +852,13 @@ export default function AdminFreeResources({
   const [editing, setEditing] = useState<Resource | null>(null);
   const [createMode, setCreateMode] = useState<CreateMode>("choose");
   const [form, setForm] = useState(blankForm);
+  const [uploadStep, setUploadStep] = useState(0);
+  const formStepRef = useRef<HTMLDivElement>(null);
   const [categoryForm, setCategoryForm] = useState(blankCategory);
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [uploading, setUploading] = useState("");
+  const [uploadPhase, setUploadPhase] = useState<UploadPhase>("uploading");
   const [progress, setProgress] = useState(0);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -920,11 +977,13 @@ export default function AdminFreeResources({
     setCreateMode("choose");
     setEditing(null);
     setForm(blankForm);
+    setUploadStep(0);
   };
   const openForm = (item: Resource | null) => {
     setEditing(item);
     setSection(item ? "resources" : "create");
     setCreateMode("manual");
+    setUploadStep(0);
     setError("");
     setNotice("");
     setForm(
@@ -952,10 +1011,22 @@ export default function AdminFreeResources({
     if (!source) return;
     setUploading(kind);
     setProgress(0);
+    setUploadPhase(
+      kind === "thumbnail" || (kind === "file" && form.resourceType !== "VIDEO")
+        ? "compressing"
+        : "uploading",
+    );
     setError("");
     try {
-      const file =
-        kind === "thumbnail" ? await compressResourceImage(source) : source;
+      let file = source;
+      let pdfCompression: Awaited<ReturnType<typeof compressPdf>> | null = null;
+      if (kind === "thumbnail") {
+        file = await compressResourceImage(source);
+      } else if (kind === "file" && form.resourceType !== "VIDEO") {
+        pdfCompression = await compressPdf(source);
+        file = pdfCompression.file;
+      }
+      setUploadPhase("uploading");
       const data = await uploadFile(file, kind, form.resourceType, setProgress);
       setForm((current) =>
         kind === "thumbnail"
@@ -973,15 +1044,25 @@ export default function AdminFreeResources({
               fileSize: String(data.fileSize),
             },
       );
-      setNotice(
+      const pdfNotice =
+        pdfCompression?.compressed
+          ? `PDF optimized from ${Math.ceil(source.size / 1024)} KB to ${Math.ceil(file.size / 1024)} KB.`
+          : pdfCompression?.skipped
+            ? "PDF exceeds the browser optimization limit; the original was uploaded."
+            : pdfCompression
+              ? "PDF was already compact; the original was retained."
+              : "";
+      setNotice([
+        pdfNotice,
         `${kind === "thumbnail" ? "Thumbnail" : "Resource file"} uploaded to Google Drive.`,
-      );
+      ].filter(Boolean).join(" "));
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : "File upload failed.",
       );
     } finally {
       setUploading("");
+      setUploadPhase("uploading");
       input.value = "";
     }
   };
@@ -990,6 +1071,11 @@ export default function AdminFreeResources({
     event.preventDefault();
     setError("");
     setNotice("");
+    if (uploadStep < UPLOAD_STEPS.length - 1) {
+      setUploadStep((current) => current + 1);
+      formStepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     if (!isVideo && !form.fileDriveId) {
       setError("Upload the PDF/resource file before saving it.");
       return;
@@ -1037,7 +1123,7 @@ export default function AdminFreeResources({
       JSON.stringify({
         title: form.title,
         slug: form.slug,
-        subtitle: "",
+        subtitle: form.subtitle,
         shortDescription: form.shortDescription,
         author: form.author,
         categoryId: form.categoryId || activeCategories[0]?.id || "",
@@ -1610,6 +1696,51 @@ export default function AdminFreeResources({
               <progress max={100} value={readiness} />
             </label>
 
+            <ol className={styles.formStepper} aria-label="Resource setup">
+              {UPLOAD_STEPS.map(([label, Icon], index) => (
+                <li
+                  key={label}
+                  className={styles.uploadStep}
+                  data-state={
+                    index < uploadStep
+                      ? "done"
+                      : index === uploadStep
+                        ? "current"
+                        : "todo"
+                  }
+                >
+                  <button
+                    type="button"
+                    className={styles.uploadStepButton}
+                    disabled={index > uploadStep}
+                    aria-current={index === uploadStep ? "step" : undefined}
+                    onClick={() => {
+                      if (index < uploadStep) {
+                        setError("");
+                        setUploadStep(index);
+                        formStepRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        });
+                      }
+                    }}
+                  >
+                    <span className={styles.uploadStepBadge}>
+                      {index < uploadStep ? (
+                        <Check size={15} aria-hidden="true" />
+                      ) : (
+                        <Icon size={15} aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className={styles.uploadStepLabel}>{label}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <div ref={formStepRef} className={styles.formStage}>
+            {uploadStep === 0 && (
+              <>
             <fieldset className={styles.card}>
               <legend>
                 <FileText size={16} /> Basic information
@@ -1641,6 +1772,15 @@ export default function AdminFreeResources({
                     value={form.slug}
                     onChange={(e) => update("slug", slugify(e.target.value))}
                   />
+                </Field>
+                <Field label="Subtitle">
+                  <input maxLength={250} {...text("subtitle")} />
+                </Field>
+                <Field label="Author">
+                  <input maxLength={120} {...text("author")} />
+                </Field>
+                <Field label="Tags, comma separated">
+                  <input {...text("tags")} />
                 </Field>
                 <Field label="Category *">
                   <select required {...text("categoryId")}>
@@ -1677,18 +1817,6 @@ export default function AdminFreeResources({
                     {...text("detailedDescription")}
                   />
                 </Field>
-                <Field label="Author">
-                  <input maxLength={120} {...text("author")} />
-                </Field>
-                <Field label="Tags, comma separated">
-                  <input {...text("tags")} />
-                </Field>
-                <Field label="Benefits, one per line" full>
-                  <textarea rows={3} {...text("benefits")} />
-                </Field>
-                <Field label="Usage instructions" full>
-                  <textarea rows={3} {...text("usageInstructions")} />
-                </Field>
               </div>
             </fieldset>
 
@@ -1698,36 +1826,41 @@ export default function AdminFreeResources({
               </legend>
               <div className={styles.formGrid}>
                 <Field label="Thumbnail image">
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    disabled={!!uploading}
-                    onChange={(e) => void upload(e, "thumbnail")}
-                  />
+                  {uploading === "thumbnail" ? (
+                    <UploadTask
+                      kind="thumbnail"
+                      phase={uploadPhase}
+                      progress={progress}
+                    />
+                  ) : (
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={!!uploading}
+                      onChange={(e) => void upload(e, "thumbnail")}
+                    />
+                  )}
                 </Field>
                 <Field label={isVideo ? "Video file" : "PDF or resource file"}>
-                  <input
-                    type="file"
-                    accept={
-                      isVideo
-                        ? "video/mp4,video/webm,video/quicktime"
-                        : ".pdf,application/pdf"
-                    }
-                    disabled={!!uploading}
-                    onChange={(e) => void upload(e, "file")}
-                  />
+                  {uploading === "file" ? (
+                    <UploadTask
+                      kind="file"
+                      phase={uploadPhase}
+                      progress={progress}
+                    />
+                  ) : (
+                    <input
+                      type="file"
+                      accept={
+                        isVideo
+                          ? "video/mp4,video/webm,video/quicktime"
+                          : ".pdf,application/pdf"
+                      }
+                      disabled={!!uploading}
+                      onChange={(e) => void upload(e, "file")}
+                    />
+                  )}
                 </Field>
-                {uploading && (
-                  <div
-                    className={cx(styles.readiness, styles.full)}
-                    role="status"
-                  >
-                    <span>
-                      Uploading {uploading}: {progress}%
-                    </span>
-                    <progress max={100} value={progress} />
-                  </div>
-                )}
                 {form.thumbnailUrl && (
                   <img
                     className={styles.thumb}
@@ -1780,6 +1913,10 @@ export default function AdminFreeResources({
               </div>
             </fieldset>
 
+              </>
+            )}
+
+            {uploadStep === 1 && (
             <fieldset className={styles.card}>
               <legend>
                 <Search size={16} /> Visibility and search
@@ -1801,21 +1938,6 @@ export default function AdminFreeResources({
                 <Sparkles size={16} /> Fill empty SEO fields
               </button>
               <div className={styles.formGrid}>
-                <Field label="Status">
-                  <select {...text("status")}>
-                    <option value="DRAFT">Draft</option>
-                    <option value="PUBLISHED">Published</option>
-                  </select>
-                </Field>
-                <Field label="Display order">
-                  <input type="number" min="0" {...text("displayOrder")} />
-                </Field>
-                <Field label="Featured resource" inline>
-                  <input type="checkbox" {...flag("isFeatured")} />
-                </Field>
-                <Field label="Allow indexing" inline>
-                  <input type="checkbox" {...flag("isIndexable")} />
-                </Field>
                 <Field label="Meta title">
                   <input maxLength={180} {...text("metaTitle")} />
                 </Field>
@@ -1853,35 +1975,170 @@ export default function AdminFreeResources({
                 </Field>
               </div>
             </fieldset>
+            )}
+
+            {uploadStep === 2 && (
+              <fieldset className={styles.card}>
+                <legend>
+                  <Eye size={16} /> Resource preview
+                </legend>
+                <article className={styles.resourcePreview}>
+                  {form.thumbnailUrl ? (
+                    <Image
+                      className={styles.previewImage}
+                      src={form.thumbnailUrl}
+                      alt={form.imageAltText || form.title || "Resource thumbnail"}
+                      width={720}
+                      height={405}
+                      unoptimized
+                    />
+                  ) : (
+                    <div className={styles.previewImagePlaceholder}>
+                      <FileText size={32} aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className={styles.previewCopy}>
+                    <div className={styles.previewPills}>
+                      <span>
+                        {activeCategories.find(
+                          (category) => category.id === form.categoryId,
+                        )?.name || "Category"}
+                      </span>
+                      <span>{form.resourceType}</span>
+                      <span>Free</span>
+                    </div>
+                    <h3>{form.title || "Resource title"}</h3>
+                    {form.subtitle && (
+                      <p className={styles.previewSubtitle}>{form.subtitle}</p>
+                    )}
+                    <p className={styles.previewDescription}>
+                      {form.shortDescription ||
+                        "Your resource description will appear here."}
+                    </p>
+                    {form.tags.trim() && (
+                      <ul
+                        className={styles.previewTags}
+                        aria-label="Resource tags"
+                      >
+                        {splitList(form.tags, ",").map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+                <div className={styles.serp}>
+                  <span>/free-resources/{form.slug || "resource-slug"}</span>
+                  <strong>{form.metaTitle || form.title || "Page title"}</strong>
+                  <p>
+                    {form.metaDescription ||
+                      form.shortDescription ||
+                      "Search description preview"}
+                  </p>
+                </div>
+                {editing && (
+                  <Link
+                    className={styles.secondary}
+                    href={publicHref(editing.slug)}
+                    target="_blank"
+                  >
+                    <Eye size={16} /> Open resource
+                  </Link>
+                )}
+              </fieldset>
+            )}
+
+            {uploadStep === 3 && (
+              <fieldset className={styles.card}>
+                <legend>
+                  <Check size={16} /> Publish settings
+                </legend>
+                <div className={styles.formGrid}>
+                  <Field label="Status">
+                    <select {...text("status")}>
+                      <option value="DRAFT">Draft</option>
+                      <option value="PUBLISHED">Published</option>
+                    </select>
+                  </Field>
+                  <Field label="Display order">
+                    <input type="number" min="0" {...text("displayOrder")} />
+                  </Field>
+                  <Field label="Featured resource" inline>
+                    <input type="checkbox" {...flag("isFeatured")} />
+                  </Field>
+                  <Field label="Allow indexing" inline>
+                    <input type="checkbox" {...flag("isIndexable")} />
+                  </Field>
+                </div>
+                <p className={styles.muted}>
+                  {form.status === "PUBLISHED"
+                    ? "Saving will publish this resource and make it available to visitors."
+                    : "This resource will be saved as a draft and remain unpublished."}
+                </p>
+                {!isVideo && !form.fileDriveId && (
+                  <p className={styles.publishWarning} role="status">
+                    Upload a PDF/resource file in Content before publishing.
+                  </p>
+                )}
+                {form.originalFileName && (
+                  <p className={styles.muted}>
+                    Ready to save: {form.originalFileName}
+                  </p>
+                )}
+              </fieldset>
+            )}
+            </div>
 
             <div className={styles.formActions}>
-              <button
-                type="submit"
-                className={styles.primary}
-                disabled={saving || !!uploading}
-              >
-                {saving
-                  ? "Saving…"
-                  : form.status === "PUBLISHED"
-                    ? "Save and publish"
-                    : "Save as draft"}
-              </button>
-              {editing && (
-                <Link
+              {uploadStep > 0 && (
+                <button
+                  type="button"
                   className={styles.secondary}
-                  href={publicHref(editing.slug)}
-                  target="_blank"
+                  disabled={saving || !!uploading}
+                  onClick={() => {
+                    setError("");
+                    setUploadStep((current) => current - 1);
+                    formStepRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
                 >
-                  <Eye size={16} /> Preview
-                </Link>
+                  <ChevronLeft size={16} /> Back
+                </button>
               )}
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={openPdfBuilder}
-              >
-                <FileText size={16} /> Create PDF in builder
-              </button>
+              {uploadStep < UPLOAD_STEPS.length - 1 ? (
+                <button
+                  type="submit"
+                  className={styles.primary}
+                  disabled={saving || !!uploading}
+                >
+                  Continue to {UPLOAD_STEPS[uploadStep + 1][0]}{" "}
+                  <ChevronRight size={16} />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className={styles.primary}
+                  disabled={saving || !!uploading}
+                >
+                  {saving
+                    ? "Saving…"
+                    : form.status === "PUBLISHED"
+                      ? "Save and publish"
+                      : "Save as draft"}
+                </button>
+              )}
+              {uploadStep === 0 && (
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={openPdfBuilder}
+                  disabled={!!uploading}
+                >
+                  <FileText size={16} /> Create PDF in builder
+                </button>
+              )}
             </div>
           </form>
         )}

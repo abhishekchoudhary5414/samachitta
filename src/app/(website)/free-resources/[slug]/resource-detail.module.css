@@ -86,8 +86,16 @@
   line-height: 1.12;
   text-wrap: balance;
 }
+.subtitle {
+  margin-top: -0.2rem;
+  color: var(--secondary);
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
 .summary {
   max-width: 62ch;
+  margin-top: 0.55rem;
   color: var(--text-muted);
   font-size: clamp(1rem, 1.6vw, 1.15rem);
   line-height: 1.7;
