@@ -37525,7 +37525,139 @@ export const cities = [
 {city: 'Belfast', state: 'Belfast', country: 'Northern Ireland'},
 {city: 'Lisburn', state: 'Lisburn and Castlereagh', country: 'Northern Ireland'},
 {city: 'Londonderry', state: 'Derry and Strabane', country: 'Northern Ireland'},
-{city: 'Newry', state: 'Newry, Mourne and Down', country: 'Northern Ireland'}
+{city: 'Newry', state: 'Newry, Mourne and Down', country: 'Northern Ireland'},
+
+//Indonesia
+{ city: 'Banda Aceh', state: 'Aceh', country: 'Indonesia' },
+{ city: 'Langsa', state: 'Aceh', country: 'Indonesia' },
+{ city: 'Lhokseumawe', state: 'Aceh', country: 'Indonesia' },
+{ city: 'Sabang', state: 'Aceh', country: 'Indonesia' },
+{ city: 'Subulussalam', state: 'Aceh', country: 'Indonesia' },
+
+{ city: 'Binjai', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Gunungsitoli', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Medan', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Padangsidimpuan', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Pematangsiantar', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Sibolga', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Tanjungbalai', state: 'North Sumatra', country: 'Indonesia' },
+{ city: 'Tebing Tinggi', state: 'North Sumatra', country: 'Indonesia' },
+
+{ city: 'Bukittinggi', state: 'West Sumatra', country: 'Indonesia' },
+{ city: 'Padang', state: 'West Sumatra', country: 'Indonesia' },
+{ city: 'Padang Panjang', state: 'West Sumatra', country: 'Indonesia' },
+{ city: 'Pariaman', state: 'West Sumatra', country: 'Indonesia' },
+{ city: 'Payakumbuh', state: 'West Sumatra', country: 'Indonesia' },
+{ city: 'Sawahlunto', state: 'West Sumatra', country: 'Indonesia' },
+{ city: 'Solok', state: 'West Sumatra', country: 'Indonesia' },
+
+{ city: 'Dumai', state: 'Riau', country: 'Indonesia' },
+{ city: 'Pekanbaru', state: 'Riau', country: 'Indonesia' },
+
+{ city: 'Batam', state: 'Riau Islands', country: 'Indonesia' },
+{ city: 'Tanjungpinang', state: 'Riau Islands', country: 'Indonesia' },
+
+{ city: 'Jambi', state: 'Jambi', country: 'Indonesia' },
+{ city: 'Sungai Penuh', state: 'Jambi', country: 'Indonesia' },
+
+{ city: 'Lubuklinggau', state: 'South Sumatra', country: 'Indonesia' },
+{ city: 'Pagar Alam', state: 'South Sumatra', country: 'Indonesia' },
+{ city: 'Palembang', state: 'South Sumatra', country: 'Indonesia' },
+{ city: 'Prabumulih', state: 'South Sumatra', country: 'Indonesia' },
+
+{ city: 'Bengkulu', state: 'Bengkulu', country: 'Indonesia' },
+
+{ city: 'Bandar Lampung', state: 'Lampung', country: 'Indonesia' },
+{ city: 'Metro', state: 'Lampung', country: 'Indonesia' },
+
+{ city: 'Pangkalpinang', state: 'Bangka Belitung Islands', country: 'Indonesia' },
+
+{ city: 'Central Jakarta', state: 'Jakarta', country: 'Indonesia' },
+{ city: 'East Jakarta', state: 'Jakarta', country: 'Indonesia' },
+{ city: 'West Jakarta', state: 'Jakarta', country: 'Indonesia' },
+{ city: 'North Jakarta', state: 'Jakarta', country: 'Indonesia' },
+{ city: 'South Jakarta', state: 'Jakarta', country: 'Indonesia' },
+
+{ city: 'Bandung', state: 'West Java', country: 'Indonesia' },
+{ city: 'Banjar', state: 'West Java', country: 'Indonesia' },
+{ city: 'Bekasi', state: 'West Java', country: 'Indonesia' },
+{ city: 'Bogor', state: 'West Java', country: 'Indonesia' },
+{ city: 'Cimahi', state: 'West Java', country: 'Indonesia' },
+{ city: 'Cirebon', state: 'West Java', country: 'Indonesia' },
+{ city: 'Depok', state: 'West Java', country: 'Indonesia' },
+{ city: 'Sukabumi', state: 'West Java', country: 'Indonesia' },
+{ city: 'Tasikmalaya', state: 'West Java', country: 'Indonesia' },
+
+{ city: 'Magelang', state: 'Central Java', country: 'Indonesia' },
+{ city: 'Pekalongan', state: 'Central Java', country: 'Indonesia' },
+{ city: 'Salatiga', state: 'Central Java', country: 'Indonesia' },
+{ city: 'Semarang', state: 'Central Java', country: 'Indonesia' },
+{ city: 'Surakarta', state: 'Central Java', country: 'Indonesia' },
+{ city: 'Tegal', state: 'Central Java', country: 'Indonesia' },
+
+{ city: 'Batu', state: 'East Java', country: 'Indonesia' },
+{ city: 'Blitar', state: 'East Java', country: 'Indonesia' },
+{ city: 'Kediri', state: 'East Java', country: 'Indonesia' },
+{ city: 'Madiun', state: 'East Java', country: 'Indonesia' },
+{ city: 'Malang', state: 'East Java', country: 'Indonesia' },
+{ city: 'Mojokerto', state: 'East Java', country: 'Indonesia' },
+{ city: 'Pasuruan', state: 'East Java', country: 'Indonesia' },
+{ city: 'Probolinggo', state: 'East Java', country: 'Indonesia' },
+{ city: 'Surabaya', state: 'East Java', country: 'Indonesia' },
+
+{ city: 'Yogyakarta', state: 'Yogyakarta', country: 'Indonesia' },
+
+{ city: 'Cilegon', state: 'Banten', country: 'Indonesia' },
+{ city: 'Serang', state: 'Banten', country: 'Indonesia' },
+{ city: 'Tangerang', state: 'Banten', country: 'Indonesia' },
+{ city: 'South Tangerang', state: 'Banten', country: 'Indonesia' },
+
+{ city: 'Denpasar', state: 'Bali', country: 'Indonesia' },
+
+{ city: 'Mataram', state: 'West Nusa Tenggara', country: 'Indonesia' },
+{ city: 'Bima', state: 'West Nusa Tenggara', country: 'Indonesia' },
+
+{ city: 'Kupang', state: 'East Nusa Tenggara', country: 'Indonesia' },
+
+{ city: 'Pontianak', state: 'West Kalimantan', country: 'Indonesia' },
+{ city: 'Singkawang', state: 'West Kalimantan', country: 'Indonesia' },
+
+{ city: 'Palangka Raya', state: 'Central Kalimantan', country: 'Indonesia' },
+
+{ city: 'Banjarmasin', state: 'South Kalimantan', country: 'Indonesia' },
+{ city: 'Banjarbaru', state: 'South Kalimantan', country: 'Indonesia' },
+
+{ city: 'Balikpapan', state: 'East Kalimantan', country: 'Indonesia' },
+{ city: 'Bontang', state: 'East Kalimantan', country: 'Indonesia' },
+{ city: 'Samarinda', state: 'East Kalimantan', country: 'Indonesia' },
+
+{ city: 'Tarakan', state: 'North Kalimantan', country: 'Indonesia' },
+
+{ city: 'Manado', state: 'North Sulawesi', country: 'Indonesia' },
+{ city: 'Bitung', state: 'North Sulawesi', country: 'Indonesia' },
+{ city: 'Tomohon', state: 'North Sulawesi', country: 'Indonesia' },
+{ city: 'Kotamobagu', state: 'North Sulawesi', country: 'Indonesia' },
+
+{ city: 'Palu', state: 'Central Sulawesi', country: 'Indonesia' },
+
+{ city: 'Makassar', state: 'South Sulawesi', country: 'Indonesia' },
+{ city: 'Palopo', state: 'South Sulawesi', country: 'Indonesia' },
+{ city: 'Parepare', state: 'South Sulawesi', country: 'Indonesia' },
+
+{ city: 'Kendari', state: 'Southeast Sulawesi', country: 'Indonesia' },
+{ city: 'Baubau', state: 'Southeast Sulawesi', country: 'Indonesia' },
+
+{ city: 'Gorontalo', state: 'Gorontalo', country: 'Indonesia' },
+
+{ city: 'Ambon', state: 'Maluku', country: 'Indonesia' },
+{ city: 'Tual', state: 'Maluku', country: 'Indonesia' },
+
+{ city: 'Ternate', state: 'North Maluku', country: 'Indonesia' },
+{ city: 'Tidore Kepulauan', state: 'North Maluku', country: 'Indonesia' },
+
+{ city: 'Jayapura', state: 'Papua', country: 'Indonesia' },
+
+{ city: 'Sorong', state: 'Southwest Papua', country: 'Indonesia' }
 
 ]
 
