@@ -130,9 +130,9 @@ export default function Hero() {
           </h1>
 
           <p className={styles.lead}>
-            Ease everyday stress, build a mindfulness habit that fits real life and turn your
-            intentions into daily action. Online courses and 1-on-1 coaching for busy people
-            across the World.
+            Ease everyday stress, balance your thoughts, build a mindfulness habit that fits real
+            life and transform your life through daily action. Online courses and 1-on-1 coaching
+            for busy people across the World.
           </p>
 
           <p className={styles.rotator}>

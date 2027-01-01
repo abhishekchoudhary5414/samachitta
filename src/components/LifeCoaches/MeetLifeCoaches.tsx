@@ -272,7 +272,7 @@ export default async function MeetLifeCoaches() {
 
                   <div className={styles.actions}>
                     <Link href={`/coaches/${coach.id}`} className={styles.profileBtn}>
-                      View Profile
+                      View {name}&apos;s profile
                       <ArrowRight size={15} aria-hidden="true" />
                     </Link>
                     <CoachChatLink

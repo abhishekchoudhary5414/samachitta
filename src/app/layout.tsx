@@ -40,6 +40,15 @@ export const metadata: Metadata = {
     template: "%s | SamaChitta",
   },
   description: SITE_DESCRIPTION,
+  icons: {
+    apple: [
+      {
+        url: "/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
   keywords: [
     "Online Meditation Courses",
     "Manifestation Courses",

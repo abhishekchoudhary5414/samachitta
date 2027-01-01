@@ -28,7 +28,7 @@ export const PUBLIC_ROUTES = [
 export const PAGE_SEO: Record<string, { title: string; description: string }> = {
 "/": {
   title: "Meditation, Mindfulness & Manifestation | SamaChitta",
-  description: "Discover inner peace through meditation, mindfulness, manifestation, self-awareness and better sleep. Reduce stress, restore balance and enhance your well-being."
+  description: "Explore guided meditation, mindfulness and manifestation courses from SamaChitta to build calm, clarity and a steady wellness routine."
 },
   "/about": { title: "About SamaChitta | Online Wellness Education", description: "Learn about SamaChitta’s practical, beginner-friendly approach to meditation, mindfulness, manifestation and online wellness education." },
   "/courses": { title: "Online Meditation & Wellness Courses", description: "Compare online meditation, mindfulness, manifestation and breathwork courses, with clear course details and pricing." },
